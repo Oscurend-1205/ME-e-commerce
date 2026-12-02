@@ -1074,6 +1074,151 @@
                             }
                         }
                     ]
+                },
+                {
+                    "name": "20b. POST Lupa Password (kirim kode)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"pelanggan.baru@example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/lupa-password",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "lupa-password"
+                            ]
+                        },
+                        "description": "POST /api/auth/lupa-password → 200, 422, 429. Balasan selalu 200 walau email tidak terdaftar. Di lokal (MAIL_MAILER=log) kode 6 digit tertulis di storage/logs/laravel.log."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200, 422, 429', function () { pm.expect([200, 422, 429]).to.include(pm.response.code); });"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "20c. POST Reset Password (pakai kode)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"pelanggan.baru@example.com\",\n  \"kode\": \"123456\",\n  \"password\": \"passwordBaru123\",\n  \"password_confirmation\": \"passwordBaru123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/reset-password",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "reset-password"
+                            ]
+                        },
+                        "description": "POST /api/auth/reset-password → 200, 422, 429. Ganti 'kode' dengan kode dari email/log. Semua token login lama dicabut."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200, 422, 429', function () { pm.expect([200, 422, 429]).to.include(pm.response.code); });"
+                                ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "20d. DELETE Hapus Akun",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"password\": \"password123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/auth/akun",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "auth",
+                                "akun"
+                            ]
+                        },
+                        "description": "DELETE /api/auth/akun → 200, 401, 409, 422, 429. Butuh token login. 409 bila masih ada pesanan berjalan. Data pribadi dianonimkan, riwayat pesanan disimpan."
+                    },
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status 200, 401, 409, 422, 429', function () { pm.expect([200, 401, 409, 422, 429]).to.include(pm.response.code); });"
+                                ]
+                            }
+                        }
+                    ]
                 }
             ]
         },

@@ -3,7 +3,7 @@
 **Kelompok 2** · Domain: Pakaian dan Aksesori
 **Mata kuliah:** Pemrograman Aplikasi Perangkat Bergerak & Sistem Terdistribusi
 **Base URL (emulator Android):** `http://10.0.2.2:8000/api`
-**Identitas pelanggan (pengujian):** header `X-Pelanggan-Id: 1`
+**Identitas pelanggan (pengujian):** header `X-Pelanggan-Id: 1` — hanya diterima bila backend memakai `MODE_UTS=true` (lihat Bagian 8). Di luar mode itu gunakan `Authorization: Bearer <token>` dari `POST /api/auth/login`.
 
 > **Catatan untuk tim (hapus sebelum jadi PDF):** isi dokumen ini disusun dari membaca kode di repo (`routes/api.php`, controller, migration, seeder) dan dari hasil pemanggilan sungguhan terhadap kode tersebut di salinan lokal (SQLite, `migrate:fresh --seed`). Nomor pesanan, waktu, dan id pada contoh di Bagian 3 akan berbeda di laptop kalian. **Jalankan ulang kelima panggilan dari Postman di laptop kelompok dan ganti contohnya** agar sesuai dengan basis data kalian saat dikumpulkan.
 
@@ -26,15 +26,17 @@ erDiagram
     PESANAN ||--|{ DETAIL_PESANAN : berisi
     KURIR ||--o{ PESANAN : "mengantar"
     METODE_PEMBAYARAN ||--o{ PESANAN : "dibayar dengan"
+    PELANGGAN ||--o| RESET_PASSWORD_PELANGGAN : "meminta kode"
 
     KATEGORI { int id string nama }
     PRODUK { int id int kategori_id string nama int harga bool tersedia text deskripsi string bahan string merek string gambar }
     VARIAN_PRODUK { int id int produk_id string ukuran string warna int stok string sku }
-    PELANGGAN { int id string nama }
+    PELANGGAN { int id string nama string email string password string no_telp string api_token datetime api_token_kedaluwarsa datetime dihapus_pada }
+    RESET_PASSWORD_PELANGGAN { int id int pelanggan_id string kode_hash datetime kedaluwarsa int percobaan }
     KERANJANG { int id int pelanggan_id int produk_id int varian_id int jumlah }
     KURIR { int id string nama string wilayah int tarif }
     METODE_PEMBAYARAN { int id string kode string nama }
-    PESANAN { int id string nomor_pesanan int pelanggan_id int kurir_id int metode_pembayaran_id string nama_penerima text alamat int subtotal int ongkir int total string status string kunci_idempoten }
+    PESANAN { int id string nomor_pesanan int pelanggan_id int kurir_id int metode_pembayaran_id string nama_penerima text alamat int subtotal int ongkir int total string status string kunci_idempoten string nomor_resi datetime dikirim_pada }
     DETAIL_PESANAN { int id int pesanan_id int produk_id int varian_id string nama_produk string ukuran string warna int harga_satuan int jumlah int subtotal }
 ```
 
@@ -55,9 +57,9 @@ Sumber: `backend/routes/api.php`. Seluruh respons memakai pembungkus seragam:
 |----|----------------|----------|-----------|-------------|
 | 1 | GET `/api/produk` | Daftar produk | query `kategori`, `cari` (opsional) | 200 (tetap 200 bila kosong) |
 | 2 | GET `/api/produk/{id}` | Rincian produk beserta varian | path `id` | 200, 404 |
-| 3 | POST `/api/produk` | Tambah produk beserta varian awal | body: `nama`, `harga`, `kategori`, `bahan`, `merek`, `varian[]` (`ukuran`, `warna`, `stok`); opsional `deskripsi`, `tersedia`, `gambar` | 201, 422 |
-| 4 | PUT `/api/produk/{id}` | Ubah produk dan varian | path `id`; body seperti nomor 3, semua opsional (`varian[].id` untuk mengubah varian lama) | 200, 404, 422 |
-| 5 | DELETE `/api/produk/{id}` | Hapus produk | path `id` | 200, 404, 409 (masih ada di pesanan aktif) |
+| 3 | POST `/api/produk` | Tambah produk beserta varian awal | header `X-Admin-Key` (kecuali `MODE_UTS=true`); body: `nama`, `harga`, `kategori`, `bahan`, `merek`, `varian[]` (`ukuran`, `warna`, `stok`); opsional `deskripsi`, `tersedia`, `gambar` | 201, 403, 422 |
+| 4 | PUT `/api/produk/{id}` | Ubah produk dan varian | header `X-Admin-Key` (kecuali `MODE_UTS=true`); path `id`; body seperti nomor 3, semua opsional (`varian[].id` untuk mengubah varian lama; varian yang tidak dikirim akan dihapus) | 200, 403, 404, 409 (varian yang akan dihapus masih ada di pesanan aktif; seluruh perubahan dibatalkan), 422 |
+| 5 | DELETE `/api/produk/{id}` | Hapus produk. Produk yang hanya ada di pesanan `selesai`/`dibatalkan` boleh dihapus; riwayat pesanan tetap utuh karena `detail_pesanan` menyimpan salinan nama, ukuran, warna, dan harga | header `X-Admin-Key` (kecuali `MODE_UTS=true`); path `id` | 200, 403, 404, 409 (masih ada di pesanan aktif) |
 | 6 | GET `/api/keranjang` | Isi keranjang beserta subtotal | header `X-Pelanggan-Id` | 200 |
 | 7 | POST `/api/keranjang` | Tambah varian ke keranjang | body: `produk_id`, `varian_id`, `jumlah` (≥ 1) | 201, 409 (stok kurang atau produk tidak aktif), 422 |
 | 8 | PUT `/api/keranjang/{id}` | Ubah jumlah item | path `id`; body `jumlah` (≥ 1) | 200, 404, 409 (melebihi stok), 422 (nol atau negatif) |
@@ -67,12 +69,12 @@ Sumber: `backend/routes/api.php`. Seluruh respons memakai pembungkus seragam:
 | 12 | POST `/api/checkout/estimasi` | Menghitung subtotal, ongkir, dan total untuk item terpilih tanpa mengubah data | header `X-Pelanggan-Id`; body: `kurir_id`, `item_keranjang_ids` | 200, 409 (item tidak lagi ada), 422 |
 | 13 | POST `/api/checkout` | Buat pesanan dari isi atau item terpilih di keranjang | header `X-Kunci-Idempoten` (wajib); body: `nama`, `alamat`, `kurir_id`, `metode_pembayaran_id`, opsional `item_keranjang_ids` (array ID dari `GET /api/keranjang`) | 201 (baru), 200 (ulangan dengan kunci sama), 409 (stok kurang, keranjang kosong, atau item terpilih berubah), 422 |
 | 14 | GET `/api/pesanan` | Riwayat pesanan, terbaru dulu | header `X-Pelanggan-Id` | 200 |
-| 15 | GET `/api/pesanan/{id}` | Rincian pesanan beserta item | path `id` | 200, 404 |
-| 16 | PATCH `/api/pesanan/{id}/status` | Ubah status pesanan | path `id`; body `status` | 200, 404, 409 (perpindahan tidak sah), 422 |
+| 15 | GET `/api/pesanan/{id}` | Rincian pesanan beserta item, nomor resi, dan tautan lacak | path `id` | 200, 403, 404 |
+| 16 | PATCH `/api/pesanan/{id}/status` | Ubah status pesanan oleh pelanggan (lihat Bagian 7) | path `id`; body `status` | 200, 403 (status bukan hak pelanggan), 404, 409 (perpindahan tidak sah), 422 |
 | 17 | POST `/api/pesanan/{id}/fallback-cod` | Pengalihan pesanan online gagal/batal ke Bayar di Tempat (COD) | path `id`; body: opsional `alasan` | 200, 404, 409, 422 |
 | 18 | GET `/api/gambar/{filename}` | Berkas gambar produk dari penyimpanan server | path `filename` | 200, 404 |
-| 19 | POST `/api/auth/register` | Pendaftaran akun pelanggan baru | body: `nama`, `email`, `password`, opsional `no_telp` | 201, 422 |
-| 20 | POST `/api/auth/login` | Masuk akun dan memperoleh token autentikasi | body: `email`, `password` | 200, 401, 422 |
+| 19 | POST `/api/auth/register` | Pendaftaran akun pelanggan baru | body: `nama`, `email`, `password`, opsional `no_telp` | 201, 422, 429 |
+| 20 | POST `/api/auth/login` | Masuk akun dan memperoleh token autentikasi (berlaku 30 hari, lihat `token_kedaluwarsa`) | body: `email`, `password` | 200, 401, 422, 429 |
 | 21 | GET `/api/auth/me` | Profil pelanggan yang sedang terautentikasi | header `Authorization: Bearer <token>` | 200, 401 |
 | 22 | POST `/api/auth/logout` | Keluar dari sesi dan mencabut token aktif | header `Authorization: Bearer <token>` | 200, 401 |
 | 23 | GET `/api/pengaturan-toko` | Informasi asal pengiriman dan konfigurasi toko | tidak ada | 200 |
@@ -84,14 +86,22 @@ Sumber: `backend/routes/api.php`. Seluruh respons memakai pembungkus seragam:
 | 29 | GET `/api/payment/status/{orderId}` | Cek status pembayaran ke gateway & basis data | path `orderId` | 200, 404 |
 | 30 | GET `/api/payment/status-midtrans` | Diagnostik konektivitas Midtrans Gateway | tidak ada | 200 |
 | 31 | GET `/api/hero-banners` | Daftar spanduk promo aktif karosel beranda | tidak ada | 200 |
+| 32 | GET `/api/banners` | Alias nomor 31 (kompatibilitas klien lama) | tidak ada | 200 |
+| 33 | POST `/api/auth/lupa-password` | Kirim kode reset 6 digit ke email. Balasan selalu sama, terdaftar atau tidak | body: `email` | 200, 422, 429 |
+| 34 | POST `/api/auth/reset-password` | Ganti password memakai kode; semua sesi login lama dicabut | body: `email`, `kode` (6 angka), `password` (min. 8), `password_confirmation` | 200, 422 (kode salah/kedaluwarsa, sisa percobaan disebut di `message`), 429 |
+| 35 | DELETE `/api/auth/akun` | Hapus akun sendiri: data pribadi dianonimkan, riwayat pesanan tetap disimpan | header `Authorization: Bearer <token>`; body: `password` | 200, 401, 409 (masih ada pesanan berjalan), 422 (password salah), 429 |
+| 36 | POST `/api/checkout/cod` | Pintasan checkout langsung dengan Bayar di Tempat (COD); `metode_pembayaran_id` diisi server | header `X-Kunci-Idempoten` (wajib); body seperti nomor 13 tanpa `metode_pembayaran_id` | 201, 200 (ulangan), 409, 422 (mis. total melebihi Rp2.500.000) |
 
 Soal mewajibkan 14 endpoint. Endpoint nomor 11 (`metode-pembayaran`) dan nomor 16 (`gambar`) adalah tambahan kelompok; keduanya ada di kode dan karena itu didokumentasikan di sini.
 
 Arti kode status pada sistem ini:
 
+- **401** — belum login, token salah, atau token sudah kedaluwarsa. Aplikasi menghapus sesi lokal dan meminta login ulang.
+- **403** — sudah login tetapi tidak berhak: pesanan milik pelanggan lain, status pesanan yang hanya boleh diatur sistem/admin, atau tulis produk tanpa `X-Admin-Key`.
 - **404** — sumber daya tidak ditemukan. Aplikasi menampilkan keadaan kosong, bukan dialog galat teknis.
 - **409** — permintaan bertentangan dengan keadaan server: stok varian kurang, keranjang kosong saat checkout, hapus produk yang masih ada di pesanan aktif, atau perpindahan status tidak sah. Pesan dari server ditampilkan apa adanya.
 - **422** — validasi gagal. `errors` memuat pesan per kolom (contoh: `errors.alamat`).
+- **429** — terlalu banyak permintaan (rate limit). Header `Retry-After` berisi detik tunggu. Batas: login 5/menit per email+IP, daftar 5/jam per IP, lupa password 3/10 menit per email, API umum 120/menit.
 - **500** — galat server. Aplikasi menampilkan pesan umum dengan tombol coba lagi.
 
 ---
@@ -290,6 +300,9 @@ Kode status: **201**
     "nama_kurir": "JNE Reguler - Dalam Kota (Jabodetabek)",
     "metode_pembayaran": "Tunai di Tempat (COD)",
     "created_at": "2026-11-08 04:07:11",
+    "nomor_resi": null,
+    "url_lacak": null,
+    "dikirim_pada": null,
     "detail": [
       {
         "id": 4,
@@ -339,6 +352,9 @@ Kode status: **200**
     "nama_kurir": "JNE Reguler - Dalam Kota (Jabodetabek)",
     "metode_pembayaran": "Tunai di Tempat (COD)",
     "created_at": "2026-11-08 04:07:11",
+    "nomor_resi": null,
+    "url_lacak": null,
+    "dikirim_pada": null,
     "detail": [
       {
         "id": 4,
@@ -364,6 +380,8 @@ Kode status: **200**
   }
 }
 ```
+
+Setelah admin menekan **Kirim ke Kurir** di panel Filament (nomor resi wajib diisi), status menjadi `dikirim` dan ketiga kolom terisi, misalnya `"nomor_resi": "JNE0012345678"`, `"url_lacak": "https://cekresi.com/?noresi=JNE0012345678"`, `"dikirim_pada": "2026-12-02 10:00:00"`. Aplikasi menampilkan resi dengan tombol salin dan **LACAK**.
 
 ---
 
@@ -409,18 +427,21 @@ Skenario yang dilindungi: balasan 201 tidak sampai karena jaringan putus, lalu k
 
 ## 7. Perpindahan Status Pesanan yang Sah
 
-Sumber: `PesananController::$transisiSah`.
+Sumber: `Pesanan::TRANSISI_SAH` (perpindahan sah) dan `PesananController::statusYangBolehDiubahPelanggan()` (hak pelanggan).
 
 | Status saat ini | Dapat berpindah ke |
 |---|---|
-| `menunggu_pembayaran` | `menunggu_konfirmasi`, `dibatalkan` |
-| `menunggu_konfirmasi` | `dibayar`, `dibatalkan` |
+| `menunggu_pembayaran` | `menunggu_konfirmasi`, `menunggu_verifikasi`, `dibayar`, `dibatalkan` |
+| `menunggu_verifikasi` (COD) | `diproses`, `dibatalkan` |
+| `menunggu_konfirmasi` | `dibayar`, `diproses`, `dibatalkan` |
 | `dibayar` | `diproses` |
-| `diproses` | `dikirim` |
-| `dikirim` | `selesai` |
+| `diproses` | `dikirim`, `dibatalkan` |
+| `dikirim` | `selesai`, `dibatalkan` |
 | `selesai`, `dibatalkan` | tidak ada (status akhir) |
 
-Urutan normal: `menunggu_pembayaran` → `menunggu_konfirmasi` → `dibayar` → `diproses` → `dikirim` → `selesai`. Status `dibatalkan` hanya dapat dicapai dari dua status pertama. Perpindahan lain, misalnya `selesai` → `diproses`, ditolak dengan **409**:
+**Siapa yang boleh memindahkan status.** Lewat `PATCH /api/pesanan/{id}/status`, pelanggan hanya boleh meminta `menunggu_konfirmasi`, `dibatalkan` (sebelum diproses admin), dan `selesai` (saat `dikirim`). Permintaan status lain dibalas **403**. Status `dibayar` hanya ditetapkan oleh Midtrans (callback atau `GET /api/payment/status/{orderId}`), kecuali pada mode UTS yang mengizinkan pembayaran simulasi (Bagian 8). Status `menunggu_verifikasi`, `diproses`, dan `dikirim` hanya diatur oleh checkout COD dan admin Filament.
+
+Urutan normal: `menunggu_pembayaran` → `menunggu_konfirmasi` → `dibayar` → `diproses` → `dikirim` → `selesai`. Perpindahan lain, misalnya `selesai` → `diproses`, ditolak dengan **409**:
 
 ```json
 {
@@ -430,6 +451,22 @@ Urutan normal: `menunggu_pembayaran` → `menunggu_konfirmasi` → `dibayar` →
   "errors": null
 }
 ```
+
+---
+
+## 8. Mode UTS dan Keamanan
+
+Ketentuan tugas mewajibkan identitas statis, CRUD produk dari Flutter, dan pembayaran simulasi lewat endpoint. Ketiganya berbahaya di server sungguhan, sehingga dikendalikan satu saklar di `.env` backend (sumber: `App\Support\Keamanan`):
+
+| Perilaku | `MODE_UTS=true` (pengujian) | `MODE_UTS=false` / produksi |
+|---|---|---|
+| Header `X-Pelanggan-Id` tanpa token | diterima | ditolak 401 |
+| POST/PUT/DELETE `/api/produk` | tanpa kunci | wajib `X-Admin-Key` = `KUNCI_API_ADMIN`, selain itu 403 |
+| Pelanggan meminta status `dibayar` (tombol SIMULASI) | diizinkan | ditolak 403 |
+
+Bila `APP_ENV=production`, ketiga kelonggaran selalu mati, apa pun isi `.env`. Untuk menampilkan tombol SIMULASI pada APK release, build Flutter dengan `--dart-define=MODE_UTS=true`.
+
+Pengamanan yang selalu aktif: token login disimpan sebagai hash SHA-256 dan berlaku 30 hari, rate limit (kode 429), kode reset password disimpan sebagai hash, berlaku 15 menit, dan hangus setelah 5 kali salah.
 
 ---
 

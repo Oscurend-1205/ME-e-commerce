@@ -141,6 +141,7 @@ flutter run
 
 ## 7. Identitas Pelanggan (Pengujian)
 - **Header Pelanggan:** `X-Pelanggan-Id: 1`
+- **Syarat:** backend memakai `MODE_UTS=true` di `backend/.env` (sudah menjadi nilai bawaan di `.env.example`). Mode ini juga mengaktifkan CRUD produk dari Flutter dan tombol pembayaran simulasi. Di `APP_ENV=production` mode ini selalu mati; lihat [docs/api-docs.md](docs/api-docs.md) Bagian 8.
 - **Data Pelanggan Tetap:**
   - `id`: `1`
   - `nama`: `Auril Aditya`
@@ -149,7 +150,7 @@ flutter run
 
 ## 8. Ringkasan Endpoint Backend
 
-Dokumentasi detail endpoint dan koleksi Postman: [api-docs (1).md](api-docs%20(1).md) dan [ME-Kelompok02.postman_collection.json](docs/ME-Kelompok02.postman_collection.json).
+Dokumentasi detail endpoint dan koleksi Postman: [docs/api-docs.md](docs/api-docs.md) dan [ME-Kelompok02.postman_collection.json](docs/ME-Kelompok02.postman_collection.json).
 
 | No | Metode & Jalur | Kegunaan | Status Sukses |
 |---|---|---|---|
@@ -170,6 +171,11 @@ Dokumentasi detail endpoint dan koleksi Postman: [api-docs (1).md](api-docs%20(1
 | 15 | `GET /api/pesanan/{id}` | Rincian pesanan & snapshot harga pembelian | `200 OK` |
 | 16 | `PATCH /api/pesanan/{id}/status` | Ubah status pesanan (409 bila transisi tidak sah) | `200 OK` |
 | 17 | `GET /api/gambar/{filename}` | Ambil gambar produk dari storage | `200 OK` |
+| 18 | `POST /api/auth/lupa-password` | Kirim kode reset password 6 digit ke email | `200 OK` |
+| 19 | `POST /api/auth/reset-password` | Ganti password memakai kode dari email | `200 OK` |
+| 20 | `DELETE /api/auth/akun` | Hapus akun sendiri (riwayat pesanan tetap disimpan) | `200 OK` |
+
+Tabel di atas adalah ringkasan; daftar lengkap seluruh endpoint ada di [docs/api-docs.md](docs/api-docs.md) Bagian 2.
 
 ---
 
