@@ -32,6 +32,91 @@ class FiturAkunTest extends TestCase
         ]);
     }
 
+    private function mintaKode(string $email): ?string
+    {
+        $kode = null;
+        Mail::fake();
+        $this->postJson('/api/auth/lupa-password', ['email' => $email])->assertOk();
+        Mail::assertSent(KodeResetPasswordMail::class, function (KodeResetPasswordMail $mail) use (&$kode) {
+            $kode = $mail->kode;
+
+            return true;
+        });
+
+        return $kode;
+    }
+
+    // ---------------------------------------------------------------- Lupa password
+
+    public function test_lupa_password_mengirim_kode_dan_reset_berhasil(): void
+    {
+        $pelanggan = $this->buatPelanggan();
+        $tokenLama = $pelanggan->buatTokenBaru();
+
+        $kode = $this->mintaKode('akun@contoh.id');
+        $this->assertMatchesRegularExpression('/^\d{6}$/', $kode);
+        $this->assertNotSame($kode, ResetPasswordPelanggan::first()->kode_hash);
+
+        $this->postJson('/api/auth/reset-password', [
+            'email' => 'akun@contoh.id',
+            'kode' => $kode,
+            'password' => 'passwordBaru1',
+            'password_confirmation' => 'passwordBaru1',
+        ])->assertOk();
+
+        // Sesi lama dicabut, kode tidak bisa dipakai ulang, password baru berlaku
+        $this->withToken($tokenLama)->getJson('/api/auth/me')->assertUnauthorized();
+        $this->assertDatabaseCount('reset_password_pelanggan', 0);
+        $this->postJson('/api/auth/login', ['email' => 'akun@contoh.id', 'password' => 'passwordBaru1'])->assertOk();
+    }
+
+    public function test_lupa_password_email_tidak_terdaftar_tetap_200_tanpa_kirim_email(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/api/auth/lupa-password', ['email' => 'tidak-ada@contoh.id'])
+            ->assertOk()
+            ->assertJsonPath('status', 'sukses');
+
+        Mail::assertNothingSent();
+    }
+
+    public function test_kode_hangus_setelah_lima_kali_salah(): void
+    {
+        $this->buatPelanggan();
+        $kode = $this->mintaKode('akun@contoh.id');
+        $salah = $kode === '000000' ? '111111' : '000000';
+
+        $payload = [
+            'email' => 'akun@contoh.id',
+            'kode' => $salah,
+            'password' => 'passwordBaru1',
+            'password_confirmation' => 'passwordBaru1',
+        ];
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/auth/reset-password', $payload)->assertUnprocessable();
+        }
+
+        // Kode yang benar pun sudah tidak berlaku
+        $this->postJson('/api/auth/reset-password', ['kode' => $kode] + $payload)->assertUnprocessable();
+        $this->assertDatabaseCount('reset_password_pelanggan', 0);
+    }
+
+    public function test_kode_kedaluwarsa_ditolak(): void
+    {
+        $this->buatPelanggan();
+        $kode = $this->mintaKode('akun@contoh.id');
+        ResetPasswordPelanggan::query()->update(['kedaluwarsa' => now()->subMinute()]);
+
+        $this->postJson('/api/auth/reset-password', [
+            'email' => 'akun@contoh.id',
+            'kode' => $kode,
+            'password' => 'passwordBaru1',
+            'password_confirmation' => 'passwordBaru1',
+        ])->assertUnprocessable();
+    }
+
     // ---------------------------------------------------------------- Hapus akun
 
     public function test_hapus_akun_menganonimkan_data_dan_mempertahankan_pesanan(): void

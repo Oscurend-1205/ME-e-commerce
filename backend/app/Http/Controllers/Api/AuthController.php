@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
+use App\Models\ResetPasswordPelanggan;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -151,6 +152,7 @@ class AuthController extends Controller
 
         DB::transaction(function () use ($pelanggan) {
             $pelanggan->keranjang()->delete();
+            ResetPasswordPelanggan::where('pelanggan_id', $pelanggan->id)->delete();
 
             $pelanggan->forceFill([
                 'nama' => 'Akun Dihapus',

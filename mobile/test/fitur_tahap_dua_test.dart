@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fashion_store/models/pesanan.dart';
+import 'package:fashion_store/screens/halaman_lupa_password.dart';
 
 Map<String, dynamic> _jsonPesanan({String? resi, String? urlLacak}) => {
       'id': 7,
@@ -36,4 +38,30 @@ void main() {
     });
   });
 
+  group('HalamanLupaPassword', () {
+    testWidgets('menolak email kosong dan format salah tanpa memanggil API',
+        (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: HalamanLupaPassword()));
+
+      await tester.tap(find.text('KIRIM KODE'));
+      await tester.pump();
+      expect(find.text('Email wajib diisi.'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('input_email_lupa')), 'bukan-email');
+      await tester.tap(find.text('KIRIM KODE'));
+      await tester.pump();
+      expect(find.text('Format email tidak valid.'), findsOneWidget);
+
+      // Masih di langkah 1 (form kode belum tampil)
+      expect(find.byKey(const Key('input_kode_reset')), findsNothing);
+    });
+
+    testWidgets('mengisi email awal dari halaman login', (tester) async {
+      await tester.pumpWidget(const MaterialApp(
+        home: HalamanLupaPassword(emailAwal: 'pembeli@contoh.id'),
+      ));
+
+      expect(find.text('pembeli@contoh.id'), findsOneWidget);
+    });
+  });
 }

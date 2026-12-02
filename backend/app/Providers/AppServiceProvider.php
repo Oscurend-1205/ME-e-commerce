@@ -57,6 +57,19 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // Lupa password: 3 email/10 menit per alamat email, 10/jam per IP (cegah spam email).
+        RateLimiter::for('lupa-password', function (Request $request) {
+            $email = Str::lower((string) $request->input('email'));
+
+            return [
+                Limit::perMinutes(10, 3)->by('lupa:' . $email),
+                Limit::perHour(10)->by('lupa-ip:' . $request->ip()),
+            ];
+        });
+
+        // Reset password: 10 percobaan/menit per IP (kode sendiri juga hangus setelah 5 kali salah).
+        RateLimiter::for('reset-password', fn (Request $request) => Limit::perMinute(10)->by('reset:' . $request->ip()));
+
         // Pendaftaran: 5 akun/jam per IP.
         RateLimiter::for('daftar', fn (Request $request) => Limit::perHour(5)->by('daftar:' . $request->ip()));
 

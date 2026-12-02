@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/layanan_api.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
+import 'halaman_lupa_password.dart';
 import 'halaman_register.dart';
 
 class HalamanLogin extends StatefulWidget {
@@ -69,6 +70,22 @@ class _HalamanLoginState extends State<HalamanLogin> {
           behavior: SnackBarBehavior.floating,
         ),
       );
+    }
+  }
+
+  Future<void> _bukaLupaPassword() async {
+    final email = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HalamanLupaPassword(
+          emailAwal: _emailController.text.trim(),
+        ),
+      ),
+    );
+    // Setelah reset berhasil, isi email otomatis dan kosongkan password lama.
+    if (email != null && mounted) {
+      _emailController.text = email;
+      _passwordController.clear();
     }
   }
 
@@ -191,7 +208,22 @@ class _HalamanLoginState extends State<HalamanLogin> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 32),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    key: const Key('tombol_lupa_password'),
+                    onPressed: _sedangMemproses ? null : _bukaLupaPassword,
+                    child: const Text(
+                      'Lupa password?',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: TemaAplikasi.primary,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
 
                 // Tombol Login
                 SizedBox(

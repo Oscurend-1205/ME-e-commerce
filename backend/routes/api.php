@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\HeroBannerController;
 use App\Http\Controllers\Api\KeranjangController;
 use App\Http\Controllers\Api\KurirController;
+use App\Http\Controllers\Api\LupaPasswordController;
 use App\Http\Controllers\Api\MetodePembayaranController;
 use App\Http\Controllers\Api\OngkirController;
 use App\Http\Controllers\Api\PaymentController;
@@ -23,6 +24,8 @@ use Illuminate\Support\Facades\Route;
 // === AUTH (Publik) — dibatasi ketat untuk mencegah brute force & spam akun ===
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:daftar');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:masuk');
+Route::post('/auth/lupa-password', [LupaPasswordController::class, 'kirimKode'])->middleware('throttle:lupa-password');
+Route::post('/auth/reset-password', [LupaPasswordController::class, 'reset'])->middleware('throttle:reset-password');
 
 // Semua endpoint di bawah ini (kecuali callback Midtrans & gambar) dibatasi limiter 'api'.
 Route::middleware('throttle:api')->group(function () {

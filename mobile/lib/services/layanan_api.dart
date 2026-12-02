@@ -118,6 +118,48 @@ class LayananApi {
     }
   }
 
+  /// POST /api/auth/lupa-password — Minta kode reset 6 digit via email
+  static Future<ApiResponse> lupaPassword(String email) async {
+    try {
+      final uri = Uri.parse('${Konstan.baseUrl}/auth/lupa-password');
+
+      final respons = await _client
+          .post(uri, headers: _headers(), body: jsonEncode({'email': email}))
+          .timeout(Konstan.batasWaktu);
+
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// POST /api/auth/reset-password — Ganti password memakai kode dari email
+  static Future<ApiResponse> resetPassword({
+    required String email,
+    required String kode,
+    required String password,
+    required String konfirmasiPassword,
+  }) async {
+    try {
+      final uri = Uri.parse('${Konstan.baseUrl}/auth/reset-password');
+
+      final body = {
+        'email': email,
+        'kode': kode,
+        'password': password,
+        'password_confirmation': konfirmasiPassword,
+      };
+
+      final respons = await _client
+          .post(uri, headers: _headers(), body: jsonEncode(body))
+          .timeout(Konstan.batasWaktu);
+
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
   /// DELETE /api/auth/akun — Hapus akun sendiri (konfirmasi password)
   static Future<ApiResponse> hapusAkun(String password) async {
     try {
