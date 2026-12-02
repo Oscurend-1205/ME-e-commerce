@@ -218,11 +218,14 @@ class ProdukController extends Controller
                     $idVarianTersedia[] = $varianBaru->id;
                 }
 
-                // Hapus varian yang dihilangkan
+                // Hapus varian yang dihilangkan. Dihapus satu per satu (bukan query massal) agar
+                // event model jalan: varian di pesanan aktif melempar ProdukTerpakaiException
+                // -> transaksi dibatalkan dan klien menerima 409.
                 if (! empty($idVarianTersedia)) {
                     VarianProduk::where('produk_id', $produk->id)
                         ->whereNotIn('id', $idVarianTersedia)
-                        ->delete();
+                        ->get()
+                        ->each->delete();
                 }
             }
 
@@ -243,17 +246,9 @@ class ProdukController extends Controller
             return $this->gagal('Produk tidak ditemukan.', 404);
         }
 
-        // Cek apakah produk terpakai pada pesanan aktif (menunggu_pembayaran, menunggu_konfirmasi, dibayar, diproses, dikirim)
-        $terpakaiPadaPesananAktif = DetailPesanan::where('produk_id', $id)
-            ->whereHas('pesanan', function ($q) {
-                $q->whereNotIn('status', ['selesai', 'dibatalkan']);
-            })
-            ->exists();
-
-        if ($terpakaiPadaPesananAktif) {
-            return $this->gagal('Produk tidak dapat dihapus karena masih terhubung dengan pesanan yang sedang aktif.', 409);
-        }
-
+        // Produk di pesanan aktif ditolak 409 oleh event model (ProdukTerpakaiException).
+        // Produk di pesanan selesai/dibatalkan boleh dihapus: detail_pesanan menyimpan salinan
+        // nama, ukuran, warna, dan harga, dan rujukannya dikosongkan (nullOnDelete).
         $produk->delete();
 
         return $this->sukses(null, 'Produk berhasil dihapus', 200);

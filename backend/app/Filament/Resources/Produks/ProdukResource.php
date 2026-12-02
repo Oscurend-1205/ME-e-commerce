@@ -282,11 +282,11 @@ class ProdukResource extends Resource
             ])
             ->recordActions([
                 EditAction::make(),
-                DeleteAction::make(),
+                \App\Filament\Support\CegahHapusTerpakai::aksi(DeleteAction::make()),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    \App\Filament\Support\CegahHapusTerpakai::aksiMassal(DeleteBulkAction::make()),
                 ]),
             ]);
     }

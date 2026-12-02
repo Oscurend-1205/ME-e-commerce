@@ -34,6 +34,14 @@ class DetailPesanan extends Model
         return $this->belongsTo(Pesanan::class, 'pesanan_id');
     }
 
+    /**
+     * Baris detail milik pesanan yang belum berakhir (bukan 'selesai' / 'dibatalkan').
+     */
+    public function scopePadaPesananAktif($query)
+    {
+        return $query->whereHas('pesanan', fn ($q) => $q->whereNotIn('status', ['selesai', 'dibatalkan']));
+    }
+
     public function produk()
     {
         return $this->belongsTo(Produk::class, 'produk_id');

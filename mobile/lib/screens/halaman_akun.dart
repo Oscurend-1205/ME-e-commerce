@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
+import '../constants.dart';
 import '../services/layanan_api.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
@@ -7,6 +9,7 @@ import '../widgets/foto_dummy.dart';
 import '../widgets/komponen_header.dart';
 import 'halaman_buku_alamat.dart';
 import 'halaman_bukti_transaksi.dart';
+import 'halaman_kelola_produk.dart';
 import 'halaman_login.dart';
 import 'halaman_metode_pembayaran.dart';
 import 'halaman_riwayat_pesanan.dart';
@@ -263,6 +266,26 @@ class _HalamanAkunState extends State<HalamanAkun> {
                 },
               ),
             ]),
+            // Menu admin untuk tugas UTS (CRUD produk dari Flutter). Hanya tampil di
+            // build debug atau build dengan --dart-define=MODE_UTS=true; backend juga
+            // menolak tulis produk tanpa X-Admin-Key kecuali MODE_UTS=true.
+            if (kDebugMode || Konstan.modeUts)
+              _bangunGrupPengaturan('Admin Toko', [
+                _bangunItemDaftar(
+                  key: const ValueKey('kelola_produk_item'),
+                  icon: Icons.inventory_2_outlined,
+                  label: 'Kelola Produk',
+                  subtitle: 'Tambah, ubah, dan hapus produk katalog',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const HalamanKelolaProduk(),
+                      ),
+                    );
+                  },
+                ),
+              ]),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
               child: ValueListenableBuilder<bool>(

@@ -15,7 +15,7 @@ class EditProduk extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            \App\Filament\Support\CegahHapusTerpakai::aksi(DeleteAction::make()),
         ];
     }
 

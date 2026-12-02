@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\ProdukTerpakaiException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -26,6 +27,29 @@ class Produk extends Model
         'harga' => 'integer',
         'tersedia' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        // Varian ikut terhapus lewat cascade basis data (tanpa event model), jadi
+        // pemeriksaan produk mencakup rujukan produk_id maupun varian miliknya.
+        static::deleting(function (Produk $produk): void {
+            if ($produk->terpakaiPesananAktif()) {
+                throw new ProdukTerpakaiException(
+                    'Produk tidak dapat dihapus karena masih terhubung dengan pesanan yang sedang aktif. Nonaktifkan produk (tersedia = false) bila tidak ingin dijual lagi.'
+                );
+            }
+        });
+    }
+
+    public function terpakaiPesananAktif(): bool
+    {
+        return DetailPesanan::padaPesananAktif()
+            ->where(function ($q) {
+                $q->where('produk_id', $this->id)
+                    ->orWhereIn('varian_id', VarianProduk::where('produk_id', $this->id)->select('id'));
+            })
+            ->exists();
+    }
 
     public function kategori()
     {

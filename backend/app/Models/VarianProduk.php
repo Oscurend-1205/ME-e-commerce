@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\ProdukTerpakaiException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -30,6 +31,19 @@ class VarianProduk extends Model
                 $varian->sku = static::buatSku($varian);
             }
         });
+
+        static::deleting(function (VarianProduk $varian): void {
+            if ($varian->terpakaiPesananAktif()) {
+                throw new ProdukTerpakaiException(
+                    "Varian {$varian->ukuran} / {$varian->warna} tidak dapat dihapus karena masih ada di pesanan yang sedang berjalan."
+                );
+            }
+        });
+    }
+
+    public function terpakaiPesananAktif(): bool
+    {
+        return DetailPesanan::where('varian_id', $this->id)->padaPesananAktif()->exists();
     }
 
     public static function buatSku(VarianProduk $varian): string
