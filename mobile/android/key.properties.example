@@ -1,0 +1,7 @@
+# Salin menjadi android/key.properties (JANGAN di-commit) lalu isi nilainya.
+# Buat keystore sekali saja, simpan cadangannya di tempat aman:
+#   keytool -genkey -v -keystore C:\kunci\me-rilis.jks -keyalg RSA -keysize 2048 -validity 10000 -alias me-rilis
+storePassword=GANTI_PASSWORD_KEYSTORE
+keyPassword=GANTI_PASSWORD_KUNCI
+keyAlias=me-rilis
+storeFile=C:/kunci/me-rilis.jks
