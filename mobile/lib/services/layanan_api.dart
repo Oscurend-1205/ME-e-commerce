@@ -118,6 +118,21 @@ class LayananApi {
     }
   }
 
+  /// DELETE /api/auth/akun — Hapus akun sendiri (konfirmasi password)
+  static Future<ApiResponse> hapusAkun(String password) async {
+    try {
+      final uri = Uri.parse('${Konstan.baseUrl}/auth/akun');
+
+      final respons = await _client
+          .delete(uri, headers: _headers(), body: jsonEncode({'password': password}))
+          .timeout(Konstan.batasWaktu);
+
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
   // =====================================================================
   //  PRODUK & BANNER
   // =====================================================================

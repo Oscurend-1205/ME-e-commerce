@@ -31,6 +31,7 @@ Route::middleware('throttle:api')->group(function () {
 Route::middleware('auth.pelanggan')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::delete('/auth/akun', [AuthController::class, 'hapusAkun'])->middleware('throttle:masuk');
 });
 
 // 1. Endpoint Produk — baca dapat diakses guest, tulis khusus admin (X-Admin-Key)

@@ -35,7 +35,7 @@ class AuthenticatePelanggan
             }
         }
 
-        if (!$pelanggan) {
+        if (!$pelanggan || $pelanggan->sudahDihapus()) {
             return $this->tolak('Token autentikasi tidak ditemukan. Silakan login terlebih dahulu.');
         }
 

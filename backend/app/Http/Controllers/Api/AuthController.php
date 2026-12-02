@@ -7,8 +7,10 @@ use App\Models\Pelanggan;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -71,9 +73,11 @@ class AuthController extends Controller
             return $this->gagal('Validasi login gagal.', 422, $validator->errors());
         }
 
-        $pelanggan = Pelanggan::where('email', $request->input('email'))->first();
+        $pelanggan = Pelanggan::where('email', $request->input('email'))
+            ->whereNull('dihapus_pada')
+            ->first();
 
-        if (!$pelanggan || !Hash::check($request->input('password'), $pelanggan->password)) {
+        if (!$pelanggan || empty($pelanggan->password) || !Hash::check($request->input('password'), $pelanggan->password)) {
             return $this->gagal('Email atau password salah.', 401);
         }
 
@@ -111,6 +115,56 @@ class AuthController extends Controller
             'Data profil berhasil diambil.',
             200
         );
+    }
+
+    /**
+     * DELETE /api/auth/akun — Hapus akun milik sendiri (wajib konfirmasi password).
+     * Data pribadi dianonimkan; riwayat pesanan disimpan sebagai bukti transaksi.
+     */
+    public function hapusAkun(Request $request): JsonResponse
+    {
+        $pelanggan = $request->attributes->get('pelanggan');
+
+        $validator = Validator::make($request->all(), [
+            'password' => 'required|string',
+        ], [
+            'password.required' => 'Password wajib diisi untuk menghapus akun.',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->gagal('Validasi hapus akun gagal.', 422, $validator->errors());
+        }
+
+        if (empty($pelanggan->password) || !Hash::check($request->input('password'), $pelanggan->password)) {
+            return $this->gagal('Password salah. Akun tidak dihapus.', 422);
+        }
+
+        $statusAktif = ['menunggu_pembayaran', 'menunggu_verifikasi', 'menunggu_konfirmasi', 'dibayar', 'diproses', 'dikirim'];
+        $jumlahAktif = $pelanggan->pesanan()->whereIn('status', $statusAktif)->count();
+
+        if ($jumlahAktif > 0) {
+            return $this->gagal(
+                "Akun belum dapat dihapus karena masih ada {$jumlahAktif} pesanan yang berjalan. Selesaikan atau batalkan pesanan tersebut terlebih dahulu.",
+                409
+            );
+        }
+
+        DB::transaction(function () use ($pelanggan) {
+            $pelanggan->keranjang()->delete();
+
+            $pelanggan->forceFill([
+                'nama' => 'Akun Dihapus',
+                'email' => 'dihapus-' . $pelanggan->id . '-' . Str::lower(Str::random(8)) . '@akun-dihapus.invalid',
+                'password' => Str::random(64),
+                'no_telp' => null,
+                'foto' => null,
+                'api_token' => null,
+                'api_token_kedaluwarsa' => null,
+                'dihapus_pada' => now(),
+            ])->save();
+        });
+
+        return $this->sukses(null, 'Akun Anda telah dihapus. Terima kasih telah berbelanja di ME.', 200);
     }
 
     /**

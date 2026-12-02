@@ -20,6 +20,7 @@ class Pelanggan extends Model
         'foto',
         'api_token',
         'api_token_kedaluwarsa',
+        'dihapus_pada',
     ];
 
     protected $hidden = [
@@ -32,7 +33,13 @@ class Pelanggan extends Model
         return [
             'password' => 'hashed',
             'api_token_kedaluwarsa' => 'datetime',
+            'dihapus_pada' => 'datetime',
         ];
+    }
+
+    public function sudahDihapus(): bool
+    {
+        return $this->dihapus_pada !== null;
     }
 
     /**

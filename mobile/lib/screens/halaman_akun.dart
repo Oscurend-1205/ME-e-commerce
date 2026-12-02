@@ -35,6 +35,116 @@ class _HalamanAkunState extends State<HalamanAkun> {
     }
   }
 
+  /// Dialog konfirmasi hapus akun: wajib mengetik password.
+  /// Dialog tetap terbuka bila server menolak (password salah / pesanan berjalan).
+  Future<void> _konfirmasiHapusAkun() async {
+    final passwordController = TextEditingController();
+    String? pesanGalat;
+    bool sedangMemproses = false;
+
+    final dihapus = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setStateDialog) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+          title: const Text(
+            'Hapus Akun?',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Nama, email, nomor telepon, dan isi keranjang Anda akan dihapus permanen dan tidak dapat dikembalikan. '
+                'Riwayat pesanan tetap disimpan toko sebagai bukti transaksi.',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.5,
+                  color: TemaAplikasi.secondary,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                key: const Key('input_password_hapus_akun'),
+                controller: passwordController,
+                obscureText: true,
+                enabled: !sedangMemproses,
+                decoration: InputDecoration(
+                  labelText: 'Ketik password Anda',
+                  errorText: pesanGalat,
+                  errorMaxLines: 4,
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: sedangMemproses ? null : () => Navigator.pop(ctx, false),
+              child: const Text(
+                'BATAL',
+                style: TextStyle(color: TemaAplikasi.secondary),
+              ),
+            ),
+            TextButton(
+              onPressed: sedangMemproses
+                  ? null
+                  : () async {
+                      if (passwordController.text.isEmpty) {
+                        setStateDialog(() => pesanGalat = 'Password wajib diisi.');
+                        return;
+                      }
+                      setStateDialog(() {
+                        sedangMemproses = true;
+                        pesanGalat = null;
+                      });
+                      final respon = await LayananApi.hapusAkun(passwordController.text);
+                      if (!ctx.mounted) return;
+                      if (respon.berhasil) {
+                        Navigator.pop(ctx, true);
+                      } else {
+                        setStateDialog(() {
+                          sedangMemproses = false;
+                          pesanGalat = respon.message;
+                        });
+                      }
+                    },
+              child: sedangMemproses
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text(
+                      'HAPUS AKUN',
+                      style: TextStyle(
+                        color: TemaAplikasi.errorColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    passwordController.dispose();
+
+    if (dihapus == true) {
+      StatePengguna.setLoggedOut();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Akun Anda telah dihapus.'),
+            backgroundColor: TemaAplikasi.primary,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
   Future<void> _keHalamanLogin() async {
     final berhasil = await Navigator.push<bool>(
       context,
@@ -159,28 +269,47 @@ class _HalamanAkunState extends State<HalamanAkun> {
                 valueListenable: StatePengguna.isLoggedInNotifier,
                 builder: (context, isLoggedIn, _) {
                   if (!isLoggedIn) return const SizedBox.shrink();
-                  return SizedBox(
-                    width: double.infinity,
-                    child: TextButton.icon(
-                      onPressed: _logout,
-                      style: TextButton.styleFrom(
-                        backgroundColor: TemaAplikasi.surfaceContainerLow,
-                        foregroundColor: TemaAplikasi.errorColor,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(2),
+                  return Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: TextButton.icon(
+                          onPressed: _logout,
+                          style: TextButton.styleFrom(
+                            backgroundColor: TemaAplikasi.surfaceContainerLow,
+                            foregroundColor: TemaAplikasi.errorColor,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          icon: const Icon(Icons.logout_rounded, size: 18),
+                          label: const Text(
+                            'KELUAR DARI AKUN',
+                            style: TextStyle(
+                              fontSize: 11,
+                              letterSpacing: 1.6,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
-                      icon: const Icon(Icons.logout_rounded, size: 18),
-                      label: const Text(
-                        'KELUAR DARI AKUN',
-                        style: TextStyle(
-                          fontSize: 11,
-                          letterSpacing: 1.6,
-                          fontWeight: FontWeight.w700,
+                      const SizedBox(height: 8),
+                      TextButton(
+                        key: const Key('tombol_hapus_akun'),
+                        onPressed: _konfirmasiHapusAkun,
+                        style: TextButton.styleFrom(
+                          foregroundColor: TemaAplikasi.secondary,
+                        ),
+                        child: const Text(
+                          'Hapus akun secara permanen',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            decoration: TextDecoration.underline,
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   );
                 },
               ),
