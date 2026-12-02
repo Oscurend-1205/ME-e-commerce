@@ -23,6 +23,31 @@ class FiturAkunTest extends TestCase
         config(['keamanan.izinkan_id_statis' => false]);
     }
 
+    // ---------------------------------------------------------------- Lacak resi
+
+    public function test_rincian_pesanan_menampilkan_nomor_resi_dan_tautan_lacak(): void
+    {
+        $pesanan = Pesanan::firstOrFail();
+        $pesanan->forceFill(['status' => 'dikirim', 'nomor_resi' => 'JNE0012345678', 'dikirim_pada' => now()])->save();
+        $token = $pesanan->pelanggan->buatTokenBaru();
+
+        $this->withToken($token)->getJson("/api/pesanan/{$pesanan->id}")
+            ->assertOk()
+            ->assertJsonPath('data.nomor_resi', 'JNE0012345678')
+            ->assertJsonPath('data.url_lacak', 'https://cekresi.com/?noresi=JNE0012345678');
+    }
+
+    public function test_pesanan_tanpa_resi_mengembalikan_null(): void
+    {
+        $pesanan = Pesanan::firstOrFail();
+        $token = $pesanan->pelanggan->buatTokenBaru();
+
+        $this->withToken($token)->getJson("/api/pesanan/{$pesanan->id}")
+            ->assertOk()
+            ->assertJsonPath('data.nomor_resi', null)
+            ->assertJsonPath('data.url_lacak', null);
+    }
+
     // ---------------------------------------------------------------- Mode UTS
 
     public function test_mode_uts_menyalakan_kelonggaran_tugas(): void

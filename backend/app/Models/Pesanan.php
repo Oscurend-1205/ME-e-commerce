@@ -42,13 +42,29 @@ class Pesanan extends Model
         'status',
         'kunci_idempoten',
         'snap_token',
+        'nomor_resi',
+        'dikirim_pada',
     ];
 
     protected $casts = [
         'subtotal' => 'integer',
         'ongkir' => 'integer',
         'total' => 'integer',
+        'dikirim_pada' => 'datetime',
     ];
+
+    /**
+     * Tautan pelacakan paket. Memakai cekresi.com karena mendukung banyak kurir
+     * (JNE, SiCepat, J&T, POS, dll.) dengan satu format URL.
+     */
+    public function urlLacak(): ?string
+    {
+        if (empty($this->nomor_resi)) {
+            return null;
+        }
+
+        return 'https://cekresi.com/?noresi=' . urlencode($this->nomor_resi);
+    }
 
     public function pelanggan()
     {
@@ -124,7 +140,7 @@ class Pesanan extends Model
                 'id' => $this->pelanggan->id,
                 'nama' => $this->pelanggan->nama,
                 'email' => $this->pelanggan->email,
-                'nomor_telepon' => $this->pelanggan->nomor_telepon,
+                'nomor_telepon' => $this->pelanggan->no_telp,
             ] : null,
             'nama_kurir' => $this->kurir ? "{$this->kurir->nama} - {$this->kurir->wilayah}" : null,
             'kurir' => $this->kurir ? [
@@ -163,6 +179,9 @@ class Pesanan extends Model
                 )
                 : null,
             'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
+            'nomor_resi' => $this->nomor_resi,
+            'url_lacak' => $this->urlLacak(),
+            'dikirim_pada' => $this->dikirim_pada?->format('Y-m-d H:i:s'),
             'detail' => $this->detail->map(function ($d) {
                 return [
                     'id' => $d->id,

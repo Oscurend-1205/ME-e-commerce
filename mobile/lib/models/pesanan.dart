@@ -18,6 +18,9 @@ class Pesanan {
   final String? qrUrl;
   final String? qrString;
   final String? createdAt;
+  final String? nomorResi;
+  final String? urlLacak;
+  final String? dikirimPada;
   final List<DetailPesanan>? detail;
 
   Pesanan({
@@ -40,6 +43,9 @@ class Pesanan {
     this.qrUrl,
     this.qrString,
     this.createdAt,
+    this.nomorResi,
+    this.urlLacak,
+    this.dikirimPada,
     this.detail,
   });
 
@@ -78,6 +84,9 @@ class Pesanan {
       qrUrl: json['qr_url'],
       qrString: json['qr_string'],
       createdAt: json['created_at'],
+      nomorResi: json['nomor_resi'] as String?,
+      urlLacak: json['url_lacak'] as String?,
+      dikirimPada: json['dikirim_pada'] as String?,
       detail: json['detail'] != null
           ? (json['detail'] as List)
               .map((d) => DetailPesanan.fromJson(d))

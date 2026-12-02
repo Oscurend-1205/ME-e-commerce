@@ -95,6 +95,11 @@ class PesananResource extends Resource
                             ->label('Nama Penerima')
                             ->required()
                             ->maxLength(255),
+                        TextInput::make('nomor_resi')
+                            ->label('Nomor Resi')
+                            ->helperText('Diisi otomatis lewat aksi "Kirim ke Kurir"; ubah di sini bila salah ketik.')
+                            ->maxLength(50)
+                            ->regex('/^[A-Za-z0-9\-]+$/'),
                         Textarea::make('alamat')
                             ->label('Alamat Pengiriman')
                             ->required()
@@ -203,6 +208,12 @@ class PesananResource extends Resource
                 TextColumn::make('kurir.nama')
                     ->label('Kurir')
                     ->toggleable(),
+                TextColumn::make('nomor_resi')
+                    ->label('No. Resi')
+                    ->searchable()
+                    ->copyable()
+                    ->placeholder('-')
+                    ->toggleable(),
                 TextColumn::make('created_at')
                     ->label('Tanggal Pesanan')
                     ->dateTime('d M Y H:i')
@@ -304,11 +315,21 @@ class PesananResource extends Resource
                     ->icon(Heroicon::OutlinedTruck)
                     ->color('primary')
                     ->visible(fn (Pesanan $record): bool => $record->status === 'diproses')
-                    ->requiresConfirmation()
                     ->modalHeading('Serahkan ke Kurir')
-                    ->modalDescription(fn (Pesanan $record) => "Kirimkan paket #{$record->nomor_pesanan} ke kurir pengiriman?")
+                    ->modalDescription(fn (Pesanan $record) => "Kirimkan paket #{$record->nomor_pesanan} ke kurir pengiriman ({$record->kurir?->nama}). Nomor resi akan tampil di aplikasi pelanggan.")
+                    ->schema([
+                        TextInput::make('nomor_resi')
+                            ->label('Nomor Resi')
+                            ->required()
+                            ->maxLength(50)
+                            ->regex('/^[A-Za-z0-9\-]+$/')
+                            ->validationMessages([
+                                'required' => 'Nomor resi wajib diisi sebelum paket dikirim.',
+                                'regex' => 'Nomor resi hanya boleh berisi huruf, angka, dan tanda hubung.',
+                            ]),
+                    ])
                     ->modalSubmitActionLabel('Kirim Paket')
-                    ->action(function (Pesanan $record): void {
+                    ->action(function (Pesanan $record, array $data): void {
                         if (!$record->bolehPindahKe('dikirim')) {
                             Notification::make()
                                 ->title('Transisi tidak diizinkan')
@@ -320,11 +341,13 @@ class PesananResource extends Resource
                         }
 
                         $record->status = 'dikirim';
+                        $record->nomor_resi = strtoupper(trim($data['nomor_resi']));
+                        $record->dikirim_pada = now();
                         $record->save();
 
                         Notification::make()
                             ->title('Pesanan Telah Dikirim')
-                            ->body("Pesanan #{$record->nomor_pesanan} kini berstatus Dikirim (barang sedang proses pengiriman).")
+                            ->body("Pesanan #{$record->nomor_pesanan} kini berstatus Dikirim dengan resi {$record->nomor_resi}.")
                             ->success()
                             ->send();
                     }),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../enums.dart';
 import '../constants.dart';
@@ -737,6 +739,9 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                         color: TemaAplikasi.secondary,
                       ),
                     ),
+                    if (pesanan.nomorResi != null &&
+                        pesanan.nomorResi!.isNotEmpty)
+                      _bangunInfoResi(pesanan),
                     const SizedBox(height: 4),
                     Text(
                       'Metode: ${pesanan.metodePembayaran}',
@@ -1026,6 +1031,100 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
             ],
           ),
         );
+    }
+  }
+
+  /// Kotak nomor resi: salin ke clipboard & buka halaman lacak di browser.
+  Widget _bangunInfoResi(Pesanan pesanan) {
+    final resi = pesanan.nomorResi!;
+    final urlLacak = pesanan.urlLacak;
+
+    return Container(
+      key: const Key('info_resi'),
+      margin: const EdgeInsets.only(top: 10, bottom: 6),
+      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
+      decoration: BoxDecoration(
+        color: TemaAplikasi.surfaceBright,
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(color: TemaAplikasi.borderGray),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.local_shipping_outlined,
+              size: 18, color: TemaAplikasi.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'NOMOR RESI',
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    letterSpacing: 1.2,
+                    fontWeight: FontWeight.w700,
+                    color: TemaAplikasi.secondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                SelectableText(
+                  resi,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                    color: TemaAplikasi.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Salin nomor resi',
+            icon: const Icon(Icons.copy_rounded, size: 18),
+            color: TemaAplikasi.primary,
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: resi));
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Nomor resi disalin.'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+          ),
+          if (urlLacak != null && urlLacak.isNotEmpty)
+            TextButton(
+              onPressed: () => _bukaTautanLacak(urlLacak),
+              child: const Text(
+                'LACAK',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1,
+                  color: TemaAplikasi.primary,
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _bukaTautanLacak(String url) async {
+    final berhasil = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!berhasil && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak dapat membuka halaman lacak. Salin nomor resi dan cek di situs kurir.'),
+          backgroundColor: TemaAplikasi.errorColor,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
