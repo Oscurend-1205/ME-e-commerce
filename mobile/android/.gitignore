@@ -10,3 +10,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Hasil build Gradle (laporan, cache) — dibuat ulang setiap build
+/build/
