@@ -9,7 +9,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -43,11 +42,12 @@ class AuthController extends Controller
             'email' => $request->input('email'),
             'password' => $request->input('password'), // auto-hashed via cast
             'no_telp' => $request->input('no_telp'),
-            'api_token' => hash('sha256', Str::random(60)),
         ]);
 
+        $token = $pelanggan->buatTokenBaru();
+
         return $this->sukses(
-            $this->formatPelangganDenganToken($pelanggan),
+            $this->formatPelangganDenganToken($pelanggan, $token),
             'Pendaftaran berhasil. Selamat datang di ME Atelier!',
             201
         );
@@ -77,12 +77,11 @@ class AuthController extends Controller
             return $this->gagal('Email atau password salah.', 401);
         }
 
-        // Generate token baru setiap login
-        $pelanggan->api_token = hash('sha256', Str::random(60));
-        $pelanggan->save();
+        // Generate token baru setiap login (token lama otomatis tidak berlaku)
+        $token = $pelanggan->buatTokenBaru();
 
         return $this->sukses(
-            $this->formatPelangganDenganToken($pelanggan),
+            $this->formatPelangganDenganToken($pelanggan, $token),
             'Login berhasil. Selamat datang kembali!',
             200
         );
@@ -95,10 +94,7 @@ class AuthController extends Controller
     {
         $pelanggan = $request->attributes->get('pelanggan');
 
-        if ($pelanggan) {
-            $pelanggan->api_token = null;
-            $pelanggan->save();
-        }
+        $pelanggan?->cabutToken();
 
         return $this->sukses(null, 'Anda telah keluar dari akun.', 200);
     }
@@ -120,10 +116,11 @@ class AuthController extends Controller
     /**
      * Format data pelanggan + token untuk respons register/login.
      */
-    protected function formatPelangganDenganToken(Pelanggan $pelanggan): array
+    protected function formatPelangganDenganToken(Pelanggan $pelanggan, string $token): array
     {
         return array_merge($this->formatPelanggan($pelanggan), [
-            'token' => $pelanggan->api_token,
+            'token' => $token,
+            'token_kedaluwarsa' => $pelanggan->api_token_kedaluwarsa?->toIso8601String(),
         ]);
     }
 

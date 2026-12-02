@@ -22,6 +22,21 @@ class PesananController extends Controller
     }
 
     /**
+     * Status tujuan yang boleh diminta pelanggan lewat API.
+     * 'dibayar' hanya ditambahkan bila mode simulasi pembayaran aktif di luar produksi.
+     */
+    public static function statusYangBolehDiubahPelanggan(): array
+    {
+        $status = ['menunggu_konfirmasi', 'dibatalkan', 'selesai'];
+
+        if (\App\Support\Keamanan::simulasiBayarDiizinkan()) {
+            $status[] = 'dibayar';
+        }
+
+        return $status;
+    }
+
+    /**
      * GET /api/pesanan — Riwayat pesanan (terbaru dulu)
      */
     public function index(Request $request): JsonResponse
@@ -100,11 +115,12 @@ class PesananController extends Controller
         $statusSaatIni = strtolower($pesanan->status);
         $statusBaru = strtolower(trim($request->input('status')));
 
-        // 2. Aturan Hak Akses: Pemrosesan "kemas barang" (diproses) dan "kirim ke kurir" (dikirim)
-        // HANYA dapat dilakukan oleh admin Filament di backend. Sisi pengguna mobile ditolak (403 Forbidden).
-        if (in_array($statusBaru, ['diproses', 'dikirim'])) {
+        // 2. Aturan Hak Akses (daftar putih): pelanggan hanya boleh mengonfirmasi transfer,
+        // membatalkan, atau menyelesaikan pesanan. Status lunas ('dibayar') hanya boleh datang dari
+        // Midtrans (callback / cek status); verifikasi, kemas & kirim hanya oleh Admin Filament.
+        if (!in_array($statusBaru, self::statusYangBolehDiubahPelanggan(), true)) {
             return $this->gagal(
-                'Akses ditolak: Pemrosesan "kemas barang" dan "kirim ke kurir" hanya dapat dilakukan oleh Admin Filament di backend.',
+                "Akses ditolak: status '{$statusBaru}' hanya dapat diatur oleh sistem pembayaran atau Admin di backend.",
                 403
             );
         }

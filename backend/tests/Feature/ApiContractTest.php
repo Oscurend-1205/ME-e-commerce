@@ -25,6 +25,8 @@ class ApiContractTest extends TestCase
 
     public function test_simulated_payment_uses_the_required_status_transitions(): void
     {
+        // Simulasi bayar hanya untuk pengembangan; di produksi 'dibayar' hanya dari Midtrans.
+        config(['keamanan.izinkan_simulasi_bayar' => true]);
         $this->seed(DatabaseSeeder::class);
 
         // Route status diproteksi auth.pelanggan; pakai identitas statis (X-Pelanggan-Id)
@@ -46,9 +48,9 @@ class ApiContractTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'dibayar');
 
-        // dibayar -> menunggu_pembayaran mundur: ditolak 409
+        // dibayar -> menunggu_pembayaran mundur: status ini bukan hak pelanggan, ditolak 403
         $this->patchJson($url, ['status' => 'menunggu_pembayaran'], $headers)
-            ->assertConflict();
+            ->assertForbidden();
     }
 
     public function test_api_exception_response_does_not_expose_exception_details(): void

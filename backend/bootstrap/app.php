@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'auth.pelanggan' => \App\Http\Middleware\AuthenticatePelanggan::class,
+            'auth.admin' => \App\Http\Middleware\AuthenticateAdminApi::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -46,6 +48,18 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => $e->getMessage() ?: 'Validasi formulir gagal.',
                     'errors' => $e->errors(),
                 ], 422);
+            }
+        });
+
+        // Handler 429 (rate limit) pada API — header Retry-After tetap disertakan
+        $exceptions->render(function (ThrottleRequestsException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'status' => 'gagal',
+                    'code' => '429',
+                    'message' => 'Terlalu banyak permintaan. Silakan coba lagi beberapa saat lagi.',
+                    'errors' => null,
+                ], 429, $e->getHeaders());
             }
         });
 

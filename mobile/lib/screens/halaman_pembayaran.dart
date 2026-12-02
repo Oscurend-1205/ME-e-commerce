@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform, Process;
 import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+    show defaultTargetPlatform, kDebugMode, kIsWeb, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart' as wf;
@@ -331,10 +331,9 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
   }
 
   Future<void> _handlePaymentComplete() async {
+    // Status 'dibayar' sudah ditetapkan server dari Midtrans; aplikasi tidak
+    // boleh menandai lunas sendiri.
     _pengecekanOtomatisTimer?.cancel();
-    try {
-      await LayananApi.ubahStatusPesanan(widget.pesananId, 'dibayar');
-    } catch (_) {}
     if (!mounted) return;
 
     Navigator.pushReplacement(
@@ -1376,7 +1375,9 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
               const SizedBox(width: 8),
             ],
 
-            // Simulasi Lunas Dev (Satu Sentuhan)
+            // Simulasi Lunas Dev (Satu Sentuhan) — hanya di build debug;
+            // backend juga menolaknya kecuali IZINKAN_SIMULASI_BAYAR=true.
+            if (kDebugMode || Konstan.modeUts)
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: _sedangMemeriksa ? null : _simulasiBayarDev,

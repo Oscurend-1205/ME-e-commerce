@@ -66,4 +66,9 @@ class Konstan {
   /// ID pelanggan statis untuk mode tamu / identitas fallback (PRD UTS).
   /// Bearer token tetap diprioritaskan backend bila pengguna sudah login.
   static const int pelangganId = 1;
+
+  /// Mode tugas UTS: build dengan `--dart-define=MODE_UTS=true` agar tombol
+  /// SIMULASI BAYAR tetap tampil di APK release untuk penguji.
+  /// Backend juga harus memakai MODE_UTS=true (tidak pernah aktif di produksi).
+  static const bool modeUts = bool.fromEnvironment('MODE_UTS');
 }

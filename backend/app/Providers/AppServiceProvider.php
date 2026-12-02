@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,6 +25,46 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->aturProxyDanHttps();
+        $this->aturPembatasLaju();
+    }
+
+    /**
+     * Di belakang load balancer, percayai IP proxy yang terdaftar agar IP klien asli
+     * (untuk rate limit & log) dan skema HTTPS terbaca benar.
+     */
+    protected function aturProxyDanHttps(): void
+    {
+        $proxy = trim((string) config('keamanan.proxy_terpercaya'));
+        if ($proxy !== '') {
+            TrustProxies::at($proxy === '*' ? '*' : array_map('trim', explode(',', $proxy)));
+        }
+
+        if ($this->app->isProduction() && str_starts_with((string) config('app.url'), 'https://')) {
+            URL::forceScheme('https');
+        }
+    }
+
+    protected function aturPembatasLaju(): void
+    {
+        // Login: 5 percobaan/menit per kombinasi email + IP, dan 20/menit per IP.
+        RateLimiter::for('masuk', function (Request $request) {
+            $email = Str::lower((string) $request->input('email'));
+
+            return [
+                Limit::perMinute(5)->by('masuk:' . $email . '|' . $request->ip()),
+                Limit::perMinute(20)->by('masuk-ip:' . $request->ip()),
+            ];
+        });
+
+        // Pendaftaran: 5 akun/jam per IP.
+        RateLimiter::for('daftar', fn (Request $request) => Limit::perHour(5)->by('daftar:' . $request->ip()));
+
+        // API umum: 120 permintaan/menit per pengguna (token) atau per IP untuk tamu.
+        RateLimiter::for('api', function (Request $request) {
+            $token = $request->bearerToken();
+
+            return Limit::perMinute(120)->by($token ? 'token:' . sha1($token) : 'ip:' . $request->ip());
+        });
     }
 }

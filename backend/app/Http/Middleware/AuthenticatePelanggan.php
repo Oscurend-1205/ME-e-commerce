@@ -3,14 +3,15 @@
 namespace App\Http\Middleware;
 
 use App\Models\Pelanggan;
+use App\Support\Keamanan;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Middleware autentikasi pelanggan via Bearer token.
- * Membaca header Authorization: Bearer <api_token> lalu menyuntikkan
- * objek Pelanggan ke request agar controller dapat mengaksesnya.
+ * Token di database disimpan sebagai hash SHA-256 dan punya masa berlaku.
+ * Objek Pelanggan disuntikkan ke request agar controller dapat mengaksesnya.
  */
 class AuthenticatePelanggan
 {
@@ -20,38 +21,39 @@ class AuthenticatePelanggan
         $pelanggan = null;
 
         if (!empty($token)) {
-            $pelanggan = Pelanggan::where('api_token', $token)->first();
+            $pelanggan = Pelanggan::where('api_token', Pelanggan::hashToken($token))->first();
 
-            if (!$pelanggan) {
-                return response()->json([
-                    'status' => 'gagal',
-                    'code' => '401',
-                    'message' => 'Token tidak valid atau sesi telah berakhir. Silakan login kembali.',
-                    'errors' => null,
-                ], 401);
+            if (!$pelanggan || $pelanggan->tokenKedaluwarsa()) {
+                return $this->tolak('Token tidak valid atau sesi telah berakhir. Silakan login kembali.');
             }
-        } else {
-            // Mode identitas statis (PRD UTS): header X-Pelanggan-Id atau query pelanggan_id tetap diterima
-            // sebagai pelanggan ketika tidak ada token Bearer.
+        } elseif (Keamanan::idStatisDiizinkan()) {
+            // Mode identitas statis (PRD UTS) — hanya untuk pengembangan lokal/test,
+            // tidak pernah aktif di produksi.
             $idStatis = $request->header('X-Pelanggan-Id') ?: $request->query('pelanggan_id');
             if ($idStatis && is_numeric($idStatis)) {
                 $pelanggan = Pelanggan::find((int) $idStatis);
             }
-
-            if (!$pelanggan) {
-                return response()->json([
-                    'status' => 'gagal',
-                    'code' => '401',
-                    'message' => 'Token autentikasi tidak ditemukan. Silakan login terlebih dahulu.',
-                    'errors' => null,
-                ], 401);
-            }
         }
 
-        // Suntikkan pelanggan & pelanggan_id ke request agar controller tinggal pakai
+        if (!$pelanggan) {
+            return $this->tolak('Token autentikasi tidak ditemukan. Silakan login terlebih dahulu.');
+        }
+
+        // Suntikkan pelanggan & pelanggan_id ke request agar controller tinggal pakai.
+        // merge() menimpa pelanggan_id kiriman klien, jadi nilainya selalu dari hasil autentikasi.
         $request->attributes->set('pelanggan', $pelanggan);
         $request->merge(['pelanggan_id' => $pelanggan->id]);
 
         return $next($request);
+    }
+
+    private function tolak(string $pesan): Response
+    {
+        return response()->json([
+            'status' => 'gagal',
+            'code' => '401',
+            'message' => $pesan,
+            'errors' => null,
+        ], 401);
     }
 }

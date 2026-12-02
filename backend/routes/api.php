@@ -20,9 +20,12 @@ use Illuminate\Support\Facades\Route;
 | Semua respon dibungkus dalam format standar (status, code, message, data, errors)
 */
 
-// === AUTH (Publik) ===
-Route::post('/auth/register', [AuthController::class, 'register']);
-Route::post('/auth/login', [AuthController::class, 'login']);
+// === AUTH (Publik) — dibatasi ketat untuk mencegah brute force & spam akun ===
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:daftar');
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:masuk');
+
+// Semua endpoint di bawah ini (kecuali callback Midtrans & gambar) dibatasi limiter 'api'.
+Route::middleware('throttle:api')->group(function () {
 
 // === AUTH (Butuh Login) ===
 Route::middleware('auth.pelanggan')->group(function () {
@@ -30,14 +33,16 @@ Route::middleware('auth.pelanggan')->group(function () {
     Route::get('/auth/me', [AuthController::class, 'me']);
 });
 
-// 1. Endpoint Produk (CRUD, filter, pencarian) — dapat diakses guest
+// 1. Endpoint Produk — baca dapat diakses guest, tulis khusus admin (X-Admin-Key)
 Route::get('/hero-banners', [HeroBannerController::class, 'index']);
 Route::get('/banners', [HeroBannerController::class, 'index']);
 Route::get('/produk', [ProdukController::class, 'index']);
 Route::get('/produk/{id}', [ProdukController::class, 'show']);
-Route::post('/produk', [ProdukController::class, 'store']);
-Route::put('/produk/{id}', [ProdukController::class, 'update']);
-Route::delete('/produk/{id}', [ProdukController::class, 'destroy']);
+Route::middleware('auth.admin')->group(function () {
+    Route::post('/produk', [ProdukController::class, 'store']);
+    Route::put('/produk/{id}', [ProdukController::class, 'update']);
+    Route::delete('/produk/{id}', [ProdukController::class, 'destroy']);
+});
 
 // 2. Endpoint Keranjang (Item per varian, subtotal server) — butuh login
 Route::middleware('auth.pelanggan')->group(function () {
@@ -66,8 +71,7 @@ Route::middleware('auth.pelanggan')->group(function () {
     Route::post('/pesanan/{id}/fallback-cod', [CheckoutController::class, 'fallbackCod']);
 });
 
-// 4.5 Endpoint Payment (Midtrans callback & status gateway) — publik
-Route::post('/payment/callback', [PaymentController::class, 'callback']);
+// 4.5 Endpoint status pembayaran — publik
 Route::get('/payment/status/{orderId}', [PaymentController::class, 'checkStatus']);
 Route::get('/payment/status-midtrans', [PaymentController::class, 'statusMidtrans']);
 
@@ -77,6 +81,12 @@ Route::middleware('auth.pelanggan')->group(function () {
     Route::get('/pesanan/{id}', [PesananController::class, 'show']);
     Route::patch('/pesanan/{id}/status', [PesananController::class, 'updateStatus']);
 });
+
+}); // akhir grup throttle:api
+
+// Callback Midtrans — publik, diverifikasi lewat signature_key, tidak dibatasi limiter
+// agar notifikasi pembayaran tidak pernah ditolak.
+Route::post('/payment/callback', [PaymentController::class, 'callback']);
 
 // 6. Endpoint Gambar Produk & Banner dari Storage (CORS-enabled untuk Flutter Web & Mobile)
 Route::get('/gambar/{filename}', function ($filename) {

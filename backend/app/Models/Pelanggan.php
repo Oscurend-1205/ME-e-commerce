@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Pelanggan extends Model
 {
@@ -18,6 +19,7 @@ class Pelanggan extends Model
         'no_telp',
         'foto',
         'api_token',
+        'api_token_kedaluwarsa',
     ];
 
     protected $hidden = [
@@ -29,7 +31,43 @@ class Pelanggan extends Model
     {
         return [
             'password' => 'hashed',
+            'api_token_kedaluwarsa' => 'datetime',
         ];
+    }
+
+    /**
+     * Hash token sebelum disimpan/dicari, sehingga kebocoran database
+     * tidak langsung membocorkan token yang bisa dipakai login.
+     */
+    public static function hashToken(string $tokenPolos): string
+    {
+        return hash('sha256', $tokenPolos);
+    }
+
+    /**
+     * Buat token login baru, simpan hash + masa berlakunya, lalu kembalikan token polos
+     * (hanya dikirim sekali ke klien).
+     */
+    public function buatTokenBaru(): string
+    {
+        $tokenPolos = Str::random(64);
+        $this->api_token = self::hashToken($tokenPolos);
+        $this->api_token_kedaluwarsa = now()->addDays(max(1, (int) config('keamanan.masa_berlaku_token_hari', 30)));
+        $this->save();
+
+        return $tokenPolos;
+    }
+
+    public function cabutToken(): void
+    {
+        $this->api_token = null;
+        $this->api_token_kedaluwarsa = null;
+        $this->save();
+    }
+
+    public function tokenKedaluwarsa(): bool
+    {
+        return $this->api_token_kedaluwarsa === null || $this->api_token_kedaluwarsa->isPast();
     }
 
     public function keranjang()

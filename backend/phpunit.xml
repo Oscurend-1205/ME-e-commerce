@@ -32,5 +32,9 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Test lama memakai header X-Pelanggan-Id; KeamananApiTest menguji mode ini dimatikan. -->
+        <env name="IZINKAN_ID_STATIS" value="true"/>
+        <env name="IZINKAN_SIMULASI_BAYAR" value="false"/>
+        <env name="KUNCI_API_ADMIN" value=""/>
     </php>
 </phpunit>

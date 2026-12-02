@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../constants.dart';
 import '../services/layanan_api.dart';
 import '../theme.dart';
 import '../widgets/format_rupiah.dart';
@@ -186,6 +188,9 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
               ),
             ),
           ),
+          // Tombol simulasi hanya di build debug; backend menolaknya kecuali
+          // IZINKAN_SIMULASI_BAYAR=true di lingkungan non-produksi.
+          if (kDebugMode || Konstan.modeUts)
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);

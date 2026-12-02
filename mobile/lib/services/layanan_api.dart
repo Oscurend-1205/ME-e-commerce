@@ -24,12 +24,11 @@ class LayananApi {
     final token = StatePengguna.tokenNotifier.value;
     if (token != null && token.isNotEmpty) {
       headers['Authorization'] = 'Bearer $token';
+    } else {
+      // Identitas statis untuk tamu (PRD UTS). Backend hanya menerimanya bila
+      // MODE_UTS=true di luar produksi; selain itu header ini diabaikan.
+      headers['X-Pelanggan-Id'] = Konstan.pelangganId.toString();
     }
-    // Fallback identitas statis (mode tamu / uji petik UTS).
-    // Backend mengutamakan Bearer token bila keduanya dikirim.
-    headers['X-Pelanggan-Id'] =
-        (StatePengguna.pelangganIdNotifier.value ?? Konstan.pelangganId)
-            .toString();
     if (tambahan != null) {
       headers.addAll(tambahan);
     }

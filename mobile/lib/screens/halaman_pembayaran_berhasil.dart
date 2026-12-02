@@ -49,15 +49,12 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
     if (respon.berhasil && respon.data != null) {
       var pesananObj = Pesanan.fromJson(respon.data as Map<String, dynamic>);
 
-      // Pastikan status tersinkronisasi ke 'dibayar' (LUNAS) jika masih
-      // 'menunggu_pembayaran' â€” pembayaran online berhasil ditandai gateway,
-      // lalu admin mengonfirmasi ke 'dibayar'.
+      // Status lunas hanya ditentukan server dari Midtrans. Bila masih
+      // 'menunggu_pembayaran', minta server mengecek ulang ke Midtrans
+      // (bukan menandai 'dibayar' dari aplikasi).
       if (pesananObj.status.toLowerCase() == 'menunggu_pembayaran') {
         try {
-          await LayananApi.ubahStatusPesanan(
-            pesananObj.id,
-            'dibayar',
-          );
+          await LayananApi.cekStatusPembayaran(pesananObj.nomorPesanan);
           final responUlang =
               await LayananApi.ambilRincianPesanan(widget.pesananId);
           if (responUlang.berhasil && responUlang.data != null) {
