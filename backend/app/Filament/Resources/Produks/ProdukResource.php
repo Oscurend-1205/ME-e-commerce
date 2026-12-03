@@ -246,7 +246,7 @@ class ProdukResource extends Resource
                         Split::make([
                             TextColumn::make('harga')
                                 ->label('Harga')
-                                ->formatStateUsing(fn (int|string|null $state): string => 'Rp '.number_format((int) $state, 0, ',', '.'))
+                                ->money(decimalPlaces: 0)
                                 ->weight(FontWeight::SemiBold),
                             TextColumn::make('total_stok')
                                 ->label('Total Stok')

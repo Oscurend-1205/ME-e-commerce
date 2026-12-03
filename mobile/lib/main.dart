@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'constants.dart';
 import 'screens/halaman_akun.dart';
 import 'screens/halaman_katalog.dart';
 import 'screens/halaman_riwayat_pesanan.dart';
+import 'services/basis_data_lokal.dart';
+import 'services/state_katalog.dart';
 import 'services/state_pengguna.dart';
 import 'theme.dart';
 
@@ -21,11 +24,14 @@ class AplikasiME extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'ME',
-      theme: TemaAplikasi.tema,
-      debugShowCheckedModeBanner: false,
-      home: const HalamanUtamaNavigasi(),
+    return ChangeNotifierProvider(
+      create: (_) => StateKatalog(),
+      child: MaterialApp(
+        title: 'ME',
+        theme: TemaAplikasi.tema,
+        debugShowCheckedModeBanner: false,
+        home: const HalamanUtamaNavigasi(),
+      ),
     );
   }
 }
@@ -41,6 +47,10 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi> {
   int _indeksAktif = 0;
   String? _storyAwalJelajah;
 
+  // Tab baru dibangun saat pertama kali dibuka (lazy), lalu dipertahankan
+  // oleh IndexedStack. Dengan begitu startup tidak memuat 4 layar sekaligus.
+  final Set<int> _tabSudahDibuka = {0};
+
   @override
   void initState() {
     super.initState();
@@ -50,31 +60,75 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi> {
   void _pindahKeTab(int indeks, [String? story]) {
     setState(() {
       _indeksAktif = indeks;
+      _tabSudahDibuka.add(indeks);
       if (story != null) {
         _storyAwalJelajah = story;
       }
     });
   }
 
-  List<Widget> get _daftarHalaman => [
-    HalamanKatalog(
-      onPindahTab: _pindahKeTab,
-    ),
-    HalamanKatalog(
-      modeJelajah: true,
-      storyAwal: _storyAwalJelajah,
-      onPindahTab: _pindahKeTab,
-    ),
-    const HalamanRiwayatPesanan(),
-    const HalamanAkun(),
-  ];
+  Widget _bangunHalaman(int indeks) {
+    if (!_tabSudahDibuka.contains(indeks)) return const SizedBox.shrink();
+    switch (indeks) {
+      case 0:
+        return HalamanKatalog(onPindahTab: _pindahKeTab);
+      case 1:
+        return HalamanKatalog(
+          modeJelajah: true,
+          storyAwal: _storyAwalJelajah,
+          onPindahTab: _pindahKeTab,
+        );
+      case 2:
+        return const HalamanRiwayatPesanan();
+      default:
+        return const HalamanAkun();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _indeksAktif,
-        children: _daftarHalaman,
+      body: Column(
+        children: [
+          // Penanda data dari cache SQLite saat server tidak terjangkau.
+          ValueListenableBuilder<bool>(
+            valueListenable: BasisDataLokal.dataDariCacheNotifier,
+            builder: (context, offline, _) => offline
+                ? Container(
+                    width: double.infinity,
+                    color: TemaAplikasi.primary,
+                    padding: EdgeInsets.only(
+                      top: MediaQuery.of(context).padding.top + 4,
+                      bottom: 4,
+                    ),
+                    child: const Text(
+                      'MODE OFFLINE — MENAMPILKAN DATA TERSIMPAN',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: TemaAplikasi.onPrimary,
+                        fontSize: 10,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          Expanded(
+            // Saat banner offline tampil, inset status bar sudah dipakai banner.
+            child: ValueListenableBuilder<bool>(
+              valueListenable: BasisDataLokal.dataDariCacheNotifier,
+              builder: (context, offline, child) => MediaQuery.removePadding(
+                context: context,
+                removeTop: offline,
+                child: child!,
+              ),
+              child: IndexedStack(
+                index: _indeksAktif,
+                children: List.generate(4, _bangunHalaman),
+              ),
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
@@ -143,6 +197,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi> {
         onTap: () {
           setState(() {
             _indeksAktif = indeks;
+            _tabSudahDibuka.add(indeks);
           });
         },
         splashColor: Colors.transparent,

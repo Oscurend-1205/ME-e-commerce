@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\OngkirController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\PesananController;
 use App\Http\Controllers\Api\ProdukController;
+use App\Http\Controllers\Api\ReturController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -84,6 +85,8 @@ Route::middleware('auth.pelanggan')->group(function () {
     Route::get('/pesanan', [PesananController::class, 'index']);
     Route::get('/pesanan/{id}', [PesananController::class, 'show']);
     Route::patch('/pesanan/{id}/status', [PesananController::class, 'updateStatus']);
+    Route::get('/pesanan/{id}/retur', [ReturController::class, 'show']);
+    Route::post('/pesanan/{id}/retur', [ReturController::class, 'store']);
 });
 
 }); // akhir grup throttle:api

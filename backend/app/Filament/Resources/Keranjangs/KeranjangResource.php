@@ -27,7 +27,7 @@ class KeranjangResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Transaksi';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     protected static ?string $modelLabel = 'Keranjang';
 
@@ -86,7 +86,7 @@ class KeranjangResource extends Resource
                     ->sortable(),
                 TextColumn::make('updated_at')
                     ->label('Terakhir Diubah')
-                    ->dateTime('d M Y H:i')
+                    ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

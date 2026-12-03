@@ -6,6 +6,7 @@ use App\Filament\Resources\Pesanans\Pages\CreatePesanan;
 use App\Filament\Resources\Pesanans\Pages\EditPesanan;
 use App\Filament\Resources\Pesanans\Pages\ListPesanans;
 use App\Models\Pesanan;
+use App\Support\StatusPesanan;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -26,6 +27,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Number;
 
 class PesananResource extends Resource
 {
@@ -46,16 +48,25 @@ class PesananResource extends Resource
     /**
      * Status pesanan yang dipakai backend (lihat Pesanan::TRANSISI_SAH).
      */
-    public const STATUS = [
-        'menunggu_pembayaran' => 'Menunggu Pembayaran',
-        'menunggu_verifikasi' => 'Menunggu Verifikasi (COD)',
-        'menunggu_konfirmasi' => 'Menunggu Konfirmasi',
-        'dibayar' => 'Dibayar',
-        'diproses' => 'Diproses',
-        'dikirim' => 'Dikirim',
-        'selesai' => 'Selesai',
-        'dibatalkan' => 'Dibatalkan',
-    ];
+    public const STATUS = StatusPesanan::LABEL;
+
+    /** Jumlah pesanan yang menunggu tindakan admin. */
+    public static function getNavigationBadge(): ?string
+    {
+        $jumlah = Pesanan::whereIn('status', StatusPesanan::PERLU_TINDAKAN)->count();
+
+        return $jumlah > 0 ? (string) $jumlah : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Pesanan menunggu verifikasi, konfirmasi, pengemasan, atau pengiriman';
+    }
 
     public static function form(Schema $schema): Schema
     {
@@ -189,21 +200,11 @@ class PesananResource extends Resource
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->formatStateUsing(fn (?string $state): string => self::STATUS[$state] ?? (string) $state)
-                    ->color(fn (?string $state): string => match ($state) {
-                        'menunggu_pembayaran' => 'warning',
-                        'menunggu_verifikasi' => 'warning',
-                        'menunggu_konfirmasi' => 'info',
-                        'dibayar' => 'primary',
-                        'diproses' => 'info',
-                        'dikirim' => 'primary',
-                        'selesai' => 'success',
-                        'dibatalkan' => 'danger',
-                        default => 'gray',
-                    }),
+                    ->formatStateUsing(fn (?string $state): string => StatusPesanan::label($state))
+                    ->color(fn (?string $state): string => StatusPesanan::warna($state)),
                 TextColumn::make('total')
                     ->label('Total')
-                    ->formatStateUsing(fn (int|string|null $state): string => 'Rp ' . number_format((int) $state, 0, ',', '.'))
+                    ->money(decimalPlaces: 0)
                     ->sortable(),
                 TextColumn::make('kurir.nama')
                     ->label('Kurir')
@@ -216,7 +217,7 @@ class PesananResource extends Resource
                     ->toggleable(),
                 TextColumn::make('created_at')
                     ->label('Tanggal Pesanan')
-                    ->dateTime('d M Y H:i')
+                    ->dateTime()
                     ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
@@ -358,7 +359,7 @@ class PesananResource extends Resource
                     ->visible(fn (Pesanan $record): bool => $record->status === 'dikirim' && $record->isCod())
                     ->requiresConfirmation()
                     ->modalHeading('Konfirmasi Penerimaan & Pembayaran Tunai (COD)')
-                    ->modalDescription(fn (Pesanan $record) => "Konfirmasi bahwa uang tunai sebesar Rp " . number_format($record->total, 0, ',', '.') . " telah diserahkan kurir ke kas toko dan paket #{$record->nomor_pesanan} telah diterima pemesan?")
+                    ->modalDescription(fn (Pesanan $record) => "Konfirmasi bahwa uang tunai sebesar " . Number::currency($record->total, 'IDR', 'id', 0) . " telah diserahkan kurir ke kas toko dan paket #{$record->nomor_pesanan} telah diterima pemesan?")
                     ->modalSubmitActionLabel('Konfirmasi Lunas & Selesai')
                     ->action(function (Pesanan $record): void {
                         $record->status = 'selesai';

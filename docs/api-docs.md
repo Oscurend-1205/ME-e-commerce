@@ -91,6 +91,8 @@ Sumber: `backend/routes/api.php`. Seluruh respons memakai pembungkus seragam:
 | 34 | POST `/api/auth/reset-password` | Ganti password memakai kode; semua sesi login lama dicabut | body: `email`, `kode` (6 angka), `password` (min. 8), `password_confirmation` | 200, 422 (kode salah/kedaluwarsa, sisa percobaan disebut di `message`), 429 |
 | 35 | DELETE `/api/auth/akun` | Hapus akun sendiri: data pribadi dianonimkan, riwayat pesanan tetap disimpan | header `Authorization: Bearer <token>`; body: `password` | 200, 401, 409 (masih ada pesanan berjalan), 422 (password salah), 429 |
 | 36 | POST `/api/checkout/cod` | Pintasan checkout langsung dengan Bayar di Tempat (COD); `metode_pembayaran_id` diisi server | header `X-Kunci-Idempoten` (wajib); body seperti nomor 13 tanpa `metode_pembayaran_id` | 201, 200 (ulangan), 409, 422 (mis. total melebihi Rp2.500.000) |
+| 37 | POST `/api/pesanan/{id}/retur` | Ajukan retur & refund untuk seluruh pesanan (lihat Bagian 9) | header `Authorization: Bearer <token>`; path `id`; body: `alasan` (`ukuran_tidak_sesuai`, `barang_rusak`, `barang_salah`, `tidak_sesuai_deskripsi`, `lainnya`), `keterangan` (10–1000 karakter), `nama_bank`, `nomor_rekening` (6–20 angka), `nama_pemilik_rekening` | 201, 403 (pesanan milik orang lain), 404, 409 (belum `selesai`, lewat 7 hari, atau sudah pernah diretur), 422 |
+| 38 | GET `/api/pesanan/{id}/retur` | Status retur pesanan; nomor rekening disamarkan (`••••••7890`) | header `Authorization: Bearer <token>`; path `id` | 200, 403, 404 (pesanan atau retur tidak ada) |
 
 Soal mewajibkan 14 endpoint. Endpoint nomor 11 (`metode-pembayaran`) dan nomor 16 (`gambar`) adalah tambahan kelompok; keduanya ada di kode dan karena itu didokumentasikan di sini.
 
@@ -467,6 +469,26 @@ Ketentuan tugas mewajibkan identitas statis, CRUD produk dari Flutter, dan pemba
 Bila `APP_ENV=production`, ketiga kelonggaran selalu mati, apa pun isi `.env`. Untuk menampilkan tombol SIMULASI pada APK release, build Flutter dengan `--dart-define=MODE_UTS=true`.
 
 Pengamanan yang selalu aktif: token login disimpan sebagai hash SHA-256 dan berlaku 30 hari, rate limit (kode 429), kode reset password disimpan sebagai hash, berlaku 15 menit, dan hangus setelah 5 kali salah.
+
+---
+
+## 9. Retur, Refund, dan Email Transaksi
+
+**Retur & refund.** Sumber: `ReturController`, `ReturPesanan::TRANSISI_SAH`, panel Filament *Transaksi → Retur & Refund*.
+
+- Retur hanya untuk pesanan berstatus `selesai`, paling lambat 7 hari setelah `selesai_pada`, dan satu kali per pesanan. Retur berlaku untuk seluruh isi pesanan.
+- Respons `GET /api/pesanan` dan `GET /api/pesanan/{id}` kini memuat `selesai_pada`, `retur` (objek atau `null`), `retur_tersedia` (boolean), dan `batas_retur`.
+
+| Status retur | Dapat berpindah ke | Oleh | Efek |
+|---|---|---|---|
+| `diajukan` | `disetujui`, `ditolak` (alasan wajib) | Admin | — |
+| `disetujui` | `barang_diterima` | Admin | Stok seluruh item pesanan dikembalikan |
+| `barang_diterima` | `dana_dikembalikan` | Admin | Jumlah refund wajib, Rp1 s.d. total pesanan |
+| `ditolak`, `dana_dikembalikan` | — (status akhir) | | |
+
+Refund dicatat manual: admin mentransfer ke rekening yang diisi pelanggan, lalu mencatat jumlah dan nomor referensi di Filament. Belum ada refund otomatis lewat API Midtrans.
+
+**Email transaksi.** Sumber: `PesananObserver`, `ReturPesananObserver`, `NotifikasiPesananMail`. Email dikirim otomatis ke pelanggan saat pesanan dibuat, saat status berpindah ke `menunggu_verifikasi`, `dibayar`, `diproses`, `dikirim` (beserta nomor resi dan tautan lacak), `selesai`, `dibatalkan`, dan pada setiap perubahan status retur. Email masuk antrean dan baru dikirim setelah transaksi basis data berhasil, jadi kegagalan SMTP tidak menggagalkan pesanan. Akun yang sudah dihapus tidak dikirimi email. Bila `QUEUE_CONNECTION` bukan `sync`, jalankan `php artisan queue:work`.
 
 ---
 

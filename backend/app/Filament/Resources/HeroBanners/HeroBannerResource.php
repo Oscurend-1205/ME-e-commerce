@@ -31,11 +31,11 @@ class HeroBannerResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Tampilan';
 
-    protected static ?int $navigationSort = 0;
+    protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'Hero Banner (ME MINIMALISM)';
+    protected static ?string $modelLabel = 'Hero Banner';
 
-    protected static ?string $pluralModelLabel = 'Hero Banner Beranda';
+    protected static ?string $pluralModelLabel = 'Hero Banner';
 
     protected static ?string $recordTitleAttribute = 'judul';
 
@@ -172,7 +172,7 @@ class HeroBannerResource extends Resource
                     ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
                 TextColumn::make('updated_at')
                     ->label('Diperbarui')
-                    ->dateTime('d M Y H:i')
+                    ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])

@@ -26,9 +26,9 @@ class PengaturanTokoResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
-    protected static ?string $modelLabel = 'Pengaturan Toko & Ongkir';
+    protected static ?string $modelLabel = 'Pengaturan Toko';
 
-    protected static ?string $pluralModelLabel = 'Pengaturan Toko & Ongkir';
+    protected static ?string $pluralModelLabel = 'Pengaturan Toko';
 
     protected static ?string $recordTitleAttribute = 'nama_toko';
 
@@ -133,7 +133,7 @@ class PengaturanTokoResource extends Resource
                     ->color('success'),
                 TextColumn::make('updated_at')
                     ->label('Terakhir Diperbarui')
-                    ->dateTime('d M Y H:i')
+                    ->dateTime()
                     ->sortable(),
             ])
             ->recordActions([

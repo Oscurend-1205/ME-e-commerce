@@ -21,6 +21,9 @@ class Pesanan {
   final String? nomorResi;
   final String? urlLacak;
   final String? dikirimPada;
+  final ReturPesanan? retur;
+  final bool returTersedia;
+  final String? batasRetur;
   final List<DetailPesanan>? detail;
 
   Pesanan({
@@ -46,6 +49,9 @@ class Pesanan {
     this.nomorResi,
     this.urlLacak,
     this.dikirimPada,
+    this.retur,
+    this.returTersedia = false,
+    this.batasRetur,
     this.detail,
   });
 
@@ -87,6 +93,11 @@ class Pesanan {
       nomorResi: json['nomor_resi'] as String?,
       urlLacak: json['url_lacak'] as String?,
       dikirimPada: json['dikirim_pada'] as String?,
+      retur: json['retur'] is Map<String, dynamic>
+          ? ReturPesanan.fromJson(json['retur'] as Map<String, dynamic>)
+          : null,
+      returTersedia: json['retur_tersedia'] == true,
+      batasRetur: json['batas_retur'] as String?,
       detail: json['detail'] != null
           ? (json['detail'] as List)
               .map((d) => DetailPesanan.fromJson(d))
@@ -133,6 +144,65 @@ class DetailPesanan {
       jumlah: json['jumlah'] ?? 0,
       subtotal: json['subtotal'] ?? 0,
       gambar: json['gambar'],
+    );
+  }
+}
+
+/// Pengajuan retur & refund untuk satu pesanan.
+class ReturPesanan {
+  final int id;
+  final String status;
+  final String statusLabel;
+  final String alasan;
+  final String alasanLabel;
+  final String keterangan;
+  final String namaBank;
+  final String nomorRekening; // sudah disamarkan server (••••1234)
+  final String namaPemilikRekening;
+  final String? catatanAdmin;
+  final int? jumlahRefund;
+  final String? diajukanPada;
+
+  const ReturPesanan({
+    required this.id,
+    required this.status,
+    required this.statusLabel,
+    required this.alasan,
+    required this.alasanLabel,
+    required this.keterangan,
+    required this.namaBank,
+    required this.nomorRekening,
+    required this.namaPemilikRekening,
+    this.catatanAdmin,
+    this.jumlahRefund,
+    this.diajukanPada,
+  });
+
+  /// Alasan yang diterima server (kunci => label).
+  static const Map<String, String> daftarAlasan = {
+    'ukuran_tidak_sesuai': 'Ukuran tidak sesuai',
+    'barang_rusak': 'Barang rusak / cacat',
+    'barang_salah': 'Barang yang diterima salah',
+    'tidak_sesuai_deskripsi': 'Tidak sesuai deskripsi / foto',
+    'lainnya': 'Lainnya',
+  };
+
+  bool get selesai => status == 'dana_dikembalikan' || status == 'ditolak';
+
+  factory ReturPesanan.fromJson(Map<String, dynamic> json) {
+    return ReturPesanan(
+      id: json['id'] ?? 0,
+      status: json['status'] ?? '',
+      statusLabel: json['status_label'] ?? json['status'] ?? '',
+      alasan: json['alasan'] ?? '',
+      alasanLabel: json['alasan_label'] ?? json['alasan'] ?? '',
+      keterangan: json['keterangan'] ?? '',
+      namaBank: json['nama_bank'] ?? '',
+      nomorRekening: json['nomor_rekening'] ?? '',
+      namaPemilikRekening: json['nama_pemilik_rekening'] ?? '',
+      catatanAdmin: json['catatan_admin'] as String?,
+      jumlahRefund: json['jumlah_refund'] as int?,
+      diajukanPada: json['diajukan_pada'] as String?,
     );
   }
 }

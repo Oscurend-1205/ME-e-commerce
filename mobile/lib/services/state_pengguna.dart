@@ -231,6 +231,8 @@ class StatePengguna {
     jumlahKeranjangNotifier.value = 0;
     isLoggedInNotifier.value = false;
     _hapusSesiTersimpan();
+    // Data pribadi di SQLite (keranjang, dll.) tidak boleh tersisa setelah keluar.
+    LayananApi.hapusCachePribadi();
   }
 
   // =====================================================================

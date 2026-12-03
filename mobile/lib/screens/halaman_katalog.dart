@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../constants.dart';
 import '../enums.dart';
 import '../models/hero_banner.dart';
 import '../models/produk.dart';
 import '../services/layanan_api.dart';
+import '../services/state_katalog.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
 import '../widgets/format_rupiah.dart';
@@ -210,26 +212,26 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   }
 
   Future<void> _muatHeroBanner() async {
-    final respon = await LayananApi.ambilHeroBanner();
+    final toko = context.read<StateKatalog>();
+    // Tampilkan banner dari cache lebih dulu agar tidak berkedip.
+    if (_daftarHeroBanner.isEmpty && toko.heroBanner.isNotEmpty) {
+      setState(() => _daftarHeroBanner = List.of(toko.heroBanner));
+    }
+    final list = await toko.muatHeroBanner();
     if (!mounted) return;
 
-    if (respon.berhasil && respon.data is List) {
-      final list = (respon.data as List)
-          .map((item) => HeroBannerModel.fromJson(item as Map<String, dynamic>))
-          .toList();
-      if (list.isNotEmpty) {
-        setState(() {
-          _daftarHeroBanner = list;
-          if (_heroBannerIndeks >= list.length) {
-            _heroBannerIndeks = 0;
-          }
-        });
-        if (_heroBannerPageController.hasClients) {
-          _heroBannerPageController.jumpToPage(_heroBannerIndeks);
+    if (list != null) {
+      setState(() {
+        _daftarHeroBanner = List.of(list);
+        if (_heroBannerIndeks >= list.length) {
+          _heroBannerIndeks = 0;
         }
-        _aturTimerHeroBanner();
-        return;
+      });
+      if (_heroBannerPageController.hasClients) {
+        _heroBannerPageController.jumpToPage(_heroBannerIndeks);
       }
+      _aturTimerHeroBanner();
+      return;
     }
 
     if (_daftarHeroBanner.isEmpty) {
@@ -284,49 +286,52 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   }
 
   Future<void> _muatProduk() async {
-    setState(() {
-      _keadaan = KeadaanMuat.memuat;
-    });
+    final toko = context.read<StateKatalog>();
+    final kategori =
+        (_storyTerpilih == 'Atasan & Kemeja' ||
+            _storyTerpilih == 'Bawahan & Celana' ||
+            _storyTerpilih == 'Outerwear & Jas' ||
+            _storyTerpilih == 'Kulit & Tas')
+        ? _kategoriTerpilih
+        : null;
+    final cari = _cariController.text.trim().isEmpty
+        ? null
+        : _cariController.text.trim();
 
-    final respon = await LayananApi.ambilProduk(
-      kategori:
-          (_storyTerpilih == 'Atasan & Kemeja' ||
-              _storyTerpilih == 'Bawahan & Celana' ||
-              _storyTerpilih == 'Outerwear & Jas' ||
-              _storyTerpilih == 'Kulit & Tas')
-          ? _kategoriTerpilih
-          : null,
-      cari: _cariController.text.trim().isEmpty
-          ? null
-          : _cariController.text.trim(),
-    );
+    List<Produk> saring(List<Produk> daftar) => _storyTerpilih == 'Sale'
+        ? daftar.where((p) => p.harga <= 150000 || p.stok < 30).toList()
+        : List.of(daftar);
 
+    // Stale-while-revalidate: bila ada cache, tampilkan langsung tanpa
+    // spinner lalu segarkan diam-diam di latar belakang.
+    final cache = toko.produkTersimpan(kategori: kategori, cari: cari);
+    if (cache != null) {
+      final awal = saring(cache);
+      setState(() {
+        _daftarProduk = awal;
+        _keadaan = awal.isEmpty ? KeadaanMuat.kosong : KeadaanMuat.berhasil;
+      });
+    } else {
+      setState(() => _keadaan = KeadaanMuat.memuat);
+    }
+
+    final hasil = await toko.muatProduk(kategori: kategori, cari: cari);
     if (!mounted) return;
 
-    if (respon.berhasil) {
-      final List dataRaw = respon.data is List ? respon.data as List : [];
-      List<Produk> produkList = dataRaw
-          .map((item) => Produk.fromJson(item as Map<String, dynamic>))
-          .toList();
-
-      // Filter khusus Story: Lookbook atau Sale
-      if (_storyTerpilih == 'Sale') {
-        produkList = produkList
-            .where((p) => p.harga <= 150000 || p.stok < 30)
-            .toList();
-      }
-
+    if (hasil.berhasil) {
+      final produkList = saring(hasil.produk!);
       setState(() {
         _daftarProduk = produkList;
         _keadaan = produkList.isEmpty
             ? KeadaanMuat.kosong
             : KeadaanMuat.berhasil;
       });
-    } else {
+    } else if (cache == null) {
+      // Galat hanya ditampilkan bila tidak ada data lama untuk ditampilkan.
       setState(() {
         _keadaan = KeadaanMuat.galat;
-        _jenisGalat = tentukanJenisGalat(respon.code);
-        _pesanGalat = respon.message;
+        _jenisGalat = tentukanJenisGalat(hasil.kodeGalat);
+        _pesanGalat = hasil.pesanGalat;
       });
     }
   }

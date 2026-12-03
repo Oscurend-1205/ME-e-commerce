@@ -27,7 +27,7 @@ class DetailPesananResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Transaksi';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'Detail Pesanan';
 
@@ -108,7 +108,7 @@ class DetailPesananResource extends Resource
                     ->label('Warna'),
                 TextColumn::make('harga_satuan')
                     ->label('Harga Satuan')
-                    ->formatStateUsing(fn (int|string|null $state): string => 'Rp ' . number_format((int) $state, 0, ',', '.'))
+                    ->money(decimalPlaces: 0)
                     ->sortable(),
                 TextColumn::make('jumlah')
                     ->label('Jumlah')
@@ -116,7 +116,7 @@ class DetailPesananResource extends Resource
                     ->alignEnd(),
                 TextColumn::make('subtotal')
                     ->label('Subtotal')
-                    ->formatStateUsing(fn (int|string|null $state): string => 'Rp ' . number_format((int) $state, 0, ',', '.'))
+                    ->money(decimalPlaces: 0)
                     ->sortable(),
             ])
             ->defaultSort('pesanan_id')

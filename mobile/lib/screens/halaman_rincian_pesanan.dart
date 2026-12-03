@@ -12,6 +12,7 @@ import '../widgets/dialog_konfirmasi.dart';
 import '../widgets/format_rupiah.dart';
 import '../widgets/foto_dummy.dart';
 import '../widgets/widget_keadaan.dart';
+import 'halaman_ajukan_retur.dart';
 import 'halaman_konfirmasi_cod.dart';
 import 'halaman_login.dart';
 import 'halaman_pembayaran.dart';
@@ -1456,7 +1457,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       );
     }
 
-    return Container(
+    final kotakStatus = Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -1475,6 +1476,130 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
             color: TemaAplikasi.secondary,
           ),
         ),
+      ),
+    );
+
+    if (status != 'selesai') return kotakStatus;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        kotakStatus,
+        if (pesanan.retur != null) ...[
+          const SizedBox(height: 12),
+          _bangunInfoRetur(pesanan.retur!),
+        ] else if (pesanan.returTersedia) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 46,
+            child: OutlinedButton.icon(
+              key: const Key('tombol_ajukan_retur'),
+              onPressed: () => _bukaFormRetur(pesanan),
+              icon: const Icon(Icons.assignment_return_outlined, size: 16),
+              label: const Text(
+                'AJUKAN RETUR / REFUND',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: TemaAplikasi.primary,
+                side: const BorderSide(color: TemaAplikasi.primary),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+          ),
+          if (pesanan.batasRetur != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                'Retur dapat diajukan hingga ${pesanan.batasRetur!.substring(0, 10)}.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 11, color: TemaAplikasi.secondary),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _bukaFormRetur(Pesanan pesanan) async {
+    final berhasil = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => HalamanAjukanRetur(pesanan: pesanan)),
+    );
+    if (berhasil == true && mounted) _muatRincianPesanan();
+  }
+
+  /// Status retur & refund beserta catatan dari toko.
+  Widget _bangunInfoRetur(ReturPesanan retur) {
+    final warna = switch (retur.status) {
+      'ditolak' => TemaAplikasi.errorColor,
+      'dana_dikembalikan' => const Color(0xFF2E7D32),
+      _ => TemaAplikasi.primary,
+    };
+
+    return Container(
+      key: const Key('info_retur'),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: TemaAplikasi.surfaceWhite,
+        border: Border.all(color: TemaAplikasi.borderGray),
+        borderRadius: BorderRadius.circular(2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.assignment_return_outlined, size: 18, color: TemaAplikasi.primary),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'RETUR & REFUND',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                    color: TemaAplikasi.secondary,
+                  ),
+                ),
+              ),
+              Text(
+                retur.statusLabel,
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: warna),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '${retur.alasanLabel} — ${retur.keterangan}',
+            style: const TextStyle(fontSize: 12, height: 1.4, color: TemaAplikasi.primary),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Refund ke ${retur.namaBank} ${retur.nomorRekening} a.n. ${retur.namaPemilikRekening}',
+            style: const TextStyle(fontSize: 11.5, color: TemaAplikasi.secondary),
+          ),
+          if (retur.jumlahRefund != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Dana dikembalikan: ${formatRupiah(retur.jumlahRefund!)}',
+              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: TemaAplikasi.primary),
+            ),
+          ],
+          if (retur.catatanAdmin != null && retur.catatanAdmin!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Catatan toko: ${retur.catatanAdmin}',
+              style: const TextStyle(fontSize: 11.5, height: 1.4, color: TemaAplikasi.secondary),
+            ),
+          ],
+        ],
       ),
     );
   }

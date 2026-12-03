@@ -28,7 +28,7 @@ class AsetTampilanResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Tampilan';
 
-    protected static ?int $navigationSort = 1;
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'Aset Tampilan';
 
@@ -122,7 +122,7 @@ class AsetTampilanResource extends Resource
                     ->toggleable(),
                 TextColumn::make('updated_at')
                     ->label('Terakhir Diubah')
-                    ->dateTime('d M Y H:i')
+                    ->dateTime()
                     ->sortable(),
             ])
             ->recordActions([

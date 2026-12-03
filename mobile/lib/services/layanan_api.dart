@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import '../constants.dart';
 import '../models/api_response.dart';
 import '../models/estimasi_checkout.dart';
+import 'basis_data_lokal.dart';
 import 'state_pengguna.dart';
 
 class LayananApi {
@@ -176,15 +177,32 @@ class LayananApi {
   }
 
   // =====================================================================
-  //  PRODUK & BANNER
+  //  RETUR & REFUND
   // =====================================================================
 
-  /// GET /api/hero-banners — Ambil daftar hero banner beranda
-  static Future<ApiResponse> ambilHeroBanner() async {
+  /// POST /api/pesanan/{id}/retur — Ajukan retur pesanan yang sudah selesai
+  static Future<ApiResponse> ajukanRetur({
+    required int pesananId,
+    required String alasan,
+    required String keterangan,
+    required String namaBank,
+    required String nomorRekening,
+    required String namaPemilikRekening,
+  }) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/hero-banners');
+      final uri = Uri.parse('${Konstan.baseUrl}/pesanan/$pesananId/retur');
       final respons = await _client
-          .get(uri, headers: _headers())
+          .post(
+            uri,
+            headers: _headers(),
+            body: jsonEncode({
+              'alasan': alasan,
+              'keterangan': keterangan,
+              'nama_bank': namaBank,
+              'nomor_rekening': nomorRekening,
+              'nama_pemilik_rekening': namaPemilikRekening,
+            }),
+          )
           .timeout(Konstan.batasWaktu);
 
       return _prosesRespons(respons);
@@ -193,30 +211,32 @@ class LayananApi {
     }
   }
 
+  // =====================================================================
+  //  PRODUK & BANNER
+  // =====================================================================
+
+  /// GET /api/hero-banners — Ambil daftar hero banner beranda
+  static Future<ApiResponse> ambilHeroBanner() {
+    return _getDenganCache(
+      Uri.parse('${Konstan.baseUrl}/hero-banners'),
+      'publik:hero-banners',
+    );
+  }
+
   /// GET /api/produk — Ambil daftar produk (opsional: filter kategori, cari)
-  static Future<ApiResponse> ambilProduk({
-    String? kategori,
-    String? cari,
-  }) async {
-    try {
-      final params = <String, String>{};
-      if (kategori != null && kategori.isNotEmpty) {
-        params['kategori'] = kategori;
-      }
-      if (cari != null && cari.isNotEmpty) params['cari'] = cari;
+  static Future<ApiResponse> ambilProduk({String? kategori, String? cari}) {
+    final params = <String, String>{};
+    if (kategori != null && kategori.isNotEmpty) params['kategori'] = kategori;
+    if (cari != null && cari.isNotEmpty) params['cari'] = cari;
 
-      final uri = Uri.parse(
-        '${Konstan.baseUrl}/produk',
-      ).replace(queryParameters: params.isNotEmpty ? params : null);
+    final uri = Uri.parse(
+      '${Konstan.baseUrl}/produk',
+    ).replace(queryParameters: params.isNotEmpty ? params : null);
 
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+    return _getDenganCache(
+      uri,
+      'publik:produk:${kategori ?? ''}|${(cari ?? '').toLowerCase()}',
+    );
   }
 
   /// GET /api/produk/{id} — Ambil rincian produk
@@ -287,18 +307,11 @@ class LayananApi {
   // =====================================================================
 
   /// GET /api/keranjang — Ambil isi keranjang
-  static Future<ApiResponse> ambilKeranjang() async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/keranjang');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  static Future<ApiResponse> ambilKeranjang() {
+    return _getDenganCache(
+      Uri.parse('${Konstan.baseUrl}/keranjang'),
+      _kunciPribadi('keranjang'),
+    );
   }
 
   /// POST /api/keranjang — Tambahkan item ke keranjang
@@ -747,6 +760,52 @@ class LayananApi {
   // =====================================================================
   //  HELPER PRIVAT
   // =====================================================================
+
+  /// GET dengan cache SQLite: respons sukses disimpan; bila server tidak
+  /// terjangkau (tanpa koneksi / timeout) data terakhir dipakai sebagai
+  /// pengganti dan ditandai `dariCache`. Galat dari server (4xx/5xx)
+  /// tidak diganti cache agar kesalahan nyata tetap terlihat.
+  static Future<ApiResponse> _getDenganCache(Uri uri, String kunci) async {
+    final respon = await _getBiasa(uri);
+    if (respon.berhasil) {
+      BasisDataLokal.dataDariCacheNotifier.value = false;
+      if (respon.data != null) await BasisDataLokal.simpan(kunci, respon.data);
+      return respon;
+    }
+    if (respon.code == 'NO_CONNECTION' || respon.code == 'TIMEOUT') {
+      final tersimpan = await BasisDataLokal.baca(kunci);
+      if (tersimpan != null) {
+        BasisDataLokal.dataDariCacheNotifier.value = true;
+        return ApiResponse(
+          status: 'sukses',
+          code: '200',
+          message: 'Menampilkan data tersimpan (offline).',
+          data: tersimpan,
+          dariCache: true,
+        );
+      }
+    }
+    return respon;
+  }
+
+  static Future<ApiResponse> _getBiasa(Uri uri) async {
+    try {
+      final respons = await _client
+          .get(uri, headers: _headers())
+          .timeout(Konstan.batasWaktu);
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// Kunci cache data pribadi dipisah per pelanggan.
+  static String _kunciPribadi(String nama) =>
+      'pribadi:${StatePengguna.pelangganIdNotifier.value ?? 'tamu'}:$nama';
+
+  /// Hapus cache data pribadi (keranjang, dll.) — dipanggil saat logout.
+  static Future<void> hapusCachePribadi() =>
+      BasisDataLokal.hapusDenganAwalan('pribadi:');
 
   /// Memproses HTTP Response menjadi ApiResponse
   static ApiResponse _prosesRespons(http.Response respons) {

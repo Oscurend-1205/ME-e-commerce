@@ -23,11 +23,11 @@ class AuditLogPembayaranResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = 'Transaksi';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 5;
 
-    protected static ?string $modelLabel = 'Audit Log Pembayaran & COD';
+    protected static ?string $modelLabel = 'Audit Log Pembayaran';
 
-    protected static ?string $pluralModelLabel = 'Audit Log Pembayaran & COD';
+    protected static ?string $pluralModelLabel = 'Audit Log Pembayaran';
 
     protected static ?string $recordTitleAttribute = 'nomor_pesanan';
 

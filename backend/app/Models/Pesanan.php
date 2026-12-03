@@ -3,8 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Observers\PesananObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 
+#[ObservedBy(PesananObserver::class)]
 class Pesanan extends Model
 {
     use HasFactory;
@@ -44,6 +47,7 @@ class Pesanan extends Model
         'snap_token',
         'nomor_resi',
         'dikirim_pada',
+        'selesai_pada',
     ];
 
     protected $casts = [
@@ -51,6 +55,7 @@ class Pesanan extends Model
         'ongkir' => 'integer',
         'total' => 'integer',
         'dikirim_pada' => 'datetime',
+        'selesai_pada' => 'datetime',
     ];
 
     /**
@@ -84,6 +89,33 @@ class Pesanan extends Model
     public function detail()
     {
         return $this->hasMany(DetailPesanan::class, 'pesanan_id');
+    }
+
+    public function retur()
+    {
+        return $this->hasOne(ReturPesanan::class, 'pesanan_id');
+    }
+
+    /**
+     * Batas akhir pengajuan retur: BATAS_HARI setelah pesanan selesai.
+     */
+    public function batasRetur(): ?\Illuminate\Support\Carbon
+    {
+        if ($this->status !== 'selesai' || !$this->selesai_pada) {
+            return null;
+        }
+
+        return $this->selesai_pada->copy()->addDays(ReturPesanan::BATAS_HARI);
+    }
+
+    /**
+     * Pesanan boleh diretur bila selesai, masih dalam batas waktu, dan belum pernah diretur.
+     */
+    public function bisaDiretur(): bool
+    {
+        $batas = $this->batasRetur();
+
+        return $batas !== null && now()->lessThanOrEqualTo($batas) && !$this->retur()->exists();
     }
 
     /**
@@ -182,6 +214,12 @@ class Pesanan extends Model
             'nomor_resi' => $this->nomor_resi,
             'url_lacak' => $this->urlLacak(),
             'dikirim_pada' => $this->dikirim_pada?->format('Y-m-d H:i:s'),
+            'selesai_pada' => $this->selesai_pada?->format('Y-m-d H:i:s'),
+            'retur' => $this->retur?->format(),
+            'retur_tersedia' => $this->retur === null
+                && ($batas = $this->batasRetur()) !== null
+                && now()->lessThanOrEqualTo($batas),
+            'batas_retur' => $this->batasRetur()?->format('Y-m-d H:i:s'),
             'detail' => $this->detail->map(function ($d) {
                 return [
                     'id' => $d->id,

@@ -865,6 +865,70 @@
                         },
                         "description": "Mengalihkan pesanan menunggu_pembayaran menjadi menunggu_verifikasi (COD) jika pembayaran online gagal atau pembeli memilih COD."
                     }
+                },
+                {
+                    "name": "15c. POST Ajukan Retur",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"alasan\": \"ukuran_tidak_sesuai\",\n  \"keterangan\": \"Ukuran M terlalu kecil dibanding tabel ukuran.\",\n  \"nama_bank\": \"BCA\",\n  \"nomor_rekening\": \"1234567890\",\n  \"nama_pemilik_rekening\": \"Auril Aditya\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/pesanan/{{pesanan_id}}/retur",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "pesanan",
+                                "{{pesanan_id}}",
+                                "retur"
+                            ]
+                        },
+                        "description": "POST /api/pesanan/{id}/retur — 201, 403, 404, 409 (belum selesai, lewat 7 hari, sudah diretur), 422."
+                    }
+                },
+                {
+                    "name": "15d. GET Status Retur",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{token}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/pesanan/{{pesanan_id}}/retur",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "pesanan",
+                                "{{pesanan_id}}",
+                                "retur"
+                            ]
+                        },
+                        "description": "GET /api/pesanan/{id}/retur — 200, 403, 404. Nomor rekening disamarkan."
+                    }
                 }
             ]
         },

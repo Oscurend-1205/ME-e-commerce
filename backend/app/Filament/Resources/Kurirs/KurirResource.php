@@ -69,7 +69,7 @@ class KurirResource extends Resource
                     ->searchable(),
                 TextColumn::make('tarif')
                     ->label('Tarif Ongkir')
-                    ->formatStateUsing(fn (int|string|null $state): string => 'Rp ' . number_format((int) $state, 0, ',', '.'))
+                    ->money(decimalPlaces: 0)
                     ->sortable(),
             ])
             ->recordActions([

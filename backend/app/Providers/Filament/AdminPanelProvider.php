@@ -10,8 +10,8 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Tables\Table;
 use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
@@ -32,12 +32,16 @@ class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Amber,
             ])
+            // Urutan grup menu: pekerjaan harian di atas, konfigurasi di bawah.
             ->navigationGroups([
-                'Master Data',
-                'Katalog',
                 'Transaksi',
+                'Katalog',
+                'Master Data',
                 'Tampilan',
+                'Pengaturan',
             ])
+            ->sidebarCollapsibleOnDesktop()
+            ->bootUsing(fn () => self::standarTabel())
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
@@ -46,7 +50,6 @@ class AdminPanelProvider extends PanelProvider
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
             ])
             ->middleware([
                 EncryptCookies::class,
@@ -62,5 +65,22 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /**
+     * Standar tampilan semua tabel admin: format tanggal & Rupiah Indonesia,
+     * baris belang, dan pilihan jumlah baris yang sama di setiap halaman.
+     * Kolom cukup memakai ->dateTime() / ->date() / ->money() tanpa argumen format.
+     */
+    public static function standarTabel(): void
+    {
+        Table::configureUsing(fn (Table $table) => $table
+            ->striped()
+            ->defaultDateDisplayFormat('d M Y')
+            ->defaultDateTimeDisplayFormat('d M Y H:i')
+            ->defaultCurrency('IDR')
+            ->defaultNumberLocale('id')
+            ->paginationPageOptions([10, 25, 50, 100])
+            ->defaultPaginationPageOption(25));
     }
 }

@@ -43,7 +43,7 @@ class PesananController extends Controller
     {
         $pelangganId = $this->getPelangganId($request);
 
-        $query = Pesanan::with(['pelanggan', 'kurir', 'metodePembayaran', 'detail.produk'])
+        $query = Pesanan::with(['pelanggan', 'kurir', 'metodePembayaran', 'detail.produk', 'retur'])
             ->where('pelanggan_id', $pelangganId);
 
         // Filter status dinamis (mis: ?status=dikirim atau ?status=diproses,dikirim)
@@ -72,7 +72,7 @@ class PesananController extends Controller
     public function show(Request $request, int $id): JsonResponse
     {
         $pelangganId = $this->getPelangganId($request);
-        $pesanan = Pesanan::with(['pelanggan', 'kurir', 'metodePembayaran', 'detail.produk'])->find($id);
+        $pesanan = Pesanan::with(['pelanggan', 'kurir', 'metodePembayaran', 'detail.produk', 'retur'])->find($id);
 
         if (!$pesanan) {
             return $this->gagal('Pesanan tidak ditemukan.', 404);
@@ -180,7 +180,7 @@ class PesananController extends Controller
             $pesanan->status = $statusBaru;
             $pesanan->save();
 
-            $pesanan->load(['pelanggan', 'kurir', 'metodePembayaran', 'detail.produk']);
+            $pesanan->load(['pelanggan', 'kurir', 'metodePembayaran', 'detail.produk', 'retur']);
 
             return $this->sukses(
                 $pesanan->formatLengkap(),

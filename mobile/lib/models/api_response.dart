@@ -5,12 +5,16 @@ class ApiResponse<T> {
   final T? data;
   final Map<String, dynamic>? errors;
 
+  /// true bila data berasal dari cache SQLite karena server tidak terjangkau.
+  final bool dariCache;
+
   ApiResponse({
     required this.status,
     required this.code,
     required this.message,
     this.data,
     this.errors,
+    this.dariCache = false,
   });
 
   bool get berhasil => status == 'sukses';

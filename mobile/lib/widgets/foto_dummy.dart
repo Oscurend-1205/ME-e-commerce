@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../constants.dart';
 import '../models/produk.dart';
 import '../services/state_pengguna.dart';
@@ -84,32 +85,20 @@ class FotoDummy {
     int? cacheHeight,
     Widget? fallbackWidget,
   }) {
-    return Image.network(
-      url,
+    return CachedNetworkImage(
+      imageUrl: url,
       width: width,
       height: height,
       fit: fit,
-      cacheWidth: cacheWidth,
-      cacheHeight: cacheHeight,
-      loadingBuilder: (context, child, loadingProgress) {
-        if (loadingProgress == null) return child;
-        return Container(
-          width: width,
-          height: height,
-          color: TemaAplikasi.surfaceContainer,
-          child: const Center(
-            child: SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 1.5,
-                color: TemaAplikasi.mutedGray,
-              ),
-            ),
-          ),
-        );
-      },
-      errorBuilder: (context, error, stackTrace) {
+      memCacheWidth: cacheWidth,
+      memCacheHeight: cacheHeight,
+      fadeInDuration: const Duration(milliseconds: 120),
+      placeholder: (context, _) => Container(
+        width: width,
+        height: height,
+        color: TemaAplikasi.surfaceContainer,
+      ),
+      errorWidget: (context, _, _) {
         return fallbackWidget ??
             Container(
               width: width,
