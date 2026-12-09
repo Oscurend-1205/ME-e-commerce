@@ -7,8 +7,16 @@ echo   ME E-Commerce - Pemeriksaan Database ^& Server
 echo ========================================================
 echo.
 
-REM 1. Jalankan ADB Reverse secara otomatis jika adb tersedia
-set ADB_PATH=%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe
+REM 1. Cari ADB dari environment, lokasi standar, atau SDK proyek
+set "ADB_PATH="
+if defined ANDROID_SDK_ROOT set "ADB_PATH=%ANDROID_SDK_ROOT%\platform-tools\adb.exe"
+if not exist "%ADB_PATH%" if defined ANDROID_HOME set "ADB_PATH=%ANDROID_HOME%\platform-tools\adb.exe"
+if not exist "%ADB_PATH%" set "ADB_PATH=%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe"
+if not exist "%ADB_PATH%" (
+    for /f "usebackq delims=" %%A in (`powershell -NoProfile -Command "$p=Get-Content -LiteralPath '%~dp0mobile\android\local.properties' -ErrorAction SilentlyContinue | Where-Object { $_ -match '^sdk\.dir=' } | Select-Object -First 1; if ($p) { $bs=[string][char]92; $p.Substring(8).Replace($bs+$bs,$bs) }"`) do set "ANDROID_SDK_DIR=%%A"
+    if defined ANDROID_SDK_DIR set "ADB_PATH=%ANDROID_SDK_DIR%\platform-tools\adb.exe"
+)
+
 if exist "%ADB_PATH%" (
     echo [1/4] Menghubungkan ADB Reverse ke HP...
     "%ADB_PATH%" reverse tcp:8000 tcp:8000 >nul 2>&1
@@ -58,11 +66,17 @@ if errorlevel 1 (
 
 echo.
 echo [4/4] Database terhubung. Menjalankan server di Port 8000...
+set "WIFI_IP="
+for /f "delims=" %%A in ('powershell -NoProfile -Command "Get-NetIPConfiguration | Where-Object { $_.IPv4DefaultGateway } | ForEach-Object { $_.IPv4Address.IPAddress } | Where-Object { $_ -and $_ -notlike '169.254.*' } | Select-Object -First 1"') do set "WIFI_IP=%%A"
 echo ========================================================
 echo   Server berjalan di Port 8000.
 echo      - URL Lokal Laptop : http://127.0.0.1:8000
 echo      - URL HP (USB ADB) : http://127.0.0.1:8000/api
-echo      - URL HP (Wi-Fi)   : http://192.168.1.9:8000/api
+if defined WIFI_IP (
+    echo      - URL HP (Wi-Fi)   : http://%WIFI_IP%:8000/api
+) else (
+    echo      - URL HP (Wi-Fi)   : tidak terdeteksi; pastikan PC tersambung ke Wi-Fi.
+)
 echo.
 echo ========================================================
 echo   Server sedang berjalan. Tekan Ctrl+C untuk berhenti.

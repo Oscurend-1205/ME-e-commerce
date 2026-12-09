@@ -127,12 +127,6 @@ class WidgetGalat extends StatelessWidget {
                     },
                   ),
                   ActionChip(
-                    label: const Text('Wi-Fi PC (192.168.1.9)'),
-                    onPressed: () {
-                      controller.text = 'http://192.168.1.9:8000/api';
-                    },
-                  ),
-                  ActionChip(
                     label: const Text('10.0.2.2 (Emulator)'),
                     onPressed: () {
                       controller.text = 'http://10.0.2.2:8000/api';
@@ -154,6 +148,11 @@ class WidgetGalat extends StatelessWidget {
                 onCobaLagi?.call();
               },
               child: const Text('SIMPAN & COBA LAGI'),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Untuk koneksi Wi-Fi, isi IP komputer yang ditampilkan di jendela server.',
+              style: TextStyle(fontSize: 12, color: _abuSedang),
             ),
           ],
         );

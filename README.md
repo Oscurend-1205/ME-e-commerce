@@ -115,15 +115,17 @@ SQLite dipakai secara default untuk setup baru. Pada konfigurasi lokal yang mema
 
 ### Langkah Menjalankan:
 ```bash
-# 1. Masuk ke folder mobile
+# Jalankan dari root repositori:
 cd mobile
 
-# 2. Ambil paket dependensi
+# Ambil paket dependensi (cukup pertama kali atau setelah pubspec berubah)
 flutter pub get
 
-# 3. Jalankan aplikasi ke emulator atau perangkat
+# Jalankan aplikasi ke emulator atau perangkat
 flutter run
 ```
+
+Di Windows, aplikasi juga dapat dijalankan langsung dari root repositori dengan `.\jalankan_aplikasi.bat` (opsional, argumen Flutter dapat diteruskan, misalnya `.\jalankan_aplikasi.bat -d <device-id>`). `pubspec.yaml` memang berada di `mobile`, bukan di root, karena repositori ini memuat aplikasi Flutter dan backend Laravel; karena itu perintah `flutter run` tanpa pindah ke `mobile` akan gagal.
 
 ---
 

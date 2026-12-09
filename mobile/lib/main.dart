@@ -6,6 +6,7 @@ import 'screens/halaman_akun.dart';
 import 'screens/halaman_katalog.dart';
 import 'screens/halaman_riwayat_pesanan.dart';
 import 'services/basis_data_lokal.dart';
+import 'services/layanan_notifikasi.dart';
 import 'services/state_katalog.dart';
 import 'services/state_pengguna.dart';
 import 'theme.dart';
@@ -16,6 +17,7 @@ void main() async {
   // Pulihkan sesi login tersimpan agar keranjang & pesanan tetap utuh
   // setelah aplikasi ditutup dan dibuka kembali.
   await StatePengguna.muatSesiTersimpan();
+  await LayananNotifikasi.inisialisasi();
   runApp(const AplikasiME());
 }
 
@@ -43,7 +45,8 @@ class HalamanUtamaNavigasi extends StatefulWidget {
   State<HalamanUtamaNavigasi> createState() => _HalamanUtamaNavigasiState();
 }
 
-class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi> {
+class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
+    with WidgetsBindingObserver {
   int _indeksAktif = 0;
   String? _storyAwalJelajah;
 
@@ -54,7 +57,35 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    LayananNotifikasi.peristiwaKetukan.addListener(_bukaPesananSaatNotifikasi);
     StatePengguna.sinkronkanKeranjang();
+  }
+
+  void _bukaPesananSaatNotifikasi() {
+    if (!mounted || LayananNotifikasi.peristiwaKetukan.value != 'pesanan') {
+      return;
+    }
+    setState(() {
+      _indeksAktif = 2;
+      _tabSudahDibuka.add(2);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      LayananNotifikasi.periksaSekarang();
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    LayananNotifikasi.peristiwaKetukan.removeListener(
+      _bukaPesananSaatNotifikasi,
+    );
+    super.dispose();
   }
 
   void _pindahKeTab(int indeks, [String? story]) {
