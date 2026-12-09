@@ -41,9 +41,36 @@ class StateKatalog extends ChangeNotifier {
       _cacheProduk[_kunci(kategori, cari)];
 
   /// Ambil produk dari server dan perbarui cache.
-  Future<HasilMuatProduk> muatProduk({String? kategori, String? cari}) {
+  /// Jika [paksa] true (mis. pull-to-refresh), buat permintaan baru tanpa
+  /// menunggu permintaan lama yang mungkin lambat.
+  Future<HasilMuatProduk> muatProduk({
+    String? kategori,
+    String? cari,
+    bool paksa = false,
+  }) {
     final kunci = _kunci(kategori, cari);
+    if (paksa) {
+      final future = _ambilProduk(kunci, kategori, cari)
+          .timeout(
+            const Duration(seconds: 12),
+            onTimeout: () => const HasilMuatProduk.galat(
+              'TIMEOUT',
+              'Koneksi ke server melebihi batas waktu. Tarik untuk muat ulang.',
+            ),
+          )
+          .whenComplete(() => _sedangBerjalan.remove(kunci));
+      _sedangBerjalan[kunci] = future;
+      return future;
+    }
+
     return _sedangBerjalan[kunci] ??= _ambilProduk(kunci, kategori, cari)
+        .timeout(
+          const Duration(seconds: 12),
+          onTimeout: () => const HasilMuatProduk.galat(
+            'TIMEOUT',
+            'Koneksi ke server melebihi batas waktu. Tarik untuk muat ulang.',
+          ),
+        )
         .whenComplete(() => _sedangBerjalan.remove(kunci));
   }
 
@@ -52,16 +79,21 @@ class StateKatalog extends ChangeNotifier {
     String? kategori,
     String? cari,
   ) async {
-    final respon = await LayananApi.ambilProduk(kategori: kategori, cari: cari);
-    if (!respon.berhasil) {
-      return HasilMuatProduk.galat(respon.code, respon.message);
+    try {
+      final respon = await LayananApi.ambilProduk(kategori: kategori, cari: cari);
+      if (!respon.berhasil) {
+        return HasilMuatProduk.galat(respon.code, respon.message);
+      }
+      final mentah = respon.data is List ? respon.data as List : const [];
+      final daftar = mentah
+          .whereType<Map<String, dynamic>>()
+          .map(Produk.fromJson)
+          .toList(growable: false);
+      _cacheProduk[kunci] = daftar;
+      return HasilMuatProduk.berhasil(daftar);
+    } catch (e) {
+      return HasilMuatProduk.galat('500', 'Gagal memproses data produk: $e');
     }
-    final mentah = respon.data is List ? respon.data as List : const [];
-    final daftar = mentah
-        .map((e) => Produk.fromJson(e as Map<String, dynamic>))
-        .toList(growable: false);
-    _cacheProduk[kunci] = daftar;
-    return HasilMuatProduk.berhasil(daftar);
   }
 
   /// Ambil hero banner; mengembalikan null bila gagal/kosong.

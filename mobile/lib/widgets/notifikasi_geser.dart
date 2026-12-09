@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
 
 /// Notifikasi kustom yang muncul dari atas layar dengan animasi bergeser ke

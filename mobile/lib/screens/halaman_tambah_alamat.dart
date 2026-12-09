@@ -1,7 +1,12 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 
 import '../models/alamat.dart';
+import '../services/layanan_api.dart';
+import '../services/layanan_lokasi.dart';
 import '../theme.dart';
+import '../widgets/peta_leaflet_widget.dart';
 
 class HalamanTambahAlamat extends StatefulWidget {
   final Alamat? alamatAwal;
@@ -22,10 +27,23 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
   final TextEditingController _kotaController = TextEditingController();
   final TextEditingController _alamatController = TextEditingController();
   final TextEditingController _catatanController = TextEditingController();
+  final PengendaliPetaLeaflet _pengendaliPeta = PengendaliPetaLeaflet();
 
   String _labelAlamat = 'Rumah';
   bool _jadikanUtama = true;
   bool _simpanKeBukuAlamat = true;
+
+  // Koordinat default: Jakarta Pusat (-6.1937, 106.8230)
+  double _latitude = -6.1937;
+  double _longitude = 106.8230;
+  String? _kotaId;
+  String? _kotaNama;
+  String? _provinsiNama;
+  String? _kodePos;
+
+  bool _sedangMemuatGps = false;
+  bool _sedangReverseGeocode = false;
+  String? _statusPeta;
 
   @override
   void initState() {
@@ -39,10 +57,29 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
       _labelAlamat = alamatAwal.label;
       _jadikanUtama = alamatAwal.utama;
       _simpanKeBukuAlamat = true;
+      _kotaId = alamatAwal.kotaId;
+      _kotaNama = alamatAwal.kotaNama;
+      _provinsiNama = alamatAwal.provinsiNama;
+      _kodePos = alamatAwal.kodePos;
+      if (alamatAwal.latitude != null && alamatAwal.longitude != null) {
+        _latitude = alamatAwal.latitude!;
+        _longitude = alamatAwal.longitude!;
+      }
+      if (alamatAwal.kotaNama != null && alamatAwal.kotaNama!.isNotEmpty) {
+        _kotaController.text = [
+          alamatAwal.kotaNama,
+          if (alamatAwal.kodePos != null && alamatAwal.kodePos!.isNotEmpty)
+            alamatAwal.kodePos,
+        ].join(' - ');
+      }
     } else {
       _namaController.text = 'Clarissa Adiwidjaja';
       _teleponController.text = '811 8899 21';
-      _kotaController.text = 'Jakarta Pusat, Menteng - 10350';
+      _kotaController.text = 'GROGOL, GROGOL PETAMBURAN, JAKARTA BARAT, 11450';
+      _kotaId = '17473';
+      _kotaNama = 'JAKARTA BARAT';
+      _provinsiNama = 'DKI JAKARTA';
+      _kodePos = '11450';
       _alamatController.text =
           'Apartemen Keraton At The Plaza, Lantai 28 Unit B, Jl. M.H. Thamrin No. 9';
       _catatanController.text = 'Titip di resepsionis Lobby B / concierge service';
@@ -65,6 +102,145 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
   String? _wajib(String? nilai) =>
       (nilai == null || nilai.trim().isEmpty) ? 'Kolom ini wajib diisi.' : null;
 
+  Future<void> _gunakanLokasiSaatIni() async {
+    if (_sedangMemuatGps) return;
+    setState(() {
+      _sedangMemuatGps = true;
+      _statusPeta = 'Meminta izin & mengambil posisi GPS...';
+    });
+
+    final hasilGps = await LayananLokasi.ambilLokasiSaatIni();
+    if (!mounted) return;
+
+    if (!hasilGps.berhasil ||
+        hasilGps.latitude == null ||
+        hasilGps.longitude == null) {
+      setState(() {
+        _sedangMemuatGps = false;
+        _statusPeta = hasilGps.pesanGalat;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            hasilGps.pesanGalat ?? 'Gagal mendapatkan lokasi GPS.',
+          ),
+          backgroundColor: TemaAplikasi.errorColor,
+        ),
+      );
+      return;
+    }
+
+    final lat = hasilGps.latitude!;
+    final lng = hasilGps.longitude!;
+    setState(() {
+      _latitude = lat;
+      _longitude = lng;
+      _sedangMemuatGps = false;
+    });
+
+    _pengendaliPeta.pindahkanKe(lat, lng);
+    await _prosesKoordinatDipilih(lat, lng);
+  }
+
+  Future<void> _prosesKoordinatDipilih(double lat, double lng) async {
+    setState(() {
+      _latitude = lat;
+      _longitude = lng;
+      _sedangReverseGeocode = true;
+      _statusPeta = 'Mencocokkan titik peta dengan wilayah RajaOngkir...';
+    });
+
+    final hasilGeo = await LayananLokasi.reverseGeocode(lat, lng);
+    if (!mounted) return;
+
+    if (hasilGeo != null) {
+      if (hasilGeo.alamatJalan.isNotEmpty) {
+        _alamatController.text = hasilGeo.alamatJalan;
+      }
+
+      final cocokan = await LayananLokasi.cocokanDestinasiRajaOngkir(
+        kodePos: hasilGeo.kodePos,
+        kelurahan: hasilGeo.kelurahan,
+        kecamatan: hasilGeo.kecamatan,
+        kota: hasilGeo.kota,
+        provinsi: hasilGeo.provinsi,
+      );
+
+      if (!mounted) return;
+
+      if (cocokan != null) {
+        final destinasi = cocokan.destinasi;
+        setState(() {
+          _kotaId = destinasi.id;
+          _kotaNama = destinasi.namaKota;
+          _provinsiNama = destinasi.provinsi;
+          _kodePos = destinasi.kodePos;
+          _kotaController.text = destinasi.label;
+          _sedangReverseGeocode = false;
+          _statusPeta = cocokan.apakahSekitar
+              ? 'Titik persis tidak tersedia, dipilih area sekitar RajaOngkir: ${destinasi.namaKota}'
+              : 'Titik tersinkron dengan RajaOngkir: ${destinasi.namaKota} (ID ${destinasi.id})';
+        });
+      } else {
+        setState(() {
+          _kotaNama = hasilGeo.kota;
+          _provinsiNama = hasilGeo.provinsi;
+          _kodePos = hasilGeo.kodePos;
+          if (hasilGeo.labelKotaLengkap.isNotEmpty) {
+            _kotaController.text = hasilGeo.labelKotaLengkap;
+          }
+          _sedangReverseGeocode = false;
+          _statusPeta =
+              'Alamat terdeteksi. Pilih kota RajaOngkir manual jika ongkir belum muncul.';
+        });
+      }
+    } else {
+      setState(() {
+        _sedangReverseGeocode = false;
+        _statusPeta =
+            'Titik dipilih (${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}).';
+      });
+    }
+  }
+
+  Future<void> _bukaPemilihKotaRajaOngkir() async {
+    final dipilih = await showModalBottomSheet<DestinasiRajaOngkir>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: TemaAplikasi.surfaceWhite,
+      builder: (ctx) => _PemilihDestinasiRajaOngkir(
+        kataAwal: _kotaNama ?? '',
+      ),
+    );
+
+    if (dipilih == null || !mounted) return;
+    setState(() {
+      _kotaId = dipilih.id;
+      _kotaNama = dipilih.namaKota;
+      _provinsiNama = dipilih.provinsi;
+      _kodePos = dipilih.kodePos;
+      _kotaController.text = dipilih.label;
+      _statusPeta =
+          'Destinasi RajaOngkir dipilih: ${dipilih.namaKota} (ID ${dipilih.id})';
+    });
+
+    // Sinkronkan juga pin peta Leaflet ke wilayah yang dipilih manual
+    final kueriPeta = [
+      if (dipilih.kecamatan.isNotEmpty) dipilih.kecamatan,
+      if (dipilih.namaKota.isNotEmpty) dipilih.namaKota,
+    ].join(', ');
+    final koor = await LayananLokasi.geocodeAlamat(
+      kueriPeta.isNotEmpty ? kueriPeta : dipilih.label,
+    );
+    if (koor != null && mounted) {
+      setState(() {
+        _latitude = koor.lat;
+        _longitude = koor.lng;
+      });
+      _pengendaliPeta.pindahkanKe(koor.lat, koor.lng);
+    }
+  }
+
   void _simpan() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -84,6 +260,12 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
         label: _labelAlamat,
         catatan: _catatanController.text.trim(),
         utama: _jadikanUtama,
+        kotaId: _kotaId,
+        kotaNama: _kotaNama,
+        provinsiNama: _provinsiNama,
+        kodePos: _kodePos,
+        latitude: _latitude,
+        longitude: _longitude,
       ),
     );
   }
@@ -125,46 +307,84 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Lokasi pengiriman ME Atelier',
+                        'PIN LOKASI PENGIRIMAN (LEAFLET & GPS)',
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 10,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.w700,
                           color: TemaAplikasi.secondary,
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: TemaAplikasi.surfaceContainerLow,
-                          border: Border.all(color: TemaAplikasi.borderGray),
-                        ),
-                        child: Row(
-                          children: const [
-                            Icon(
-                              Icons.near_me_rounded,
-                              size: 20,
-                              color: TemaAplikasi.primary,
-                            ),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'Gunakan Lokasi Saat Ini',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                      const SizedBox(height: 10),
+                      PetaLeafletWidget(
+                        latitudeAwal: _latitude,
+                        longitudeAwal: _longitude,
+                        tinggi: 220,
+                        pengendali: _pengendaliPeta,
+                        sedangMemuatGps: _sedangMemuatGps,
+                        onKlikGps: _gunakanLokasiSaatIni,
+                        onLokasiDipilih: _prosesKoordinatDipilih,
+                      ),
+                      const SizedBox(height: 10),
+                      InkWell(
+                        onTap: _sedangMemuatGps ? null : _gunakanLokasiSaatIni,
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: TemaAplikasi.surfaceContainerLow,
+                            border: Border.all(color: TemaAplikasi.borderGray),
+                          ),
+                          child: Row(
+                            children: [
+                              if (_sedangMemuatGps || _sedangReverseGeocode)
+                                const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: TemaAplikasi.primary,
+                                  ),
+                                )
+                              else
+                                const Icon(
+                                  Icons.near_me_rounded,
+                                  size: 20,
                                   color: TemaAplikasi.primary,
                                 ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Gunakan Lokasi GPS Saat Ini',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: TemaAplikasi.primary,
+                                      ),
+                                    ),
+                                    if (_statusPeta != null) ...[
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _statusPeta!,
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          color: TemaAplikasi.secondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                ),
                               ),
-                            ),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 20,
-                              color: TemaAplikasi.secondary,
-                            ),
-                          ],
+                              const Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                                color: TemaAplikasi.secondary,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 22),
@@ -234,9 +454,16 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                       ),
                       const SizedBox(height: 18),
                       _buildField(
-                        label: 'KOTA, KECAMATAN & KODE POS',
+                        label: 'KOTA, KECAMATAN & KODE POS (RAJAONGKIR)',
                         controller: _kotaController,
                         readOnly: true,
+                        onTap: _bukaPemilihKotaRajaOngkir,
+                        suffixIcon: const Icon(
+                          Icons.search_rounded,
+                          size: 20,
+                          color: TemaAplikasi.secondary,
+                        ),
+                        validator: _wajib,
                       ),
                       const SizedBox(height: 18),
                       _buildField(
@@ -322,7 +549,9 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                         foregroundColor: TemaAplikasi.onPrimary,
                       ),
                       child: Text(
-                        widget.alamatAwal == null ? 'SIMPAN ALAMAT' : 'PERBARUI ALAMAT',
+                        widget.alamatAwal == null
+                            ? 'SIMPAN ALAMAT'
+                            : 'PERBARUI ALAMAT',
                         style: const TextStyle(
                           fontSize: 12,
                           letterSpacing: 1.5,
@@ -357,7 +586,9 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
     required String label,
     required TextEditingController controller,
     Widget? prefix,
+    Widget? suffixIcon,
     bool readOnly = false,
+    VoidCallback? onTap,
     int maxLines = 1,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
@@ -378,11 +609,13 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
         TextFormField(
           controller: controller,
           readOnly: readOnly,
+          onTap: onTap,
           maxLines: maxLines,
           keyboardType: keyboardType,
           validator: validator,
           decoration: InputDecoration(
             prefix: prefix,
+            suffixIcon: suffixIcon,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 12,
@@ -412,6 +645,176 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
           style: const TextStyle(fontSize: 14, color: TemaAplikasi.primary),
         ),
       ],
+    );
+  }
+}
+
+class _PemilihDestinasiRajaOngkir extends StatefulWidget {
+  final String kataAwal;
+
+  const _PemilihDestinasiRajaOngkir({required this.kataAwal});
+
+  @override
+  State<_PemilihDestinasiRajaOngkir> createState() =>
+      _PemilihDestinasiRajaOngkirState();
+}
+
+class _PemilihDestinasiRajaOngkirState
+    extends State<_PemilihDestinasiRajaOngkir> {
+  final TextEditingController _cariController = TextEditingController();
+  Timer? _debounce;
+  List<DestinasiRajaOngkir> _hasil = [];
+  bool _memuat = false;
+  String? _galat;
+
+  @override
+  void initState() {
+    super.initState();
+    _cariController.text =
+        widget.kataAwal.isNotEmpty ? widget.kataAwal : 'Jakarta';
+    _cariKota(_cariController.text);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _cariController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _cariKota(String query) async {
+    final q = query.trim();
+    if (q.length < 2) return;
+
+    setState(() {
+      _memuat = true;
+      _galat = null;
+    });
+
+    final res = await LayananApi.ambilKota(search: q);
+    if (!mounted) return;
+
+    if (res.berhasil && res.data is List) {
+      final list = (res.data as List)
+          .whereType<Map<String, dynamic>>()
+          .map(DestinasiRajaOngkir.fromJson)
+          .toList();
+      setState(() {
+        _hasil = list;
+        _memuat = false;
+      });
+    } else {
+      setState(() {
+        _memuat = false;
+        _galat = res.message.isNotEmpty
+            ? res.message
+            : 'Gagal memuat destinasi RajaOngkir.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 16,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+        ),
+        child: SizedBox(
+          height: MediaQuery.of(context).size.height * 0.65,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'PILIH KECAMATAN / KOTA (RAJAONGKIR)',
+                style: TextStyle(
+                  fontSize: 12,
+                  letterSpacing: 1.4,
+                  fontWeight: FontWeight.w700,
+                  color: TemaAplikasi.primary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _cariController,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  hintText: 'Ketik nama kecamatan, kota, atau kode pos...',
+                  prefixIcon: Icon(Icons.search_rounded),
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (val) {
+                  _debounce?.cancel();
+                  _debounce = Timer(const Duration(milliseconds: 450), () {
+                    _cariKota(val);
+                  });
+                },
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: _memuat
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: TemaAplikasi.primary,
+                        ),
+                      )
+                    : _galat != null
+                        ? Center(
+                            child: Text(
+                              _galat!,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: TemaAplikasi.errorColor,
+                              ),
+                            ),
+                          )
+                        : _hasil.isEmpty
+                            ? const Center(
+                                child: Text(
+                                  'Wilayah tidak ditemukan. Coba kata kunci lain.',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: TemaAplikasi.secondary,
+                                  ),
+                                ),
+                              )
+                            : ListView.separated(
+                                itemCount: _hasil.length,
+                                separatorBuilder: (_, _) =>
+                                    const Divider(height: 1),
+                                itemBuilder: (context, index) {
+                                  final item = _hasil[index];
+                                  return ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text(
+                                      item.label.isNotEmpty
+                                          ? item.label
+                                          : item.namaKota,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: TemaAplikasi.primary,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      'ID RajaOngkir: ${item.id}',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        color: TemaAplikasi.secondary,
+                                      ),
+                                    ),
+                                    onTap: () => Navigator.pop(context, item),
+                                  );
+                                },
+                              ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../constants.dart';
@@ -42,6 +42,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
   JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
+  int _nomorPermintaanProduk = 0;
   List<Produk> _daftarProduk = [];
 
   String? _kategoriTerpilih;
@@ -55,6 +56,8 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   List<HeroBannerModel> _daftarHeroBanner = [];
   int _heroBannerIndeks = 0;
   Timer? _heroBannerTimer;
+  Timer? _batasBufferTimer;
+  Timer? _autoRetryTimer;
   final PageController _heroBannerPageController = PageController();
 
   // Controller Animasi Scroll & Marquee Landing Page
@@ -190,6 +193,8 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   @override
   void dispose() {
     _heroBannerTimer?.cancel();
+    _batasBufferTimer?.cancel();
+    _autoRetryTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _heroBannerPageController.dispose();
     StatePengguna.versiKatalogNotifier.removeListener(_muatData);
@@ -201,14 +206,17 @@ class _HalamanKatalogState extends State<HalamanKatalog>
     super.dispose();
   }
 
-  Future<void> _muatData() async {
-    await Future.wait([
-      _muatProduk(),
-      _muatJumlahKeranjang(),
-      // Hero banner hanya tampil di Beranda; instance Jelajah tidak perlu
-      // memuatnya agar tidak ada request dobel ke server.
-      if (!widget.modeJelajah) _muatHeroBanner(),
-    ]);
+  Future<void> _muatData({bool paksa = false}) async {
+    // Paksa RefreshIndicator maksimal 3 detik agar tidak muter terus di mobile.
+    await _muatProduk(paksa: paksa).timeout(
+      const Duration(seconds: 3),
+      onTimeout: () {},
+    );
+    if (!mounted) return;
+    unawaited(_muatJumlahKeranjang().catchError((_) {}));
+    if (!widget.modeJelajah) {
+      unawaited(_muatHeroBanner().catchError((_) {}));
+    }
   }
 
   Future<void> _muatHeroBanner() async {
@@ -285,7 +293,18 @@ class _HalamanKatalogState extends State<HalamanKatalog>
     }
   }
 
-  Future<void> _muatProduk() async {
+  void _jadwalkanAutoRetry() {
+    if (!mounted || _daftarProduk.isNotEmpty) return;
+    if (_cariController.text.trim().isNotEmpty) return;
+    if (_autoRetryTimer?.isActive ?? false) return;
+
+    _autoRetryTimer = Timer(const Duration(milliseconds: 2500), () {
+      if (!mounted || _daftarProduk.isNotEmpty) return;
+      _muatProduk(paksa: true, senyap: true);
+    });
+  }
+
+  Future<void> _muatProduk({bool paksa = false, bool senyap = false}) async {
     final toko = context.read<StateKatalog>();
     final kategori =
         (_storyTerpilih == 'Atasan & Kemeja' ||
@@ -302,37 +321,79 @@ class _HalamanKatalogState extends State<HalamanKatalog>
         ? daftar.where((p) => p.harga <= 150000 || p.stok < 30).toList()
         : List.of(daftar);
 
+    final nomorPermintaan = ++_nomorPermintaanProduk;
+
     // Stale-while-revalidate: bila ada cache, tampilkan langsung tanpa
     // spinner lalu segarkan diam-diam di latar belakang.
     final cache = toko.produkTersimpan(kategori: kategori, cari: cari);
     if (cache != null) {
       final awal = saring(cache);
+      if (awal.isNotEmpty) _autoRetryTimer?.cancel();
       setState(() {
         _daftarProduk = awal;
         _keadaan = awal.isEmpty ? KeadaanMuat.kosong : KeadaanMuat.berhasil;
       });
-    } else {
+    } else if (_daftarProduk.isEmpty && !senyap) {
       setState(() => _keadaan = KeadaanMuat.memuat);
+      _batasBufferTimer?.cancel();
+      _batasBufferTimer = Timer(const Duration(seconds: 3), () {
+        if (!mounted || _keadaan != KeadaanMuat.memuat) return;
+        setState(() {
+          _keadaan = _daftarProduk.isNotEmpty
+              ? KeadaanMuat.berhasil
+              : KeadaanMuat.kosong;
+        });
+        // Jika data belum ada setelah buffer 3 detik selesai, terus kirim request di latar belakang.
+        if (_daftarProduk.isEmpty) {
+          _jadwalkanAutoRetry();
+        }
+      });
     }
 
-    final hasil = await toko.muatProduk(kategori: kategori, cari: cari);
-    if (!mounted) return;
+    try {
+      final hasil = await toko.muatProduk(
+        kategori: kategori,
+        cari: cari,
+        paksa: paksa,
+      );
+      if (!mounted || nomorPermintaan != _nomorPermintaanProduk) return;
+      _batasBufferTimer?.cancel();
 
-    if (hasil.berhasil) {
-      final produkList = saring(hasil.produk!);
-      setState(() {
-        _daftarProduk = produkList;
-        _keadaan = produkList.isEmpty
-            ? KeadaanMuat.kosong
-            : KeadaanMuat.berhasil;
-      });
-    } else if (cache == null) {
-      // Galat hanya ditampilkan bila tidak ada data lama untuk ditampilkan.
-      setState(() {
-        _keadaan = KeadaanMuat.galat;
-        _jenisGalat = tentukanJenisGalat(hasil.kodeGalat);
-        _pesanGalat = hasil.pesanGalat;
-      });
+      if (hasil.berhasil) {
+        final produkList = saring(hasil.produk!);
+        if (produkList.isNotEmpty) {
+          _autoRetryTimer?.cancel();
+        }
+        setState(() {
+          _daftarProduk = produkList;
+          _keadaan = produkList.isEmpty
+              ? KeadaanMuat.kosong
+              : KeadaanMuat.berhasil;
+        });
+        if (produkList.isEmpty && (cari == null || cari.isEmpty)) {
+          _jadwalkanAutoRetry();
+        }
+      } else if (cache == null) {
+        // Galat hanya ditampilkan bila tidak ada data lama untuk ditampilkan,
+        // sambil tetap menjadwalkan auto-retry agar data otomatis muncul tanpa refresh manual.
+        setState(() {
+          _keadaan = KeadaanMuat.galat;
+          _jenisGalat = tentukanJenisGalat(hasil.kodeGalat);
+          _pesanGalat = hasil.pesanGalat;
+        });
+        _jadwalkanAutoRetry();
+      }
+    } catch (e) {
+      if (!mounted || nomorPermintaan != _nomorPermintaanProduk) return;
+      _batasBufferTimer?.cancel();
+      if (cache == null) {
+        setState(() {
+          _keadaan = KeadaanMuat.galat;
+          _jenisGalat = JenisGalat.tidakDiketahui;
+          _pesanGalat = 'Gagal memuat produk: $e';
+        });
+        _jadwalkanAutoRetry();
+      }
     }
   }
 
@@ -509,7 +570,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       appBar: _bangunHeader(),
       body: RefreshIndicator(
         color: TemaAplikasi.primary,
-        onRefresh: _muatData,
+        onRefresh: () => _muatData(paksa: true),
         child: SingleChildScrollView(
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
@@ -758,6 +819,19 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
         child: WidgetMemuat(),
+      );
+    }
+
+    if (_keadaan == KeadaanMuat.galat && items.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 32),
+        child: WidgetGalat(
+          jenisGalat: _jenisGalat,
+          pesan: _pesanGalat.isNotEmpty
+              ? _pesanGalat
+              : 'Gagal memuat koleksi produk. Silakan coba lagi.',
+          onCobaLagi: _muatData,
+        ),
       );
     }
 

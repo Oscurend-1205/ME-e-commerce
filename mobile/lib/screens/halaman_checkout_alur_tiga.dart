@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import '../enums.dart';
 import '../models/alamat.dart';
@@ -272,14 +272,23 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
       if (widget.kartuUcapan.isNotEmpty) 'Kartu ucapan: ${widget.kartuUcapan}',
     ].join('\n');
 
+    final kurirTerpilih = widget.kurirTerpilih;
     final respon = await LayananApi.checkout(
       kunciIdempoten: _kunciIdempotenSaatIni!,
       nama: widget.alamatTerpilih.nama,
       alamat: alamatLengkap,
       catatan: catatan.isEmpty ? null : catatan,
-      kurirId: widget.kurirTerpilih?.id ?? 0,
+      kurirId: kurirTerpilih?.id ?? 0,
       metodePembayaranId: _metodeTerpilihFinal!.id,
       itemKeranjangIds: widget.selectedItemIds,
+      ongkirRajaOngkir:
+          (kurirTerpilih != null && kurirTerpilih.isRajaOngkir)
+              ? kurirTerpilih.tarif
+              : null,
+      kurirLayanan:
+          (kurirTerpilih != null && kurirTerpilih.isRajaOngkir)
+              ? '${kurirTerpilih.nama}${kurirTerpilih.wilayah.isNotEmpty ? ' (${kurirTerpilih.wilayah})' : ''}'
+              : null,
     );
 
     if (!mounted) return;

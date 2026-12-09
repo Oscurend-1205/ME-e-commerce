@@ -44,8 +44,12 @@ class OngkirController extends Controller
         }
 
         $pengaturan = PengaturanToko::getPengaturan();
-        $originId = $request->input('origin') ?: (string) ($pengaturan->kota_id ?: '501');
-        $courier = $request->input('courier') ?: (string) ($pengaturan->kurir_aktif ?: 'jne,sicepat,jnt,pos');
+        $originId = $request->input('origin') ?: (string) ($pengaturan->kota_id ?: '31517');
+        // Mapping ID lama Sleman (501) ke ID Komerce V1 (31517) jika belum diperbarui di DB
+        if ($originId === '501') {
+            $originId = '31517';
+        }
+        $courier = $request->input('courier') ?: (string) ($pengaturan->kurir_aktif ?: 'jne:sicepat:jnt:pos');
 
         $hasil = $this->rajaOngkir->cekOngkir(
             originId: $originId,
@@ -61,6 +65,14 @@ class OngkirController extends Controller
             );
         }
 
+        $metaCode = $hasil['meta']['code'] ?? null;
+        if ($metaCode !== null && (int) $metaCode !== 200) {
+            return $this->gagal(
+                $hasil['meta']['message'] ?? 'Gagal menghitung ongkir',
+                400
+            );
+        }
+
         $statusCode = $hasil['rajaongkir']['status']['code'] ?? null;
         if ($statusCode !== null && (int) $statusCode !== 200) {
             return $this->gagal(
@@ -69,22 +81,42 @@ class OngkirController extends Controller
             );
         }
 
-        // Format data hasil ongkir
+        // Format data hasil ongkir (mendukung Komerce V1 flat `data` dan legacy nested `rajaongkir.results`)
         $daftarOngkir = [];
-        $daftarKurir = $hasil['rajaongkir']['results'] ?? $hasil['data'] ?? [];
-        foreach ($daftarKurir as $kurirData) {
-            $namaKurir = $kurirData['name'] ?? '';
-            foreach ($kurirData['costs'] ?? [] as $cost) {
-                $costDetail = $cost['cost'][0] ?? [];
+        if (!empty($hasil['data']) && is_array($hasil['data'])) {
+            foreach ($hasil['data'] as $item) {
+                $namaKurir = $item['name'] ?? strtoupper((string) ($item['code'] ?? ''));
+                $kodeKurir = strtolower((string) ($item['code'] ?? ''));
+                $service = $item['service'] ?? '';
+                $tarif = (int) ($item['cost'] ?? 0);
                 $daftarOngkir[] = [
-                    'id' => strtolower(str_replace(' ', '_', $namaKurir)) . '_' . md5(($cost['service'] ?? '') . ($cost['description'] ?? '') . ($costDetail['value'] ?? 0)),
+                    'id' => $kodeKurir . '_' . md5($service . ($item['description'] ?? '') . $tarif),
+                    'kode' => $kodeKurir,
                     'nama' => $namaKurir,
-                    'service' => $cost['service'] ?? '',
-                    'deskripsi' => $cost['description'] ?? '',
-                    'tarif' => (int) ($costDetail['value'] ?? 0),
-                    'estimasi' => $costDetail['etd'] ?? ($cost['etd'] ?? ''),
-                    'tipe' => $cost['type'] ?? 'reguler',
+                    'service' => $service,
+                    'deskripsi' => $item['description'] ?? '',
+                    'tarif' => $tarif,
+                    'estimasi' => $item['etd'] ?? '',
+                    'tipe' => 'reguler',
                 ];
+            }
+        } else {
+            $daftarKurir = $hasil['rajaongkir']['results'] ?? [];
+            foreach ($daftarKurir as $kurirData) {
+                $namaKurir = $kurirData['name'] ?? '';
+                foreach ($kurirData['costs'] ?? [] as $cost) {
+                    $costDetail = $cost['cost'][0] ?? [];
+                    $daftarOngkir[] = [
+                        'id' => strtolower(str_replace(' ', '_', $namaKurir)) . '_' . md5(($cost['service'] ?? '') . ($cost['description'] ?? '') . ($costDetail['value'] ?? 0)),
+                        'kode' => strtolower((string) ($kurirData['code'] ?? '')),
+                        'nama' => $namaKurir,
+                        'service' => $cost['service'] ?? '',
+                        'deskripsi' => $cost['description'] ?? '',
+                        'tarif' => (int) ($costDetail['value'] ?? 0),
+                        'estimasi' => $costDetail['etd'] ?? ($cost['etd'] ?? ''),
+                        'tipe' => $cost['type'] ?? 'reguler',
+                    ];
+                }
             }
         }
 
@@ -92,7 +124,7 @@ class OngkirController extends Controller
     }
 
     /**
-     * GET /api/kota - Ambil daftar kota untuk autocomplete
+     * GET /api/kota - Ambil daftar kota/destinasi untuk autocomplete
      */
     public function getKota(Request $request): JsonResponse
     {
@@ -106,15 +138,34 @@ class OngkirController extends Controller
             );
         }
 
-        // Format data kota
+        // Format data kota (mendukung Komerce V1 `data` dan legacy `rajaongkir.results`)
         $daftarKota = [];
-        foreach ($hasil['rajaongkir']['results'] ?? [] as $kota) {
-            $daftarKota[] = [
-                'id' => $kota['city_id'],
-                'nama' => $kota['city_name'],
-                'provinsi' => $kota['province'] ?? '',
-                'tipe' => $kota['type'] ?? '',
-            ];
+        if (!empty($hasil['data']) && is_array($hasil['data'])) {
+            foreach ($hasil['data'] as $kota) {
+                $daftarKota[] = [
+                    'id' => (string) ($kota['id'] ?? ''),
+                    'label' => $kota['label'] ?? '',
+                    'nama' => $kota['city_name'] ?? '',
+                    'kecamatan' => $kota['district_name'] ?? '',
+                    'kelurahan' => $kota['subdistrict_name'] ?? '',
+                    'provinsi' => $kota['province_name'] ?? '',
+                    'kode_pos' => $kota['zip_code'] ?? '',
+                    'tipe' => '',
+                ];
+            }
+        } else {
+            foreach ($hasil['rajaongkir']['results'] ?? [] as $kota) {
+                $daftarKota[] = [
+                    'id' => (string) ($kota['city_id'] ?? ''),
+                    'label' => trim(($kota['type'] ?? '') . ' ' . ($kota['city_name'] ?? '') . ', ' . ($kota['province'] ?? '')),
+                    'nama' => $kota['city_name'] ?? '',
+                    'kecamatan' => '',
+                    'kelurahan' => '',
+                    'provinsi' => $kota['province'] ?? '',
+                    'kode_pos' => $kota['postal_code'] ?? '',
+                    'tipe' => $kota['type'] ?? '',
+                ];
+            }
         }
 
         return $this->sukses($daftarKota, 'Daftar kota berhasil diambil', 200);

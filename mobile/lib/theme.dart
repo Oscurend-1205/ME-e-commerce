@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Tema Aplikasi ME — Terinspirasi dari editorial minimalis fashion ZARA & cek-beranda.html
@@ -24,7 +24,7 @@ class TemaAplikasi {
       useMaterial3: true,
       scaffoldBackgroundColor: surfaceBright,
       primaryColor: primary,
-      textTheme: GoogleFonts.playfairDisplayTextTheme(),
+      fontFamily: GoogleFonts.playfairDisplay().fontFamily,
       colorScheme: const ColorScheme.light(
         primary: primary,
         onPrimary: onPrimary,

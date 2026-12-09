@@ -30,6 +30,7 @@ class BasisDataLokal {
   }
 
   static Future<Database?> _bukaBasisData() async {
+    if (kIsWeb) return null;
     try {
       final folder = await getDatabasesPath();
       _db = await openDatabase(

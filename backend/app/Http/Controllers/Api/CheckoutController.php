@@ -64,6 +64,7 @@ class CheckoutController extends Controller
             'kurir_id' => 'required|exists:kurir,id',
             'item_keranjang_ids' => 'required|array|min:1',
             'item_keranjang_ids.*' => 'required|integer|distinct',
+            'ongkir_rajaongkir' => 'nullable|integer|min:0',
         ], [
             'kurir_id.required' => 'Kurir pengiriman wajib dipilih.',
             'kurir_id.exists' => 'Kurir yang dipilih tidak valid.',
@@ -99,7 +100,9 @@ class CheckoutController extends Controller
         $subtotal = $items->sum(
             fn (Keranjang $item): int => (int) ($item->produk?->harga ?? 0) * $item->jumlah
         );
-        $ongkir = (int) $kurir->tarif;
+        $ongkir = $request->has('ongkir_rajaongkir') && $request->input('ongkir_rajaongkir') !== null
+            ? (int) $request->input('ongkir_rajaongkir')
+            : (int) $kurir->tarif;
 
         return $this->sukses([
             'subtotal' => $subtotal,
@@ -136,6 +139,8 @@ class CheckoutController extends Controller
             'metode_pembayaran_id' => 'required|exists:metode_pembayaran,id',
             'item_keranjang_ids' => 'sometimes|required|array|min:1',
             'item_keranjang_ids.*' => 'required|integer|distinct',
+            'ongkir_rajaongkir' => 'nullable|integer|min:0',
+            'kurir_layanan' => 'nullable|string|max:150',
         ], [
             'nama.required' => 'Nama penerima wajib diisi.',
             'alamat.required' => 'Alamat pengiriman lengkap wajib diisi.',
@@ -245,8 +250,10 @@ class CheckoutController extends Controller
                     ];
                 }
 
-                // 6. Hitung ongkir dan total di server (Sumber Kebenaran)
-                $ongkir = (int) $kurir->tarif;
+                // 6. Hitung ongkir dan total di server (gunakan ongkir RajaOngkir jika dikirim)
+                $ongkir = $request->has('ongkir_rajaongkir') && $request->input('ongkir_rajaongkir') !== null
+                    ? (int) $request->input('ongkir_rajaongkir')
+                    : (int) $kurir->tarif;
                 $total = $subtotal + $ongkir;
 
                 // Batas nominal transaksi Tunai di Tempat (COD)
@@ -272,6 +279,12 @@ class CheckoutController extends Controller
                 $statusAwal = ($metode->kode === 'tunai_di_tempat') ? 'menunggu_verifikasi' : 'menunggu_pembayaran';
 
                 // 7. Simpan pesanan
+                $catatanFinal = trim((string) $request->input('catatan', ''));
+                $kurirLayanan = trim((string) $request->input('kurir_layanan', ''));
+                if ($kurirLayanan !== '') {
+                    $catatanFinal = ($catatanFinal !== '' ? $catatanFinal . "\n" : '') . "Kurir RajaOngkir: {$kurirLayanan}";
+                }
+
                 $pesanan = Pesanan::create([
                     'nomor_pesanan' => $nomorPesanan,
                     'pelanggan_id' => $pelangganId,
@@ -279,7 +292,7 @@ class CheckoutController extends Controller
                     'metode_pembayaran_id' => $metode->id,
                     'nama_penerima' => $request->input('nama'),
                     'alamat' => $request->input('alamat'),
-                    'catatan' => $request->input('catatan'),
+                    'catatan' => $catatanFinal !== '' ? $catatanFinal : null,
                     'subtotal' => $subtotal,
                     'ongkir' => $ongkir,
                     'total' => $total,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/alamat.dart';
 import '../theme.dart';
@@ -56,15 +56,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
         for (var i = 0; i < _daftarAlamat.length; i++) {
           final item = _daftarAlamat[i];
           if (item.utama) {
-            _daftarAlamat[i] = Alamat(
-              id: item.id,
-              nama: item.nama,
-              telepon: item.telepon,
-              alamat: item.alamat,
-              label: item.label,
-              catatan: item.catatan,
-              utama: false,
-            );
+            _daftarAlamat[i] = item.copyWith(utama: false);
           }
         }
       }

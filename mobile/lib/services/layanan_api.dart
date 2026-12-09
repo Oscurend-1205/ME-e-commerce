@@ -409,17 +409,20 @@ class LayananApi {
   static Future<ApiResponse<EstimasiCheckout>> estimasiCheckout({
     required int kurirId,
     required List<int> itemKeranjangIds,
+    int? ongkirRajaOngkir,
   }) async {
     try {
       final uri = Uri.parse('${Konstan.baseUrl}/checkout/estimasi');
+      final body = <String, dynamic>{
+        'kurir_id': kurirId,
+        'item_keranjang_ids': itemKeranjangIds,
+        'ongkir_rajaongkir': ?ongkirRajaOngkir,
+      };
       final respons = await _client
           .post(
             uri,
             headers: _headers(),
-            body: jsonEncode({
-              'kurir_id': kurirId,
-              'item_keranjang_ids': itemKeranjangIds,
-            }),
+            body: jsonEncode(body),
           )
           .timeout(Konstan.batasWaktu);
 
@@ -474,6 +477,8 @@ class LayananApi {
     required int metodePembayaranId,
     required String kunciIdempoten,
     required List<int> itemKeranjangIds,
+    int? ongkirRajaOngkir,
+    String? kurirLayanan,
   }) async {
     try {
       final uri = Uri.parse('${Konstan.baseUrl}/checkout');
@@ -485,6 +490,9 @@ class LayananApi {
         'kurir_id': kurirId,
         'metode_pembayaran_id': metodePembayaranId,
         'item_keranjang_ids': itemKeranjangIds,
+        'ongkir_rajaongkir': ?ongkirRajaOngkir,
+        if (kurirLayanan != null && kurirLayanan.isNotEmpty)
+          'kurir_layanan': kurirLayanan,
       };
 
       final respons = await _client

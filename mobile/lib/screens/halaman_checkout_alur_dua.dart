@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../enums.dart';
 import '../models/alamat.dart';
@@ -46,6 +46,12 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
           'Apartemen Keraton At The Plaza, Lt. 28 Unit B, Jl. M.H. Thamrin No. 9, Menteng, Jakarta Pusat, DKI Jakarta 10350',
       label: 'Rumah',
       utama: true,
+      kotaId: '17473',
+      kotaNama: 'JAKARTA BARAT',
+      provinsiNama: 'DKI JAKARTA',
+      kodePos: '11450',
+      latitude: -6.1937,
+      longitude: 106.8230,
     ),
     const Alamat(
       id: '2',
@@ -54,11 +60,20 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
       alamat:
           'Sequis Center Lantai 12, Jl. Jend. Sudirman Kav 71, SCBD, Senayan, Kebayoran Baru, Jakarta Selatan 12190',
       label: 'Kantor',
+      kotaId: '17474',
+      kotaNama: 'JAKARTA BARAT',
+      provinsiNama: 'DKI JAKARTA',
+      kodePos: '11460',
+      latitude: -6.2241,
+      longitude: 106.8095,
     ),
   ];
 
   Alamat? _alamatTerpilih;
   Kurir? _kurirTerpilih;
+  List<Kurir> _daftarKurirRajaOngkir = [];
+  bool _sedangMuatOngkir = false;
+  String? _pesanOngkir;
   EstimasiCheckout? _estimasiCheckout;
   KeadaanMuat _keadaanEstimasi = KeadaanMuat.memuat;
   JenisGalat _jenisGalatEstimasi = JenisGalat.tidakDiketahui;
@@ -94,6 +109,67 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
         ? widget.daftarKurir.first
         : null;
     _muatEstimasiCheckout();
+    _muatOngkirRajaOngkir();
+  }
+
+  List<Kurir> get _daftarKurirAktif => _daftarKurirRajaOngkir.isNotEmpty
+      ? _daftarKurirRajaOngkir
+      : widget.daftarKurir;
+
+  int get _beratTotalGram {
+    final totalQty = widget.dataKeranjang.items
+        .where((i) => widget.selectedItemIds.contains(i.id))
+        .fold<int>(0, (sum, i) => sum + i.jumlah);
+    return (totalQty > 0 ? totalQty : 1) * 500;
+  }
+
+  Future<void> _muatOngkirRajaOngkir() async {
+    final kotaId = _alamatTerpilih?.kotaId;
+    if (kotaId == null || kotaId.isEmpty) {
+      setState(() {
+        _daftarKurirRajaOngkir = [];
+        _pesanOngkir = null;
+      });
+      return;
+    }
+
+    final fallbackId =
+        widget.daftarKurir.isNotEmpty ? widget.daftarKurir.first.id : 1;
+
+    setState(() {
+      _sedangMuatOngkir = true;
+      _pesanOngkir = null;
+    });
+
+    final respon = await LayananApi.cekOngkir(
+      destination: kotaId,
+      weight: _beratTotalGram,
+    );
+
+    if (!mounted) return;
+
+    if (respon.berhasil && respon.data is List && (respon.data as List).isNotEmpty) {
+      final opsi = (respon.data as List)
+          .whereType<Map<String, dynamic>>()
+          .map((json) => Kurir.dariRajaOngkir(json, fallbackKurirId: fallbackId))
+          .toList()
+        ..sort((a, b) => a.tarif.compareTo(b.tarif));
+
+      setState(() {
+        _daftarKurirRajaOngkir = opsi;
+        _kurirTerpilih = opsi.first;
+        _sedangMuatOngkir = false;
+        _pesanOngkir =
+            'Tarif real-time RajaOngkir (${_alamatTerpilih?.kotaNama ?? 'Tujuan'})';
+      });
+      _muatEstimasiCheckout();
+    } else {
+      setState(() {
+        _daftarKurirRajaOngkir = [];
+        _sedangMuatOngkir = false;
+        _pesanOngkir = 'Menggunakan tarif kurir standar toko.';
+      });
+    }
   }
 
   @override
@@ -123,6 +199,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
     final respon = await LayananApi.estimasiCheckout(
       kurirId: kurir.id,
       itemKeranjangIds: widget.selectedItemIds,
+      ongkirRajaOngkir: kurir.isRajaOngkir ? kurir.tarif : null,
     );
 
     if (!mounted || nomorPermintaan != _nomorPermintaanEstimasi) return;
@@ -152,21 +229,14 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
         for (var i = 0; i < _daftarAlamat.length; i++) {
           final lama = _daftarAlamat[i];
           if (lama.utama) {
-            _daftarAlamat[i] = Alamat(
-              id: lama.id,
-              nama: lama.nama,
-              telepon: lama.telepon,
-              alamat: lama.alamat,
-              label: lama.label,
-              catatan: lama.catatan,
-              utama: false,
-            );
+            _daftarAlamat[i] = lama.copyWith(utama: false);
           }
         }
       }
       _daftarAlamat.add(alamatBaru);
       _alamatTerpilih = alamatBaru;
     });
+    _muatOngkirRajaOngkir();
   }
 
   void _lanjutKePembayaran() {
@@ -355,6 +425,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
         setState(() {
           _alamatTerpilih = alamat;
         });
+        _muatOngkirRajaOngkir();
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
@@ -473,7 +544,10 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
 
   // 3. Section: PILIHAN KURIR PENGIRIMAN
   Widget _bangunPilihanKurir() {
-    if (widget.daftarKurir.isEmpty) return const SizedBox.shrink();
+    final daftarKurir = _daftarKurirAktif;
+    if (daftarKurir.isEmpty && !_sedangMuatOngkir) {
+      return const SizedBox.shrink();
+    }
 
     return Container(
       color: TemaAplikasi.surfaceWhite,
@@ -504,7 +578,9 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                 ],
               ),
               Text(
-                '${widget.daftarKurir.length} Opsi Tersedia',
+                _sedangMuatOngkir
+                    ? 'Menghitung...'
+                    : '${daftarKurir.length} Opsi Tersedia',
                 style: const TextStyle(
                   fontSize: 10,
                   color: TemaAplikasi.mutedGray,
@@ -512,15 +588,38 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
               ),
             ],
           ),
+          if (_pesanOngkir != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              _pesanOngkir!,
+              style: const TextStyle(
+                fontSize: 11,
+                color: TemaAplikasi.secondary,
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
-          ...widget.daftarKurir.map((kurir) => _bangunKartuKurir(kurir)),
+          if (_sedangMuatOngkir)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: TemaAplikasi.primary,
+                ),
+              ),
+            )
+          else
+            ...daftarKurir.map((kurir) => _bangunKartuKurir(kurir)),
         ],
       ),
     );
   }
 
   Widget _bangunKartuKurir(Kurir kurir) {
-    final terpilih = _kurirTerpilih?.id == kurir.id;
+    final terpilih = _kurirTerpilih?.id == kurir.id &&
+        _kurirTerpilih?.nama == kurir.nama &&
+        _kurirTerpilih?.tarif == kurir.tarif;
     final estimasi = kurir.tarif == 0 ? 'GRATIS' : formatRupiah(kurir.tarif);
 
     return InkWell(

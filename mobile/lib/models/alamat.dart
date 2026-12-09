@@ -1,7 +1,5 @@
 /// Model alamat penerima untuk alur checkout.
-/// Backend belum menyediakan tabel/endpoint alamat tersendiri;
-/// data ini dibawa antar langkah checkout dan disimpan sebagai
-/// teks `nama_penerima` + `alamat` pada pesanan.
+/// Menyimpan detail alamat serta koordinat peta Leaflet dan ID destinasi RajaOngkir.
 class Alamat {
   final String id;
   final String nama;
@@ -10,6 +8,12 @@ class Alamat {
   final String label;
   final String catatan;
   final bool utama;
+  final String? kotaId;
+  final String? kotaNama;
+  final String? provinsiNama;
+  final String? kodePos;
+  final double? latitude;
+  final double? longitude;
 
   const Alamat({
     required this.id,
@@ -19,5 +23,43 @@ class Alamat {
     required this.label,
     this.catatan = '',
     this.utama = false,
+    this.kotaId,
+    this.kotaNama,
+    this.provinsiNama,
+    this.kodePos,
+    this.latitude,
+    this.longitude,
   });
+
+  Alamat copyWith({
+    String? id,
+    String? nama,
+    String? telepon,
+    String? alamat,
+    String? label,
+    String? catatan,
+    bool? utama,
+    String? kotaId,
+    String? kotaNama,
+    String? provinsiNama,
+    String? kodePos,
+    double? latitude,
+    double? longitude,
+  }) {
+    return Alamat(
+      id: id ?? this.id,
+      nama: nama ?? this.nama,
+      telepon: telepon ?? this.telepon,
+      alamat: alamat ?? this.alamat,
+      label: label ?? this.label,
+      catatan: catatan ?? this.catatan,
+      utama: utama ?? this.utama,
+      kotaId: kotaId ?? this.kotaId,
+      kotaNama: kotaNama ?? this.kotaNama,
+      provinsiNama: provinsiNama ?? this.provinsiNama,
+      kodePos: kodePos ?? this.kodePos,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+    );
+  }
 }

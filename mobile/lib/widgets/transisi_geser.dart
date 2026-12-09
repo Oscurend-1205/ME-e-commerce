@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Transisi halaman geser horizontal untuk alur checkout.
 /// Pengganti MaterialPageRoute agar perpindahan antar langkah terasa

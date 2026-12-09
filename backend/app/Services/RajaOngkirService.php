@@ -7,37 +7,33 @@ use Illuminate\Support\Facades\Http;
 class RajaOngkirService
 {
     private string $apiKey;
-    private string $baseUrl = 'https://pro.rajaongkir.com/api';
+    private string $baseUrl = 'https://rajaongkir.komerce.id/api/v1';
 
     public function __construct()
     {
-        $this->apiKey = config('services.rajaongkir.api_key', env('RAJAONGKIR_API_KEY'));
+        $this->apiKey = (string) config('services.rajaongkir.api_key', env('RAJAONGKIR_API_KEY', ''));
     }
 
     /**
-     * Cek ongkir dari origin ke destination
-     *
-     * @param string $originId - ID kota origin (dari /api/v2/city)
-     * @param string $destinationId - ID kota destination
-     * @param int $weight - berat dalam gram
-     * @param string $courier - kode kurir (jne, sicepat, jne, jnt, anteraja, dll)
-     * @return array - array data ongkir
+     * Cek ongkir dari origin ke destination (RajaOngkir Komerce V1)
      */
     public function cekOngkir(
         string $originId,
         string $destinationId,
         int $weight = 1000,
-        string $courier = 'jne,sicepat,jnt,anteraja'
+        string $courier = 'jne:sicepat:jnt:pos'
     ): array {
         try {
-            $response = Http::withHeaders([
+            // Komerce API menggunakan pemisah titik dua (:) untuk multi-kurir
+            $courierFormatted = str_replace(',', ':', strtolower(trim($courier)));
+
+            $response = Http::asForm()->withHeaders([
                 'key' => $this->apiKey,
-                'Content-Type' => 'application/x-www-form-urlencoded',
-            ])->post("{$this->baseUrl}/cost", [
+            ])->timeout(12)->post("{$this->baseUrl}/calculate/domestic-cost", [
                 'origin' => $originId,
                 'destination' => $destinationId,
-                'weight' => $weight,
-                'courier' => $courier,
+                'weight' => max(1, $weight),
+                'courier' => $courierFormatted,
             ]);
 
             if ($response->successful()) {
@@ -57,18 +53,22 @@ class RajaOngkirService
     }
 
     /**
-     * Ambil daftar kota (untuk autocomplete di frontend)
-     *
-     * @param string|null $search - kata kunci pencarian
-     * @return array
+     * Ambil daftar destinasi/kota (RajaOngkir Komerce V1)
      */
     public function getKota(?string $search = null): array
     {
         try {
+            $kataKunci = trim((string) $search);
+            if ($kataKunci === '') {
+                $kataKunci = 'jakarta';
+            }
+
             $response = Http::withHeaders([
                 'key' => $this->apiKey,
-            ])->get("{$this->baseUrl}/city", [
-                'search' => $search,
+            ])->timeout(10)->get("{$this->baseUrl}/destination/domestic-destination", [
+                'search' => $kataKunci,
+                'limit' => 30,
+                'offset' => 0,
             ]);
 
             if ($response->successful()) {
