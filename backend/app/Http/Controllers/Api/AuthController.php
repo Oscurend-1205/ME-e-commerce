@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 
@@ -88,6 +89,127 @@ class AuthController extends Controller
         return $this->sukses(
             $this->formatPelangganDenganToken($pelanggan, $token),
             'Login berhasil. Selamat datang kembali!',
+            200
+        );
+    }
+
+    /**
+     * POST /api/auth/google — Masuk atau daftar otomatis menggunakan Google ID Token.
+     */
+    public function loginGoogle(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'id_token' => 'required|string',
+        ], [
+            'id_token.required' => 'Token Google wajib disertakan.',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->gagal('Validasi login Google gagal.', 422, $validator->errors());
+        }
+
+        try {
+            $googleRes = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
+                'id_token' => $request->input('id_token'),
+            ]);
+        } catch (\Throwable) {
+            return $this->gagal('Gagal menghubungi layanan verifikasi Google.', 503);
+        }
+
+        if (!$googleRes->successful()) {
+            return $this->gagal('Token Google tidak valid atau kedaluwarsa.', 401);
+        }
+
+        $payload = $googleRes->json();
+        $email = is_array($payload) ? ($payload['email'] ?? null) : null;
+        if (empty($email)) {
+            return $this->gagal('Email tidak ditemukan pada akun Google.', 422);
+        }
+
+        $pelanggan = Pelanggan::where('email', $email)
+            ->whereNull('dihapus_pada')
+            ->first();
+
+        $isBaru = false;
+        if (!$pelanggan) {
+            $isBaru = true;
+            $pelanggan = Pelanggan::create([
+                'nama' => (string) ($payload['name'] ?? explode('@', (string) $email)[0]),
+                'email' => $email,
+                'password' => Hash::make(Str::random(32)),
+                'foto' => $payload['picture'] ?? null,
+            ]);
+        } elseif (empty($pelanggan->foto) && !empty($payload['picture'])) {
+            $pelanggan->update(['foto' => $payload['picture']]);
+        }
+
+        $token = $pelanggan->buatTokenBaru();
+        $data = $this->formatPelangganDenganToken($pelanggan, $token);
+        $data['pelanggan_baru'] = $isBaru || empty($pelanggan->no_telp);
+
+        return $this->sukses(
+            $data,
+            'Login Google berhasil. Selamat datang!',
+            200
+        );
+    }
+
+    /**
+     * PUT /api/auth/profil — Lengkapi/perbarui nama lengkap & nomor telepon (email tetap).
+     */
+    public function updateProfil(Request $request): JsonResponse
+    {
+        $pelanggan = $request->attributes->get('pelanggan');
+
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:255',
+            'no_telp' => 'required|string|max:20',
+        ], [
+            'nama.required' => 'Nama lengkap wajib diisi.',
+            'no_telp.required' => 'Nomor telepon wajib diisi.',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->gagal('Validasi profil gagal.', 422, $validator->errors());
+        }
+
+        $pelanggan->update([
+            'nama' => $request->input('nama'),
+            'no_telp' => $request->input('no_telp'),
+        ]);
+
+        return $this->sukses(
+            $this->formatPelanggan($pelanggan->fresh()),
+            'Profil berhasil diperbarui.',
+            200
+        );
+    }
+
+    /**
+     * POST /api/auth/foto — Unggah dan perbarui foto profil pelanggan.
+     */
+    public function updateFoto(Request $request): JsonResponse
+    {
+        $pelanggan = $request->attributes->get('pelanggan');
+
+        $validator = Validator::make($request->all(), [
+            'foto' => 'required|image|max:5120',
+        ], [
+            'foto.required' => 'File foto wajib dipilih.',
+            'foto.image' => 'File harus berupa gambar (JPG/PNG/WEBP).',
+            'foto.max' => 'Ukuran foto maksimal 5 MB.',
+        ]);
+
+        if ($validator->fails()) {
+            return $this->gagal('Validasi foto gagal.', 422, $validator->errors());
+        }
+
+        $path = $request->file('foto')->store('profil', 'public');
+        $pelanggan->update(['foto' => '/storage/' . $path]);
+
+        return $this->sukses(
+            $this->formatPelanggan($pelanggan->fresh()),
+            'Foto profil berhasil diperbarui.',
             200
         );
     }

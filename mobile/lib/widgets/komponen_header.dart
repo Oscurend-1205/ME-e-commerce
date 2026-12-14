@@ -79,45 +79,63 @@ class AvatarHeaderUser extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 4, right: 14),
-      child: InkWell(
-        onTap: onTap ?? () => NavigasiUniversal.keProfil(context),
-        borderRadius: BorderRadius.circular(size / 2),
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: TemaAplikasi.borderGray, width: 0.8),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: ValueListenableBuilder<String>(
-            valueListenable: StatePengguna.fotoProfilNotifier,
-            builder: (context, fotoUrl, _) {
-              return FotoDummy.bangunGambar(
-                url: fotoUrl,
-                fit: BoxFit.cover,
-                fallbackWidget: Container(
-                  color: TemaAplikasi.primary,
-                  child: Center(
-                    child: Text(
-                      StatePengguna.namaUserNotifier.value.isNotEmpty
-                          ? StatePengguna.namaUserNotifier.value[0].toUpperCase()
-                          : 'C',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: size * 0.4,
-                        fontWeight: FontWeight.bold,
+    return ValueListenableBuilder<bool>(
+      valueListenable: StatePengguna.isLoggedInNotifier,
+      builder: (context, isLoggedIn, _) {
+        if (!isLoggedIn) {
+          return IconButton(
+            icon: const Icon(
+              Icons.person_outline_rounded,
+              size: 22,
+              color: TemaAplikasi.primary,
+            ),
+            tooltip: 'Masuk / Akun',
+            onPressed: onTap ?? () => NavigasiUniversal.keProfil(context),
+          );
+        }
+
+        return Padding(
+          padding: const EdgeInsets.only(left: 4, right: 14),
+          child: InkWell(
+            onTap: onTap ?? () => NavigasiUniversal.keProfil(context),
+            borderRadius: BorderRadius.circular(size / 2),
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: TemaAplikasi.borderGray, width: 0.8),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: ValueListenableBuilder<String>(
+                valueListenable: StatePengguna.fotoProfilNotifier,
+                builder: (context, fotoUrl, _) {
+                  return FotoDummy.bangunGambar(
+                    url: fotoUrl,
+                    fit: BoxFit.cover,
+                    fallbackWidget: Container(
+                      color: TemaAplikasi.primary,
+                      child: Center(
+                        child: Text(
+                          StatePengguna.namaUserNotifier.value.isNotEmpty
+                              ? StatePengguna.namaUserNotifier.value[0]
+                                  .toUpperCase()
+                              : 'C',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: size * 0.4,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              );
-            },
+                  );
+                },
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

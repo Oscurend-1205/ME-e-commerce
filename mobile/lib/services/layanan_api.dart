@@ -97,6 +97,19 @@ class LayananApi {
     }
   }
 
+  /// POST /api/auth/google — Masuk dengan Google ID Token
+  static Future<ApiResponse> loginGoogle({required String idToken}) async {
+    try {
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/auth/google',
+        data: {'id_token': idToken},
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
   /// POST /api/auth/logout — Keluar dari akun
   static Future<ApiResponse> logout() async {
     try {
@@ -113,6 +126,39 @@ class LayananApi {
       '${Konstan.baseUrl}/auth/me',
       _kunciPribadi('profil'),
     );
+  }
+
+  /// PUT /api/auth/profil — Lengkapi nama lengkap & nomor telepon (email tidak diubah)
+  static Future<ApiResponse> perbaruiProfil({
+    required String nama,
+    required String noTelp,
+  }) async {
+    try {
+      final respons = await _dio.put<dynamic>(
+        '${Konstan.baseUrl}/auth/profil',
+        data: {'nama': nama, 'no_telp': noTelp},
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// POST /api/auth/foto — Unggah foto profil baru (kamera/galeri)
+  static Future<ApiResponse> unggahFotoProfil(String filePath) async {
+    try {
+      final formData = FormData.fromMap({
+        'foto': await MultipartFile.fromFile(filePath),
+      });
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/auth/foto',
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
   }
 
   /// POST /api/auth/lupa-password — Minta kode reset 6 digit via email

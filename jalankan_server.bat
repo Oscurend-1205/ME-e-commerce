@@ -73,9 +73,9 @@ echo   Server berjalan di Port 8000.
 echo      - URL Lokal Laptop : http://127.0.0.1:8000
 echo      - URL HP (USB ADB) : http://127.0.0.1:8000/api
 if defined WIFI_IP (
-    echo      - URL HP (Wi-Fi)   : http://%WIFI_IP%:8000/api
+    echo      - URL HP ^(Wi-Fi^)   : http://%WIFI_IP%:8000/api
 ) else (
-    echo      - URL HP (Wi-Fi)   : tidak terdeteksi; pastikan PC tersambung ke Wi-Fi.
+    echo      - URL HP ^(Wi-Fi^)   : tidak terdeteksi; pastikan PC tersambung ke Wi-Fi.
 )
 echo.
 echo ========================================================
@@ -84,7 +84,13 @@ echo ========================================================
 echo.
 
 php artisan serve --host=0.0.0.0 --port=8000
-exit /b %errorlevel%
+set "SERVER_ERR=%errorlevel%"
+if not "%SERVER_ERR%"=="0" (
+    echo.
+    echo [ERROR] Server berhenti dengan kode %SERVER_ERR%.
+    pause
+)
+exit /b %SERVER_ERR%
 
 :database_error
 echo.

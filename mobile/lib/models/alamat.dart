@@ -62,4 +62,36 @@ class Alamat {
       longitude: longitude ?? this.longitude,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'nama': nama,
+    'telepon': telepon,
+    'alamat': alamat,
+    'label': label,
+    'catatan': catatan,
+    'utama': utama,
+    'kotaId': kotaId,
+    'kotaNama': kotaNama,
+    'provinsiNama': provinsiNama,
+    'kodePos': kodePos,
+    'latitude': latitude,
+    'longitude': longitude,
+  };
+
+  factory Alamat.fromJson(Map<String, dynamic> json) => Alamat(
+    id: (json['id'] ?? '').toString(),
+    nama: (json['nama'] ?? '').toString(),
+    telepon: (json['telepon'] ?? '').toString(),
+    alamat: (json['alamat'] ?? '').toString(),
+    label: (json['label'] ?? 'Alamat').toString(),
+    catatan: (json['catatan'] ?? '').toString(),
+    utama: json['utama'] == true,
+    kotaId: json['kotaId']?.toString(),
+    kotaNama: json['kotaNama']?.toString(),
+    provinsiNama: json['provinsiNama']?.toString(),
+    kodePos: json['kodePos']?.toString(),
+    latitude: (json['latitude'] as num?)?.toDouble(),
+    longitude: (json['longitude'] as num?)?.toDouble(),
+  );
 }

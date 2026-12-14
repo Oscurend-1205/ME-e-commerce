@@ -14,12 +14,11 @@ void main() {
     expect(find.text('AKUN'), findsOneWidget);
   });
 
-  testWidgets('Halaman metode pembayaran menampilkan data pembayaran', (WidgetTester tester) async {
+  testWidgets('Halaman metode pembayaran menolak akses data saat belum login', (WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: HalamanMetodePembayaran()));
 
     expect(find.text('METODE PEMBAYARAN'), findsOneWidget);
-    expect(find.text('PILIH SALURAN PEMBAYARAN'), findsOneWidget);
-    expect(find.text('Virtual Account'), findsOneWidget);
+    expect(find.text('MASUK SEKARANG'), findsOneWidget);
   });
 
   testWidgets('Halaman tambah alamat baru menampilkan form alamat', (WidgetTester tester) async {

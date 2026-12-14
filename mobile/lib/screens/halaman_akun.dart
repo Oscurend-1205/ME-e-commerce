@@ -1,7 +1,7 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:permission_handler/permission_handler.dart';
 
-import '../constants.dart';
 import '../services/layanan_api.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
@@ -9,7 +9,6 @@ import '../widgets/foto_dummy.dart';
 import '../widgets/komponen_header.dart';
 import 'halaman_buku_alamat.dart';
 import 'halaman_bukti_transaksi.dart';
-import 'halaman_kelola_produk.dart';
 import 'halaman_login.dart';
 import 'halaman_metode_pembayaran.dart';
 import 'halaman_riwayat_pesanan.dart';
@@ -246,8 +245,14 @@ class _HalamanAkunState extends State<HalamanAkun> {
               _bangunItemDaftar(
                 icon: Icons.location_on_outlined,
                 label: 'Alamat Pengiriman',
-                trailingText: '3 Tersimpan',
+                trailingText: StatePengguna.isLoggedInNotifier.value
+                    ? ''
+                    : 'Perlu Login',
                 onTap: () {
+                  if (!StatePengguna.isLoggedInNotifier.value) {
+                    _bukaLoginDanLanjut(const HalamanBukuAlamat());
+                    return;
+                  }
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -260,8 +265,14 @@ class _HalamanAkunState extends State<HalamanAkun> {
                 key: const ValueKey('metode_pembayaran_item'),
                 icon: Icons.credit_card_outlined,
                 label: 'Metode Pembayaran',
-                trailingText: 'BCA & CC',
+                trailingText: StatePengguna.isLoggedInNotifier.value
+                    ? ''
+                    : 'Perlu Login',
                 onTap: () {
+                  if (!StatePengguna.isLoggedInNotifier.value) {
+                    _bukaLoginDanLanjut(const HalamanMetodePembayaran());
+                    return;
+                  }
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -271,26 +282,6 @@ class _HalamanAkunState extends State<HalamanAkun> {
                 },
               ),
             ]),
-            // Menu admin untuk tugas UTS (CRUD produk dari Flutter). Hanya tampil di
-            // build debug atau build dengan --dart-define=MODE_UTS=true; backend juga
-            // menolak tulis produk tanpa X-Admin-Key kecuali MODE_UTS=true.
-            if (kDebugMode || Konstan.modeUts)
-              _bangunGrupPengaturan('Admin Toko', [
-                _bangunItemDaftar(
-                  key: const ValueKey('kelola_produk_item'),
-                  icon: Icons.inventory_2_outlined,
-                  label: 'Kelola Produk',
-                  subtitle: 'Tambah, ubah, dan hapus produk katalog',
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const HalamanKelolaProduk(),
-                      ),
-                    );
-                  },
-                ),
-              ]),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
               child: ValueListenableBuilder<bool>(
@@ -551,6 +542,101 @@ class _HalamanAkunState extends State<HalamanAkun> {
     );
   }
 
+  Future<void> _ambilDanUnggahFoto(ImageSource sumber) async {
+    if (sumber == ImageSource.camera) {
+      var status = await Permission.camera.status;
+      if (!status.isGranted) {
+        status = await Permission.camera.request();
+      }
+      if (!status.isGranted) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              status.isPermanentlyDenied
+                  ? 'Izin kamera ditolak permanen. Aktifkan di Pengaturan aplikasi.'
+                  : 'Izin kamera diperlukan untuk mengambil foto.',
+            ),
+            action: status.isPermanentlyDenied
+                ? const SnackBarAction(
+                    label: 'Pengaturan',
+                    onPressed: openAppSettings,
+                  )
+                : null,
+          ),
+        );
+        return;
+      }
+    } else {
+      var status = await Permission.photos.status;
+      if (!status.isGranted && !status.isLimited) {
+        status = await Permission.photos.request();
+      }
+      if (!status.isGranted && !status.isLimited) {
+        final storage = await Permission.storage.request();
+        if (!storage.isGranted) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                status.isPermanentlyDenied
+                    ? 'Izin galeri ditolak permanen. Aktifkan di Pengaturan aplikasi.'
+                    : 'Izin galeri diperlukan untuk memilih foto.',
+              ),
+              action: status.isPermanentlyDenied
+                  ? const SnackBarAction(
+                      label: 'Pengaturan',
+                      onPressed: openAppSettings,
+                    )
+                  : null,
+            ),
+          );
+          return;
+        }
+      }
+    }
+
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: sumber,
+      imageQuality: 85,
+      maxWidth: 1024,
+    );
+    if (picked == null || !mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Mengunggah foto profil...')),
+    );
+
+    final respon = await LayananApi.unggahFotoProfil(picked.path);
+    if (!mounted) return;
+
+    if (respon.berhasil && respon.data is Map) {
+      final data = Map<String, dynamic>.from(respon.data as Map);
+      final fotoBaru = data['foto']?.toString();
+      if (fotoBaru != null && fotoBaru.isNotEmpty) {
+        StatePengguna.fotoProfilNotifier.value = fotoBaru;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Foto profil berhasil diperbarui.'),
+          backgroundColor: TemaAplikasi.successColor,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            respon.message.isNotEmpty
+                ? respon.message
+                : 'Gagal mengunggah foto profil.',
+          ),
+          backgroundColor: TemaAplikasi.errorColor,
+        ),
+      );
+    }
+  }
+
   void _tampilkanPemilihAvatar(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -572,6 +658,37 @@ class _HalamanAkunState extends State<HalamanAkun> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.photo_camera_outlined,
+                  color: TemaAplikasi.primary,
+                ),
+                title: const Text(
+                  'Ambil Foto Langsung (Kamera)',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _ambilDanUnggahFoto(ImageSource.camera);
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.photo_library_outlined,
+                  color: TemaAplikasi.primary,
+                ),
+                title: const Text(
+                  'Pilih dari Galeri',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _ambilDanUnggahFoto(ImageSource.gallery);
+                },
+              ),
+              const Divider(height: 16),
               Center(
                 child: Container(
                   width: 36,
@@ -848,6 +965,37 @@ class _HalamanAkunState extends State<HalamanAkun> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.photo_camera_outlined,
+                  color: TemaAplikasi.primary,
+                ),
+                title: const Text(
+                  'Ambil Foto Langsung (Kamera)',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _ambilDanUnggahFoto(ImageSource.camera);
+                },
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.photo_library_outlined,
+                  color: TemaAplikasi.primary,
+                ),
+                title: const Text(
+                  'Pilih dari Galeri',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _ambilDanUnggahFoto(ImageSource.gallery);
+                },
+              ),
+              const Divider(height: 16),
               Center(
                 child: Container(
                   width: 36,

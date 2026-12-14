@@ -45,6 +45,16 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
   }
 
   Future<void> _muatKeranjang() async {
+    if (!StatePengguna.isLoggedInNotifier.value) {
+      StatePengguna.perbaruiJumlahKeranjang(0);
+      _tampilan.perbarui(() {
+        _dataKeranjang = null;
+        _itemTerpilihIds.clear();
+        _keadaan = KeadaanMuat.kosong;
+      });
+      return;
+    }
+
     _tampilan.perbarui(() {
       _keadaan = KeadaanMuat.memuat;
     });

@@ -1,9 +1,12 @@
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/layanan_api.dart';
+import '../services/pengendali_tampilan.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
-import '../services/pengendali_tampilan.dart';
+import 'halaman_lengkapi_profil_google.dart';
+import 'halaman_login.dart';
 
 class HalamanRegister extends StatefulWidget {
   const HalamanRegister({super.key});
@@ -23,6 +26,100 @@ class _HalamanRegisterState extends State<HalamanRegister> {
 
   bool _sedangMemproses = false;
   bool _lihatPassword = false;
+  static bool _googleSudahInit = false;
+
+  Future<void> _daftarDenganGoogle() async {
+    _tampilan.perbarui(() => _sedangMemproses = true);
+    try {
+      if (!_googleSudahInit) {
+        const serverClientId = String.fromEnvironment(
+          'GOOGLE_CLIENT_ID',
+          defaultValue:
+              '446997829322-tskvcaraau06lmikcfd2phjo0getddjo.apps.googleusercontent.com',
+        );
+        await GoogleSignIn.instance.initialize(
+          serverClientId: serverClientId.isNotEmpty ? serverClientId : null,
+        );
+        _googleSudahInit = true;
+      }
+
+      final akun = await GoogleSignIn.instance.authenticate();
+      final idToken = akun.authentication.idToken;
+      if (idToken == null || idToken.isEmpty) {
+        if (!mounted) return;
+        _tampilan.perbarui(() => _sedangMemproses = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Token Google tidak tersedia.'),
+            backgroundColor: TemaAplikasi.errorColor,
+          ),
+        );
+        return;
+      }
+
+      final respon = await LayananApi.loginGoogle(idToken: idToken);
+      if (!mounted) return;
+      _tampilan.perbarui(() => _sedangMemproses = false);
+
+      if (respon.berhasil && respon.data != null) {
+        final data = respon.data as Map<String, dynamic>;
+        final pelanggan = data['pelanggan'] is Map
+            ? Map<String, dynamic>.from(data['pelanggan'] as Map)
+            : data;
+        final token = data['token'] as String;
+        final pelangganBaru = data['pelanggan_baru'] == true;
+
+        StatePengguna.setLoggedIn(
+          pelangganId: pelanggan['id'] as int,
+          token: token,
+          nama: pelanggan['nama']?.toString() ?? 'Pelanggan',
+          email: pelanggan['email']?.toString() ?? '',
+          noTelp: pelanggan['no_telp']?.toString(),
+          foto: pelanggan['foto']?.toString(),
+        );
+        StatePengguna.sinkronkanKeranjang();
+
+        if (!mounted) return;
+        if (pelangganBaru) {
+          await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => HalamanLengkapiProfilGoogle(
+                pelangganId: pelanggan['id'] as int,
+                token: token,
+                namaAwal: pelanggan['nama']?.toString() ?? '',
+                email: pelanggan['email']?.toString() ?? '',
+                noTelpAwal: pelanggan['no_telp']?.toString(),
+                foto: pelanggan['foto']?.toString(),
+              ),
+            ),
+          );
+          if (!mounted) return;
+        }
+        Navigator.pop(context, true);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              respon.message.isNotEmpty
+                  ? respon.message
+                  : 'Daftar dengan Google gagal.',
+            ),
+            backgroundColor: TemaAplikasi.errorColor,
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      _tampilan.perbarui(() => _sedangMemproses = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Daftar dengan Google dibatalkan atau gagal: $e'),
+          backgroundColor: TemaAplikasi.errorColor,
+        ),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -314,6 +411,25 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                               letterSpacing: 2,
                             ),
                           ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Tombol Daftar dengan Google
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton.icon(
+                    onPressed: _sedangMemproses ? null : _daftarDenganGoogle,
+                    icon: const LogoGoogle(size: 18),
+                    label: const Text(
+                      'DAFTAR DENGAN GOOGLE',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 20),

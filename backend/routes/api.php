@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 // === AUTH (Publik) — dibatasi ketat untuk mencegah brute force & spam akun ===
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:daftar');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:masuk');
+Route::post('/auth/google', [AuthController::class, 'loginGoogle'])->middleware('throttle:masuk');
 Route::post('/auth/lupa-password', [LupaPasswordController::class, 'kirimKode'])->middleware('throttle:lupa-password');
 Route::post('/auth/reset-password', [LupaPasswordController::class, 'reset'])->middleware('throttle:reset-password');
 
@@ -35,6 +36,8 @@ Route::middleware('throttle:api')->group(function () {
 Route::middleware('auth.pelanggan')->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::put('/auth/profil', [AuthController::class, 'updateProfil']);
+    Route::post('/auth/foto', [AuthController::class, 'updateFoto']);
     Route::delete('/auth/akun', [AuthController::class, 'hapusAkun'])->middleware('throttle:masuk');
 });
 

@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/alamat.dart';
-import '../theme.dart';
-import 'halaman_tambah_alamat.dart';
 import '../services/pengendali_tampilan.dart';
+import '../services/state_pengguna.dart';
+import '../theme.dart';
+import 'halaman_login.dart';
+import 'halaman_tambah_alamat.dart';
 
 class HalamanBukuAlamat extends StatefulWidget {
   const HalamanBukuAlamat({super.key});
@@ -14,38 +19,63 @@ class HalamanBukuAlamat extends StatefulWidget {
 
 class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
   final PengendaliTampilan _tampilan = PengendaliTampilan();
-  final List<Alamat> _daftarAlamat = [
-    const Alamat(
-      id: '1',
-      nama: 'Clarissa Vance Adiwidjaja',
-      telepon: '+62 812-3456-7890',
-      alamat:
-          'Apartemen Keraton At The Plaza, Lt. 28 Unit B, Jl. M.H. Thamrin No. 28-30, Gondangdia, Menteng, Jakarta Pusat, DKI Jakarta 10350',
-      label: 'Apartemen',
-      catatan: 'Titip di lobby concierge tower B dengan segel ME utuh.',
-      utama: true,
-    ),
-    const Alamat(
-      id: '2',
-      nama: 'Clarissa Vance',
-      telepon: '+62 812-3456-7890',
-      alamat:
-          'Jl. Senopati No. 42, RT 04 / RW 02, Selong, Kebayoran Baru, Jakarta Selatan, DKI Jakarta 12110',
-      label: 'Rumah',
-      catatan: 'Pagar hitam nomor 42, bel samping gerbang pos keamanan.',
-    ),
-    const Alamat(
-      id: '3',
-      nama: 'Clarissa Vance',
-      telepon: '+62 811-9876-5432',
-      alamat:
-          'Pacific Place Mall Lt. 3 Unit 15, SCBD, Jl. Jend. Sudirman Kav. 52-53, Senayan, Kebayoran Baru, Jakarta Selatan, DKI Jakarta 12190',
-      label: 'Kantor',
-      catatan: 'Antar ke resepsionis kantor pada jam kerja 09.00-18.00 WIB.',
-    ),
-  ];
+  final List<Alamat> _daftarAlamat = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _muatAlamatAkun();
+  }
+
+  String get _kunciSimpan =>
+      'buku_alamat_${StatePengguna.pelangganIdNotifier.value ?? 0}';
+
+  Future<void> _muatAlamatAkun() async {
+    if (!StatePengguna.isLoggedInNotifier.value) {
+      _tampilan.perbarui(() => _daftarAlamat.clear());
+      return;
+    }
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_kunciSimpan);
+      if (raw == null || raw.isEmpty) return;
+      final list = jsonDecode(raw) as List<dynamic>;
+      if (!mounted) return;
+      _tampilan.perbarui(() {
+        _daftarAlamat
+          ..clear()
+          ..addAll(
+            list
+                .whereType<Map>()
+                .map((e) => Alamat.fromJson(Map<String, dynamic>.from(e))),
+          );
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _simpanAlamatAkun() async {
+    if (!StatePengguna.isLoggedInNotifier.value) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        _kunciSimpan,
+        jsonEncode(_daftarAlamat.map((a) => a.toJson()).toList()),
+      );
+    } catch (_) {}
+  }
 
   Future<void> _bukaTambahAlamat() async {
+    if (!StatePengguna.isLoggedInNotifier.value) {
+      final hasil = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => const HalamanLogin()),
+      );
+      if (hasil == true && mounted) {
+        await _muatAlamatAkun();
+      }
+      return;
+    }
+
     final alamatBaru = await Navigator.push<Alamat>(
       context,
       MaterialPageRoute(builder: (_) => const HalamanTambahAlamat()),
@@ -64,6 +94,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
       }
       _daftarAlamat.add(alamatBaru);
     });
+    await _simpanAlamatAkun();
   }
 
   Future<void> _ubahAlamat(Alamat alamat) async {
@@ -84,6 +115,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
         _daftarAlamat.add(hasil);
       }
     });
+    _simpanAlamatAkun();
   }
 
   void _jadikanUtama(Alamat alamat) {
@@ -101,6 +133,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
         );
       }
     });
+    _simpanAlamatAkun();
   }
 
   void _hapusAlamat(Alamat alamat) {
@@ -117,6 +150,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
     _tampilan.perbarui(() {
       _daftarAlamat.removeWhere((item) => item.id == alamat.id);
     });
+    _simpanAlamatAkun();
   }
 
   @override
@@ -292,20 +326,75 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                       child: ListView(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         scrollDirection: Axis.horizontal,
-                        children: const [
-                          _FilterChip(label: 'Semua (3)'),
-                          _FilterChip(label: 'Utama'),
-                          _FilterChip(label: 'Rumah'),
-                          _FilterChip(label: 'Kantor / Studio'),
+                        children: [
+                          _FilterChip(label: 'Semua (${_daftarAlamat.length})'),
+                          const _FilterChip(label: 'Utama'),
+                          const _FilterChip(label: 'Rumah'),
+                          const _FilterChip(label: 'Kantor / Studio'),
                         ],
                       ),
                     ),
                     const SizedBox(height: 18),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Column(
-                        children: _daftarAlamat.map(_bangunKartuAlamat).toList(),
-                      ),
+                      child: !StatePengguna.isLoggedInNotifier.value
+                          ? Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: TemaAplikasi.surfaceWhite,
+                                border: Border.all(color: TemaAplikasi.borderGray),
+                              ),
+                              child: Column(
+                                children: [
+                                  const Icon(
+                                    Icons.lock_outline_rounded,
+                                    size: 32,
+                                    color: TemaAplikasi.secondary,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  const Text(
+                                    'Masuk ke akun Anda untuk melihat dan menyimpan alamat pengiriman.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: TemaAplikasi.secondary,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 14),
+                                  OutlinedButton(
+                                    onPressed: _bukaTambahAlamat,
+                                    child: const Text('MASUK SEKARANG'),
+                                  ),
+                                ],
+                              ),
+                            )
+                          : _daftarAlamat.isEmpty
+                              ? Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.all(20),
+                                  decoration: BoxDecoration(
+                                    color: TemaAplikasi.surfaceWhite,
+                                    border: Border.all(
+                                      color: TemaAplikasi.borderGray,
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'Belum ada alamat tersimpan untuk akun ini. Ketuk "TAMBAH ALAMAT BARU" untuk menambahkan.',
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: TemaAplikasi.secondary,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                )
+                              : Column(
+                                  children: _daftarAlamat
+                                      .map(_bangunKartuAlamat)
+                                      .toList(),
+                                ),
                     ),
                   ],
                 ),

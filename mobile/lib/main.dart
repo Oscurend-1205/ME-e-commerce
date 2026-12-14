@@ -5,6 +5,7 @@ import 'constants.dart';
 import 'screens/halaman_akun.dart';
 import 'screens/halaman_katalog.dart';
 import 'screens/halaman_riwayat_pesanan.dart';
+import 'screens/halaman_splash_animasi.dart';
 import 'services/basis_data_lokal.dart';
 import 'services/layanan_notifikasi.dart';
 import 'services/pengendali_tampilan.dart';
@@ -37,7 +38,7 @@ class AplikasiME extends StatelessWidget {
         title: 'ME',
         theme: TemaAplikasi.tema,
         debugShowCheckedModeBanner: false,
-        home: const HalamanUtamaNavigasi(),
+        home: const HalamanSplashAnimasi(),
       ),
     );
   }
@@ -251,8 +252,10 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-              // Ikon atau Micro Avatar (Sesuai State 2A & 2B di cek-navbar.html)
-              if (pakaiAvatar && isAktif)
+              // Ikon atau Micro Avatar (hanya tampilkan foto jika sudah login)
+              if (pakaiAvatar &&
+                  isAktif &&
+                  StatePengguna.isLoggedInNotifier.value)
                 Container(
                   width: 22,
                   height: 22,
