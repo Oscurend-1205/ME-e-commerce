@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/alamat.dart';
 import '../theme.dart';
 import 'halaman_tambah_alamat.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanBukuAlamat extends StatefulWidget {
   const HalamanBukuAlamat({super.key});
@@ -12,6 +13,7 @@ class HalamanBukuAlamat extends StatefulWidget {
 }
 
 class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   final List<Alamat> _daftarAlamat = [
     const Alamat(
       id: '1',
@@ -51,7 +53,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
 
     if (!mounted || alamatBaru == null) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       if (alamatBaru.utama) {
         for (var i = 0; i < _daftarAlamat.length; i++) {
           final item = _daftarAlamat[i];
@@ -74,7 +76,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
 
     if (!mounted || hasil == null) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       final index = _daftarAlamat.indexWhere((item) => item.id == hasil.id);
       if (index >= 0) {
         _daftarAlamat[index] = hasil;
@@ -85,7 +87,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
   }
 
   void _jadikanUtama(Alamat alamat) {
-    setState(() {
+    _tampilan.perbarui(() {
       for (var i = 0; i < _daftarAlamat.length; i++) {
         final item = _daftarAlamat[i];
         _daftarAlamat[i] = Alamat(
@@ -112,13 +114,16 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
       return;
     }
 
-    setState(() {
+    _tampilan.perbarui(() {
       _daftarAlamat.removeWhere((item) => item.id == alamat.id);
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       appBar: AppBar(
@@ -353,6 +358,8 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
         ),
       ),
     );
+  },
+    );
   }
 
   Widget _bangunKartuAlamat(Alamat alamat) {
@@ -539,6 +546,12 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }
 

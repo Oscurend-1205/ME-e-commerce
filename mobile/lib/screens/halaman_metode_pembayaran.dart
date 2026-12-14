@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanMetodePembayaran extends StatefulWidget {
   const HalamanMetodePembayaran({super.key});
@@ -10,6 +11,7 @@ class HalamanMetodePembayaran extends StatefulWidget {
 }
 
 class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   int _metodeDipilih = 0;
 
   final List<_MetodePembayaranOption> _opsi = [
@@ -41,6 +43,9 @@ class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       appBar: AppBar(
@@ -180,7 +185,7 @@ class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
                         child: Material(
                           color: Colors.transparent,
                           child: InkWell(
-                            onTap: () => setState(() => _metodeDipilih = index),
+                            onTap: () => _tampilan.perbarui(() => _metodeDipilih = index),
                             child: Padding(
                               padding: const EdgeInsets.all(14),
                               child: Row(
@@ -191,7 +196,7 @@ class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
                                     // ignore: deprecated_member_use
                                     groupValue: _metodeDipilih,
                                     // ignore: deprecated_member_use
-                                    onChanged: (value) => setState(() => _metodeDipilih = value ?? 0),
+                                    onChanged: (value) => _tampilan.perbarui(() => _metodeDipilih = value ?? 0),
                                     activeColor: TemaAplikasi.primary,
                                   ),
                                   const SizedBox(width: 8),
@@ -410,6 +415,8 @@ class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
         ),
       ),
     );
+  },
+    );
   }
 
   Widget _bangunRingkasanPengiriman() {
@@ -496,6 +503,12 @@ class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }
 

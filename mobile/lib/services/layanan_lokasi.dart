@@ -1,7 +1,5 @@
-import 'dart:convert';
-
+import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 
 import 'layanan_api.dart';
 
@@ -80,6 +78,15 @@ class HasilCocokanRajaOngkir {
 
 /// Layanan GPS (Allow Location), Reverse Geocoding OSM, dan pencocokan destinasi RajaOngkir.
 class LayananLokasi {
+  static final Dio _dio = Dio(
+    BaseOptions(
+      headers: const {
+        'User-Agent': 'ME-Atelier-Flutter/1.0',
+        'Accept': 'application/json',
+      },
+      validateStatus: (_) => true,
+    ),
+  );
   /// Meminta izin GPS (Allow Location) dan mengambil koordinat user saat ini.
   static Future<HasilLokasiGps> ambilLokasiSaatIni() async {
     try {
@@ -139,7 +146,8 @@ class LayananLokasi {
     double longitude,
   ) async {
     try {
-      final uri = Uri.parse('https://nominatim.openstreetmap.org/reverse').replace(
+      final respons = await _dio.get<dynamic>(
+        'https://nominatim.openstreetmap.org/reverse',
         queryParameters: {
           'format': 'jsonv2',
           'lat': latitude.toString(),
@@ -147,21 +155,12 @@ class LayananLokasi {
           'accept-language': 'id',
           'addressdetails': '1',
         },
+        options: Options(receiveTimeout: const Duration(seconds: 10)),
       );
 
-      final respons = await http
-          .get(
-            uri,
-            headers: {
-              'User-Agent': 'ME-Atelier-Flutter/1.0',
-              'Accept': 'application/json',
-            },
-          )
-          .timeout(const Duration(seconds: 10));
+      if (respons.statusCode != 200 || respons.data is! Map) return null;
 
-      if (respons.statusCode != 200) return null;
-
-      final data = jsonDecode(respons.body) as Map<String, dynamic>;
+      final data = Map<String, dynamic>.from(respons.data as Map);
       final addr = (data['address'] as Map<String, dynamic>?) ?? {};
 
       final road = (addr['road'] ??
@@ -229,27 +228,19 @@ class LayananLokasi {
     final q = query.trim();
     if (q.isEmpty) return null;
     try {
-      final uri = Uri.parse('https://nominatim.openstreetmap.org/search').replace(
+      final respons = await _dio.get<dynamic>(
+        'https://nominatim.openstreetmap.org/search',
         queryParameters: {
           'format': 'jsonv2',
           'q': '$q, Indonesia',
           'limit': '1',
           'accept-language': 'id',
         },
+        options: Options(receiveTimeout: const Duration(seconds: 8)),
       );
 
-      final respons = await http
-          .get(
-            uri,
-            headers: {
-              'User-Agent': 'ME-Atelier-Flutter/1.0',
-              'Accept': 'application/json',
-            },
-          )
-          .timeout(const Duration(seconds: 8));
-
       if (respons.statusCode != 200) return null;
-      final list = jsonDecode(respons.body);
+      final list = respons.data;
       if (list is List && list.isNotEmpty && list.first is Map) {
         final item = list.first as Map;
         final lat = double.tryParse((item['lat'] ?? '').toString());

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/produk.dart';
 import '../services/layanan_api.dart';
 import '../theme.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Form tambah/ubah produk beserta daftar varian (ukuran, warna, stok).
 /// Dipakai oleh HalamanKelolaProduk; mengembalikan `true` bila tersimpan.
@@ -38,6 +39,7 @@ class _ItemVarianForm {
 }
 
 class _HalamanFormProdukState extends State<HalamanFormProduk> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _namaController;
@@ -88,6 +90,7 @@ class _HalamanFormProdukState extends State<HalamanFormProduk> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _namaController.dispose();
     _hargaController.dispose();
     _kategoriController.dispose();
@@ -102,13 +105,13 @@ class _HalamanFormProdukState extends State<HalamanFormProduk> {
   }
 
   void _tambahBarisVarian() {
-    setState(() {
+    _tampilan.perbarui(() {
       _daftarVarian.add(_ItemVarianForm());
     });
   }
 
   void _hapusBarisVarian(int index) {
-    setState(() {
+    _tampilan.perbarui(() {
       _daftarVarian.removeAt(index).dispose();
     });
   }
@@ -154,7 +157,7 @@ class _HalamanFormProdukState extends State<HalamanFormProduk> {
       }
     }
 
-    setState(() => _sedangMenyimpan = true);
+    _tampilan.perbarui(() => _sedangMenyimpan = true);
 
     final payload = <String, dynamic>{
       'nama': _namaController.text.trim(),
@@ -185,7 +188,7 @@ class _HalamanFormProdukState extends State<HalamanFormProduk> {
         : await LayananApi.tambahProduk(payload);
 
     if (!mounted) return;
-    setState(() => _sedangMenyimpan = false);
+    _tampilan.perbarui(() => _sedangMenyimpan = false);
 
     if (respon.berhasil) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -259,6 +262,9 @@ class _HalamanFormProdukState extends State<HalamanFormProduk> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       appBar: AppBar(
@@ -340,7 +346,7 @@ class _HalamanFormProdukState extends State<HalamanFormProduk> {
               ),
               value: _tersedia,
               activeThumbColor: TemaAplikasi.primary,
-              onChanged: (v) => setState(() => _tersedia = v),
+              onChanged: (v) => _tampilan.perbarui(() => _tersedia = v),
             ),
             const SizedBox(height: 16),
             Row(
@@ -434,6 +440,8 @@ class _HalamanFormProdukState extends State<HalamanFormProduk> {
           ],
         ),
       ),
+    );
+  },
     );
   }
 

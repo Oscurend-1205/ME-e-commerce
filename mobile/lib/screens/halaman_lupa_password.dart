@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../services/layanan_api.dart';
 import '../theme.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Lupa password dua langkah:
 /// 1. Masukkan email → server mengirim kode 6 digit.
@@ -17,6 +18,7 @@ class HalamanLupaPassword extends StatefulWidget {
 }
 
 class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   final _formEmailKey = GlobalKey<FormState>();
   final _formResetKey = GlobalKey<FormState>();
   late final TextEditingController _emailController;
@@ -36,6 +38,7 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _emailController.dispose();
     _kodeController.dispose();
     _passwordController.dispose();
@@ -56,13 +59,13 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
   Future<void> _kirimKode() async {
     if (!_formEmailKey.currentState!.validate()) return;
 
-    setState(() => _sedangMemproses = true);
+    _tampilan.perbarui(() => _sedangMemproses = true);
     final respon = await LayananApi.lupaPassword(_emailController.text.trim());
     if (!mounted) return;
-    setState(() => _sedangMemproses = false);
+    _tampilan.perbarui(() => _sedangMemproses = false);
 
     if (respon.berhasil) {
-      setState(() => _kodeTerkirim = true);
+      _tampilan.perbarui(() => _kodeTerkirim = true);
       _tampilkanPesan(respon.message);
     } else {
       _tampilkanPesan(respon.message, galat: true);
@@ -72,7 +75,7 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
   Future<void> _resetPassword() async {
     if (!_formResetKey.currentState!.validate()) return;
 
-    setState(() => _sedangMemproses = true);
+    _tampilan.perbarui(() => _sedangMemproses = true);
     final respon = await LayananApi.resetPassword(
       email: _emailController.text.trim(),
       kode: _kodeController.text.trim(),
@@ -80,7 +83,7 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
       konfirmasiPassword: _konfirmasiController.text,
     );
     if (!mounted) return;
-    setState(() => _sedangMemproses = false);
+    _tampilan.perbarui(() => _sedangMemproses = false);
 
     if (respon.berhasil) {
       _tampilkanPesan(respon.message);
@@ -92,6 +95,9 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceWhite,
       appBar: AppBar(
@@ -131,6 +137,8 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
           ),
         ),
       ),
+    );
+  },
     );
   }
 
@@ -203,7 +211,7 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
                   size: 20,
                   color: TemaAplikasi.secondary,
                 ),
-                onPressed: () => setState(() => _lihatPassword = !_lihatPassword),
+                onPressed: () => _tampilan.perbarui(() => _lihatPassword = !_lihatPassword),
               ),
             ),
             validator: (value) {
@@ -251,7 +259,7 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
             child: TextButton(
               onPressed: _sedangMemproses
                   ? null
-                  : () => setState(() {
+                  : () => _tampilan.perbarui(() {
                         _kodeTerkirim = false;
                         _kodeController.clear();
                       }),

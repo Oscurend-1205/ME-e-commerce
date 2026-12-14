@@ -16,6 +16,7 @@ import 'halaman_keranjang.dart';
 import 'halaman_login.dart';
 import 'halaman_pembayaran.dart';
 import 'halaman_rincian_pesanan.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Halaman Riwayat Pesanan — Desain Editorial Mewah mengikuti cek-daftar-pesanan.html
 /// Terintegrasi dengan alur Checkout, Midtrans QRIS/Snap, dan Lacak Pengiriman RajaOngkir.
@@ -27,6 +28,7 @@ class HalamanRiwayatPesanan extends StatefulWidget {
 }
 
 class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
   JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
@@ -61,7 +63,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     if (StatePengguna.isLoggedInNotifier.value) {
       _muatPesanan();
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _daftarSemuaPesanan = [];
         _keadaan = KeadaanMuat.kosong;
       });
@@ -70,6 +72,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     StatePengguna.isLoggedInNotifier.removeListener(_onAuthStatusBerubah);
     StatePengguna.tokenNotifier.removeListener(_onAuthStatusBerubah);
     _cariController.dispose();
@@ -78,13 +81,13 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
 
   Future<void> _muatPesanan() async {
     if (!StatePengguna.isLoggedInNotifier.value) {
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.kosong;
       });
       return;
     }
 
-    setState(() {
+    _tampilan.perbarui(() {
       _keadaan = KeadaanMuat.memuat;
       _sudahMemuatPertama = true;
     });
@@ -97,7 +100,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
       final daftar = (respon.data as List)
           .map((p) => Pesanan.fromJson(p as Map<String, dynamic>))
           .toList();
-      setState(() {
+      _tampilan.perbarui(() {
         _daftarSemuaPesanan = daftar;
         _keadaan = KeadaanMuat.berhasil;
       });
@@ -105,7 +108,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
       // Cek status pembayaran untuk pesanan yang masih menunggu pembayaran
       _cekStatusPembayaranBerkala(daftar);
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.galat;
         _jenisGalat = tentukanJenisGalat(respon.code);
         _pesanGalat = respon.message;
@@ -347,6 +350,9 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return ValueListenableBuilder<bool>(
       valueListenable: StatePengguna.isLoggedInNotifier,
       builder: (context, isLoggedIn, _) {
@@ -381,6 +387,8 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
           ),
         );
       },
+    );
+  },
     );
   }
 
@@ -440,7 +448,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               const SizedBox(width: 14),
               IconButton(
                 onPressed: () {
-                  setState(() {
+                  _tampilan.perbarui(() {
                     _modeCari = !_modeCari;
                     if (!_modeCari) {
                       _cariController.clear();
@@ -537,7 +545,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
           ),
         ),
         onChanged: (val) {
-          setState(() {
+          _tampilan.perbarui(() {
             _kataKunci = val;
           });
         },
@@ -621,7 +629,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
 
     return InkWell(
       onTap: () {
-        setState(() {
+        _tampilan.perbarui(() {
           _tabAktif = key;
         });
       },
@@ -1300,7 +1308,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                 const SizedBox(height: 20),
                 OutlinedButton(
                   onPressed: () {
-                    setState(() {
+                    _tampilan.perbarui(() {
                       _tabAktif = 'proses';
                       _modeCari = false;
                       _kataKunci = '';

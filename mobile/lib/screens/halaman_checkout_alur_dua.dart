@@ -13,6 +13,7 @@ import '../widgets/transisi_geser.dart';
 import '../widgets/widget_stepper_checkout.dart';
 import 'halaman_checkout_alur_tiga.dart';
 import 'halaman_tambah_alamat.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Halaman Checkout Alur 02 — Pilih Alamat & Kurir
 /// Desain mengikuti cek-checkout2.html (list alamat + kurir, bukan form)
@@ -35,6 +36,7 @@ class HalamanCheckoutAlurDua extends StatefulWidget {
 }
 
 class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   // Data alamat awal (backend belum menyediakan API alamat;
   // alamat baru dari form disimpan sementara di memori alur ini)
   final List<Alamat> _daftarAlamat = [
@@ -126,7 +128,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
   Future<void> _muatOngkirRajaOngkir() async {
     final kotaId = _alamatTerpilih?.kotaId;
     if (kotaId == null || kotaId.isEmpty) {
-      setState(() {
+      _tampilan.perbarui(() {
         _daftarKurirRajaOngkir = [];
         _pesanOngkir = null;
       });
@@ -136,7 +138,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
     final fallbackId =
         widget.daftarKurir.isNotEmpty ? widget.daftarKurir.first.id : 1;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMuatOngkir = true;
       _pesanOngkir = null;
     });
@@ -155,7 +157,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
           .toList()
         ..sort((a, b) => a.tarif.compareTo(b.tarif));
 
-      setState(() {
+      _tampilan.perbarui(() {
         _daftarKurirRajaOngkir = opsi;
         _kurirTerpilih = opsi.first;
         _sedangMuatOngkir = false;
@@ -164,7 +166,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
       });
       _muatEstimasiCheckout();
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _daftarKurirRajaOngkir = [];
         _sedangMuatOngkir = false;
         _pesanOngkir = 'Menggunakan tarif kurir standar toko.';
@@ -174,6 +176,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _kartuUcapanController.dispose();
     super.dispose();
   }
@@ -181,7 +184,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
   Future<void> _muatEstimasiCheckout() async {
     final kurir = _kurirTerpilih;
     if (kurir == null) {
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaanEstimasi = KeadaanMuat.kosong;
         _estimasiCheckout = null;
         _pesanGalatEstimasi = null;
@@ -190,7 +193,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
     }
 
     final nomorPermintaan = ++_nomorPermintaanEstimasi;
-    setState(() {
+    _tampilan.perbarui(() {
       _keadaanEstimasi = KeadaanMuat.memuat;
       _pesanGalatEstimasi = null;
       _estimasiCheckout = null;
@@ -204,7 +207,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
 
     if (!mounted || nomorPermintaan != _nomorPermintaanEstimasi) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       if (respon.berhasil && respon.data != null) {
         _estimasiCheckout = respon.data;
         _keadaanEstimasi = KeadaanMuat.berhasil;
@@ -224,7 +227,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
 
     if (alamatBaru == null || !mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       if (alamatBaru.utama) {
         for (var i = 0; i < _daftarAlamat.length; i++) {
           final lama = _daftarAlamat[i];
@@ -275,10 +278,15 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       body: _bangunKonten(),
       bottomNavigationBar: _bangunBilahBawah(),
+    );
+  },
     );
   }
 
@@ -422,7 +430,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
 
     return InkWell(
       onTap: () {
-        setState(() {
+        _tampilan.perbarui(() {
           _alamatTerpilih = alamat;
         });
         _muatOngkirRajaOngkir();
@@ -624,7 +632,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
 
     return InkWell(
       onTap: () {
-        setState(() {
+        _tampilan.perbarui(() {
           _kurirTerpilih = kurir;
         });
         _muatEstimasiCheckout();
@@ -786,7 +794,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
               Switch(
                 value: _kemasHadiah,
                 onChanged: (value) {
-                  setState(() {
+                  _tampilan.perbarui(() {
                     _kemasHadiah = value;
                   });
                 },

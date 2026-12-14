@@ -7,6 +7,7 @@ import '../services/layanan_api.dart';
 import '../services/layanan_lokasi.dart';
 import '../theme.dart';
 import '../widgets/peta_leaflet_widget.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanTambahAlamat extends StatefulWidget {
   final Alamat? alamatAwal;
@@ -21,6 +22,7 @@ class HalamanTambahAlamat extends StatefulWidget {
 }
 
 class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _namaController = TextEditingController();
   final TextEditingController _teleponController = TextEditingController();
@@ -91,6 +93,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _namaController.dispose();
     _teleponController.dispose();
     _kotaController.dispose();
@@ -104,7 +107,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
 
   Future<void> _gunakanLokasiSaatIni() async {
     if (_sedangMemuatGps) return;
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemuatGps = true;
       _statusPeta = 'Meminta izin & mengambil posisi GPS...';
     });
@@ -115,7 +118,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
     if (!hasilGps.berhasil ||
         hasilGps.latitude == null ||
         hasilGps.longitude == null) {
-      setState(() {
+      _tampilan.perbarui(() {
         _sedangMemuatGps = false;
         _statusPeta = hasilGps.pesanGalat;
       });
@@ -132,7 +135,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
 
     final lat = hasilGps.latitude!;
     final lng = hasilGps.longitude!;
-    setState(() {
+    _tampilan.perbarui(() {
       _latitude = lat;
       _longitude = lng;
       _sedangMemuatGps = false;
@@ -143,7 +146,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
   }
 
   Future<void> _prosesKoordinatDipilih(double lat, double lng) async {
-    setState(() {
+    _tampilan.perbarui(() {
       _latitude = lat;
       _longitude = lng;
       _sedangReverseGeocode = true;
@@ -170,7 +173,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
 
       if (cocokan != null) {
         final destinasi = cocokan.destinasi;
-        setState(() {
+        _tampilan.perbarui(() {
           _kotaId = destinasi.id;
           _kotaNama = destinasi.namaKota;
           _provinsiNama = destinasi.provinsi;
@@ -182,7 +185,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
               : 'Titik tersinkron dengan RajaOngkir: ${destinasi.namaKota} (ID ${destinasi.id})';
         });
       } else {
-        setState(() {
+        _tampilan.perbarui(() {
           _kotaNama = hasilGeo.kota;
           _provinsiNama = hasilGeo.provinsi;
           _kodePos = hasilGeo.kodePos;
@@ -195,7 +198,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
         });
       }
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _sedangReverseGeocode = false;
         _statusPeta =
             'Titik dipilih (${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}).';
@@ -214,7 +217,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
     );
 
     if (dipilih == null || !mounted) return;
-    setState(() {
+    _tampilan.perbarui(() {
       _kotaId = dipilih.id;
       _kotaNama = dipilih.namaKota;
       _provinsiNama = dipilih.provinsi;
@@ -233,7 +236,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
       kueriPeta.isNotEmpty ? kueriPeta : dipilih.label,
     );
     if (koor != null && mounted) {
-      setState(() {
+      _tampilan.perbarui(() {
         _latitude = koor.lat;
         _longitude = koor.lng;
       });
@@ -272,6 +275,9 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       appBar: AppBar(
@@ -406,7 +412,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                               final selected = _labelAlamat == label;
                               return GestureDetector(
                                 onTap: () =>
-                                    setState(() => _labelAlamat = label),
+                                    _tampilan.perbarui(() => _labelAlamat = label),
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
@@ -498,7 +504,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                         value: _jadikanUtama,
                         activeTrackColor: TemaAplikasi.primary,
                         onChanged: (value) =>
-                            setState(() => _jadikanUtama = value),
+                            _tampilan.perbarui(() => _jadikanUtama = value),
                       ),
                       const SizedBox(height: 8),
                       SwitchListTile.adaptive(
@@ -521,7 +527,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                         value: _simpanKeBukuAlamat,
                         activeTrackColor: TemaAplikasi.primary,
                         onChanged: (value) =>
-                            setState(() => _simpanKeBukuAlamat = value),
+                            _tampilan.perbarui(() => _simpanKeBukuAlamat = value),
                       ),
                     ],
                   ),
@@ -579,6 +585,8 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
           ],
         ),
       ),
+    );
+  },
     );
   }
 
@@ -661,6 +669,7 @@ class _PemilihDestinasiRajaOngkir extends StatefulWidget {
 
 class _PemilihDestinasiRajaOngkirState
     extends State<_PemilihDestinasiRajaOngkir> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   final TextEditingController _cariController = TextEditingController();
   Timer? _debounce;
   List<DestinasiRajaOngkir> _hasil = [];
@@ -677,6 +686,7 @@ class _PemilihDestinasiRajaOngkirState
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _debounce?.cancel();
     _cariController.dispose();
     super.dispose();
@@ -686,7 +696,7 @@ class _PemilihDestinasiRajaOngkirState
     final q = query.trim();
     if (q.length < 2) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _memuat = true;
       _galat = null;
     });
@@ -699,12 +709,12 @@ class _PemilihDestinasiRajaOngkirState
           .whereType<Map<String, dynamic>>()
           .map(DestinasiRajaOngkir.fromJson)
           .toList();
-      setState(() {
+      _tampilan.perbarui(() {
         _hasil = list;
         _memuat = false;
       });
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _memuat = false;
         _galat = res.message.isNotEmpty
             ? res.message
@@ -715,6 +725,9 @@ class _PemilihDestinasiRajaOngkirState
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
@@ -815,6 +828,8 @@ class _PemilihDestinasiRajaOngkirState
           ),
         ),
       ),
+    );
+  },
     );
   }
 }

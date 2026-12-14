@@ -9,6 +9,7 @@ import '../services/layanan_api.dart';
 import '../theme.dart';
 import '../widgets/format_rupiah.dart';
 import 'halaman_rincian_pesanan.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Halaman Pembayaran QRIS
 /// Mengintegrasikan QR Code resmi Midtrans Core API secara real-time.
@@ -35,6 +36,7 @@ class HalamanPembayaranQris extends StatefulWidget {
 }
 
 class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   bool _sedangMemproses = false;
   Timer? _timerCekStatus;
   Timer? _timerHitungMundur;
@@ -70,7 +72,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
 
     _timerHitungMundur = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_detikSisa > 0) {
-        setState(() {
+        _tampilan.perbarui(() {
           _detikSisa--;
         });
       } else {
@@ -81,6 +83,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _timerCekStatus?.cancel();
     _timerHitungMundur?.cancel();
     super.dispose();
@@ -105,7 +108,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
       final statusBaru = data['status_pesanan'] as String? ?? '';
 
       if (statusBaru != _statusPembayaran) {
-        setState(() {
+        _tampilan.perbarui(() {
           _statusPembayaran = statusBaru;
         });
 
@@ -141,7 +144,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
   }
 
   void _sayaSudahBayar() async {
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemproses = true;
     });
 
@@ -149,7 +152,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
 
     if (!mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemproses = false;
     });
 
@@ -194,7 +197,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              setState(() => _sedangMemproses = true);
+              _tampilan.perbarui(() => _sedangMemproses = true);
               await LayananApi.ubahStatusPesanan(
                 widget.pesananId,
                 'dibayar',
@@ -229,6 +232,9 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       appBar: AppBar(
@@ -254,6 +260,8 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
         ],
       ),
       body: _bangunKonten(),
+    );
+  },
     );
   }
 

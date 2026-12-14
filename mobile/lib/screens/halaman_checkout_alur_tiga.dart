@@ -15,6 +15,7 @@ import 'halaman_konfirmasi_cod.dart';
 import 'halaman_pembayaran.dart';
 import 'halaman_pembayaran_berhasil.dart';
 import 'halaman_riwayat_pesanan.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Halaman Checkout Alur 03 — Metode Pembayaran & Submit.
 /// Desain mengikuti cek-checkout3.html.
@@ -49,6 +50,7 @@ class HalamanCheckoutAlurTiga extends StatefulWidget {
 }
 
 class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   MetodePembayaran? _metodeTerpilihFinal;
   KeadaanMuat _keadaanCheckout = KeadaanMuat.berhasil;
   String _kodeGalatCheckout = '';
@@ -90,7 +92,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
         final data = respon.data as Map<String, dynamic>;
         final bool tersedia = data['tersedia'] == true;
         if (!tersedia && mounted) {
-          setState(() {
+          _tampilan.perbarui(() {
             _midtransGangguan = true;
             _pesanGangguanMidtrans = data['pesan'] as String?;
             // Otomatis pilih metode COD sebagai fallback cerdas
@@ -257,7 +259,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
     }
 
     if (_keadaanCheckout == KeadaanMuat.memuat) return;
-    setState(() {
+    _tampilan.perbarui(() {
       _keadaanCheckout = KeadaanMuat.memuat;
       _kodeGalatCheckout = '';
       _pesanGalatCheckout = '';
@@ -293,7 +295,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
 
     if (!mounted) return;
     if (respon.berhasil && respon.data != null) {
-      setState(() => _keadaanCheckout = KeadaanMuat.berhasil);
+      _tampilan.perbarui(() => _keadaanCheckout = KeadaanMuat.berhasil);
       final pesananMap = respon.data as Map<String, dynamic>;
       final int pesananId = pesananMap['id'] is int
           ? pesananMap['id'] as int
@@ -410,7 +412,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
       }
     } else {
       if (respon.code == '422') {
-        setState(() {
+        _tampilan.perbarui(() {
           _keadaanCheckout = KeadaanMuat.galat;
           _kodeGalatCheckout = respon.code;
           _pesanGalatCheckout = respon.message;
@@ -418,7 +420,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
         });
         return;
       }
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaanCheckout = KeadaanMuat.galat;
         _kodeGalatCheckout = respon.code;
       });
@@ -474,11 +476,16 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     final tanpaMetode = _keadaanCheckout == KeadaanMuat.kosong;
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       body: tanpaMetode ? _bangunErrorTanpaMetode() : _bangunKonten(),
       bottomNavigationBar: tanpaMetode ? null : _bangunBilahBawah(),
+    );
+  },
     );
   }
 
@@ -891,14 +898,14 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              setState(() => _keadaanCheckout = KeadaanMuat.memuat);
+              _tampilan.perbarui(() => _keadaanCheckout = KeadaanMuat.memuat);
               final responFallback = await LayananApi.fallbackCod(
                 pesananId: pesananId,
                 alasan: 'Fallback otomatis dari gangguan Midtrans di checkout',
               );
               if (mounted) {
                 if (responFallback.berhasil) {
-                  setState(() => _keadaanCheckout = KeadaanMuat.berhasil);
+                  _tampilan.perbarui(() => _keadaanCheckout = KeadaanMuat.berhasil);
                   Navigator.pushReplacement(
                     context,
                     ruteGeser(
@@ -910,7 +917,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                     ),
                   );
                 } else {
-                  setState(() => _keadaanCheckout = KeadaanMuat.galat);
+                  _tampilan.perbarui(() => _keadaanCheckout = KeadaanMuat.galat);
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(responFallback.message),
@@ -967,7 +974,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                   ),
                 );
               }
-            : () => setState(() {
+            : () => _tampilan.perbarui(() {
                 _metodeTerpilihFinal = metode;
                 _bersihkanGalatValidasiCheckout();
               }),
@@ -1307,5 +1314,11 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }

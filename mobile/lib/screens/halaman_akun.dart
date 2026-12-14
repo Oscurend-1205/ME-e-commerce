@@ -13,6 +13,7 @@ import 'halaman_kelola_produk.dart';
 import 'halaman_login.dart';
 import 'halaman_metode_pembayaran.dart';
 import 'halaman_riwayat_pesanan.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanAkun extends StatefulWidget {
   const HalamanAkun({super.key});
@@ -22,6 +23,7 @@ class HalamanAkun extends StatefulWidget {
 }
 
 class _HalamanAkunState extends State<HalamanAkun> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   Future<void> _logout() async {
     final respon = await LayananApi.logout();
     StatePengguna.setLoggedOut();
@@ -154,7 +156,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
       MaterialPageRoute(builder: (_) => const HalamanLogin()),
     );
     if (berhasil == true && mounted) {
-      setState(() {});
+      _tampilan.perbarui(() {});
       StatePengguna.sinkronkanKeranjang();
     }
   }
@@ -166,7 +168,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
     );
     if (berhasil != true || !mounted) return;
 
-    setState(() {});
+    _tampilan.perbarui(() {});
     await StatePengguna.sinkronkanKeranjang();
 
     if (!mounted) return;
@@ -178,6 +180,9 @@ class _HalamanAkunState extends State<HalamanAkun> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       appBar: AppBar(
@@ -365,6 +370,8 @@ class _HalamanAkunState extends State<HalamanAkun> {
           ],
         ),
       ),
+    );
+  },
     );
   }
 
@@ -1264,6 +1271,12 @@ class _HalamanAkunState extends State<HalamanAkun> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }
 

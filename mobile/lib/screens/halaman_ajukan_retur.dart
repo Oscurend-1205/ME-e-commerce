@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../models/pesanan.dart';
 import '../services/layanan_api.dart';
 import '../theme.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Form pengajuan retur & refund untuk pesanan yang sudah selesai.
 /// Mengembalikan `true` lewat Navigator.pop bila pengajuan berhasil.
@@ -17,6 +18,7 @@ class HalamanAjukanRetur extends StatefulWidget {
 }
 
 class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   final _formKey = GlobalKey<FormState>();
   final _keteranganController = TextEditingController();
   final _bankController = TextEditingController();
@@ -29,6 +31,7 @@ class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _keteranganController.dispose();
     _bankController.dispose();
     _rekeningController.dispose();
@@ -37,10 +40,10 @@ class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
   }
 
   Future<void> _kirim() async {
-    setState(() => _galatServer = const {});
+    _tampilan.perbarui(() => _galatServer = const {});
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _sedangMengirim = true);
+    _tampilan.perbarui(() => _sedangMengirim = true);
     final respon = await LayananApi.ajukanRetur(
       pesananId: widget.pesanan.id,
       alasan: _alasan!,
@@ -50,7 +53,7 @@ class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
       namaPemilikRekening: _pemilikController.text.trim(),
     );
     if (!mounted) return;
-    setState(() => _sedangMengirim = false);
+    _tampilan.perbarui(() => _sedangMengirim = false);
 
     if (respon.berhasil) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -68,7 +71,7 @@ class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
     respon.errors?.forEach((kunci, nilai) {
       if (nilai is List && nilai.isNotEmpty) galat[kunci] = '${nilai.first}';
     });
-    setState(() => _galatServer = galat);
+    _tampilan.perbarui(() => _galatServer = galat);
     _formKey.currentState!.validate();
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -98,6 +101,9 @@ class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     final batas = widget.pesanan.batasRetur;
 
     return Scaffold(
@@ -144,7 +150,7 @@ class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
                 items: ReturPesanan.daftarAlasan.entries
                     .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
                     .toList(),
-                onChanged: (v) => setState(() => _alasan = v),
+                onChanged: (v) => _tampilan.perbarui(() => _alasan = v),
                 validator: (v) => v == null ? 'Pilih alasan retur.' : _galatServer['alasan'],
               ),
               _label('KETERANGAN'),
@@ -232,6 +238,8 @@ class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
           ),
         ),
       ),
+    );
+  },
     );
   }
 }

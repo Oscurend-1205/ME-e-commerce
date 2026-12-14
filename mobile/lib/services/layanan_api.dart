@@ -1,8 +1,8 @@
-import 'dart:io';
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 
 import '../constants.dart';
 import '../models/api_response.dart';
@@ -11,29 +11,43 @@ import 'basis_data_lokal.dart';
 import 'state_pengguna.dart';
 
 class LayananApi {
-  /// HTTP client bersama agar koneksi (keep-alive) dipakai ulang
-  /// antar request, bukan membuat TCP handshake baru setiap kali.
-  static final http.Client _client = http.Client();
+  /// Instance Dio bersama dengan keep-alive, timeout terpusat, dan interceptor
+  /// autentikasi otomatis (Bearer token atau X-Pelanggan-Id tamu).
+  static final Dio _dio = _buatDio();
 
-  // === Header standar ===
-  static Map<String, String> _headers({Map<String, String>? tambahan}) {
-    final headers = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    };
-    // Jika sudah login, sertakan token Bearer untuk autentikasi
-    final token = StatePengguna.tokenNotifier.value;
-    if (token != null && token.isNotEmpty) {
-      headers['Authorization'] = 'Bearer $token';
-    } else {
-      // Identitas statis untuk tamu (PRD UTS). Backend hanya menerimanya bila
-      // MODE_UTS=true di luar produksi; selain itu header ini diabaikan.
-      headers['X-Pelanggan-Id'] = Konstan.pelangganId.toString();
-    }
-    if (tambahan != null) {
-      headers.addAll(tambahan);
-    }
-    return headers;
+  static Dio get dio => _dio;
+
+  static Dio _buatDio() {
+    final instance = Dio(
+      BaseOptions(
+        connectTimeout: Konstan.batasWaktu,
+        receiveTimeout: Konstan.batasWaktu,
+        sendTimeout: Konstan.batasWaktu,
+        validateStatus: (_) => true,
+        headers: const {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+      ),
+    );
+
+    instance.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final token = StatePengguna.tokenNotifier.value;
+          if (token != null && token.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+            options.headers.remove('X-Pelanggan-Id');
+          } else {
+            options.headers.remove('Authorization');
+            options.headers['X-Pelanggan-Id'] = Konstan.pelangganId.toString();
+          }
+          handler.next(options);
+        },
+      ),
+    );
+
+    return instance;
   }
 
   // =====================================================================
@@ -48,8 +62,6 @@ class LayananApi {
     String? noTelp,
   }) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/auth/register');
-
       final body = <String, dynamic>{
         'nama': nama,
         'email': email,
@@ -59,10 +71,10 @@ class LayananApi {
         body['no_telp'] = noTelp;
       }
 
-      final respons = await _client
-          .post(uri, headers: _headers(), body: jsonEncode(body))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/auth/register',
+        data: body,
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -75,14 +87,10 @@ class LayananApi {
     required String password,
   }) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/auth/login');
-
-      final body = {'email': email, 'password': password};
-
-      final respons = await _client
-          .post(uri, headers: _headers(), body: jsonEncode(body))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/auth/login',
+        data: {'email': email, 'password': password},
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -92,42 +100,28 @@ class LayananApi {
   /// POST /api/auth/logout — Keluar dari akun
   static Future<ApiResponse> logout() async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/auth/logout');
-
-      final respons = await _client
-          .post(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>('${Konstan.baseUrl}/auth/logout');
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
     }
   }
 
-  /// GET /api/auth/me — Ambil data profil yang sedang login
-  static Future<ApiResponse> ambilProfil() async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/auth/me');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  /// GET /api/auth/me — Ambil data profil yang sedang login (cache offline)
+  static Future<ApiResponse> ambilProfil() {
+    return _getDenganCache(
+      '${Konstan.baseUrl}/auth/me',
+      _kunciPribadi('profil'),
+    );
   }
 
   /// POST /api/auth/lupa-password — Minta kode reset 6 digit via email
   static Future<ApiResponse> lupaPassword(String email) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/auth/lupa-password');
-
-      final respons = await _client
-          .post(uri, headers: _headers(), body: jsonEncode({'email': email}))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/auth/lupa-password',
+        data: {'email': email},
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -142,19 +136,15 @@ class LayananApi {
     required String konfirmasiPassword,
   }) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/auth/reset-password');
-
-      final body = {
-        'email': email,
-        'kode': kode,
-        'password': password,
-        'password_confirmation': konfirmasiPassword,
-      };
-
-      final respons = await _client
-          .post(uri, headers: _headers(), body: jsonEncode(body))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/auth/reset-password',
+        data: {
+          'email': email,
+          'kode': kode,
+          'password': password,
+          'password_confirmation': konfirmasiPassword,
+        },
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -164,12 +154,10 @@ class LayananApi {
   /// DELETE /api/auth/akun — Hapus akun sendiri (konfirmasi password)
   static Future<ApiResponse> hapusAkun(String password) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/auth/akun');
-
-      final respons = await _client
-          .delete(uri, headers: _headers(), body: jsonEncode({'password': password}))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.delete<dynamic>(
+        '${Konstan.baseUrl}/auth/akun',
+        data: {'password': password},
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -190,21 +178,16 @@ class LayananApi {
     required String namaPemilikRekening,
   }) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/pesanan/$pesananId/retur');
-      final respons = await _client
-          .post(
-            uri,
-            headers: _headers(),
-            body: jsonEncode({
-              'alasan': alasan,
-              'keterangan': keterangan,
-              'nama_bank': namaBank,
-              'nomor_rekening': nomorRekening,
-              'nama_pemilik_rekening': namaPemilikRekening,
-            }),
-          )
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/pesanan/$pesananId/retur',
+        data: {
+          'alasan': alasan,
+          'keterangan': keterangan,
+          'nama_bank': namaBank,
+          'nomor_rekening': nomorRekening,
+          'nama_pemilik_rekening': namaPemilikRekening,
+        },
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -218,51 +201,39 @@ class LayananApi {
   /// GET /api/hero-banners — Ambil daftar hero banner beranda
   static Future<ApiResponse> ambilHeroBanner() {
     return _getDenganCache(
-      Uri.parse('${Konstan.baseUrl}/hero-banners'),
+      '${Konstan.baseUrl}/hero-banners',
       'publik:hero-banners',
     );
   }
 
   /// GET /api/produk — Ambil daftar produk (opsional: filter kategori, cari)
   static Future<ApiResponse> ambilProduk({String? kategori, String? cari}) {
-    final params = <String, String>{};
+    final params = <String, dynamic>{};
     if (kategori != null && kategori.isNotEmpty) params['kategori'] = kategori;
     if (cari != null && cari.isNotEmpty) params['cari'] = cari;
 
-    final uri = Uri.parse(
-      '${Konstan.baseUrl}/produk',
-    ).replace(queryParameters: params.isNotEmpty ? params : null);
-
     return _getDenganCache(
-      uri,
+      '${Konstan.baseUrl}/produk',
       'publik:produk:${kategori ?? ''}|${(cari ?? '').toLowerCase()}',
+      queryParameters: params.isNotEmpty ? params : null,
     );
   }
 
-  /// GET /api/produk/{id} — Ambil rincian produk
-  static Future<ApiResponse> ambilRincianProduk(int id) async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/produk/$id');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  /// GET /api/produk/{id} — Ambil rincian produk (cache offline)
+  static Future<ApiResponse> ambilRincianProduk(int id) {
+    return _getDenganCache(
+      '${Konstan.baseUrl}/produk/$id',
+      'publik:produk_detail:$id',
+    );
   }
 
   /// POST /api/produk — Tambah produk baru
   static Future<ApiResponse> tambahProduk(Map<String, dynamic> data) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/produk');
-
-      final respons = await _client
-          .post(uri, headers: _headers(), body: jsonEncode(data))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/produk',
+        data: data,
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -275,12 +246,10 @@ class LayananApi {
     Map<String, dynamic> data,
   ) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/produk/$id');
-
-      final respons = await _client
-          .put(uri, headers: _headers(), body: jsonEncode(data))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.put<dynamic>(
+        '${Konstan.baseUrl}/produk/$id',
+        data: data,
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -290,12 +259,9 @@ class LayananApi {
   /// DELETE /api/produk/{id} — Hapus produk
   static Future<ApiResponse> hapusProduk(int id) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/produk/$id');
-
-      final respons = await _client
-          .delete(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.delete<dynamic>(
+        '${Konstan.baseUrl}/produk/$id',
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -303,63 +269,49 @@ class LayananApi {
   }
 
   // =====================================================================
-  //  KERANJANG
+  //  KERANJANG (OFFLINE-FIRST: CACHE BACA + ANTREAN MUTASI)
   // =====================================================================
 
   /// GET /api/keranjang — Ambil isi keranjang
   static Future<ApiResponse> ambilKeranjang() {
     return _getDenganCache(
-      Uri.parse('${Konstan.baseUrl}/keranjang'),
+      '${Konstan.baseUrl}/keranjang',
       _kunciPribadi('keranjang'),
     );
   }
 
-  /// POST /api/keranjang — Tambahkan item ke keranjang
+  /// POST /api/keranjang — Tambahkan item ke keranjang (antre otomatis bila offline)
   static Future<ApiResponse> tambahKeKeranjang({
     required int produkId,
     required int varianId,
     required int jumlah,
-  }) async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/keranjang');
-
-      final body = {
+  }) {
+    return _kirimDenganAntrean(
+      metode: 'POST',
+      url: '${Konstan.baseUrl}/keranjang',
+      body: {
         'produk_id': produkId,
         'varian_id': varianId,
         'jumlah': jumlah,
-      };
-
-      final respons = await _client
-          .post(uri, headers: _headers(), body: jsonEncode(body))
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+      },
+    );
   }
 
-  /// PUT /api/keranjang/{id} — Ubah item keranjang (jumlah dan/atau varian)
+  /// PUT /api/keranjang/{id} — Ubah item keranjang (antre otomatis bila offline)
   static Future<ApiResponse> ubahItemKeranjang(
     int id, {
     int? jumlah,
     int? varianId,
-  }) async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/keranjang/$id');
+  }) {
+    final body = <String, dynamic>{};
+    if (jumlah != null) body['jumlah'] = jumlah;
+    if (varianId != null) body['varian_id'] = varianId;
 
-      final body = <String, dynamic>{};
-      if (jumlah != null) body['jumlah'] = jumlah;
-      if (varianId != null) body['varian_id'] = varianId;
-
-      final respons = await _client
-          .put(uri, headers: _headers(), body: jsonEncode(body))
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+    return _kirimDenganAntrean(
+      metode: 'PUT',
+      url: '${Konstan.baseUrl}/keranjang/$id',
+      body: body,
+    );
   }
 
   /// PUT /api/keranjang/{id} — Ubah jumlah item keranjang
@@ -367,38 +319,21 @@ class LayananApi {
     return ubahItemKeranjang(id, jumlah: jumlah);
   }
 
-  /// DELETE /api/keranjang/{id} — Hapus item dari keranjang
-  static Future<ApiResponse> hapusDariKeranjang(int id) async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/keranjang/$id');
-
-      final respons = await _client
-          .delete(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  /// DELETE /api/keranjang/{id} — Hapus item dari keranjang (antre otomatis bila offline)
+  static Future<ApiResponse> hapusDariKeranjang(int id) {
+    return _kirimDenganAntrean(
+      metode: 'DELETE',
+      url: '${Konstan.baseUrl}/keranjang/$id',
+    );
   }
 
   // =====================================================================
   //  KURIR
   // =====================================================================
 
-  /// GET /api/kurir — Ambil daftar kurir
-  static Future<ApiResponse> ambilKurir() async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/kurir');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  /// GET /api/kurir — Ambil daftar kurir (cache offline)
+  static Future<ApiResponse> ambilKurir() {
+    return _getDenganCache('${Konstan.baseUrl}/kurir', 'publik:kurir');
   }
 
   // =====================================================================
@@ -412,19 +347,15 @@ class LayananApi {
     int? ongkirRajaOngkir,
   }) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/checkout/estimasi');
       final body = <String, dynamic>{
         'kurir_id': kurirId,
         'item_keranjang_ids': itemKeranjangIds,
         'ongkir_rajaongkir': ?ongkirRajaOngkir,
       };
-      final respons = await _client
-          .post(
-            uri,
-            headers: _headers(),
-            body: jsonEncode(body),
-          )
-          .timeout(Konstan.batasWaktu);
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/checkout/estimasi',
+        data: body,
+      );
 
       final response = _prosesRespons(respons);
       if (!response.berhasil) {
@@ -468,7 +399,7 @@ class LayananApi {
     }
   }
 
-  /// POST /api/checkout — Proses checkout
+  /// POST /api/checkout — Proses checkout dengan Idempotency Key
   static Future<ApiResponse> checkout({
     required String nama,
     required String alamat,
@@ -481,8 +412,6 @@ class LayananApi {
     String? kurirLayanan,
   }) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/checkout');
-
       final body = {
         'nama': nama,
         'alamat': alamat,
@@ -495,14 +424,11 @@ class LayananApi {
           'kurir_layanan': kurirLayanan,
       };
 
-      final respons = await _client
-          .post(
-            uri,
-            headers: _headers(tambahan: {'X-Kunci-Idempoten': kunciIdempoten}),
-            body: jsonEncode(body),
-          )
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/checkout',
+        data: body,
+        options: Options(headers: {'X-Kunci-Idempoten': kunciIdempoten}),
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -510,33 +436,13 @@ class LayananApi {
   }
 
   /// GET /api/payment/status/{orderId} — Cek status pembayaran
-  static Future<ApiResponse> cekStatusPembayaran(String orderId) async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/payment/status/$orderId');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  static Future<ApiResponse> cekStatusPembayaran(String orderId) {
+    return _getBiasa('${Konstan.baseUrl}/payment/status/$orderId');
   }
 
   /// GET /api/payment/status-midtrans — Cek status kesehatan gateway Midtrans
-  static Future<ApiResponse> cekStatusMidtrans() async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/payment/status-midtrans');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  static Future<ApiResponse> cekStatusMidtrans() {
+    return _getBiasa('${Konstan.baseUrl}/payment/status-midtrans');
   }
 
   /// POST /api/pesanan/{id}/fallback-cod — Alihkan pesanan online yang gagal ke COD
@@ -545,16 +451,11 @@ class LayananApi {
     String? alasan,
   }) async {
     try {
-      final uri = Uri.parse(
-        '${Konstan.baseUrl}/pesanan/$pesananId/fallback-cod',
-      );
-
       final body = {if (alasan != null && alasan.isNotEmpty) 'alasan': alasan};
-
-      final respons = await _client
-          .post(uri, headers: _headers(), body: jsonEncode(body))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/pesanan/$pesananId/fallback-cod',
+        data: body,
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -571,8 +472,6 @@ class LayananApi {
     required List<int> itemKeranjangIds,
   }) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/checkout/cod');
-
       final body = {
         'nama': nama,
         'alamat': alamat,
@@ -581,14 +480,11 @@ class LayananApi {
         'item_keranjang_ids': itemKeranjangIds,
       };
 
-      final respons = await _client
-          .post(
-            uri,
-            headers: _headers(tambahan: {'X-Kunci-Idempoten': kunciIdempoten}),
-            body: jsonEncode(body),
-          )
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/checkout/cod',
+        data: body,
+        options: Options(headers: {'X-Kunci-Idempoten': kunciIdempoten}),
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -600,7 +496,6 @@ class LayananApi {
   // =====================================================================
 
   /// POST /api/ongkir — Cek ongkir real-time dari RajaOngkir
-  /// Jika origin tidak diisi, backend otomatis menggunakan lokasi asal toko dari Pengaturan Toko
   static Future<ApiResponse> cekOngkir({
     String? origin,
     required String destination,
@@ -608,23 +503,17 @@ class LayananApi {
     String? courier,
   }) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/ongkir');
-
       final body = <String, dynamic>{
         'destination': destination,
         'weight': weight,
       };
-      if (origin != null && origin.isNotEmpty) {
-        body['origin'] = origin;
-      }
-      if (courier != null && courier.isNotEmpty) {
-        body['courier'] = courier;
-      }
+      if (origin != null && origin.isNotEmpty) body['origin'] = origin;
+      if (courier != null && courier.isNotEmpty) body['courier'] = courier;
 
-      final respons = await _client
-          .post(uri, headers: _headers(), body: jsonEncode(body))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/ongkir',
+        data: body,
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -632,114 +521,61 @@ class LayananApi {
   }
 
   /// GET /api/pengaturan-toko — Ambil profil toko dan lokasi gudang/origin RajaOngkir
-  static Future<ApiResponse> ambilPengaturanToko() async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/pengaturan-toko');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  static Future<ApiResponse> ambilPengaturanToko() {
+    return _getDenganCache(
+      '${Konstan.baseUrl}/pengaturan-toko',
+      'publik:pengaturan-toko',
+    );
   }
 
   /// GET /api/kota — Ambil daftar kota untuk autocomplete
-  static Future<ApiResponse> ambilKota({String? search}) async {
-    try {
-      final uri = Uri.parse(
-        '${Konstan.baseUrl}/kota',
-      ).replace(queryParameters: search != null ? {'search': search} : null);
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  static Future<ApiResponse> ambilKota({String? search}) {
+    return _getBiasa(
+      '${Konstan.baseUrl}/kota',
+      queryParameters: search != null ? {'search': search} : null,
+    );
   }
 
   /// GET /api/provinsi — Ambil daftar provinsi
-  static Future<ApiResponse> ambilProvinsi() async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/provinsi');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  static Future<ApiResponse> ambilProvinsi() {
+    return _getDenganCache('${Konstan.baseUrl}/provinsi', 'publik:provinsi');
   }
 
   /// GET /api/kecamatan — Ambil daftar kecamatan berdasarkan kota
-  static Future<ApiResponse> ambilKecamatan(String cityId) async {
-    try {
-      final uri = Uri.parse(
-        '${Konstan.baseUrl}/kecamatan',
-      ).replace(queryParameters: {'city_id': cityId});
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  static Future<ApiResponse> ambilKecamatan(String cityId) {
+    return _getBiasa(
+      '${Konstan.baseUrl}/kecamatan',
+      queryParameters: {'city_id': cityId},
+    );
   }
 
   // =====================================================================
   //  PESANAN
   // =====================================================================
 
-  /// GET /api/pesanan — Ambil riwayat pesanan
-  static Future<ApiResponse> ambilRiwayatPesanan() async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/pesanan');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  /// GET /api/pesanan — Ambil riwayat pesanan (cache offline)
+  static Future<ApiResponse> ambilRiwayatPesanan() {
+    return _getDenganCache(
+      '${Konstan.baseUrl}/pesanan',
+      _kunciPribadi('pesanan'),
+    );
   }
 
-  /// GET /api/pesanan/{id} — Ambil rincian pesanan
-  static Future<ApiResponse> ambilRincianPesanan(int id) async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/pesanan/$id');
-
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
-
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
-    }
+  /// GET /api/pesanan/{id} — Ambil rincian pesanan (cache offline)
+  static Future<ApiResponse> ambilRincianPesanan(int id) {
+    return _getDenganCache(
+      '${Konstan.baseUrl}/pesanan/$id',
+      _kunciPribadi('pesanan:$id'),
+    );
   }
 
   /// PATCH /api/pesanan/{id}/status — Ubah status pesanan
   static Future<ApiResponse> ubahStatusPesanan(int id, String status) async {
     try {
-      final uri = Uri.parse('${Konstan.baseUrl}/pesanan/$id/status');
-
-      final body = {'status': status};
-
-      final respons = await _client
-          .patch(uri, headers: _headers(), body: jsonEncode(body))
-          .timeout(Konstan.batasWaktu);
-
+      final respons = await _dio.patch<dynamic>(
+        '${Konstan.baseUrl}/pesanan/$id/status',
+        data: {'status': status},
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -750,19 +586,55 @@ class LayananApi {
   //  METODE PEMBAYARAN
   // =====================================================================
 
-  /// GET /api/metode-pembayaran — Ambil daftar metode pembayaran
-  static Future<ApiResponse> ambilMetodePembayaran() async {
-    try {
-      final uri = Uri.parse('${Konstan.baseUrl}/metode-pembayaran');
+  /// GET /api/metode-pembayaran — Ambil daftar metode pembayaran (cache offline)
+  static Future<ApiResponse> ambilMetodePembayaran() {
+    return _getDenganCache(
+      '${Konstan.baseUrl}/metode-pembayaran',
+      'publik:metode-pembayaran',
+    );
+  }
 
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
+  // =====================================================================
+  //  SINKRONISASI ANTREAN OFFLINE
+  // =====================================================================
 
-      return _prosesRespons(respons);
-    } catch (e) {
-      return _tanganiGalat(e);
+  /// Kirim ulang semua mutasi yang tertunda di SQLite saat perangkat kembali online.
+  /// Mengembalikan jumlah mutasi yang berhasil disinkronkan.
+  static Future<int> sinkronkanAntrean() async {
+    final antrean = await BasisDataLokal.ambilAntrean();
+    var tersinkron = 0;
+
+    for (final item in antrean) {
+      final id = item['id'] as int?;
+      final metode = (item['metode'] ?? 'POST').toString();
+      final url = (item['url'] ?? '').toString();
+      if (id == null || url.isEmpty) continue;
+
+      final bodyStr = item['body'] as String?;
+      final headersStr = item['headers'] as String?;
+      final Object? data = bodyStr == null ? null : jsonDecode(bodyStr);
+      final Map<String, dynamic>? headers = headersStr == null
+          ? null
+          : Map<String, dynamic>.from(jsonDecode(headersStr) as Map);
+
+      try {
+        await _dio.request<dynamic>(
+          url,
+          data: data,
+          options: Options(method: metode, headers: headers),
+        );
+        await BasisDataLokal.hapusAntrean(id);
+        tersinkron++;
+      } catch (e) {
+        final galat = _tanganiGalat(e);
+        if (galat.code == 'NO_CONNECTION' || galat.code == 'TIMEOUT') {
+          break;
+        }
+        // Kesalahan non-jaringan (mis. format invalid) tetap dihapus agar tidak macet.
+        await BasisDataLokal.hapusAntrean(id);
+      }
     }
+    return tersinkron;
   }
 
   // =====================================================================
@@ -773,8 +645,12 @@ class LayananApi {
   /// terjangkau (tanpa koneksi / timeout) data terakhir dipakai sebagai
   /// pengganti dan ditandai `dariCache`. Galat dari server (4xx/5xx)
   /// tidak diganti cache agar kesalahan nyata tetap terlihat.
-  static Future<ApiResponse> _getDenganCache(Uri uri, String kunci) async {
-    final respon = await _getBiasa(uri);
+  static Future<ApiResponse> _getDenganCache(
+    String url,
+    String kunci, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    final respon = await _getBiasa(url, queryParameters: queryParameters);
     if (respon.berhasil) {
       BasisDataLokal.dataDariCacheNotifier.value = false;
       if (respon.data != null) await BasisDataLokal.simpan(kunci, respon.data);
@@ -796,14 +672,52 @@ class LayananApi {
     return respon;
   }
 
-  static Future<ApiResponse> _getBiasa(Uri uri) async {
+  static Future<ApiResponse> _getBiasa(
+    String url, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
     try {
-      final respons = await _client
-          .get(uri, headers: _headers())
-          .timeout(Konstan.batasWaktu);
+      final respons = await _dio.get<dynamic>(
+        url,
+        queryParameters: queryParameters,
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
+    }
+  }
+
+  /// Kirim mutasi (POST/PUT/DELETE); bila gagal karena offline/timeout,
+  /// simpan ke antrean SQLite untuk disinkronkan saat koneksi kembali.
+  static Future<ApiResponse> _kirimDenganAntrean({
+    required String metode,
+    required String url,
+    Map<String, dynamic>? body,
+  }) async {
+    try {
+      final respons = await _dio.request<dynamic>(
+        url,
+        data: body,
+        options: Options(method: metode),
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      final galat = _tanganiGalat(e);
+      if (galat.code == 'NO_CONNECTION' || galat.code == 'TIMEOUT') {
+        await BasisDataLokal.tambahAntrean(
+          metode: metode,
+          url: url,
+          body: body,
+        );
+        return ApiResponse(
+          status: 'sukses',
+          code: '202',
+          message:
+              'Perubahan disimpan offline dan akan disinkronkan saat online.',
+          dariCache: true,
+        );
+      }
+      return galat;
     }
   }
 
@@ -811,27 +725,59 @@ class LayananApi {
   static String _kunciPribadi(String nama) =>
       'pribadi:${StatePengguna.pelangganIdNotifier.value ?? 'tamu'}:$nama';
 
-  /// Hapus cache data pribadi (keranjang, dll.) — dipanggil saat logout.
-  static Future<void> hapusCachePribadi() =>
-      BasisDataLokal.hapusDenganAwalan('pribadi:');
+  /// Hapus cache data pribadi & antrean — dipanggil saat logout.
+  static Future<void> hapusCachePribadi() async {
+    await BasisDataLokal.hapusDenganAwalan('pribadi:');
+    await BasisDataLokal.kosongkanAntrean();
+  }
 
-  /// Memproses HTTP Response menjadi ApiResponse
-  static ApiResponse _prosesRespons(http.Response respons) {
+  /// Memproses Dio Response menjadi ApiResponse
+  static ApiResponse _prosesRespons(Response<dynamic> respons) {
     try {
-      final json = jsonDecode(respons.body) as Map<String, dynamic>;
+      final raw = respons.data;
+      final Map<String, dynamic> json;
+      if (raw is Map<String, dynamic>) {
+        json = raw;
+      } else if (raw is Map) {
+        json = Map<String, dynamic>.from(raw);
+      } else if (raw is String && raw.isNotEmpty) {
+        json = jsonDecode(raw) as Map<String, dynamic>;
+      } else {
+        throw const FormatException('Body bukan JSON object');
+      }
       return ApiResponse.fromJson(json, null);
     } catch (_) {
-      // Jika body bukan JSON yang valid
       return ApiResponse(
         status: 'gagal',
-        code: respons.statusCode.toString(),
+        code: (respons.statusCode ?? 500).toString(),
         message: 'Respons tidak valid dari server.',
       );
     }
   }
 
-  /// Menangani exception jaringan / timeout / lainnya
+  /// Menangani exception jaringan / timeout Dio & lainnya
   static ApiResponse _tanganiGalat(Object e) {
+    if (e is DioException) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        return ApiResponse(
+          status: 'gagal',
+          code: 'TIMEOUT',
+          message: 'Server tidak merespons. Silakan coba lagi.',
+        );
+      }
+      if (e.type == DioExceptionType.connectionError ||
+          e.error is SocketException) {
+        return ApiResponse(
+          status: 'gagal',
+          code: 'NO_CONNECTION',
+          message:
+              'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+        );
+      }
+    }
+
     if (e is SocketException) {
       return ApiResponse(
         status: 'gagal',

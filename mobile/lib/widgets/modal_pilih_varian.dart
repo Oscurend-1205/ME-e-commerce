@@ -7,6 +7,7 @@ import '../services/state_pengguna.dart';
 import '../theme.dart';
 import 'format_rupiah.dart';
 import 'foto_dummy.dart';
+import '../services/pengendali_tampilan.dart';
 
 enum ModeModalVarian { tambah, ubah }
 
@@ -82,6 +83,7 @@ class ModalPilihVarian extends StatefulWidget {
 }
 
 class _ModalPilihVarianState extends State<ModalPilihVarian> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   Produk? _produk;
   bool _memuatProduk = false;
   String? _pesanGalatProduk;
@@ -115,7 +117,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
   }
 
   Future<void> _ambilRincianProduk(int produkId) async {
-    setState(() {
+    _tampilan.perbarui(() {
       _memuatProduk = true;
       _pesanGalatProduk = null;
     });
@@ -126,14 +128,14 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
 
     if (respon.berhasil && respon.data != null) {
       final p = Produk.fromJson(respon.data as Map<String, dynamic>);
-      setState(() {
+      _tampilan.perbarui(() {
         _produk = p;
         _daftarVarian = p.varian ?? [];
         _memuatProduk = false;
         _inisialisasiPilihanAwal();
       });
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _memuatProduk = false;
         _pesanGalatProduk = respon.message.isNotEmpty
             ? respon.message
@@ -159,7 +161,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
       orElse: () => _daftarVarian.first,
     );
 
-    setState(() {
+    _tampilan.perbarui(() {
       _ukuranTerpilih = varianTersedia.ukuran;
       _warnaTerpilih = varianTersedia.warna;
     });
@@ -212,7 +214,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
   }
 
   void _pilihUkuran(String ukuran) {
-    setState(() {
+    _tampilan.perbarui(() {
       _ukuranTerpilih = ukuran;
       _pesanGalatAksi = null;
       // Jika warna sebelumnya tidak tersedia di ukuran baru, pilih warna pertama yang tersedia
@@ -244,7 +246,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
   }
 
   void _pilihWarna(String warna) {
-    setState(() {
+    _tampilan.perbarui(() {
       _warnaTerpilih = warna;
       _pesanGalatAksi = null;
       final v = _varianCocok;
@@ -258,7 +260,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
     final v = _varianCocok;
     final maxStok = v != null ? v.stok : 99;
     if (_jumlah < maxStok) {
-      setState(() {
+      _tampilan.perbarui(() {
         _jumlah++;
         _pesanGalatAksi = null;
       });
@@ -267,7 +269,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
 
   void _kurangJumlah() {
     if (_jumlah > 1) {
-      setState(() {
+      _tampilan.perbarui(() {
         _jumlah--;
         _pesanGalatAksi = null;
       });
@@ -277,27 +279,27 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
   Future<void> _kirimAksi() async {
     final v = _varianCocok;
     if (v == null) {
-      setState(() {
+      _tampilan.perbarui(() {
         _pesanGalatAksi = 'Silakan pilih ukuran dan warna terlebih dahulu.';
       });
       return;
     }
 
     if (v.stok <= 0) {
-      setState(() {
+      _tampilan.perbarui(() {
         _pesanGalatAksi = 'Stok untuk ukuran $v.ukuran warna $v.warna sedang habis.';
       });
       return;
     }
 
     if (_jumlah > v.stok) {
-      setState(() {
+      _tampilan.perbarui(() {
         _pesanGalatAksi = 'Jumlah diminta ($_jumlah) melebihi stok tersedia (${v.stok}).';
       });
       return;
     }
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemproses = true;
       _pesanGalatAksi = null;
     });
@@ -306,7 +308,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
 
     if (!mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemproses = false;
     });
 
@@ -318,6 +320,9 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     final produk = _produk;
     final varian = _varianCocok;
     final stokTersedia = varian != null && varian.stok > 0;
@@ -869,5 +874,13 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
         ),
       ),
     );
+  },
+    );
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }

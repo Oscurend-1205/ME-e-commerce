@@ -15,6 +15,7 @@ import '../widgets/format_rupiah.dart';
 import 'halaman_konfirmasi_cod.dart';
 import 'halaman_pembayaran_berhasil.dart';
 import 'midtrans_web_helper.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Halaman Pembayaran Utama
 ///
@@ -48,6 +49,7 @@ class HalamanPembayaran extends StatefulWidget {
 }
 
 class _HalamanPembayaranState extends State<HalamanPembayaran> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   // Mobile Controller (Android/iOS)
   wf.WebViewController? _mobileController;
 
@@ -103,6 +105,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _pengecekanOtomatisTimer?.cancel();
     if (_isWindowsDesktop) {
       _windowsController?.dispose();
@@ -124,7 +127,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
 
   Future<void> _inisialisasiWebView() async {
     if (kIsWeb) {
-      setState(() => _sedangMemuat = false);
+      _tampilan.perbarui(() => _sedangMemuat = false);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _bukaOverlaySnapWeb();
       });
@@ -133,7 +136,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
     } else if (_isMobile) {
       _initMobileWebView();
     } else {
-      setState(() => _sedangMemuat = false);
+      _tampilan.perbarui(() => _sedangMemuat = false);
     }
   }
 
@@ -165,9 +168,9 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       controller.loadingState.listen((state) {
         if (!mounted) return;
         if (state == ww.LoadingState.navigationCompleted) {
-          setState(() => _sedangMemuat = false);
+          _tampilan.perbarui(() => _sedangMemuat = false);
         } else if (state == ww.LoadingState.loading) {
-          setState(() => _sedangMemuat = true);
+          _tampilan.perbarui(() => _sedangMemuat = true);
         }
       });
 
@@ -177,7 +180,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       }
 
       if (mounted) {
-        setState(() {
+        _tampilan.perbarui(() {
           _windowsController = controller;
           _windowsInisialisasiSukses = true;
           _windowsGagalInisialisasi = false;
@@ -187,7 +190,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
     } catch (e) {
       debugPrint('Galat inisialisasi WebView Windows: $e');
       if (mounted) {
-        setState(() {
+        _tampilan.perbarui(() {
           _windowsInisialisasiSukses = false;
           _windowsGagalInisialisasi = true;
           _sedangMemuat = false;
@@ -204,10 +207,10 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
         ..setNavigationDelegate(
           wf.NavigationDelegate(
             onPageStarted: (String url) {
-              if (mounted) setState(() => _sedangMemuat = true);
+              if (mounted) _tampilan.perbarui(() => _sedangMemuat = true);
             },
             onPageFinished: (String url) {
-              if (mounted) setState(() => _sedangMemuat = false);
+              if (mounted) _tampilan.perbarui(() => _sedangMemuat = false);
             },
             onNavigationRequest: (wf.NavigationRequest request) {
               if (_periksaUrlRedirect(request.url)) {
@@ -223,12 +226,12 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
         controller.loadRequest(Uri.parse(url));
       }
 
-      setState(() {
+      _tampilan.perbarui(() {
         _mobileController = controller;
         _sedangMemuat = false;
       });
     } catch (_) {
-      setState(() => _sedangMemuat = false);
+      _tampilan.perbarui(() => _sedangMemuat = false);
     }
   }
 
@@ -255,7 +258,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       if (respon.berhasil && respon.data != null) {
         final pesananBaru =
             Pesanan.fromJson(respon.data as Map<String, dynamic>);
-        setState(() => _pesanan = pesananBaru);
+        _tampilan.perbarui(() => _pesanan = pesananBaru);
 
         // Jika URL baru tersedia dan controller belum memuatnya, muat sekarang
         final url = _urlPembayaran;
@@ -293,7 +296,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
   }
 
   Future<void> _periksaStatusManual() async {
-    setState(() => _sedangMemeriksa = true);
+    _tampilan.perbarui(() => _sedangMemeriksa = true);
     try {
       final respon = await LayananApi.cekStatusPembayaran(widget.nomorPesanan);
       if (!mounted) return;
@@ -321,7 +324,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
         _tampilkanSnackBar('Gagal mengecek status: $e', TemaAplikasi.errorColor);
       }
     } finally {
-      if (mounted) setState(() => _sedangMemeriksa = false);
+      if (mounted) _tampilan.perbarui(() => _sedangMemeriksa = false);
     }
   }
 
@@ -346,7 +349,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
   }
 
   Future<void> _simulasiBayarDev() async {
-    setState(() => _sedangMemeriksa = true);
+    _tampilan.perbarui(() => _sedangMemeriksa = true);
     try {
       final respon = await LayananApi.ubahStatusPesanan(
         widget.pesananId,
@@ -366,7 +369,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
         _tampilkanSnackBar('Gagal simulasi: $e', TemaAplikasi.errorColor);
       }
     } finally {
-      if (mounted) setState(() => _sedangMemeriksa = false);
+      if (mounted) _tampilan.perbarui(() => _sedangMemeriksa = false);
     }
   }
 
@@ -624,7 +627,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
 
     if (hasil == null || !mounted) return;
 
-    setState(() => _sedangMemprosesAksi = true);
+    _tampilan.perbarui(() => _sedangMemprosesAksi = true);
     _pengecekanOtomatisTimer?.cancel();
 
     try {
@@ -634,7 +637,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       );
 
       if (!mounted) return;
-      setState(() => _sedangMemprosesAksi = false);
+      _tampilan.perbarui(() => _sedangMemprosesAksi = false);
 
       if (respon.berhasil) {
         Navigator.pushReplacement(
@@ -651,7 +654,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _sedangMemprosesAksi = false);
+        _tampilan.perbarui(() => _sedangMemprosesAksi = false);
         _tampilkanSnackBar('Gagal mengganti ke COD: $e', TemaAplikasi.errorColor);
       }
     }
@@ -757,7 +760,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
 
     if (konfirmasi != true || !mounted) return;
 
-    setState(() => _sedangMemprosesAksi = true);
+    _tampilan.perbarui(() => _sedangMemprosesAksi = true);
     _pengecekanOtomatisTimer?.cancel();
 
     try {
@@ -767,7 +770,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       );
 
       if (!mounted) return;
-      setState(() => _sedangMemprosesAksi = false);
+      _tampilan.perbarui(() => _sedangMemprosesAksi = false);
 
       if (respon.berhasil) {
         _tampilkanSnackBar(
@@ -781,7 +784,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _sedangMemprosesAksi = false);
+        _tampilan.perbarui(() => _sedangMemprosesAksi = false);
         _tampilkanSnackBar(
           'Gagal membatalkan pesanan: $e',
           TemaAplikasi.errorColor,
@@ -883,6 +886,9 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F4F6),
       // 1. HEADER NATIVE
@@ -941,6 +947,8 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       ),
       // 3. FOOTER NATIVE (TOMBOL KONTROL)
       bottomNavigationBar: _bangunFooterNative(),
+    );
+  },
     );
   }
 
@@ -1084,7 +1092,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
             buildMidtransWebFrame(
               url,
               onLoaded: () {
-                if (mounted) setState(() => _sedangMemuat = false);
+                if (mounted) _tampilan.perbarui(() => _sedangMemuat = false);
               },
             ),
             // Tombol buka ulang overlay popup Midtrans resmi

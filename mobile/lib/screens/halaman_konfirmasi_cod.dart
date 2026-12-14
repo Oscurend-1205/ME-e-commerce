@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../widgets/format_rupiah.dart';
 import '../widgets/widget_keadaan.dart';
 import 'halaman_riwayat_pesanan.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Halaman konfirmasi resmi pesanan dengan metode Cash on Delivery (COD) / Tunai di Tempat.
 /// Responsif untuk mobile dan desktop (ME Atelier aesthetic).
@@ -25,6 +26,7 @@ class HalamanKonfirmasiCod extends StatefulWidget {
 }
 
 class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   Pesanan? _pesanan;
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
   JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
@@ -37,7 +39,7 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
   }
 
   Future<void> _muatDataPesanan() async {
-    setState(() {
+    _tampilan.perbarui(() {
       _keadaan = KeadaanMuat.memuat;
       _pesanGalat = '';
     });
@@ -46,19 +48,19 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
     if (!mounted) return;
 
     if (respon.berhasil && respon.data != null) {
-      setState(() {
+      _tampilan.perbarui(() {
         _pesanan = Pesanan.fromJson(respon.data as Map<String, dynamic>);
         _keadaan = KeadaanMuat.berhasil;
       });
     } else if (widget.dataPesananAwal != null) {
-      setState(() {
+      _tampilan.perbarui(() {
         _pesanan = Pesanan.fromJson(widget.dataPesananAwal!);
         _keadaan = KeadaanMuat.berhasil;
       });
     } else if (respon.code == '404') {
-      setState(() => _keadaan = KeadaanMuat.kosong);
+      _tampilan.perbarui(() => _keadaan = KeadaanMuat.kosong);
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _jenisGalat = tentukanJenisGalat(respon.code);
         _pesanGalat = respon.message;
         _keadaan = KeadaanMuat.galat;
@@ -79,6 +81,9 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceWhite,
       appBar: AppBar(
@@ -119,6 +124,8 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
         ),
         KeadaanMuat.berhasil => _bangunKontenUtama(),
       },
+    );
+  },
     );
   }
 
@@ -551,5 +558,11 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
         ),
       ],
     );
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }

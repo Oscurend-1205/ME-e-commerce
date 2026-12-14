@@ -7,7 +7,9 @@ import 'screens/halaman_katalog.dart';
 import 'screens/halaman_riwayat_pesanan.dart';
 import 'services/basis_data_lokal.dart';
 import 'services/layanan_notifikasi.dart';
+import 'services/pengendali_tampilan.dart';
 import 'services/state_katalog.dart';
+import 'services/state_offline.dart';
 import 'services/state_pengguna.dart';
 import 'theme.dart';
 
@@ -26,8 +28,11 @@ class AplikasiME extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => StateKatalog(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => StateKatalog()),
+        ChangeNotifierProvider(create: (_) => StateOffline()..inisialisasi()),
+      ],
       child: MaterialApp(
         title: 'ME',
         theme: TemaAplikasi.tema,
@@ -47,6 +52,7 @@ class HalamanUtamaNavigasi extends StatefulWidget {
 
 class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
     with WidgetsBindingObserver {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   int _indeksAktif = 0;
   String? _storyAwalJelajah;
 
@@ -66,7 +72,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
     if (!mounted || LayananNotifikasi.peristiwaKetukan.value != 'pesanan') {
       return;
     }
-    setState(() {
+    _tampilan.perbarui(() {
       _indeksAktif = 2;
       _tabSudahDibuka.add(2);
     });
@@ -81,6 +87,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
 
   @override
   void dispose() {
+    _tampilan.dispose();
     WidgetsBinding.instance.removeObserver(this);
     LayananNotifikasi.peristiwaKetukan.removeListener(
       _bukaPesananSaatNotifikasi,
@@ -89,7 +96,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
   }
 
   void _pindahKeTab(int indeks, [String? story]) {
-    setState(() {
+    _tampilan.perbarui(() {
       _indeksAktif = indeks;
       _tabSudahDibuka.add(indeks);
       if (story != null) {
@@ -118,7 +125,9 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) => Scaffold(
       body: Column(
         children: [
           // Penanda data dari cache SQLite saat server tidak terjangkau.
@@ -211,6 +220,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -226,7 +236,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
     return Expanded(
       child: InkWell(
         onTap: () {
-          setState(() {
+          _tampilan.perbarui(() {
             _indeksAktif = indeks;
             _tabSudahDibuka.add(indeks);
           });

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/produk.dart';
 import '../theme.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Widget pemilih varian produk (ukuran + warna) dengan dua langkah penyaringan
 /// Sesuai estetika minimalis ZARA / cek-beranda.html
@@ -22,6 +23,7 @@ class PemilihVarian extends StatefulWidget {
 }
 
 class _PemilihVarianState extends State<PemilihVarian> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   String? _ukuranTerpilih;
   String? _warnaTerpilih;
 
@@ -38,7 +40,7 @@ class _PemilihVarianState extends State<PemilihVarian> {
   void didUpdateWidget(covariant PemilihVarian oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.varianTerpilih != oldWidget.varianTerpilih) {
-      setState(() {
+      _tampilan.perbarui(() {
         _ukuranTerpilih = widget.varianTerpilih?.ukuran;
         _warnaTerpilih = widget.varianTerpilih?.warna;
       });
@@ -92,7 +94,7 @@ class _PemilihVarianState extends State<PemilihVarian> {
   }
 
   void _pilihUkuran(String ukuran) {
-    setState(() {
+    _tampilan.perbarui(() {
       _ukuranTerpilih = ukuran;
       if (_warnaTerpilih != null) {
         final masihAda = widget.daftarVarian.any(
@@ -107,7 +109,7 @@ class _PemilihVarianState extends State<PemilihVarian> {
   }
 
   void _pilihWarna(String warna) {
-    setState(() {
+    _tampilan.perbarui(() {
       _warnaTerpilih = warna;
     });
     _cekDanPanggil();
@@ -119,6 +121,9 @@ class _PemilihVarianState extends State<PemilihVarian> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     final varianCocok = _varianCocok;
 
     return Column(
@@ -268,5 +273,13 @@ class _PemilihVarianState extends State<PemilihVarian> {
           ),
       ],
     );
+  },
+    );
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }

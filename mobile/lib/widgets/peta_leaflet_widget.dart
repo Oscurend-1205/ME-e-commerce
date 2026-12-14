@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_windows/webview_windows.dart' as win_wv;
 
+import '../services/pengendali_tampilan.dart';
 import '../theme.dart';
 import 'peta_leaflet_helper.dart';
 
@@ -48,6 +49,7 @@ class PetaLeafletWidget extends StatefulWidget {
 }
 
 class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   WebViewController? _mobileController;
   win_wv.WebviewController? _windowsController;
   bool _windowsSiap = false;
@@ -63,6 +65,7 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _windowsController?.dispose();
     super.dispose();
   }
@@ -170,7 +173,7 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
     final html = _buatHtmlLeaflet(widget.latitudeAwal, widget.longitudeAwal);
 
     if (kIsWeb) {
-      setState(() => _petaSiap = true);
+      _tampilan.perbarui(() => _petaSiap = true);
       return;
     }
 
@@ -188,12 +191,12 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
         widget.pengendali?._pasang((lat, lng) {
           ctrl.executeScript('window.pindahkanMarker($lat, $lng);');
         });
-        setState(() {
+        _tampilan.perbarui(() {
           _windowsSiap = true;
           _petaSiap = true;
         });
       } catch (_) {
-        if (mounted) setState(() => _petaSiap = true);
+        if (mounted) _tampilan.perbarui(() => _petaSiap = true);
       }
       return;
     }
@@ -210,7 +213,7 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (_) {
-            if (mounted) setState(() => _petaSiap = true);
+            if (mounted) _tampilan.perbarui(() => _petaSiap = true);
           },
         ),
       )
@@ -235,7 +238,9 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) => Container(
       height: widget.tinggi,
       width: double.infinity,
       decoration: BoxDecoration(
@@ -309,6 +314,7 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
             ),
         ],
       ),
+    ),
     );
   }
 

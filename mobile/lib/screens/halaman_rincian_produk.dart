@@ -13,6 +13,7 @@ import '../widgets/pemilih_varian.dart';
 import '../widgets/widget_keadaan.dart';
 import 'halaman_keranjang.dart';
 import 'halaman_login.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanRincianProduk extends StatefulWidget {
   final int produkId;
@@ -24,6 +25,7 @@ class HalamanRincianProduk extends StatefulWidget {
 }
 
 class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
   JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
@@ -44,12 +46,13 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _pageControllerFoto.dispose();
     super.dispose();
   }
 
   Future<void> _muatRincianProduk() async {
-    setState(() {
+    _tampilan.perbarui(() {
       _keadaan = KeadaanMuat.memuat;
       _varianTerpilih = null;
       _jumlah = 1;
@@ -62,7 +65,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
 
     if (respon.berhasil && respon.data != null) {
       final p = Produk.fromJson(respon.data as Map<String, dynamic>);
-      setState(() {
+      _tampilan.perbarui(() {
         _produk = p;
         _keadaan = KeadaanMuat.berhasil;
 
@@ -77,7 +80,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
         }
       });
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaan = respon.code == '404'
             ? KeadaanMuat.kosong
             : KeadaanMuat.galat;
@@ -118,7 +121,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
       return;
     }
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMenambahkan = true;
     });
 
@@ -130,7 +133,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
 
     if (!mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMenambahkan = false;
     });
 
@@ -218,7 +221,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
 
   void _kurangiJumlah() {
     if (_jumlah > 1) {
-      setState(() {
+      _tampilan.perbarui(() {
         _jumlah--;
       });
     }
@@ -227,7 +230,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
   void _tambahJumlah() {
     final maxStok = _varianTerpilih?.stok ?? _produk?.stok ?? 99;
     if (_jumlah < maxStok) {
-      setState(() {
+      _tampilan.perbarui(() {
         _jumlah++;
       });
     } else {
@@ -243,6 +246,9 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceWhite,
       appBar: AppBar(
@@ -271,6 +277,8 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
       bottomNavigationBar: _keadaan == KeadaanMuat.berhasil && _produk != null
           ? _bangunBilahBawah()
           : null,
+    );
+  },
     );
   }
 
@@ -319,7 +327,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                         controller: _pageControllerFoto,
                         itemCount: daftarFoto.length,
                         onPageChanged: (idx) {
-                          setState(() => _indeksFotoAktif = idx);
+                          _tampilan.perbarui(() => _indeksFotoAktif = idx);
                         },
                         itemBuilder: (context, index) {
                           final urlFoto = daftarFoto[index];
@@ -673,7 +681,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                   daftarVarian: produk.varian!,
                   varianTerpilih: _varianTerpilih,
                   onPilih: (varian) {
-                    setState(() {
+                    _tampilan.perbarui(() {
                       _varianTerpilih = varian;
                       _jumlah = 1; // reset kuantitas ke 1
                     });

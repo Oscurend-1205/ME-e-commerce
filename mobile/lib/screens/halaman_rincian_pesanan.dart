@@ -16,6 +16,7 @@ import 'halaman_ajukan_retur.dart';
 import 'halaman_konfirmasi_cod.dart';
 import 'halaman_login.dart';
 import 'halaman_pembayaran.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanRincianPesanan extends StatefulWidget {
   final int pesananId;
@@ -27,6 +28,7 @@ class HalamanRincianPesanan extends StatefulWidget {
 }
 
 class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
   JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
@@ -50,7 +52,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
     if (StatePengguna.isLoggedInNotifier.value) {
       _muatRincianPesanan();
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _pesanan = null;
         _keadaan = KeadaanMuat.kosong;
       });
@@ -59,19 +61,20 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     StatePengguna.isLoggedInNotifier.removeListener(_onAuthBerubah);
     super.dispose();
   }
 
   Future<void> _muatRincianPesanan() async {
     if (!StatePengguna.isLoggedInNotifier.value) {
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.kosong;
       });
       return;
     }
 
-    setState(() {
+    _tampilan.perbarui(() {
       _keadaan = KeadaanMuat.memuat;
     });
 
@@ -81,7 +84,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
 
     if (respon.berhasil && respon.data != null) {
       final p = Pesanan.fromJson(respon.data as Map<String, dynamic>);
-      setState(() {
+      _tampilan.perbarui(() {
         _pesanan = p;
         _keadaan = KeadaanMuat.berhasil;
       });
@@ -93,7 +96,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
         _cekStatusPembayaranMidtrans(p.nomorPesanan);
       }
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaan = respon.code == '404'
             ? KeadaanMuat.kosong
             : KeadaanMuat.galat;
@@ -130,7 +133,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       if (!konfirmasi || !mounted) return;
     }
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbaruiStatus = true;
     });
 
@@ -141,7 +144,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
 
     if (!mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbaruiStatus = false;
     });
 
@@ -439,7 +442,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
 
     if (hasil == null || !mounted) return;
 
-    setState(() => _sedangMemperbaruiStatus = true);
+    _tampilan.perbarui(() => _sedangMemperbaruiStatus = true);
 
     try {
       final respon = await LayananApi.fallbackCod(
@@ -448,7 +451,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       );
 
       if (!mounted) return;
-      setState(() => _sedangMemperbaruiStatus = false);
+      _tampilan.perbarui(() => _sedangMemperbaruiStatus = false);
 
       if (respon.berhasil) {
         Navigator.push(
@@ -470,7 +473,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _sedangMemperbaruiStatus = false);
+        _tampilan.perbarui(() => _sedangMemperbaruiStatus = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Gagal mengganti ke COD: $e'),
@@ -529,6 +532,9 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return ValueListenableBuilder<bool>(
       valueListenable: StatePengguna.isLoggedInNotifier,
       builder: (context, isLoggedIn, _) {
@@ -561,6 +567,8 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
           body: _bangunKonten(),
         );
       },
+    );
+  },
     );
   }
 

@@ -10,6 +10,7 @@ import '../widgets/format_rupiah.dart';
 import '../widgets/komponen_header.dart';
 import '../widgets/widget_keadaan.dart';
 import 'halaman_rincian_pesanan.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Halaman Pembayaran Berhasil â€” konfirmasi pesanan setelah pembayaran
 /// diterima. Desain mengikuti cek-pembayaran-berhasil.html.
@@ -24,6 +25,7 @@ class HalamanPembayaranBerhasil extends StatefulWidget {
 }
 
 class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
   JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
@@ -40,7 +42,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
   }
 
   Future<void> _muatPesanan() async {
-    setState(() => _keadaan = KeadaanMuat.memuat);
+    _tampilan.perbarui(() => _keadaan = KeadaanMuat.memuat);
 
     final respon = await LayananApi.ambilRincianPesanan(widget.pesananId);
 
@@ -64,12 +66,12 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
         } catch (_) {}
       }
 
-      setState(() {
+      _tampilan.perbarui(() {
         _pesanan = pesananObj;
         _keadaan = KeadaanMuat.berhasil;
       });
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.galat;
         _jenisGalat = tentukanJenisGalat(respon.code);
         _pesanGalat = respon.message;
@@ -110,6 +112,9 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       body: SafeArea(
@@ -120,6 +125,8 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
           ],
         ),
       ),
+    );
+  },
     );
   }
 
@@ -464,5 +471,11 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
         ),
       ],
     );
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }

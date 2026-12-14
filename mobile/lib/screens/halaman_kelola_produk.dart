@@ -9,6 +9,7 @@ import '../widgets/format_rupiah.dart';
 import '../widgets/foto_dummy.dart';
 import '../widgets/widget_keadaan.dart';
 import 'halaman_form_produk.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Halaman Kelola Produk — CRUD produk dari dalam aplikasi.
 /// Memakai GET/POST/PUT/DELETE /api/produk melalui LayananApi.
@@ -20,6 +21,7 @@ class HalamanKelolaProduk extends StatefulWidget {
 }
 
 class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
   JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
@@ -33,7 +35,7 @@ class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
   }
 
   Future<void> _muatProduk() async {
-    setState(() {
+    _tampilan.perbarui(() {
       _keadaan = KeadaanMuat.memuat;
     });
 
@@ -45,12 +47,12 @@ class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
       final daftar = (respon.data as List)
           .map((p) => Produk.fromJson(p as Map<String, dynamic>))
           .toList();
-      setState(() {
+      _tampilan.perbarui(() {
         _daftarProduk = daftar;
         _keadaan = daftar.isEmpty ? KeadaanMuat.kosong : KeadaanMuat.berhasil;
       });
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.galat;
         _jenisGalat = tentukanJenisGalat(respon.code);
         _pesanGalat = respon.message;
@@ -80,12 +82,12 @@ class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
     );
     if (!konfirmasi || !mounted) return;
 
-    setState(() => _idSedangDiproses = produk.id);
+    _tampilan.perbarui(() => _idSedangDiproses = produk.id);
 
     final respon = await LayananApi.hapusProduk(produk.id);
 
     if (!mounted) return;
-    setState(() => _idSedangDiproses = null);
+    _tampilan.perbarui(() => _idSedangDiproses = null);
 
     if (respon.berhasil) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -109,6 +111,9 @@ class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       appBar: AppBar(
@@ -143,6 +148,8 @@ class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
         ),
       ),
       body: _bangunKonten(),
+    );
+  },
     );
   }
 
@@ -320,5 +327,11 @@ class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }

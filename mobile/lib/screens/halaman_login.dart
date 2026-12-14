@@ -5,6 +5,7 @@ import '../services/state_pengguna.dart';
 import '../theme.dart';
 import 'halaman_lupa_password.dart';
 import 'halaman_register.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanLogin extends StatefulWidget {
   const HalamanLogin({super.key});
@@ -14,6 +15,7 @@ class HalamanLogin extends StatefulWidget {
 }
 
 class _HalamanLoginState extends State<HalamanLogin> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -23,6 +25,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -31,7 +34,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
   Future<void> _submitLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _sedangMemproses = true);
+    _tampilan.perbarui(() => _sedangMemproses = true);
 
     final respon = await LayananApi.login(
       email: _emailController.text.trim(),
@@ -40,7 +43,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
 
     if (!mounted) return;
 
-    setState(() => _sedangMemproses = false);
+    _tampilan.perbarui(() => _sedangMemproses = false);
 
     if (respon.berhasil && respon.data != null) {
       final data = respon.data as Map<String, dynamic>;
@@ -91,6 +94,9 @@ class _HalamanLoginState extends State<HalamanLogin> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceWhite,
       appBar: AppBar(
@@ -197,7 +203,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
                         color: TemaAplikasi.secondary,
                       ),
                       onPressed: () {
-                        setState(() => _lihatPassword = !_lihatPassword);
+                        _tampilan.perbarui(() => _lihatPassword = !_lihatPassword);
                       },
                     ),
                   ),
@@ -298,6 +304,8 @@ class _HalamanLoginState extends State<HalamanLogin> {
           ),
         ),
       ),
+    );
+  },
     );
   }
 }

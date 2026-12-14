@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/layanan_api.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanRegister extends StatefulWidget {
   const HalamanRegister({super.key});
@@ -12,6 +13,7 @@ class HalamanRegister extends StatefulWidget {
 }
 
 class _HalamanRegisterState extends State<HalamanRegister> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   final _formKey = GlobalKey<FormState>();
   final _namaController = TextEditingController();
   final _emailController = TextEditingController();
@@ -24,6 +26,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _namaController.dispose();
     _emailController.dispose();
     _noTelpController.dispose();
@@ -35,7 +38,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
   Future<void> _submitRegister() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _sedangMemproses = true);
+    _tampilan.perbarui(() => _sedangMemproses = true);
 
     final respon = await LayananApi.register(
       nama: _namaController.text.trim(),
@@ -46,7 +49,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
 
     if (!mounted) return;
 
-    setState(() => _sedangMemproses = false);
+    _tampilan.perbarui(() => _sedangMemproses = false);
 
     if (respon.berhasil && respon.data != null) {
       final data = respon.data as Map<String, dynamic>;
@@ -79,6 +82,9 @@ class _HalamanRegisterState extends State<HalamanRegister> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceWhite,
       appBar: AppBar(
@@ -232,7 +238,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                         color: TemaAplikasi.secondary,
                       ),
                       onPressed: () {
-                        setState(() => _lihatPassword = !_lihatPassword);
+                        _tampilan.perbarui(() => _lihatPassword = !_lihatPassword);
                       },
                     ),
                   ),
@@ -344,6 +350,8 @@ class _HalamanRegisterState extends State<HalamanRegister> {
           ),
         ),
       ),
+    );
+  },
     );
   }
 }

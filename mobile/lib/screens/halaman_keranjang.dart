@@ -17,6 +17,7 @@ import '../widgets/transisi_geser.dart';
 import 'halaman_checkout_alur_satu.dart';
 import 'halaman_login.dart';
 import 'halaman_rincian_produk.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanKeranjang extends StatefulWidget {
   const HalamanKeranjang({super.key});
@@ -26,6 +27,7 @@ class HalamanKeranjang extends StatefulWidget {
 }
 
 class _HalamanKeranjangState extends State<HalamanKeranjang> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
   JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
@@ -43,7 +45,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
   }
 
   Future<void> _muatKeranjang() async {
-    setState(() {
+    _tampilan.perbarui(() {
       _keadaan = KeadaanMuat.memuat;
     });
 
@@ -84,7 +86,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
         idsTerpilih.addAll(idsItemTerbaru.difference(idsItemSebelumnya));
       }
 
-      setState(() {
+      _tampilan.perbarui(() {
         _dataKeranjang = data;
         _itemTerpilihIds
           ..clear()
@@ -94,7 +96,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
         _keadaan = KeadaanMuat.berhasil;
       });
     } else {
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.galat;
         _jenisGalat = tentukanJenisGalat(responKeranjang.code);
         _pesanGalat = responKeranjang.message;
@@ -105,7 +107,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
   Future<void> _ubahJumlah(ItemKeranjang item, int jumlahBaru) async {
     if (jumlahBaru < 1) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbarui = true;
     });
 
@@ -113,7 +115,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
 
     if (!mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbarui = false;
     });
 
@@ -188,7 +190,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
 
     if (!konfirmasi || !mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbarui = true;
     });
 
@@ -196,7 +198,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
 
     if (!mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbarui = false;
     });
 
@@ -237,7 +239,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
 
     if (!konfirmasi || !mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbarui = true;
     });
 
@@ -247,7 +249,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
 
     if (!mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbarui = false;
     });
 
@@ -255,7 +257,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
   }
 
   Future<void> _pindahKeWishlist(ItemKeranjang item) async {
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbarui = true;
     });
 
@@ -267,7 +269,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
 
     if (!mounted) return;
 
-    setState(() {
+    _tampilan.perbarui(() {
       _sedangMemperbarui = false;
     });
 
@@ -321,7 +323,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
 
   void _ubahPilihanSemua() {
     final items = _dataKeranjang?.items ?? [];
-    setState(() {
+    _tampilan.perbarui(() {
       if (_semuaItemTerpilih) {
         _itemTerpilihIds.clear();
       } else {
@@ -333,7 +335,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
   }
 
   void _ubahPilihanItem(ItemKeranjang item, bool terpilih) {
-    setState(() {
+    _tampilan.perbarui(() {
       if (terpilih) {
         _itemTerpilihIds.add(item.id);
       } else {
@@ -344,6 +346,9 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceWhite,
       appBar: _bangunHeaderUtama(),
@@ -368,6 +373,8 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
               _dataKeranjang != null
           ? _bangunStickyBottomBar()
           : null,
+    );
+  },
     );
   }
 
@@ -1545,5 +1552,11 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
         MaterialPageRoute(builder: (_) => const HalamanLogin()),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
   }
 }

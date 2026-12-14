@@ -13,6 +13,7 @@ import '../widgets/transisi_geser.dart';
 import '../widgets/widget_keadaan.dart';
 import '../widgets/widget_stepper_checkout.dart';
 import 'halaman_checkout_alur_dua.dart';
+import '../services/pengendali_tampilan.dart';
 
 /// Halaman Checkout Alur 01 — Review pesanan sesuai cek-checkout1.html
 /// Menampilkan ringkasan item, alamat (placeholder), kurir & pembayaran
@@ -30,6 +31,7 @@ class HalamanCheckoutAlurSatu extends StatefulWidget {
 }
 
 class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   final TextEditingController _kodePromoController = TextEditingController();
 
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
@@ -48,12 +50,13 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _kodePromoController.dispose();
     super.dispose();
   }
 
   Future<void> _muatData() async {
-    setState(() {
+    _tampilan.perbarui(() {
       _keadaan = KeadaanMuat.memuat;
     });
 
@@ -75,7 +78,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
 
     if (responGagal.isNotEmpty) {
       final respon = responGagal.first;
-      setState(() {
+      _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.galat;
         _jenisGalat = tentukanJenisGalat(respon.code);
         _pesanGalat = respon.message;
@@ -98,7 +101,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
     );
 
     if (dataKeranjang.items.isEmpty) {
-      setState(() {
+      _tampilan.perbarui(() {
         _dataKeranjang = dataKeranjang;
         _keadaan = KeadaanMuat.kosong;
       });
@@ -112,7 +115,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
         .map((m) => MetodePembayaran.fromJson(m as Map<String, dynamic>))
         .toList();
 
-    setState(() {
+    _tampilan.perbarui(() {
       _dataKeranjang = dataKeranjang;
       _daftarKurir = kurirList;
       _daftarMetode = metodeList;
@@ -153,6 +156,9 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       body: _keadaan == KeadaanMuat.memuat
@@ -174,6 +180,8 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
       bottomNavigationBar: _keadaan == KeadaanMuat.berhasil
           ? _bangunBilahBawah()
           : null,
+    );
+  },
     );
   }
 

@@ -51,6 +51,8 @@ dependencies:
 
   material_ui: any
   flutter_local_notifications: ^23.0.4
+  dio: ^5.11.1
+  connectivity_plus: ^7.3.2
 dev_dependencies:
   flutter_test:
     sdk: flutter

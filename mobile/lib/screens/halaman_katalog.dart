@@ -20,6 +20,7 @@ import '../widgets/notifikasi_geser.dart';
 import '../widgets/widget_keadaan.dart';
 import 'halaman_keranjang.dart';
 import 'halaman_rincian_produk.dart';
+import '../services/pengendali_tampilan.dart';
 
 class HalamanKatalog extends StatefulWidget {
   final bool modeJelajah;
@@ -39,6 +40,7 @@ class HalamanKatalog extends StatefulWidget {
 
 class _HalamanKatalogState extends State<HalamanKatalog>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
   JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
@@ -166,7 +168,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
         widget.storyAwal != null &&
         widget.storyAwal != _storyTerpilih) {
       if (widget.storyAwal == 'Semua') {
-        setState(() {
+        _tampilan.perbarui(() {
           _storyTerpilih = 'Semua';
           _kategoriTerpilih = null;
         });
@@ -184,7 +186,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
 
     final tampilTombol = offset > 400;
     if (tampilTombol != _tampilkanTombolKeAtas) {
-      setState(() {
+      _tampilan.perbarui(() {
         _tampilkanTombolKeAtas = tampilTombol;
       });
     }
@@ -192,6 +194,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
 
   @override
   void dispose() {
+    _tampilan.dispose();
     _heroBannerTimer?.cancel();
     _batasBufferTimer?.cancel();
     _autoRetryTimer?.cancel();
@@ -223,13 +226,13 @@ class _HalamanKatalogState extends State<HalamanKatalog>
     final toko = context.read<StateKatalog>();
     // Tampilkan banner dari cache lebih dulu agar tidak berkedip.
     if (_daftarHeroBanner.isEmpty && toko.heroBanner.isNotEmpty) {
-      setState(() => _daftarHeroBanner = List.of(toko.heroBanner));
+      _tampilan.perbarui(() => _daftarHeroBanner = List.of(toko.heroBanner));
     }
     final list = await toko.muatHeroBanner();
     if (!mounted) return;
 
     if (list != null) {
-      setState(() {
+      _tampilan.perbarui(() {
         _daftarHeroBanner = List.of(list);
         if (_heroBannerIndeks >= list.length) {
           _heroBannerIndeks = 0;
@@ -243,7 +246,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
     }
 
     if (_daftarHeroBanner.isEmpty) {
-      setState(() {
+      _tampilan.perbarui(() {
         _daftarHeroBanner = const [
           HeroBannerModel(
             id: 1,
@@ -329,16 +332,16 @@ class _HalamanKatalogState extends State<HalamanKatalog>
     if (cache != null) {
       final awal = saring(cache);
       if (awal.isNotEmpty) _autoRetryTimer?.cancel();
-      setState(() {
+      _tampilan.perbarui(() {
         _daftarProduk = awal;
         _keadaan = awal.isEmpty ? KeadaanMuat.kosong : KeadaanMuat.berhasil;
       });
     } else if (_daftarProduk.isEmpty && !senyap) {
-      setState(() => _keadaan = KeadaanMuat.memuat);
+      _tampilan.perbarui(() => _keadaan = KeadaanMuat.memuat);
       _batasBufferTimer?.cancel();
       _batasBufferTimer = Timer(const Duration(seconds: 3), () {
         if (!mounted || _keadaan != KeadaanMuat.memuat) return;
-        setState(() {
+        _tampilan.perbarui(() {
           _keadaan = _daftarProduk.isNotEmpty
               ? KeadaanMuat.berhasil
               : KeadaanMuat.kosong;
@@ -364,7 +367,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
         if (produkList.isNotEmpty) {
           _autoRetryTimer?.cancel();
         }
-        setState(() {
+        _tampilan.perbarui(() {
           _daftarProduk = produkList;
           _keadaan = produkList.isEmpty
               ? KeadaanMuat.kosong
@@ -376,7 +379,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       } else if (cache == null) {
         // Galat hanya ditampilkan bila tidak ada data lama untuk ditampilkan,
         // sambil tetap menjadwalkan auto-retry agar data otomatis muncul tanpa refresh manual.
-        setState(() {
+        _tampilan.perbarui(() {
           _keadaan = KeadaanMuat.galat;
           _jenisGalat = tentukanJenisGalat(hasil.kodeGalat);
           _pesanGalat = hasil.pesanGalat;
@@ -387,7 +390,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       if (!mounted || nomorPermintaan != _nomorPermintaanProduk) return;
       _batasBufferTimer?.cancel();
       if (cache == null) {
-        setState(() {
+        _tampilan.perbarui(() {
           _keadaan = KeadaanMuat.galat;
           _jenisGalat = JenisGalat.tidakDiketahui;
           _pesanGalat = 'Gagal memuat produk: $e';
@@ -411,7 +414,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   }
 
   void _pilihKategori(String? kategori) {
-    setState(() {
+    _tampilan.perbarui(() {
       _kategoriTerpilih = (kategori == null || kategori == 'Semua')
           ? null
           : kategori;
@@ -431,7 +434,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   void _pilihStory(Map<String, dynamic> story) {
     final label = story['label'] as String;
     final kat = story['kat'] as String?;
-    setState(() {
+    _tampilan.perbarui(() {
       _storyTerpilih = label;
       _kategoriTerpilih = (kat == null || kat == 'Semua') ? null : kat;
       if (label == 'Wanita') {
@@ -462,7 +465,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   }
 
   void _toggleWishlist(Produk produk) {
-    setState(() {
+    _tampilan.perbarui(() {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       if (_wishlistIds.contains(produk.id)) {
         _wishlistIds.remove(produk.id);
@@ -565,6 +568,9 @@ class _HalamanKatalogState extends State<HalamanKatalog>
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
       appBar: _bangunHeader(),
@@ -607,6 +613,8 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               child: const Icon(Icons.keyboard_arrow_up_rounded, size: 22),
             )
           : null,
+    );
+  },
     );
   }
 
@@ -906,7 +914,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           IconButton(
             icon: const Icon(Icons.close, size: 22),
             onPressed: () {
-              setState(() {
+              _tampilan.perbarui(() {
                 _cariController.clear();
                 _tampilkanPencarian = false;
                 _muatProduk();
@@ -933,7 +941,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
         ),
         child: InkWell(
           onTap: () {
-            setState(() {
+            _tampilan.perbarui(() {
               _tampilkanPencarian = true;
             });
           },
@@ -1136,7 +1144,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                 itemCount: jumlahBanner,
                 onPageChanged: (index) {
                   if (_heroBannerIndeks == index) return;
-                  setState(() {
+                  _tampilan.perbarui(() {
                     _heroBannerIndeks = index;
                   });
                 },
@@ -2066,7 +2074,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                           )
                         : null,
                     onTap: () {
-                      setState(() {
+                      _tampilan.perbarui(() {
                         _urutan = item;
                       });
                       Navigator.pop(context);
@@ -2299,7 +2307,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                 padding: const EdgeInsets.only(right: 8),
                 child: InkWell(
                   onTap: () {
-                    setState(() {
+                    _tampilan.perbarui(() {
                       _subKategoriWanita = chip;
                     });
                   },
@@ -2423,7 +2431,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                           ? TemaAplikasi.primary
                           : TemaAplikasi.mutedGray,
                       onPressed: () {
-                        setState(() {
+                        _tampilan.perbarui(() {
                           _modeGrid = true;
                         });
                       },
@@ -2440,7 +2448,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                           ? TemaAplikasi.primary
                           : TemaAplikasi.mutedGray,
                       onPressed: () {
-                        setState(() {
+                        _tampilan.perbarui(() {
                           _modeGrid = false;
                         });
                       },
@@ -2577,7 +2585,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                 padding: const EdgeInsets.only(right: 8),
                 child: InkWell(
                   onTap: () {
-                    setState(() {
+                    _tampilan.perbarui(() {
                       _subKategoriPria = chip;
                     });
                   },
@@ -2701,7 +2709,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                           ? TemaAplikasi.primary
                           : TemaAplikasi.mutedGray,
                       onPressed: () {
-                        setState(() {
+                        _tampilan.perbarui(() {
                           _modeGrid = true;
                         });
                       },
@@ -2718,7 +2726,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                           ? TemaAplikasi.primary
                           : TemaAplikasi.mutedGray,
                       onPressed: () {
-                        setState(() {
+                        _tampilan.perbarui(() {
                           _modeGrid = false;
                         });
                       },
@@ -2791,7 +2799,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
             pesan: 'Belum ada produk kurasi untuk kategori ini.',
             saranAksi: 'Tampilkan Semua Koleksi',
             onAksi: () {
-              setState(() {
+              _tampilan.perbarui(() {
                 if (isPria) {
                   _subKategoriPria = 'SEMUA';
                 } else {
@@ -2823,7 +2831,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               pesan: 'Tidak ada produk yang cocok dengan filter yang dipilih.',
               saranAksi: 'Reset Filter',
               onAksi: () {
-                setState(() {
+                _tampilan.perbarui(() {
                   if (isPria) {
                     _subKategoriPria = 'SEMUA';
                   } else {
@@ -3162,6 +3170,7 @@ class _HeaderScrollProgress extends StatefulWidget
 }
 
 class _HeaderScrollProgressState extends State<_HeaderScrollProgress> {
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
   double _progress = 0.0;
 
   @override
@@ -3172,6 +3181,7 @@ class _HeaderScrollProgressState extends State<_HeaderScrollProgress> {
 
   @override
   void dispose() {
+    _tampilan.dispose();
     widget.controller.removeListener(_perbarui);
     super.dispose();
   }
@@ -3183,18 +3193,23 @@ class _HeaderScrollProgressState extends State<_HeaderScrollProgress> {
         ? (widget.controller.offset / maxScroll).clamp(0.0, 1.0)
         : 0.0;
     if ((progress - _progress).abs() > 0.005) {
-      setState(() => _progress = progress);
+      _tampilan.perbarui(() => _progress = progress);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _tampilan,
+      builder: (context, _) {
     if (_progress <= 0) return const SizedBox(height: 2);
     return LinearProgressIndicator(
       value: _progress,
       backgroundColor: Colors.transparent,
       valueColor: const AlwaysStoppedAnimation<Color>(TemaAplikasi.primary),
       minHeight: 2,
+    );
+  },
     );
   }
 }
