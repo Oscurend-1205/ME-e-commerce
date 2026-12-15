@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "422023559644",
+    "project_id": "me-commerce-9f941",
+    "storage_bucket": "me-commerce-9f941.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:422023559644:android:9b0f93ba81b3fd5ceeb719",
+        "android_client_info": {
+          "package_name": "com.fashionstore.fashion_store"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAjWfAvnT_omjAieViAzvXr5Ptl6-Hvvh4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

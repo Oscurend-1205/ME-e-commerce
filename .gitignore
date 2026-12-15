@@ -42,3 +42,8 @@ backend/yarn-error.log
 backend/database/*.sqlite
 backend/database/*.sqlite-journal
 
+
+# Kunci rahasia Firebase (service account) - JANGAN di-commit
+*-firebase-adminsdk-*.json
+**/fcm*.json
+!mobile/android/app/google-services.json
