@@ -523,8 +523,41 @@ class LayananApi {
         'setelah_id': ?setelahId,
         'sebelum_id': ?sebelumId,
       });
-  static Future<ApiResponse> kirimPesanChat(int id, String isi) =>
-      _kirimChat('POST', '/percakapan/$id/pesan', data: {'isi': isi});
+  static Future<ApiResponse> kirimPesanChat(
+    int id,
+    String isi, {
+    String jenis = 'teks',
+    int? produkId,
+  }) =>
+      _kirimChat('POST', '/percakapan/$id/pesan', data: {
+        'jenis': jenis,
+        'isi': isi,
+        'produk_id': ?produkId,
+      });
+
+  static Future<ApiResponse> kirimLampiranChat(
+    int id, {
+    required String jenis,
+    required List<int> bytes,
+    required String filename,
+    String? isi,
+  }) async {
+    try {
+      final formData = FormData.fromMap({
+        'jenis': jenis,
+        if (isi != null && isi.trim().isNotEmpty) 'isi': isi.trim(),
+        'file': MultipartFile.fromBytes(bytes, filename: filename),
+      });
+      final respons = await _dio.post(
+        '${Konstan.baseUrl}/chat/percakapan/$id/pesan',
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
   static Future<ApiResponse> tambahAnggotaGrup(int id, List<int> anggotaIds) =>
       _kirimChat('POST', '/percakapan/$id/anggota',
           data: {'anggota_ids': anggotaIds});

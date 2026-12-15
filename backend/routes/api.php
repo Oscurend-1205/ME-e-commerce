@@ -136,7 +136,22 @@ Route::middleware('auth.pelanggan')->group(function () {
 // agar notifikasi pembayaran tidak pernah ditolak.
 Route::post('/payment/callback', [PaymentController::class, 'callback']);
 
-// 6. Endpoint Gambar Produk & Banner dari Storage (CORS-enabled untuk Flutter Web & Mobile)
+// 6. Endpoint Gambar Produk, Lampiran Chat & Banner dari Storage (CORS-enabled untuk Flutter Web & Mobile)
+Route::get('/chat/lampiran/{filename}', function ($filename) {
+    $cleanName = basename($filename);
+    $path = storage_path('app/public/chat/' . $cleanName);
+    if (!file_exists($path)) {
+        abort(404, 'Lampiran tidak ditemukan.');
+    }
+    $mime = mime_content_type($path) ?: 'application/octet-stream';
+    return response()->file($path, [
+        'Content-Type' => $mime,
+        'Access-Control-Allow-Origin' => '*',
+        'Access-Control-Allow-Methods' => 'GET, OPTIONS',
+        'Cache-Control' => 'public, max-age=86400',
+    ]);
+});
+
 Route::get('/gambar/{filename}', function ($filename) {
     $cleanName = basename($filename);
     $path = storage_path('app/public/produk/' . $cleanName);

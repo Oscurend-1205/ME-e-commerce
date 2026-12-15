@@ -7,6 +7,7 @@ import '../services/pengendali_tampilan.dart';
 import '../services/state_chat.dart';
 import '../theme.dart';
 import '../widgets/avatar_chat.dart';
+import '../widgets/foto_dummy.dart';
 import 'halaman_pilih_teman.dart';
 import 'halaman_ruang_chat.dart';
 import 'halaman_tambah_teman.dart';
@@ -255,6 +256,45 @@ class _HalamanChatState extends State<HalamanChat>
     );
   }
 
+  void _tampilkanFotoProfil(String nama, String? fotoUrl) {
+    if (fotoUrl == null || fotoUrl.trim().isEmpty) {
+      _pesan('$nama belum memasang foto profil.');
+      return;
+    }
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(16),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            InteractiveViewer(
+              minScale: 0.8,
+              maxScale: 4.0,
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: FotoDummy.bangunGambar(url: fotoUrl, fit: BoxFit.contain),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: 0.6),
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // ---------------- Tab CHAT ----------------
   Widget _tabChat() {
     if (_galat != null && _percakapan.isEmpty) {
@@ -288,7 +328,10 @@ class _HalamanChatState extends State<HalamanChat>
           return ListTile(
             tileColor: TemaAplikasi.surfaceWhite,
             onTap: () => _bukaRuang(p),
-            leading: AvatarChat(nama: p.nama, foto: p.foto, grup: p.grup),
+            leading: GestureDetector(
+              onTap: p.grup ? null : () => _tampilkanFotoProfil(p.nama, p.foto),
+              child: AvatarChat(nama: p.nama, foto: p.foto, grup: p.grup),
+            ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             title: Text(p.nama, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -322,31 +365,35 @@ class _HalamanChatState extends State<HalamanChat>
     return ValueListenableBuilder<ProfilChat?>(
       valueListenable: StateChat.profilSayaNotifier,
       builder: (context, profil, _) => Container(
-        margin: const EdgeInsets.all(16),
-        padding: const EdgeInsets.all(16),
-        color: TemaAplikasi.surfaceWhite,
+        margin: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: TemaAplikasi.surfaceWhite,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: TemaAplikasi.borderGray),
+        ),
         child: Row(
           children: [
-            const Icon(Icons.badge_outlined, color: TemaAplikasi.primary),
-            const SizedBox(width: 12),
+            const Icon(Icons.badge_outlined, size: 18, color: TemaAplikasi.secondary),
+            const SizedBox(width: 10),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  const Text('ID PROFIL ANDA',
-                      style: TextStyle(fontSize: 12, letterSpacing: 1.4, color: TemaAplikasi.secondary)),
-                  const SizedBox(height: 2),
-                  Text(profil?.kodeProfil ?? '...',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 1.5,
-                          color: TemaAplikasi.primary)),
-                  const Text('Bagikan ID ini agar teman dapat menambahkan Anda.',
+                  const Text('ID Anda: ',
                       style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary)),
+                  Text(profil?.kodeProfil ?? '...',
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                          color: TemaAplikasi.primary)),
                 ],
               ),
             ),
             IconButton(
               tooltip: 'Salin ID',
-              icon: const Icon(Icons.copy_rounded, size: 20),
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.copy_rounded, size: 17),
               onPressed: profil == null
                   ? null
                   : () {
@@ -393,9 +440,12 @@ class _HalamanChatState extends State<HalamanChat>
             ),
           ..._teman.map((t) => ListTile(
                 tileColor: TemaAplikasi.surfaceWhite,
-                leading: AvatarChat(nama: t.nama, foto: t.foto, ukuran: 40),
+                leading: GestureDetector(
+                  onTap: () => _tampilkanFotoProfil(t.nama, t.foto),
+                  child: AvatarChat(nama: t.nama, foto: t.foto, ukuran: 40),
+                ),
                 title: Text(t.nama, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                subtitle: Text(t.kodeProfil, style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary)),
+                subtitle: Text(t.kodeProfil, style: const TextStyle(fontSize: 11, color: TemaAplikasi.mutedGray)),
                 onTap: () => _chatTeman(t),
                 trailing: PopupMenuButton<String>(
                   onSelected: (v) => v == 'chat' ? _chatTeman(t) : _hapusTeman(t),

@@ -57,11 +57,43 @@ class PermintaanTeman {
   );
 }
 
+class ProdukChat {
+  final int id;
+  final String nama;
+  final int harga;
+  final String kategori;
+  final String merek;
+  final String? gambarUrl;
+
+  const ProdukChat({
+    required this.id,
+    required this.nama,
+    required this.harga,
+    required this.kategori,
+    required this.merek,
+    this.gambarUrl,
+  });
+
+  factory ProdukChat.fromJson(Map<String, dynamic> json) => ProdukChat(
+    id: _int(json['id']),
+    nama: (json['nama'] ?? 'Produk ME').toString(),
+    harga: _int(json['harga']),
+    kategori: (json['kategori'] ?? '').toString(),
+    merek: (json['merek'] ?? 'ME').toString(),
+    gambarUrl: json['gambar_url']?.toString(),
+  );
+}
+
 class PesanChat {
   final int id;
   final int percakapanId;
   final String jenis;
   final String isi;
+  final String? lampiranUrl;
+  final String? namaLampiran;
+  final int? ukuranLampiran;
+  final int? produkId;
+  final ProdukChat? produk;
   final bool milikSaya;
   final ProfilChat? pengirim;
   final DateTime? dibuatPada;
@@ -74,6 +106,11 @@ class PesanChat {
     required this.percakapanId,
     required this.jenis,
     required this.isi,
+    this.lampiranUrl,
+    this.namaLampiran,
+    this.ukuranLampiran,
+    this.produkId,
+    this.produk,
     required this.milikSaya,
     this.pengirim,
     this.dibuatPada,
@@ -87,6 +124,13 @@ class PesanChat {
     percakapanId: _int(json['percakapan_id']),
     jenis: (json['jenis'] ?? 'teks').toString(),
     isi: (json['isi'] ?? '').toString(),
+    lampiranUrl: json['lampiran_url']?.toString(),
+    namaLampiran: json['nama_lampiran']?.toString(),
+    ukuranLampiran: json['ukuran_lampiran'] == null ? null : _int(json['ukuran_lampiran']),
+    produkId: json['produk_id'] == null ? null : _int(json['produk_id']),
+    produk: json['produk'] is Map
+        ? ProdukChat.fromJson(Map<String, dynamic>.from(json['produk'] as Map))
+        : null,
     milikSaya: json['milik_saya'] == true,
     pengirim: json['pengirim'] is Map
         ? ProfilChat.fromJson(Map<String, dynamic>.from(json['pengirim'] as Map))

@@ -9,6 +9,7 @@ use App\Models\Percakapan;
 use App\Models\PerangkatFcm;
 use App\Models\Pertemanan;
 use App\Models\PesanChat;
+use App\Models\Produk;
 use App\Services\LayananFcm;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -278,7 +279,7 @@ class ChatController extends Controller
             return $this->gagal('Percakapan tidak ditemukan.', 404);
         }
 
-        $query = PesanChat::with('pengirim')->where('percakapan_id', $p->id);
+        $query = PesanChat::with(['pengirim', 'produk.kategori'])->where('percakapan_id', $p->id);
         $setelah = (int) $request->query('setelah_id', 0);
         $sebelum = (int) $request->query('sebelum_id', 0);
 
@@ -306,7 +307,7 @@ class ChatController extends Controller
         );
     }
 
-    /** POST /api/chat/percakapan/{id}/pesan {isi} */
+    /** POST /api/chat/percakapan/{id}/pesan — mendukung teks/link, gambar, dokumen, atau produk katalog. */
     public function kirim(Request $request, int $id): JsonResponse
     {
         $saya = $this->saya($request);
@@ -315,12 +316,63 @@ class ChatController extends Controller
             return $this->gagal('Percakapan tidak ditemukan.', 404);
         }
 
-        $isi = trim((string) $request->input('isi', ''));
-        if ($isi === '') {
-            return $this->gagal('Pesan tidak boleh kosong.', 422);
+        $jenis = strtolower(trim((string) $request->input('jenis', 'teks')));
+        if (!in_array($jenis, ['teks', 'gambar', 'dokumen', 'produk'], true)) {
+            return $this->gagal('Jenis pesan tidak valid.', 422);
         }
-        if (mb_strlen($isi) > 2000) {
-            return $this->gagal('Pesan maksimal 2000 karakter.', 422);
+
+        $isi = trim((string) $request->input('isi', ''));
+        $lampiran = null;
+        $namaLampiran = null;
+        $ukuranLampiran = null;
+        $produkId = null;
+
+        if ($jenis === 'teks') {
+            if ($isi === '') {
+                return $this->gagal('Pesan tidak boleh kosong.', 422);
+            }
+            if (mb_strlen($isi) > 2000) {
+                return $this->gagal('Pesan maksimal 2000 karakter.', 422);
+            }
+        } elseif ($jenis === 'gambar') {
+            $validator = Validator::make($request->all(), [
+                'file' => 'required|image|mimes:jpg,jpeg,png,webp,gif|max:8192',
+            ], ['file.required' => 'File gambar wajib dipilih.']);
+            if ($validator->fails()) {
+                return $this->gagal($validator->errors()->first(), 422, $validator->errors());
+            }
+            $file = $request->file('file');
+            $path = $file->store('chat', 'public');
+            $lampiran = basename($path);
+            $namaLampiran = $file->getClientOriginalName();
+            $ukuranLampiran = (int) $file->getSize();
+            if ($isi === '') {
+                $isi = 'Mengirim foto';
+            }
+        } elseif ($jenis === 'dokumen') {
+            $validator = Validator::make($request->all(), [
+                'file' => 'required|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip,rar,csv|max:10240',
+            ], ['file.required' => 'Dokumen wajib dipilih.']);
+            if ($validator->fails()) {
+                return $this->gagal($validator->errors()->first(), 422, $validator->errors());
+            }
+            $file = $request->file('file');
+            $path = $file->store('chat', 'public');
+            $lampiran = basename($path);
+            $namaLampiran = $file->getClientOriginalName();
+            $ukuranLampiran = (int) $file->getSize();
+            if ($isi === '') {
+                $isi = $namaLampiran ?: 'Mengirim dokumen';
+            }
+        } elseif ($jenis === 'produk') {
+            $produkId = (int) $request->input('produk_id', 0);
+            $produk = Produk::find($produkId);
+            if (!$produk) {
+                return $this->gagal('Produk tidak ditemukan.', 404);
+            }
+            if ($isi === '') {
+                $isi = "Membagikan produk: {$produk->nama}";
+            }
         }
 
         if ($p->tipe === Percakapan::PRIBADI) {
@@ -330,12 +382,16 @@ class ChatController extends Controller
             }
         }
 
-        $pesan = DB::transaction(function () use ($p, $saya, $isi) {
+        $pesan = DB::transaction(function () use ($p, $saya, $jenis, $isi, $lampiran, $namaLampiran, $ukuranLampiran, $produkId) {
             $pesan = PesanChat::create([
                 'percakapan_id' => $p->id,
                 'pengirim_id' => $saya->id,
-                'jenis' => 'teks',
+                'jenis' => $jenis,
                 'isi' => $isi,
+                'lampiran' => $lampiran,
+                'nama_lampiran' => $namaLampiran,
+                'ukuran_lampiran' => $ukuranLampiran,
+                'produk_id' => $produkId,
             ]);
             $p->update(['pesan_terakhir_pada' => $pesan->created_at]);
             AnggotaPercakapan::where('percakapan_id', $p->id)
@@ -357,7 +413,7 @@ class ChatController extends Controller
             ['tipe' => 'chat', 'percakapan_id' => (string) $p->id]
         );
 
-        return $this->sukses($pesan->load('pengirim')->format($saya->id), 'Pesan terkirim', 201);
+        return $this->sukses($pesan->load(['pengirim', 'produk.kategori'])->format($saya->id), 'Pesan terkirim', 201);
     }
 
     /** POST /api/chat/percakapan/{id}/anggota {anggota_ids[]} — admin grup menambah teman. */
