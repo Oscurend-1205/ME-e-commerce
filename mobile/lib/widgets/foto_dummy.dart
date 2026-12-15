@@ -86,7 +86,8 @@ class FotoDummy {
     Widget? fallbackWidget,
   }) {
     return CachedNetworkImage(
-      imageUrl: url,
+      // Foto unggahan disimpan backend sebagai path relatif (/storage/...)
+      imageUrl: Konstan.urlAbsolut(url),
       width: width,
       height: height,
       fit: fit,

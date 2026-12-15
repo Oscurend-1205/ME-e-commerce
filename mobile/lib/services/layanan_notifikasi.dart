@@ -6,6 +6,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'layanan_api.dart';
+import 'state_chat.dart';
 import 'state_pengguna.dart';
 
 class LayananNotifikasi {
@@ -18,6 +19,8 @@ class LayananNotifikasi {
   static const String _channelId = 'status_pesanan_me';
   static const String _channelName = 'Status Pesanan';
   static const String _kStatusPesanan = 'notifikasi_status_pesanan';
+  static const String _channelChatId = 'chat_me';
+  static const String _channelChatName = 'Chat & Teman';
 
   static final ValueNotifier<String?> peristiwaKetukan =
       ValueNotifier<String?>(null);
@@ -53,6 +56,18 @@ class LayananNotifikasi {
           AndroidFlutterLocalNotificationsPlugin
         >()
         ?.createNotificationChannel(channel);
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(
+          const AndroidNotificationChannel(
+            _channelChatId,
+            _channelChatName,
+            description: 'Pesan baru dan permintaan pertemanan di ME',
+            importance: Importance.high,
+          ),
+        );
 
     StatePengguna.isLoggedInNotifier.addListener(_sinkronkanListenerAuth);
     StatePengguna.tokenNotifier.addListener(_sinkronkanListenerAuth);
@@ -84,6 +99,8 @@ class LayananNotifikasi {
     }
 
     _sedangMemeriksa = true;
+    // Badge & notifikasi chat ikut polling yang sama
+    StateChat.periksa();
     try {
       final respon = await LayananApi.ambilRiwayatPesanan();
       if (!respon.berhasil || respon.data is! List) return;
@@ -136,6 +153,31 @@ class LayananNotifikasi {
         ),
       ),
       payload: 'pesanan',
+    );
+  }
+
+  /// Notifikasi lokal untuk pesan chat / permintaan pertemanan.
+  static Future<void> tampilkanChat({
+    required int id,
+    required String judul,
+    required String isi,
+  }) async {
+    if (!_sudahInisialisasi) return;
+    await _plugin.show(
+      id: id & 0x7fffffff,
+      title: judul,
+      body: isi,
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelChatId,
+          _channelChatName,
+          channelDescription: 'Pesan baru dan permintaan pertemanan di ME',
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+        ),
+      ),
+      payload: 'chat',
     );
   }
 

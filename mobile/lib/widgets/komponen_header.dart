@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../screens/halaman_akun.dart';
+import '../screens/halaman_chat.dart';
+import '../screens/halaman_login.dart';
 import '../screens/halaman_keranjang.dart';
+import '../services/state_chat.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
 import 'foto_dummy.dart';
@@ -141,6 +144,82 @@ class AvatarHeaderUser extends StatelessWidget {
 }
 
 /// Widget Tombol Tas Belanja Reaktif di Header dengan Counter Badge
+/// Tombol Chat ME di header profil, dengan lencana permintaan teman +
+/// pesan belum dibaca. Tamu diarahkan ke halaman login lebih dulu.
+class TombolChatHeader extends StatelessWidget {
+  final Color? ikonColor;
+  const TombolChatHeader({super.key, this.ikonColor});
+
+  Future<void> _buka(BuildContext context) async {
+    if (!StatePengguna.isLoggedInNotifier.value) {
+      final masuk = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => const HalamanLogin()),
+      );
+      if (masuk != true || !context.mounted) return;
+    }
+    final tab = StateChat.permintaanMasukNotifier.value > 0 &&
+            StateChat.belumDibacaNotifier.value == 0
+        ? 2
+        : 0;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => HalamanChat(tabAwal: tab)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        StateChat.permintaanMasukNotifier,
+        StateChat.belumDibacaNotifier,
+      ]),
+      builder: (context, _) {
+        final total = StateChat.totalBadge;
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            IconButton(
+              icon: Icon(
+                Icons.chat_bubble_outline_rounded,
+                size: 21,
+                color: ikonColor ?? TemaAplikasi.primary,
+              ),
+              tooltip: 'Chat ME',
+              onPressed: () => _buka(context),
+            ),
+            if (total > 0)
+              Positioned(
+                right: 6,
+                top: 6,
+                child: IgnorePointer(
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: const BoxDecoration(
+                      color: TemaAplikasi.errorColor,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                    child: Text(
+                      total > 99 ? '99+' : '$total',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class TombolTasHeader extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? ikonColor;

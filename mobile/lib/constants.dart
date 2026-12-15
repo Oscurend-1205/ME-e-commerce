@@ -72,6 +72,23 @@ class Konstan {
     return '$host/storage/produk';
   }
 
+  /// Ubah path relatif dari backend (mis. `/storage/profil/a.jpg`) menjadi URL
+  /// lengkap berdasarkan host API aktif. URL lengkap dikembalikan apa adanya.
+  static String urlAbsolut(String path) {
+    final p = path.trim();
+    if (p.isEmpty ||
+        p.startsWith('http://') ||
+        p.startsWith('https://') ||
+        p.startsWith('data:') ||
+        p.startsWith('assets/')) {
+      return p;
+    }
+    final host = baseUrl
+        .replaceAll(RegExp(r'/+$'), '')
+        .replaceAll(RegExp(r'/api$'), '');
+    return p.startsWith('/') ? '$host$p' : '$host/$p';
+  }
+
   static const Duration batasWaktu = Duration(seconds: 20);
 
   /// ID pelanggan statis untuk mode tamu / identitas fallback (PRD UTS).

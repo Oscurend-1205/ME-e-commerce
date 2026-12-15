@@ -446,6 +446,71 @@ class LayananApi {
   }
 
   // =====================================================================
+  //  CHAT: TEMAN (via ID profil), PERCAKAPAN PRIBADI & GRUP
+  // =====================================================================
+
+  static Future<ApiResponse> _kirimChat(
+    String metode,
+    String path, {
+    Map<String, dynamic>? data,
+    Map<String, dynamic>? query,
+  }) async {
+    try {
+      final respons = await _dio.request<dynamic>(
+        '${Konstan.baseUrl}/chat$path',
+        data: data,
+        queryParameters: query,
+        options: Options(method: metode),
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  static Future<ApiResponse> ambilProfilChat() => _kirimChat('GET', '/profil');
+  static Future<ApiResponse> cariProfilChat(String kode) =>
+      _kirimChat('GET', '/cari', query: {'kode': kode});
+  static Future<ApiResponse> ambilDaftarTeman() => _kirimChat('GET', '/teman');
+  static Future<ApiResponse> kirimPermintaanTeman(String kodeProfil) =>
+      _kirimChat('POST', '/teman', data: {'kode_profil': kodeProfil});
+  static Future<ApiResponse> ambilPermintaanTeman() =>
+      _kirimChat('GET', '/teman/permintaan');
+  static Future<ApiResponse> terimaPermintaanTeman(int id) =>
+      _kirimChat('POST', '/teman/permintaan/$id/terima');
+  static Future<ApiResponse> tolakPermintaanTeman(int id) =>
+      _kirimChat('POST', '/teman/permintaan/$id/tolak');
+  static Future<ApiResponse> batalPermintaanTeman(int id) =>
+      _kirimChat('DELETE', '/teman/permintaan/$id');
+  static Future<ApiResponse> hapusTeman(int pelangganId) =>
+      _kirimChat('DELETE', '/teman/$pelangganId');
+
+  static Future<ApiResponse> ambilRingkasanChat() =>
+      _kirimChat('GET', '/ringkasan');
+  static Future<ApiResponse> ambilDaftarPercakapan() =>
+      _kirimChat('GET', '/percakapan');
+  static Future<ApiResponse> bukaPercakapanPribadi(int temanId) =>
+      _kirimChat('POST', '/percakapan/pribadi', data: {'teman_id': temanId});
+  static Future<ApiResponse> buatGrupChat(String nama, List<int> anggotaIds) =>
+      _kirimChat('POST', '/percakapan/grup',
+          data: {'nama': nama, 'anggota_ids': anggotaIds});
+  static Future<ApiResponse> ambilDetailPercakapan(int id) =>
+      _kirimChat('GET', '/percakapan/$id');
+  static Future<ApiResponse> ambilPesanChat(int id,
+          {int? setelahId, int? sebelumId}) =>
+      _kirimChat('GET', '/percakapan/$id/pesan', query: {
+        'setelah_id': ?setelahId,
+        'sebelum_id': ?sebelumId,
+      });
+  static Future<ApiResponse> kirimPesanChat(int id, String isi) =>
+      _kirimChat('POST', '/percakapan/$id/pesan', data: {'isi': isi});
+  static Future<ApiResponse> tambahAnggotaGrup(int id, List<int> anggotaIds) =>
+      _kirimChat('POST', '/percakapan/$id/anggota',
+          data: {'anggota_ids': anggotaIds});
+  static Future<ApiResponse> keluarGrup(int id) =>
+      _kirimChat('POST', '/percakapan/$id/keluar');
+
+  // =====================================================================
   //  BUKU ALAMAT (sumber tunggal untuk halaman Akun & Checkout)
   // =====================================================================
 

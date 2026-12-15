@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'constants.dart';
 import 'screens/halaman_akun.dart';
+import 'screens/halaman_chat.dart';
 import 'screens/halaman_katalog.dart';
 import 'screens/halaman_riwayat_pesanan.dart';
 import 'screens/halaman_splash_animasi.dart';
@@ -70,7 +71,15 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
   }
 
   void _bukaPesananSaatNotifikasi() {
-    if (!mounted || LayananNotifikasi.peristiwaKetukan.value != 'pesanan') {
+    if (!mounted) return;
+    if (LayananNotifikasi.peristiwaKetukan.value == 'chat') {
+      LayananNotifikasi.peristiwaKetukan.value = null;
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const HalamanChat()),
+      );
+      return;
+    }
+    if (LayananNotifikasi.peristiwaKetukan.value != 'pesanan') {
       return;
     }
     _tampilan.perbarui(() {
@@ -268,7 +277,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
                     valueListenable: StatePengguna.fotoProfilNotifier,
                     builder: (context, foto, _) {
                       return Image.network(
-                        foto,
+                        Konstan.urlAbsolut(foto),
                         fit: BoxFit.cover,
                         errorBuilder: (_, _, _) => Container(
                           color: TemaAplikasi.primary,

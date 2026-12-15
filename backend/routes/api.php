@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\AlamatController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ChatController;
+use App\Http\Controllers\Api\TemanController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\HeroBannerController;
 use App\Http\Controllers\Api\KeranjangController;
@@ -68,6 +70,29 @@ Route::middleware('auth.pelanggan')->group(function () {
     Route::put('/alamat/{id}', [AlamatController::class, 'update']);
     Route::patch('/alamat/{id}/utama', [AlamatController::class, 'jadikanUtama']);
     Route::delete('/alamat/{id}', [AlamatController::class, 'destroy']);
+});
+
+// 2.6 Chat: pertemanan via ID profil, obrolan pribadi & grup — butuh login
+Route::middleware('auth.pelanggan')->prefix('chat')->group(function () {
+    Route::get('/profil', [TemanController::class, 'profilSaya']);
+    Route::get('/cari', [TemanController::class, 'cari']);
+    Route::get('/teman', [TemanController::class, 'daftarTeman']);
+    Route::post('/teman', [TemanController::class, 'kirimPermintaan'])->middleware('throttle:30,1');
+    Route::get('/teman/permintaan', [TemanController::class, 'daftarPermintaan']);
+    Route::post('/teman/permintaan/{id}/terima', [TemanController::class, 'terima']);
+    Route::post('/teman/permintaan/{id}/tolak', [TemanController::class, 'tolak']);
+    Route::delete('/teman/permintaan/{id}', [TemanController::class, 'batal']);
+    Route::delete('/teman/{pelangganId}', [TemanController::class, 'hapus']);
+
+    Route::get('/ringkasan', [ChatController::class, 'ringkasan']);
+    Route::get('/percakapan', [ChatController::class, 'daftar']);
+    Route::post('/percakapan/pribadi', [ChatController::class, 'bukaPribadi']);
+    Route::post('/percakapan/grup', [ChatController::class, 'buatGrup']);
+    Route::get('/percakapan/{id}', [ChatController::class, 'detail']);
+    Route::get('/percakapan/{id}/pesan', [ChatController::class, 'pesan']);
+    Route::post('/percakapan/{id}/pesan', [ChatController::class, 'kirim']);
+    Route::post('/percakapan/{id}/anggota', [ChatController::class, 'tambahAnggota']);
+    Route::post('/percakapan/{id}/keluar', [ChatController::class, 'keluar']);
 });
 
 // 3. Endpoint Kurir & Metode Pembayaran — dapat diakses guest

@@ -309,6 +309,7 @@ class AuthController extends Controller
     {
         return [
             'id' => $pelanggan->id,
+            'kode_profil' => $pelanggan->kode_profil,
             'nama' => $pelanggan->nama,
             'email' => $pelanggan->email,
             'no_telp' => $pelanggan->no_telp,

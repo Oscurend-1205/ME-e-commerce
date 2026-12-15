@@ -1,0 +1,387 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\AnggotaPercakapan;
+use App\Models\Pelanggan;
+use App\Models\Percakapan;
+use App\Models\Pertemanan;
+use App\Models\PesanChat;
+use App\Traits\ApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
+/**
+ * Obrolan pribadi (antar teman) dan grup (dibuat dari kontak teman).
+ * Klien memakai polling: GET /chat/ringkasan untuk badge/notifikasi,
+ * GET /chat/percakapan/{id}/pesan?setelah_id=N untuk pesan baru.
+ */
+class ChatController extends Controller
+{
+    use ApiResponse;
+
+    private const BATAS_ANGGOTA_GRUP = 50;
+
+    private function saya(Request $request): Pelanggan
+    {
+        return $request->attributes->get('pelanggan');
+    }
+
+    private function percakapanSaya(Request $request, int $id): ?Percakapan
+    {
+        return Percakapan::where('id', $id)
+            ->whereHas('anggota', fn ($q) => $q->where('pelanggan_id', $this->saya($request)->id))
+            ->first();
+    }
+
+    private function jumlahBelumDibaca(AnggotaPercakapan $anggota): int
+    {
+        return PesanChat::where('percakapan_id', $anggota->percakapan_id)
+            ->where('id', '>', $anggota->terakhir_dibaca_id)
+            ->where(fn ($q) => $q->whereNull('pengirim_id')->orWhere('pengirim_id', '!=', $anggota->pelanggan_id))
+            ->count();
+    }
+
+    private function formatPercakapan(Percakapan $p, int $sayaId, bool $denganAnggota = false): array
+    {
+        $p->loadMissing(['anggota.pelanggan']);
+        $lawan = null;
+        if ($p->tipe === Percakapan::PRIBADI) {
+            $lawan = $p->anggota->firstWhere('pelanggan_id', '!=', $sayaId)?->pelanggan;
+        }
+        $keanggotaan = $p->anggota->firstWhere('pelanggan_id', $sayaId);
+        $terakhir = $p->pesan()->with('pengirim')->latest('id')->first();
+
+        $data = [
+            'id' => $p->id,
+            'tipe' => $p->tipe,
+            'nama' => $p->tipe === Percakapan::GRUP ? $p->nama : ($lawan?->nama ?? 'Pengguna ME'),
+            'foto' => $lawan?->foto,
+            'lawan' => $lawan?->profilPublik(),
+            'jumlah_anggota' => $p->anggota->count(),
+            'peran_saya' => $keanggotaan?->peran,
+            'belum_dibaca' => $keanggotaan ? $this->jumlahBelumDibaca($keanggotaan) : 0,
+            'pesan_terakhir' => $terakhir ? [
+                'id' => $terakhir->id,
+                'isi' => $terakhir->isi,
+                'jenis' => $terakhir->jenis,
+                'pengirim_nama' => $terakhir->pengirim?->nama,
+                'milik_saya' => $terakhir->pengirim_id === $sayaId,
+                'dibuat_pada' => $terakhir->created_at?->toIso8601String(),
+            ] : null,
+            'diperbarui_pada' => ($p->pesan_terakhir_pada ?? $p->created_at)?->toIso8601String(),
+        ];
+
+        if ($denganAnggota) {
+            $data['anggota'] = $p->anggota
+                ->sortBy(fn (AnggotaPercakapan $a) => [$a->peran !== 'admin', $a->pelanggan?->nama])
+                ->map(fn (AnggotaPercakapan $a) => array_merge(
+                    $a->pelanggan?->profilPublik() ?? ['id' => $a->pelanggan_id, 'nama' => 'Pengguna ME'],
+                    ['peran' => $a->peran]
+                ))
+                ->values()
+                ->all();
+        }
+
+        return $data;
+    }
+
+    private function kirimPesanSistem(Percakapan $p, string $isi, ?int $pengirimId = null): PesanChat
+    {
+        $pesan = PesanChat::create([
+            'percakapan_id' => $p->id,
+            'pengirim_id' => $pengirimId,
+            'jenis' => 'sistem',
+            'isi' => $isi,
+        ]);
+        $p->update(['pesan_terakhir_pada' => $pesan->created_at]);
+
+        return $pesan;
+    }
+
+    /** GET /api/chat/ringkasan — angka badge & penanda untuk notifikasi lokal. */
+    public function ringkasan(Request $request): JsonResponse
+    {
+        $sayaId = $this->saya($request)->id;
+
+        $permintaan = Pertemanan::where('penerima_id', $sayaId)
+            ->where('status', Pertemanan::MENUNGGU)
+            ->whereHas('pengirim', fn ($q) => $q->whereNull('dihapus_pada'));
+
+        $belumDibaca = 0;
+        $pesanTerbaru = null;
+        foreach (AnggotaPercakapan::where('pelanggan_id', $sayaId)->get() as $anggota) {
+            $belumDibaca += $this->jumlahBelumDibaca($anggota);
+        }
+        $pesanTerbaruModel = PesanChat::with('pengirim')
+            ->whereIn('percakapan_id', AnggotaPercakapan::where('pelanggan_id', $sayaId)->select('percakapan_id'))
+            ->where('pengirim_id', '!=', $sayaId)
+            ->where('jenis', 'teks')
+            ->latest('id')
+            ->first();
+        if ($pesanTerbaruModel) {
+            $pesanTerbaru = [
+                'id' => $pesanTerbaruModel->id,
+                'percakapan_id' => $pesanTerbaruModel->percakapan_id,
+                'pengirim_nama' => $pesanTerbaruModel->pengirim?->nama,
+                'isi' => mb_strimwidth($pesanTerbaruModel->isi, 0, 120, '…'),
+            ];
+        }
+        $permintaanTerbaru = (clone $permintaan)->with('pengirim')->latest('updated_at')->first();
+
+        return $this->sukses([
+            'permintaan_masuk' => (clone $permintaan)->count(),
+            'belum_dibaca' => $belumDibaca,
+            'permintaan_terbaru' => $permintaanTerbaru ? [
+                'id' => $permintaanTerbaru->id,
+                'pengirim_nama' => $permintaanTerbaru->pengirim?->nama,
+                'dikirim_pada' => $permintaanTerbaru->updated_at?->toIso8601String(),
+            ] : null,
+            'pesan_terbaru' => $pesanTerbaru,
+        ], 'Ringkasan chat berhasil diambil', 200);
+    }
+
+    /** GET /api/chat/percakapan */
+    public function daftar(Request $request): JsonResponse
+    {
+        $sayaId = $this->saya($request)->id;
+        $daftar = Percakapan::with(['anggota.pelanggan'])
+            ->whereHas('anggota', fn ($q) => $q->where('pelanggan_id', $sayaId))
+            ->orderByRaw('COALESCE(pesan_terakhir_pada, created_at) DESC')
+            ->get()
+            ->map(fn (Percakapan $p) => $this->formatPercakapan($p, $sayaId))
+            ->values();
+
+        return $this->sukses($daftar, 'Daftar percakapan berhasil diambil', 200);
+    }
+
+    /** POST /api/chat/percakapan/pribadi {teman_id} — buka (atau buat) obrolan dengan teman. */
+    public function bukaPribadi(Request $request): JsonResponse
+    {
+        $sayaId = $this->saya($request)->id;
+        $temanId = (int) $request->input('teman_id', 0);
+
+        if ($temanId === $sayaId || !Pertemanan::sudahBerteman($sayaId, $temanId)) {
+            return $this->gagal('Anda hanya dapat mengobrol dengan pengguna yang sudah menjadi teman.', 403);
+        }
+
+        $percakapan = DB::transaction(function () use ($sayaId, $temanId) {
+            $p = Percakapan::firstOrCreate(
+                ['kunci_pribadi' => Percakapan::kunciPribadi($sayaId, $temanId)],
+                ['tipe' => Percakapan::PRIBADI, 'dibuat_oleh' => $sayaId]
+            );
+            foreach ([$sayaId, $temanId] as $id) {
+                AnggotaPercakapan::firstOrCreate(
+                    ['percakapan_id' => $p->id, 'pelanggan_id' => $id],
+                    ['peran' => 'anggota']
+                );
+            }
+
+            return $p;
+        });
+
+        return $this->sukses($this->formatPercakapan($percakapan->fresh(), $sayaId, true), 'Percakapan siap', 200);
+    }
+
+    /** POST /api/chat/percakapan/grup {nama, anggota_ids[]} — anggota wajib teman pembuat grup. */
+    public function buatGrup(Request $request): JsonResponse
+    {
+        $saya = $this->saya($request);
+        $validator = Validator::make($request->all(), [
+            'nama' => 'required|string|max:100',
+            'anggota_ids' => 'required|array|min:1|max:' . (self::BATAS_ANGGOTA_GRUP - 1),
+            'anggota_ids.*' => 'integer|distinct',
+        ], [
+            'nama.required' => 'Nama grup wajib diisi.',
+            'anggota_ids.required' => 'Pilih minimal satu teman untuk grup.',
+            'anggota_ids.min' => 'Pilih minimal satu teman untuk grup.',
+        ]);
+        if ($validator->fails()) {
+            return $this->gagal('Validasi grup gagal.', 422, $validator->errors());
+        }
+
+        $anggotaIds = array_values(array_diff(array_map('intval', $request->input('anggota_ids')), [$saya->id]));
+        $bukanTeman = array_diff($anggotaIds, Pertemanan::idTeman($saya->id));
+        if (empty($anggotaIds) || !empty($bukanTeman)) {
+            return $this->gagal('Anggota grup hanya dapat dipilih dari daftar teman Anda.', 422);
+        }
+
+        $percakapan = DB::transaction(function () use ($saya, $anggotaIds, $request) {
+            $p = Percakapan::create([
+                'tipe' => Percakapan::GRUP,
+                'nama' => trim((string) $request->input('nama')),
+                'dibuat_oleh' => $saya->id,
+            ]);
+            AnggotaPercakapan::create(['percakapan_id' => $p->id, 'pelanggan_id' => $saya->id, 'peran' => 'admin']);
+            foreach ($anggotaIds as $id) {
+                AnggotaPercakapan::create(['percakapan_id' => $p->id, 'pelanggan_id' => $id, 'peran' => 'anggota']);
+            }
+            $this->kirimPesanSistem($p, "{$saya->nama} membuat grup \"{$p->nama}\"", $saya->id);
+
+            return $p;
+        });
+
+        return $this->sukses($this->formatPercakapan($percakapan->fresh(), $saya->id, true), 'Grup berhasil dibuat', 201);
+    }
+
+    /** GET /api/chat/percakapan/{id} — detail + anggota. */
+    public function detail(Request $request, int $id): JsonResponse
+    {
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p) {
+            return $this->gagal('Percakapan tidak ditemukan.', 404);
+        }
+
+        return $this->sukses($this->formatPercakapan($p, $this->saya($request)->id, true), 'Detail percakapan', 200);
+    }
+
+    /**
+     * GET /api/chat/percakapan/{id}/pesan?setelah_id=N (pesan baru) atau ?sebelum_id=N (riwayat lama).
+     * Sekaligus menandai pesan sebagai sudah dibaca.
+     */
+    public function pesan(Request $request, int $id): JsonResponse
+    {
+        $sayaId = $this->saya($request)->id;
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p) {
+            return $this->gagal('Percakapan tidak ditemukan.', 404);
+        }
+
+        $query = PesanChat::with('pengirim')->where('percakapan_id', $p->id);
+        $setelah = (int) $request->query('setelah_id', 0);
+        $sebelum = (int) $request->query('sebelum_id', 0);
+
+        if ($setelah > 0) {
+            $daftar = $query->where('id', '>', $setelah)->orderBy('id')->limit(100)->get();
+        } else {
+            if ($sebelum > 0) {
+                $query->where('id', '<', $sebelum);
+            }
+            $daftar = $query->orderByDesc('id')->limit(50)->get()->reverse()->values();
+        }
+
+        $maksId = (int) $daftar->max('id');
+        if ($maksId > 0) {
+            AnggotaPercakapan::where('percakapan_id', $p->id)
+                ->where('pelanggan_id', $sayaId)
+                ->where('terakhir_dibaca_id', '<', $maksId)
+                ->update(['terakhir_dibaca_id' => $maksId]);
+        }
+
+        return $this->sukses(
+            $daftar->map(fn (PesanChat $m) => $m->format($sayaId))->values(),
+            'Pesan berhasil diambil',
+            200
+        );
+    }
+
+    /** POST /api/chat/percakapan/{id}/pesan {isi} */
+    public function kirim(Request $request, int $id): JsonResponse
+    {
+        $saya = $this->saya($request);
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p) {
+            return $this->gagal('Percakapan tidak ditemukan.', 404);
+        }
+
+        $isi = trim((string) $request->input('isi', ''));
+        if ($isi === '') {
+            return $this->gagal('Pesan tidak boleh kosong.', 422);
+        }
+        if (mb_strlen($isi) > 2000) {
+            return $this->gagal('Pesan maksimal 2000 karakter.', 422);
+        }
+
+        if ($p->tipe === Percakapan::PRIBADI) {
+            $lawanId = $p->anggota()->where('pelanggan_id', '!=', $saya->id)->value('pelanggan_id');
+            if (!$lawanId || !Pertemanan::sudahBerteman($saya->id, (int) $lawanId)) {
+                return $this->gagal('Anda tidak lagi berteman dengan pengguna ini.', 403);
+            }
+        }
+
+        $pesan = DB::transaction(function () use ($p, $saya, $isi) {
+            $pesan = PesanChat::create([
+                'percakapan_id' => $p->id,
+                'pengirim_id' => $saya->id,
+                'jenis' => 'teks',
+                'isi' => $isi,
+            ]);
+            $p->update(['pesan_terakhir_pada' => $pesan->created_at]);
+            AnggotaPercakapan::where('percakapan_id', $p->id)
+                ->where('pelanggan_id', $saya->id)
+                ->update(['terakhir_dibaca_id' => $pesan->id]);
+
+            return $pesan;
+        });
+
+        return $this->sukses($pesan->load('pengirim')->format($saya->id), 'Pesan terkirim', 201);
+    }
+
+    /** POST /api/chat/percakapan/{id}/anggota {anggota_ids[]} — admin grup menambah teman. */
+    public function tambahAnggota(Request $request, int $id): JsonResponse
+    {
+        $saya = $this->saya($request);
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p || $p->tipe !== Percakapan::GRUP) {
+            return $this->gagal('Grup tidak ditemukan.', 404);
+        }
+        if ($p->keanggotaan($saya->id)?->peran !== 'admin') {
+            return $this->gagal('Hanya admin grup yang dapat menambah anggota.', 403);
+        }
+
+        $ids = array_values(array_unique(array_map('intval', (array) $request->input('anggota_ids', []))));
+        $sudahAda = $p->anggota()->pluck('pelanggan_id')->all();
+        $baru = array_values(array_diff($ids, $sudahAda, [$saya->id]));
+        if (empty($baru)) {
+            return $this->gagal('Pilih teman yang belum menjadi anggota grup.', 422);
+        }
+        if (!empty(array_diff($baru, Pertemanan::idTeman($saya->id)))) {
+            return $this->gagal('Anggota baru hanya dapat dipilih dari daftar teman Anda.', 422);
+        }
+        if (count($sudahAda) + count($baru) > self::BATAS_ANGGOTA_GRUP) {
+            return $this->gagal('Anggota grup maksimal ' . self::BATAS_ANGGOTA_GRUP . ' orang.', 422);
+        }
+
+        DB::transaction(function () use ($p, $baru, $saya) {
+            foreach ($baru as $pid) {
+                AnggotaPercakapan::create(['percakapan_id' => $p->id, 'pelanggan_id' => $pid, 'peran' => 'anggota']);
+            }
+            $nama = Pelanggan::whereIn('id', $baru)->pluck('nama')->implode(', ');
+            $this->kirimPesanSistem($p, "{$saya->nama} menambahkan {$nama}", $saya->id);
+        });
+
+        return $this->sukses($this->formatPercakapan($p->fresh(), $saya->id, true), 'Anggota berhasil ditambahkan', 200);
+    }
+
+    /** POST /api/chat/percakapan/{id}/keluar — keluar dari grup. */
+    public function keluar(Request $request, int $id): JsonResponse
+    {
+        $saya = $this->saya($request);
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p || $p->tipe !== Percakapan::GRUP) {
+            return $this->gagal('Grup tidak ditemukan.', 404);
+        }
+
+        DB::transaction(function () use ($p, $saya) {
+            $keanggotaan = $p->keanggotaan($saya->id);
+            $wasAdmin = $keanggotaan?->peran === 'admin';
+            $keanggotaan?->delete();
+
+            $sisa = $p->anggota()->orderBy('id')->get();
+            if ($sisa->isEmpty()) {
+                $p->delete();
+
+                return;
+            }
+            if ($wasAdmin && !$sisa->contains('peran', 'admin')) {
+                $sisa->first()->update(['peran' => 'admin']);
+            }
+            $this->kirimPesanSistem($p, "{$saya->nama} keluar dari grup");
+        });
+
+        return $this->sukses(null, 'Anda telah keluar dari grup.', 200);
+    }
+}

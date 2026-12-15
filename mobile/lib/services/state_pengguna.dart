@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'layanan_api.dart';
 import 'state_alamat.dart';
+import 'state_chat.dart';
 
 /// State reaktif global untuk profil pengguna dan item keranjang
 /// Menjamin foto profil dan status pengguna selalu sinkron seketika di seluruh header dan halaman
@@ -240,6 +241,7 @@ class StatePengguna {
     jumlahKeranjangNotifier.value = 0;
     isLoggedInNotifier.value = false;
     StateAlamat.reset();
+    StateChat.reset();
     _hapusSesiTersimpan();
     // Data pribadi di SQLite (keranjang, dll.) tidak boleh tersisa setelah keluar.
     LayananApi.hapusCachePribadi();
