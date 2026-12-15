@@ -36,6 +36,8 @@ class LayananFcm {
       final awal = await pesan.getInitialMessage();
       if (awal != null) _saatDiketuk(awal);
 
+      // Token klasik dipilih sengaja: cocok dengan FCM HTTP v1 di backend.
+      // ignore: deprecated_member_use
       pesan.onTokenRefresh.listen((_) => _selaraskan());
       StatePengguna.isLoggedInNotifier.addListener(_selaraskan);
       StatePengguna.tokenNotifier.addListener(_selaraskan);
@@ -61,6 +63,7 @@ class LayananFcm {
       return;
     }
     try {
+      // ignore: deprecated_member_use
       final token = await FirebaseMessaging.instance.getToken();
       if (token == null || token == _tokenTerdaftar) return;
       final respon = await LayananApi.daftarPerangkatFcm(token);

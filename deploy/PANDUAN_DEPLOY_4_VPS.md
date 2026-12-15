@@ -242,6 +242,26 @@ Setelah ini, setiap perintah `docker compose` di app server harus menyertakan **
 
 ---
 
+## TAHAP 3c (Opsional) — Push Notification Chat via Firebase (FCM)
+
+Tanpa ini chat tetap jalan (polling), tapi notifikasi baru muncul **saat aplikasi terbuka**. Dengan FCM, notifikasi pesan & permintaan teman sampai walau aplikasi ditutup.
+
+1. Buka https://console.firebase.google.com → **Add project** (Analytics boleh dimatikan).
+2. **Add app → Android**, package name: `com.fashionstore.fashion_store`. Unduh `google-services.json`, taruh di `mobile/android/app/google-services.json`, lalu build ulang APK. File ini boleh di-commit.
+3. Firebase → ⚙ **Project settings → Service accounts → Generate new private key** (file JSON). **File ini rahasia, jangan di-commit dan jangan dikirim ke chat.**
+4. Di **server2 & server3**, ubah file JSON itu jadi base64 satu baris lalu masukkan ke `deploy/app.env`:
+   ```bash
+   cd /opt/me-app/deploy
+   echo "FCM_CREDENTIALS_BASE64=$(base64 -w0 /path/ke/service-account.json)" >> app.env
+   docker compose -f docker-compose.app.yml -f docker-compose.storage-nfs.yml up -d
+   docker exec -it me_app php artisan migrate --force   # hanya di server2: membuat tabel perangkat_fcm
+   docker exec -it me_app php artisan optimize
+   ```
+   Hapus file JSON dari server setelah dipakai.
+5. Uji: login di HP, kirim pesan dari akun lain, **tutup aplikasi (swipe dari recent apps)** — notifikasi harus muncul. Log kegagalan ada di `storage/logs/laravel.log` (cari `FCM:`).
+
+---
+
 ## TAHAP 4 — Load Balancer (`server1` / `203.194.114.29`)
 
 ```bash
