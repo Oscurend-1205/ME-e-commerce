@@ -34,7 +34,10 @@ class LayananApi {
     instance.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          final token = StatePengguna.tokenNotifier.value;
+          // `tokenKhusus` dipakai saat logout: token lama harus tetap terkirim
+          // walau sesi sudah dikosongkan.
+          final token = (options.extra['tokenKhusus'] as String?) ??
+              StatePengguna.tokenNotifier.value;
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
             options.headers.remove('X-Pelanggan-Id');
@@ -461,6 +464,24 @@ class LayananApi {
         data: data,
         queryParameters: query,
         options: Options(method: metode),
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// Daftarkan token FCM perangkat ini ke akun yang sedang login.
+  static Future<ApiResponse> daftarPerangkatFcm(String token) =>
+      _kirimChat('POST', '/perangkat', data: {'token': token});
+
+  /// Lepas token FCM dari akun (saat logout). [tokenSesi] = token login lama.
+  static Future<ApiResponse> lepasPerangkatFcm(String token, String tokenSesi) async {
+    try {
+      final respons = await _dio.request<dynamic>(
+        '${Konstan.baseUrl}/chat/perangkat',
+        data: {'token': token},
+        options: Options(method: 'DELETE', extra: {'tokenKhusus': tokenSesi}),
       );
       return _prosesRespons(respons);
     } catch (e) {

@@ -7,6 +7,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push notification (FCM): plugin hanya dipasang bila google-services.json ada,
+// sehingga build tetap jalan sebelum Firebase dikonfigurasi (push nonaktif).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Kunci rilis dibaca dari android/key.properties (tidak di-commit, lihat .gitignore).
 // Isi: storePassword, keyPassword, keyAlias, storeFile
 val keystoreProperties = Properties()

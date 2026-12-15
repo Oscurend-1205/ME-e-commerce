@@ -84,6 +84,9 @@ Route::middleware('auth.pelanggan')->prefix('chat')->group(function () {
     Route::delete('/teman/permintaan/{id}', [TemanController::class, 'batal']);
     Route::delete('/teman/{pelangganId}', [TemanController::class, 'hapus']);
 
+    Route::post('/perangkat', [ChatController::class, 'daftarPerangkat']);
+    Route::delete('/perangkat', [ChatController::class, 'hapusPerangkat']);
+
     Route::get('/ringkasan', [ChatController::class, 'ringkasan']);
     Route::get('/percakapan', [ChatController::class, 'daftar']);
     Route::post('/percakapan/pribadi', [ChatController::class, 'bukaPribadi']);

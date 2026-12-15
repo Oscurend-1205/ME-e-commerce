@@ -8,6 +8,7 @@ import 'screens/halaman_katalog.dart';
 import 'screens/halaman_riwayat_pesanan.dart';
 import 'screens/halaman_splash_animasi.dart';
 import 'services/basis_data_lokal.dart';
+import 'services/layanan_fcm.dart';
 import 'services/layanan_notifikasi.dart';
 import 'services/pengendali_tampilan.dart';
 import 'services/state_katalog.dart';
@@ -22,6 +23,7 @@ void main() async {
   // setelah aplikasi ditutup dan dibuka kembali.
   await StatePengguna.muatSesiTersimpan();
   await LayananNotifikasi.inisialisasi();
+  await LayananFcm.inisialisasi();
   runApp(const AplikasiME());
 }
 
@@ -68,6 +70,8 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
     WidgetsBinding.instance.addObserver(this);
     LayananNotifikasi.peristiwaKetukan.addListener(_bukaPesananSaatNotifikasi);
     StatePengguna.sinkronkanKeranjang();
+    // Aplikasi dibuka dari notifikasi push (cold start): tangani sekali.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _bukaPesananSaatNotifikasi());
   }
 
   void _bukaPesananSaatNotifikasi() {

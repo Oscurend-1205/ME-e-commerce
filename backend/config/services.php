@@ -39,6 +39,12 @@ return [
         'api_key' => env('RAJAONGKIR_API_KEY'),
     ],
 
+    'fcm' => [
+        // Isi file service account Firebase (JSON) dalam base64, atau path filenya.
+        'credentials_base64' => env('FCM_CREDENTIALS_BASE64'),
+        'credentials' => env('FCM_CREDENTIALS'),
+    ],
+
     'midtrans' => [
         'server_key' => env('MIDTRANS_SERVER_KEY'),
         'client_key' => env('MIDTRANS_CLIENT_KEY'),

@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\AnggotaPercakapan;
 use App\Models\Pelanggan;
 use App\Models\Percakapan;
+use App\Models\PerangkatFcm;
 use App\Models\Pertemanan;
 use App\Models\PesanChat;
+use App\Services\LayananFcm;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -100,6 +102,32 @@ class ChatController extends Controller
         $p->update(['pesan_terakhir_pada' => $pesan->created_at]);
 
         return $pesan;
+    }
+
+    /** POST /api/chat/perangkat {token} — simpan token FCM perangkat ini untuk akun saya. */
+    public function daftarPerangkat(Request $request): JsonResponse
+    {
+        $token = trim((string) $request->input('token', ''));
+        if ($token === '' || mb_strlen($token) > 512) {
+            return $this->gagal('Token perangkat tidak valid.', 422);
+        }
+        // updateOrCreate: bila perangkat dipakai akun lain, token berpindah pemilik.
+        PerangkatFcm::updateOrCreate(
+            ['token' => $token],
+            ['pelanggan_id' => $this->saya($request)->id, 'platform' => 'android']
+        );
+
+        return $this->sukses(null, 'Perangkat terdaftar');
+    }
+
+    /** DELETE /api/chat/perangkat {token} — dipanggil saat logout. */
+    public function hapusPerangkat(Request $request): JsonResponse
+    {
+        PerangkatFcm::where('token', (string) $request->input('token', ''))
+            ->where('pelanggan_id', $this->saya($request)->id)
+            ->delete();
+
+        return $this->sukses(null, 'Perangkat dilepas');
     }
 
     /** GET /api/chat/ringkasan — angka badge & penanda untuk notifikasi lokal. */
@@ -316,6 +344,18 @@ class ChatController extends Controller
 
             return $pesan;
         });
+
+        $penerima = AnggotaPercakapan::where('percakapan_id', $p->id)
+            ->where('pelanggan_id', '!=', $saya->id)
+            ->pluck('pelanggan_id')
+            ->all();
+        $grup = $p->tipe === Percakapan::GRUP;
+        LayananFcm::kirimSetelahRespons(
+            $penerima,
+            $grup ? ($p->nama ?: 'Grup') : $saya->nama,
+            ($grup ? $saya->nama . ': ' : '') . mb_strimwidth($isi, 0, 120, '…'),
+            ['tipe' => 'chat', 'percakapan_id' => (string) $p->id]
+        );
 
         return $this->sukses($pesan->load('pengirim')->format($saya->id), 'Pesan terkirim', 201);
     }

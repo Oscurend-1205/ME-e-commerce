@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
 use App\Models\Pertemanan;
+use App\Services\LayananFcm;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -132,6 +133,14 @@ class TemanController extends Controller
             return $this->gagal($hasil['pesan'], $hasil['kode']);
         }
 
+        $berteman = $hasil['kode'] === 200;
+        LayananFcm::kirimSetelahRespons(
+            [$lain->id],
+            $berteman ? 'Teman baru' : 'Permintaan pertemanan',
+            $berteman ? "{$saya->nama} sekarang berteman dengan Anda." : "{$saya->nama} ingin berteman dengan Anda.",
+            ['tipe' => 'teman']
+        );
+
         return $this->sukses(
             array_merge($lain->profilPublik(), $this->statusRelasi($saya->id, $lain->id)),
             $hasil['pesan'],
@@ -201,6 +210,13 @@ class TemanController extends Controller
         }
 
         $permintaan->update(['status' => Pertemanan::DITERIMA, 'diterima_pada' => now()]);
+
+        LayananFcm::kirimSetelahRespons(
+            [$permintaan->pengirim_id],
+            'Permintaan diterima',
+            $this->saya($request)->nama . ' menerima permintaan pertemanan Anda.',
+            ['tipe' => 'teman']
+        );
 
         return $this->sukses(
             $permintaan->pengirim?->profilPublik(),

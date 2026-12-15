@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'layanan_api.dart';
+import 'layanan_fcm.dart';
 import 'state_alamat.dart';
 import 'state_chat.dart';
 
@@ -233,6 +234,7 @@ class StatePengguna {
 
   /// Set state pengguna logout (kembali ke guest)
   static void setLoggedOut() {
+    LayananFcm.lepas(tokenNotifier.value);
     pelangganIdNotifier.value = null;
     tokenNotifier.value = null;
     namaUserNotifier.value = 'Tamu';

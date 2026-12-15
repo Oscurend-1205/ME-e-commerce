@@ -1,0 +1,22 @@
+services:
+  reverb:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: me_reverb
+    restart: unless-stopped
+    working_dir: /var/www/html
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080 --no-interaction
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./app.env:/var/www/html/.env
+    # Batasi resource agar tidak membebani PHP-FPM / Nginx di App Server
+    mem_limit: 128m
+    cpus: "0.25"
+    networks:
+      - me_net
+
+networks:
+  me_net:
+    driver: bridge

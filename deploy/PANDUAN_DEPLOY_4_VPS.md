@@ -212,7 +212,7 @@ Tanpa ini, file yang di-upload (gambar produk dari admin, foto profil) hanya ada
 ```bash
 apt install -y nfs-kernel-server
 mkdir -p /srv/me-storage
-cp -r /opt/me-app/backend/storage/app/public/. /srv/me-storage/   # isi awal: gambar produk seed
+mkdir -p /srv/me-storage/produk /srv/me-storage/profil
 chown -R 33:33 /srv/me-storage                                    # 33 = www-data di image PHP
 cat <<EOF >> /etc/exports
 /srv/me-storage 202.10.42.88(rw,sync,no_subtree_check) 103.247.11.174(rw,sync,no_subtree_check)
@@ -222,6 +222,13 @@ ufw allow from 202.10.42.88 to any port 2049 proto tcp
 ufw allow from 103.247.11.174 to any port 2049 proto tcp
 ```
 
+**Amankan file lama dulu (di server2 DAN server3)** — volume lama akan dihapus, jadi salin isinya ke serverdb:
+```bash
+docker run --rm -v deploy_app_storage:/src:ro alpine tar -C /src -cf - . | ssh root@202.155.13.46 "tar -C /srv/me-storage -xf -"
+# lalu di serverdb: chown -R 33:33 /srv/me-storage
+```
+Lakukan dari server2 lalu server3 (file dari keduanya saling melengkapi).
+
 **Di server2 & server3:**
 ```bash
 apt install -y nfs-common
@@ -229,7 +236,7 @@ cd /opt/me-app/deploy
 docker compose -f docker-compose.app.yml down
 docker volume rm deploy_app_storage
 docker compose -f docker-compose.app.yml -f docker-compose.storage-nfs.yml up -d
-curl -sI http://localhost/storage/produk/1.jpg | head -1   # 200
+docker exec me_app sh -c 'touch storage/app/public/tes && echo OK'   # harus OK; cek ls di serverdb: /srv/me-storage/tes
 ```
 Setelah ini, setiap perintah `docker compose` di app server harus menyertakan **kedua** file `-f`.
 
