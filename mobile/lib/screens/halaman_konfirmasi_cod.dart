@@ -525,7 +525,7 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
           child: Text(
             nomor,
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: TemaAplikasi.onPrimary,
             ),

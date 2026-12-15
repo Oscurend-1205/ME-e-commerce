@@ -526,7 +526,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
               child: const Text(
                 'KEMBALI',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                   color: TemaAplikasi.primary,
@@ -571,7 +571,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                           Text(
                             'Kembali ke Pengiriman',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               letterSpacing: 1.2,
                               fontWeight: FontWeight.w600,
                               color: TemaAplikasi.secondary,
@@ -584,7 +584,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                   const Text(
                     'LANGKAH 03 / 03',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.secondary,
@@ -596,7 +596,6 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
               const Text(
                 'Metode Pembayaran',
                 style: TextStyle(
-                  fontFamily: 'PlayfairDisplay',
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.3,
@@ -636,7 +635,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
             child: Text(
               'Enkripsi SSL 256-Bit • Transaksi Terverifikasi & Terlindungi',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 letterSpacing: 0.8,
                 fontWeight: FontWeight.w500,
                 color: TemaAplikasi.secondary,
@@ -660,7 +659,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
           const Text(
             'TUJUAN PENGIRIMAN',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 1.4,
               color: TemaAplikasi.secondary,
             ),
@@ -705,7 +704,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                 child: Text(
                   '${widget.kurirTerpilih?.nama ?? 'Kurir'} • ${_ongkir == 0 ? 'Gratis' : formatRupiah(_ongkir)}',
                   style: const TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w600,
                     color: TemaAplikasi.primary,
@@ -731,7 +730,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                         ? 'Kemas Sebagai Hadiah (Dengan Kartu Ucapan)'
                         : 'Kemas Sebagai Hadiah (ME Signature Box)',
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: TemaAplikasi.primary,
                     ),
@@ -789,7 +788,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
               Text(
                 'PILIH SALURAN PEMBAYARAN',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.4,
                   color: TemaAplikasi.secondary,
                 ),
@@ -797,7 +796,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
               Text(
                 'Aman & Terjamin',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.4,
                   color: TemaAplikasi.primary,
                 ),
@@ -1058,7 +1057,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                             child: const Text(
                               'Tunai',
                               style: TextStyle(
-                                fontSize: 9,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.8,
                                 color: Color(0xFF166534),
@@ -1077,7 +1076,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                             child: const Text(
                               'Rekomendasi',
                               style: TextStyle(
-                                fontSize: 9,
+                                fontSize: 11,
                                 letterSpacing: 1.2,
                                 color: TemaAplikasi.primary,
                               ),
@@ -1123,7 +1122,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
           const Text(
             'RINCIAN PEMBAYARAN',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 1.4,
               color: TemaAplikasi.secondary,
             ),
@@ -1155,7 +1154,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                   Text(
                     'TOTAL TAGIHAN',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.4,
                       color: TemaAplikasi.secondary,
                     ),
@@ -1164,7 +1163,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                   Text(
                     'Sudah termasuk PPN 11%',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: TemaAplikasi.mutedGray,
                     ),
                   ),
@@ -1252,7 +1251,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                 const Text(
                   'TOTAL PEMBAYARAN',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.4,
                     color: TemaAplikasi.secondary,
                   ),
@@ -1300,7 +1299,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                           Text(
                             'BAYAR SEKARANG',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               letterSpacing: 2.4,
                               fontWeight: FontWeight.w600,
                             ),
@@ -1316,7 +1315,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
               'Dengan menekan Bayar Sekarang, Anda menyetujui Ketentuan Layanan & Kebijakan Privasi ME Atelier.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: TemaAplikasi.secondary,
                 height: 1.4,
               ),

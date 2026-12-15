@@ -126,7 +126,7 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
                     ? 'Masukkan kode 6 digit yang kami kirim ke ${_emailController.text.trim()}, lalu buat password baru.'
                     : 'Masukkan email akun Anda. Kami akan mengirim kode untuk mengatur ulang password.',
                 style: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   color: TemaAplikasi.secondary,
                   height: 1.5,
                 ),
@@ -247,7 +247,7 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
               child: const Text(
                 'Kirim ulang kode',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: TemaAplikasi.primary,
                   decoration: TextDecoration.underline,
@@ -265,7 +265,7 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
                       }),
               child: const Text(
                 'Ganti email',
-                style: TextStyle(fontSize: 12.5, color: TemaAplikasi.secondary),
+                style: TextStyle(fontSize: 13, color: TemaAplikasi.secondary),
               ),
             ),
           ),
@@ -280,7 +280,7 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
       child: Text(
         teks,
         style: const TextStyle(
-          fontSize: 10,
+          fontSize: 12,
           letterSpacing: 1.5,
           fontWeight: FontWeight.w700,
           color: TemaAplikasi.secondary,

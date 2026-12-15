@@ -148,7 +148,7 @@ class HalamanBuktiTransaksi extends StatelessWidget {
                         Text(
                           'PEMBAYARAN TELAH DIVERIFIKASI',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             letterSpacing: 1.5,
                             fontWeight: FontWeight.w700,
                             color: TemaAplikasi.primary,
@@ -187,7 +187,7 @@ class HalamanBuktiTransaksi extends StatelessWidget {
               const Text(
                 'DOKUMEN TERKAIT',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   letterSpacing: 1.7,
                   fontWeight: FontWeight.w700,
                   color: TemaAplikasi.secondary,
@@ -267,7 +267,7 @@ class HalamanBuktiTransaksi extends StatelessWidget {
                 Text(
                   item.subtitle,
                   style: const TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.2,
                     color: TemaAplikasi.mutedGray,
                     fontWeight: FontWeight.w700,

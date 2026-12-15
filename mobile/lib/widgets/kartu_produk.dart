@@ -72,7 +72,7 @@ class KartuProduk extends StatelessWidget {
                           Text(
                             produk.merek.toUpperCase(),
                             style: const TextStyle(
-                              fontSize: 9,
+                              fontSize: 11,
                               letterSpacing: 2.0,
                               fontWeight: FontWeight.w600,
                               color: TemaAplikasi.mutedGray,
@@ -99,7 +99,7 @@ class KartuProduk extends StatelessWidget {
                       labelBadge,
                       style: const TextStyle(
                         color: TemaAplikasi.onPrimary,
-                        fontSize: 8.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.0,
                       ),
@@ -142,7 +142,7 @@ class KartuProduk extends StatelessWidget {
                         child: Text(
                           'STOK HABIS',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.5,
                             color: TemaAplikasi.primary,
@@ -186,7 +186,7 @@ class KartuProduk extends StatelessWidget {
               Text(
                 ukuranList,
                 style: const TextStyle(
-                  fontSize: 9.5,
+                  fontSize: 12,
                   letterSpacing: 1.0,
                   fontWeight: FontWeight.w500,
                   color: TemaAplikasi.secondary,
@@ -213,7 +213,7 @@ class KartuProduk extends StatelessWidget {
           Text(
             formatRupiah(produk.harga),
             style: const TextStyle(
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: FontWeight.w600,
               color: TemaAplikasi.primary,
             ),
@@ -239,7 +239,7 @@ class KartuProduk extends StatelessWidget {
               label: Text(
                 _habis ? 'HABIS' : 'TAS BELANJA',
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.0,
                 ),

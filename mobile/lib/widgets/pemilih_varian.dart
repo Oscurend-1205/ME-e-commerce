@@ -133,7 +133,7 @@ class _PemilihVarianState extends State<PemilihVarian> {
         const Text(
           'PILIH UKURAN',
           style: TextStyle(
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
             color: TemaAplikasi.secondary,
             letterSpacing: 2.0,
@@ -185,7 +185,7 @@ class _PemilihVarianState extends State<PemilihVarian> {
         const Text(
           'PILIH WARNA',
           style: TextStyle(
-            fontSize: 10,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
             color: TemaAplikasi.secondary,
             letterSpacing: 2.0,
@@ -261,7 +261,7 @@ class _PemilihVarianState extends State<PemilihVarian> {
                       ? 'Stok varian ini tersedia: ${varianCocok.stok} unit'
                       : 'Stok varian ini habis',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: varianCocok.stok > 0
                         ? Colors.green.shade900

@@ -126,7 +126,7 @@ class _HalamanTambahTemanState extends State<HalamanTambahTeman> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('ID PROFIL ANDA',
-                              style: TextStyle(fontSize: 10, letterSpacing: 1.4, color: TemaAplikasi.secondary)),
+                              style: TextStyle(fontSize: 12, letterSpacing: 1.4, color: TemaAplikasi.secondary)),
                           Text(profil?.kodeProfil ?? '...',
                               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                         ],
@@ -150,7 +150,7 @@ class _HalamanTambahTemanState extends State<HalamanTambahTeman> {
             ),
             const SizedBox(height: 24),
             const Text('CARI LEWAT ID PROFIL',
-                style: TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+                style: TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
             TextField(
               controller: _kode,
@@ -194,7 +194,7 @@ class _HalamanTambahTemanState extends State<HalamanTambahTeman> {
                     FilledButton(
                       style: FilledButton.styleFrom(backgroundColor: TemaAplikasi.primary),
                       onPressed: (_tombol.aktif && !_mengirim) ? _aksi : null,
-                      child: Text(_mengirim ? '...' : _tombol.label, style: const TextStyle(fontSize: 11)),
+                      child: Text(_mengirim ? '...' : _tombol.label, style: const TextStyle(fontSize: 12)),
                     ),
                   ],
                 ),

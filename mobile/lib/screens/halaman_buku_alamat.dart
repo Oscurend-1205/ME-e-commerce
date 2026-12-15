@@ -158,7 +158,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                                 Text(
                                   'PENGATURAN AKUN',
                                   style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 12,
                                     letterSpacing: 1.8,
                                     fontWeight: FontWeight.w700,
                                     color: TemaAplikasi.secondary,
@@ -169,7 +169,6 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                                   'Buku Alamat',
                                   style: TextStyle(
                                     fontSize: 24,
-                                    fontFamily: 'PlayfairDisplay',
                                     fontWeight: FontWeight.w600,
                                     color: TemaAplikasi.primary,
                                   ),
@@ -190,7 +189,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                             label: const Text(
                               'Tambah',
                               style: TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 letterSpacing: 1.2,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -238,7 +237,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                           Text(
                             'TERSINKRON',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               letterSpacing: 1.2,
                               color: TemaAplikasi.secondary,
                               fontWeight: FontWeight.w700,
@@ -392,7 +391,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                   const Text(
                     'Data alamat dienkripsi sesuai protokol privasi ME',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.2,
                       color: TemaAplikasi.secondary,
                     ),
@@ -442,7 +441,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                         child: const Text(
                           'ALAMAT UTAMA',
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: 11,
                             letterSpacing: 1.3,
                             color: TemaAplikasi.onPrimary,
                             fontWeight: FontWeight.w700,
@@ -458,7 +457,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                       child: Text(
                         alamat.label.toUpperCase(),
                         style: TextStyle(
-                          fontSize: 9,
+                          fontSize: 11,
                           letterSpacing: 1.3,
                           color: alamat.utama
                               ? TemaAplikasi.onPrimary
@@ -482,7 +481,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                   child: const Text(
                     'Jadikan Utama',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.1,
                       fontWeight: FontWeight.w700,
                     ),
@@ -561,7 +560,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                   label: const Text(
                     'Ubah',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,
                     ),
@@ -580,7 +579,7 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                   label: const Text(
                     'Hapus',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,
                     ),
@@ -618,7 +617,7 @@ class _FilterChip extends StatelessWidget {
       child: Text(
         label,
         style: const TextStyle(
-          fontSize: 10,
+          fontSize: 12,
           letterSpacing: 1.2,
           fontWeight: FontWeight.w700,
           color: TemaAplikasi.primary,

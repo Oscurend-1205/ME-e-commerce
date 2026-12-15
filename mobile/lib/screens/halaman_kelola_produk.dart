@@ -241,7 +241,7 @@ class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
                         child: const Text(
                           'NONAKTIF',
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.8,
                             color: TemaAplikasi.errorColor,
@@ -254,7 +254,7 @@ class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
                 Text(
                   '${produk.kategori}  •  ${formatRupiah(produk.harga)}',
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: TemaAplikasi.secondary,
                   ),
                 ),
@@ -262,7 +262,7 @@ class _HalamanKelolaProdukState extends State<HalamanKelolaProduk> {
                 Text(
                   'Stok: ${produk.stok}  •  ${varianList.length} varian',
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: TemaAplikasi.mutedGray,
                   ),
                 ),

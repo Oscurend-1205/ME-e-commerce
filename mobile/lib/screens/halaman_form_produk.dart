@@ -342,7 +342,7 @@ class _HalamanFormProdukState extends State<HalamanFormProduk> {
               ),
               subtitle: const Text(
                 'Produk nonaktif tidak dapat dipesan pembeli.',
-                style: TextStyle(fontSize: 11, color: TemaAplikasi.mutedGray),
+                style: TextStyle(fontSize: 12, color: TemaAplikasi.mutedGray),
               ),
               value: _tersedia,
               activeThumbColor: TemaAplikasi.primary,
@@ -355,7 +355,7 @@ class _HalamanFormProdukState extends State<HalamanFormProduk> {
                 const Text(
                   'VARIAN (UKURAN × WARNA × STOK)',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                     color: TemaAplikasi.primary,

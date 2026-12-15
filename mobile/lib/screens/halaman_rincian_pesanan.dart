@@ -267,7 +267,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                               Text(
                                 'Ganti ke Bayar di Tempat (COD)',
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: TemaAplikasi.secondary,
                                 ),
                               ),
@@ -299,7 +299,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                             child: Text(
                               'Anda akan membayar ${formatRupiah(total)} tunai kepada kurir saat pesanan sampai.',
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: TemaAplikasi.secondary,
                                 height: 1.4,
                               ),
@@ -312,7 +312,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                     const Text(
                       'PILIH ALASAN PERUBAHAN',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.5,
                         color: TemaAplikasi.primary,
@@ -638,7 +638,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                         const Text(
                           'STATUS',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.5,
                             color: TemaAplikasi.secondary,
@@ -663,7 +663,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: warna,
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.5,
                               ),
@@ -687,7 +687,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                       Text(
                         'Waktu: ${pesanan.createdAt}',
                         style: const TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: TemaAplikasi.mutedGray,
                         ),
                       ),
@@ -701,7 +701,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               const Text(
                 'INFORMASI PENGIRIMAN',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
                   color: TemaAplikasi.primary,
@@ -789,7 +789,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                             Expanded(
                               child: Text(
                                 'Siapkan uang pas ${formatRupiah(pesanan.total)} saat kurir tiba.',
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: TemaAplikasi.primary),
+                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: TemaAplikasi.primary),
                               ),
                             ),
                           ],
@@ -813,7 +813,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                               label: const Text(
                                 'BAYAR SEKARANG (MIDTRANS)',
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 1.0,
                                 ),
@@ -836,7 +836,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                                 label: const Text(
                                   'GANTI KE BAYAR DI TEMPAT (COD)',
                                   style: TextStyle(
-                                    fontSize: 10,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.5,
                                   ),
@@ -864,7 +864,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               const Text(
                 'ITEM PESANAN',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
                   color: TemaAplikasi.primary,
@@ -915,7 +915,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                               Text(
                                 'Size: ${item.ukuran}  |  ${item.warna}',
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: TemaAplikasi.mutedGray,
                                 ),
                               ),
@@ -923,7 +923,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                               Text(
                                 '${item.jumlah} × ${formatRupiah(item.hargaSatuan)}',
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: TemaAplikasi.secondary,
                                 ),
                               ),
@@ -958,7 +958,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               const Text(
                 'RINCIAN PEMBAYARAN',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
                   color: TemaAplikasi.primary,
@@ -1079,7 +1079,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                 const Text(
                   'NOMOR RESI',
                   style: TextStyle(
-                    fontSize: 9.5,
+                    fontSize: 12,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w700,
                     color: TemaAplikasi.secondary,
@@ -1089,7 +1089,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                 SelectableText(
                   resi,
                   style: const TextStyle(
-                    fontSize: 13.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
                     color: TemaAplikasi.primary,
@@ -1119,7 +1119,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               child: const Text(
                 'LACAK',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1,
                   color: TemaAplikasi.primary,
@@ -1198,7 +1198,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               label: const Text(
                 'BATALKAN PESANAN',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
                 ),
@@ -1244,7 +1244,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                       Text(
                         'MENUNGGU VERIFIKASI ADMIN (COD)',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.2,
                           color: Color(0xFFB5651D),
@@ -1254,7 +1254,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                       Text(
                         'Pesanan COD Anda sedang ditinjau oleh admin. Anda masih bisa membatalkan sebelum pesanan diproses.',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: TemaAplikasi.secondary,
                           height: 1.4,
                         ),
@@ -1319,7 +1319,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                   Text(
                     'MENUNGGU KONFIRMASI PEMBAYARAN',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: TemaAplikasi.primary,
@@ -1329,7 +1329,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                   Text(
                     'Pembayaran Anda sedang dalam proses verifikasi sistem/admin Filament.',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: TemaAplikasi.secondary,
                       height: 1.4,
                     ),
@@ -1365,7 +1365,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                   Text(
                     'PEMBAYARAN DITERIMA',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: TemaAplikasi.primary,
@@ -1375,7 +1375,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                   Text(
                     'Pesanan Anda sedang menunggu giliran pengemasan eksklusif oleh kurator Atelier ME.',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: TemaAplikasi.secondary,
                       height: 1.4,
                     ),
@@ -1411,7 +1411,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                   Text(
                     'PESANAN SEDANG DIKEMAS',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.2,
                       color: TemaAplikasi.primary,
@@ -1421,7 +1421,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                   Text(
                     'Tim atelier sedang mengemas pesanan dengan segel monogram dan segera menyerahkannya ke kurir pengiriman.',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: TemaAplikasi.secondary,
                       height: 1.4,
                     ),
@@ -1441,7 +1441,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
           const Text(
             'KONFIRMASI PENERIMAAN:',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
               color: TemaAplikasi.secondary,
@@ -1517,7 +1517,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               label: const Text(
                 'AJUKAN RETUR / REFUND',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.2,
                 ),
@@ -1537,7 +1537,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               child: Text(
                 'Retur dapat diajukan hingga ${pesanan.batasRetur!.substring(0, 10)}.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11, color: TemaAplikasi.secondary),
+                style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
               ),
             ),
         ],
@@ -1580,7 +1580,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                 child: Text(
                   'RETUR & REFUND',
                   style: TextStyle(
-                    fontSize: 10.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.2,
                     color: TemaAplikasi.secondary,
@@ -1589,7 +1589,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               ),
               Text(
                 retur.statusLabel,
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: warna),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: warna),
               ),
             ],
           ),
@@ -1601,20 +1601,20 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
           const SizedBox(height: 6),
           Text(
             'Refund ke ${retur.namaBank} ${retur.nomorRekening} a.n. ${retur.namaPemilikRekening}',
-            style: const TextStyle(fontSize: 11.5, color: TemaAplikasi.secondary),
+            style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
           ),
           if (retur.jumlahRefund != null) ...[
             const SizedBox(height: 6),
             Text(
               'Dana dikembalikan: ${formatRupiah(retur.jumlahRefund!)}',
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: TemaAplikasi.primary),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: TemaAplikasi.primary),
             ),
           ],
           if (retur.catatanAdmin != null && retur.catatanAdmin!.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
               'Catatan toko: ${retur.catatanAdmin}',
-              style: const TextStyle(fontSize: 11.5, height: 1.4, color: TemaAplikasi.secondary),
+              style: const TextStyle(fontSize: 12, height: 1.4, color: TemaAplikasi.secondary),
             ),
           ],
         ],

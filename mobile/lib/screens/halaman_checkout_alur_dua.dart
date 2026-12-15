@@ -326,7 +326,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                           Text(
                             'Kembali ke Review Pesanan',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               letterSpacing: 1.2,
                               fontWeight: FontWeight.w600,
                               color: TemaAplikasi.secondary,
@@ -339,7 +339,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                   const Text(
                     'LANGKAH 02 / 03',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.secondary,
@@ -351,7 +351,6 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
               const Text(
                 'Pengiriman & Alamat',
                 style: TextStyle(
-                  fontFamily: 'PlayfairDisplay',
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.3,
@@ -399,7 +398,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                   Text(
                     'ALAMAT PENERIMA',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       letterSpacing: 1.6,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.primary,
@@ -412,7 +411,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                 child: const Text(
                   '+ TAMBAH BARU',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w600,
                     color: TemaAplikasi.primary,
@@ -428,7 +427,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
             builder: (context, nama, _) => Text(
               'Pemesan: $nama${StatePengguna.emailUserNotifier.value.isNotEmpty ? ' · ${StatePengguna.emailUserNotifier.value}' : ''}',
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: TemaAplikasi.secondary,
               ),
             ),
@@ -561,7 +560,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                           child: const Text(
                             'UTAMA',
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: 11,
                               letterSpacing: 1.2,
                               color: TemaAplikasi.onPrimary,
                             ),
@@ -576,7 +575,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                         child: Text(
                           alamat.label.toUpperCase(),
                           style: const TextStyle(
-                            fontSize: 9,
+                            fontSize: 11,
                             letterSpacing: 1.2,
                             color: TemaAplikasi.secondary,
                           ),
@@ -605,7 +604,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                     const SizedBox(height: 4),
                     const Text(
                       'Kota RajaOngkir belum dipilih — ongkir memakai tarif standar. Ketuk UBAH untuk melengkapi.',
-                      style: TextStyle(fontSize: 11, color: TemaAplikasi.errorColor, height: 1.3),
+                      style: TextStyle(fontSize: 12, color: TemaAplikasi.errorColor, height: 1.3),
                     ),
                   ],
                 ],
@@ -619,7 +618,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                   child: Text(
                     'UBAH',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.primary,
@@ -661,7 +660,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                   Text(
                     'PILIHAN KURIR PENGIRIMAN',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       letterSpacing: 1.6,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.primary,
@@ -674,7 +673,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                     ? 'Menghitung...'
                     : '${daftarKurir.length} Opsi Tersedia',
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   color: TemaAplikasi.mutedGray,
                 ),
               ),
@@ -685,7 +684,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
             Text(
               _pesanOngkir!,
               style: const TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: TemaAplikasi.secondary,
               ),
             ),
@@ -786,7 +785,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                           child: const Text(
                             'EKSKLUSIF',
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: 11,
                               letterSpacing: 1.2,
                               color: TemaAplikasi.onPrimary,
                             ),
@@ -809,7 +808,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                   Text(
                     'Pengiriman ${kurir.nama} dengan estimasi tiba ${kurir.tarif == 0 ? 'Besok' : '2-3 Hari Kerja'}',
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: TemaAplikasi.secondary,
                     ),
                   ),
@@ -832,7 +831,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                   const Text(
                     'Rp 0',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: TemaAplikasi.mutedGray,
                       decoration: TextDecoration.lineThrough,
                     ),
@@ -867,7 +866,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                   Text(
                     'KEMAS SEBAGAI HADIAH',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       letterSpacing: 1.6,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.primary,
@@ -890,7 +889,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
           const SizedBox(height: 4),
           const Text(
             'Kotak pita sutra hitam ME Signature dan kertas tisu atelier (Bebas Biaya)',
-            style: TextStyle(fontSize: 11, color: TemaAplikasi.secondary),
+            style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
           ),
           if (_kemasHadiah) ...[
             const SizedBox(height: 12),
@@ -900,7 +899,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
               decoration: InputDecoration(
                 hintText: 'Tuliskan pesan kartu ucapan khusus (opsional)...',
                 hintStyle: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: TemaAplikasi.mutedGray,
                 ),
                 filled: true,
@@ -974,7 +973,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                     const Text(
                       'TOTAL TAGIHAN',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.2,
                         color: TemaAplikasi.mutedGray,
                       ),
@@ -1010,7 +1009,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                             const Text(
                               '(BEBAS ONGKIR)',
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 color: TemaAplikasi.primary,
                                 letterSpacing: 1.0,
@@ -1023,7 +1022,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                       const Text(
                         'Pilih kurir untuk melihat estimasi.',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: TemaAplikasi.mutedGray,
                         ),
                       )
@@ -1034,7 +1033,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                           Text(
                             _pesanTampilanGalatEstimasi,
                             style: const TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: TemaAplikasi.errorColor,
                             ),
                           ),
@@ -1052,7 +1051,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                     const Text(
                       'ESTIMASI TIBA',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.2,
                         color: TemaAplikasi.secondary,
                       ),
@@ -1096,7 +1095,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                     Text(
                       'LANJUT KE PEMBAYARAN',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         letterSpacing: 2.4,
                         fontWeight: FontWeight.w600,
                       ),

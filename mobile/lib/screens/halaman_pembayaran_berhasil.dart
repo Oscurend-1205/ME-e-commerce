@@ -156,7 +156,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
                   Text(
                     'ATELIER ME',
                     style: TextStyle(
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: 2.5,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.secondary,
@@ -165,7 +165,6 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
                   Text(
                     'Konfirmasi Pesanan',
                     style: TextStyle(
-                      fontFamily: 'PlayfairDisplay',
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.primary,
@@ -210,7 +209,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
               const Text(
                 'KONFIRMASI PEMBAYARAN',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 3.0,
                   fontWeight: FontWeight.w600,
                   color: TemaAplikasi.secondary,
@@ -220,7 +219,6 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
               Text(
                 'Terima Kasih, $_namaDepan',
                 style: const TextStyle(
-                  fontFamily: 'PlayfairDisplay',
                   fontSize: 28,
                   height: 1.2,
                   fontWeight: FontWeight.w600,
@@ -234,7 +232,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
                 'Pesanan eksklusif Anda telah terkonfirmasi dan sedang dipersiapkan oleh kurator Atelier ME.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   height: 1.6,
                   color: TemaAplikasi.secondary,
                 ),
@@ -289,7 +287,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
           const Text(
             'PESANAN',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 1.8,
               fontWeight: FontWeight.w600,
               color: TemaAplikasi.secondary,
@@ -308,7 +306,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
           Text(
             _labelStatus,
             style: const TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 1.2,
               fontWeight: FontWeight.w600,
               color: TemaAplikasi.primary,
@@ -373,7 +371,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
             child: Text(
               label,
               style: const TextStyle(
-                fontSize: 10,
+                fontSize: 12,
                 letterSpacing: 1.2,
                 fontWeight: FontWeight.w600,
                 color: TemaAplikasi.secondary,
@@ -389,7 +387,6 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: serif ? 18 : 12,
-                fontFamily: serif ? 'PlayfairDisplay' : null,
                 fontWeight: FontWeight.w500,
                 height: 1.4,
                 color: TemaAplikasi.primary,
@@ -436,7 +433,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
             child: const Text(
               'KEMBALI KE BERANDA',
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 letterSpacing: 1.8,
                 fontWeight: FontWeight.w600,
                 color: TemaAplikasi.secondary,
@@ -454,7 +451,6 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
         Text(
           'M E',
           style: TextStyle(
-            fontFamily: 'PlayfairDisplay',
             fontSize: 18,
             letterSpacing: 4.0,
             color: TemaAplikasi.primary,
@@ -464,7 +460,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
         Text(
           'HAUTE COUTURE & MODERN TAILORING',
           style: TextStyle(
-            fontSize: 9,
+            fontSize: 11,
             letterSpacing: 3.0,
             color: TemaAplikasi.mutedGray,
           ),

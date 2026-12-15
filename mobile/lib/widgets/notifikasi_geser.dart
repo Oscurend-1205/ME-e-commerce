@@ -155,7 +155,7 @@ class _NotifikasiGeserWidgetState extends State<_NotifikasiGeserWidget>
                     widget.pesan,
                     style: TextStyle(
                       color: widget.warnaTeks,
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w500,
                       height: 1.35,
                     ),
@@ -173,7 +173,7 @@ class _NotifikasiGeserWidgetState extends State<_NotifikasiGeserWidget>
                       widget.labelAksi!,
                       style: TextStyle(
                         color: widget.warnaTeks,
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.5,
                       ),

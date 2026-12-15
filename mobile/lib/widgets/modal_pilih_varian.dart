@@ -366,7 +366,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                         ? 'UBAH VARIAN ITEM'
                         : 'PILIH VARIAN PRODUK',
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       letterSpacing: 2.0,
                       fontWeight: FontWeight.w700,
                       color: TemaAplikasi.primary,
@@ -411,7 +411,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                       Text(
                         _pesanGalatProduk!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 12.5, color: TemaAplikasi.secondary),
+                        style: const TextStyle(fontSize: 13, color: TemaAplikasi.secondary),
                       ),
                       const SizedBox(height: 12),
                       TextButton(
@@ -461,7 +461,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                                 Text(
                                   produk.merek.toUpperCase(),
                                   style: const TextStyle(
-                                    fontSize: 9.5,
+                                    fontSize: 12,
                                     letterSpacing: 1.5,
                                     fontWeight: FontWeight.w600,
                                     color: TemaAplikasi.secondary,
@@ -504,7 +504,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                           const Text(
                             'UKURAN',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 2.0,
                               color: TemaAplikasi.secondary,
@@ -514,7 +514,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                             Text(
                               'Terpilih: $_ukuranTerpilih',
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: TemaAplikasi.primary,
                               ),
@@ -550,7 +550,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                               child: Text(
                                 ukuran,
                                 style: TextStyle(
-                                  fontSize: 11.5,
+                                  fontSize: 12,
                                   fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
                                   decoration: habis ? TextDecoration.lineThrough : null,
                                   color: habis
@@ -572,7 +572,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                           const Text(
                             'WARNA',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 2.0,
                               color: TemaAplikasi.secondary,
@@ -582,7 +582,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                             Text(
                               _warnaTerpilih!,
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: TemaAplikasi.primary,
                               ),
@@ -632,7 +632,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                                   Text(
                                     warna,
                                     style: TextStyle(
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
                                       decoration: habis ? TextDecoration.lineThrough : null,
                                       color: habis
@@ -661,7 +661,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                               const Text(
                                 'STATUS STOK',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 2.0,
                                   color: TemaAplikasi.secondary,
@@ -682,7 +682,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                                           ? 'Tersedia: ${varian.stok} unit'
                                           : 'Stok varian ini habis',
                                       style: TextStyle(
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w600,
                                         color: stokTersedia ? Colors.green.shade800 : TemaAplikasi.errorColor,
                                       ),
@@ -692,7 +692,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                               else
                                 const Text(
                                   'Pilih ukuran & warna',
-                                  style: TextStyle(fontSize: 11, color: TemaAplikasi.secondary),
+                                  style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
                                 ),
                             ],
                           ),
@@ -704,7 +704,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                               const Text(
                                 'KUANTITAS',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 2.0,
                                   color: TemaAplikasi.secondary,
@@ -789,7 +789,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                                 child: Text(
                                   _pesanGalatAksi!,
                                   style: const TextStyle(
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     color: TemaAplikasi.errorColor,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -860,7 +860,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                                       ? 'SIMPAN PERUBAHAN VARIAN'
                                       : 'TAMBAH KE TAS BELANJA • ${formatRupiah(totalHarga)}'),
                               style: const TextStyle(
-                                fontSize: 11.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 1.2,
                               ),

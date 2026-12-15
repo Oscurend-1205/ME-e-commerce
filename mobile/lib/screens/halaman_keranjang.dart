@@ -518,7 +518,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                               Text(
                                 'KOSONGKAN',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   letterSpacing: 1.0,
                                   fontWeight: FontWeight.w600,
                                   color: TemaAplikasi.secondary,
@@ -558,7 +558,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                             Text(
                               'PILIH SEMUA (${items.length})',
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 1.0,
                                 color: TemaAplikasi.primary,
@@ -578,7 +578,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                           Text(
                             'Kirim Hari Ini',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: TemaAplikasi.secondary,
                             ),
                           ),
@@ -663,7 +663,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
               Text(
                 tercapai ? '100%' : '${(progress * 100).toInt()}%',
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.0,
                   color: TemaAplikasi.secondary,
@@ -677,7 +677,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                 ? 'Selamat! Pesanan Anda memenuhi syarat kurir prioritas tanpa biaya.'
                 : 'Tambahkan ${formatRupiah(kekurangan)} lagi untuk kualifikasi kurir prioritas tanpa biaya.',
             style: TextStyle(
-              fontSize: 11,
+              fontSize: 12,
               color: tercapai ? TemaAplikasi.primary : TemaAplikasi.secondary,
               height: 1.3,
             ),
@@ -753,7 +753,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                         const Text(
                           'ATELIER ME Â· FW24',
                           style: TextStyle(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 1.5,
                             color: TemaAplikasi.secondary,
@@ -797,7 +797,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                               Text(
                                 item.warna,
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: TemaAplikasi.secondary,
                                 ),
                               ),
@@ -814,7 +814,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                               Text(
                                 'Size ${item.ukuran}',
                                 style: const TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: TemaAplikasi.secondary,
                                 ),
                               ),
@@ -839,7 +839,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                                 Text(
                                   'UBAH',
                                   style: TextStyle(
-                                    fontSize: 9,
+                                    fontSize: 11,
                                     letterSpacing: 1.0,
                                     fontWeight: FontWeight.w700,
                                     color: TemaAplikasi.primary,
@@ -860,7 +860,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                         Text(
                           formatRupiah(item.hargaSatuan),
                           style: const TextStyle(
-                            fontSize: 13.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: TemaAplikasi.primary,
                           ),
@@ -954,7 +954,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                       Text(
                         'PINDAH KE WISHLIST',
                         style: TextStyle(
-                          fontSize: 9.5,
+                          fontSize: 12,
                           letterSpacing: 1.0,
                           fontWeight: FontWeight.w600,
                           color: TemaAplikasi.secondary,
@@ -1037,7 +1037,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                     Text(
                       'SEMPURNAKAN TAMPILAN',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 2.0,
                         fontWeight: FontWeight.w600,
                         color: TemaAplikasi.secondary,
@@ -1058,7 +1058,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                 Text(
                   '${_daftarRekomendasi.length} Pilihan',
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     letterSpacing: 1.0,
                     color: TemaAplikasi.secondary,
                   ),
@@ -1137,7 +1137,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                         tag,
                         style: const TextStyle(
                           color: TemaAplikasi.onPrimary,
-                          fontSize: 8,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.0,
                         ),
@@ -1162,7 +1162,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
             Text(
               formatRupiah(produk.harga),
               style: const TextStyle(
-                fontSize: 11.5,
+                fontSize: 12,
                 color: TemaAplikasi.secondary,
               ),
             ),
@@ -1185,7 +1185,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                 label: const Text(
                   'TAMBAH',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.0,
                   ),
@@ -1293,7 +1293,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
           const Text(
             'RINGKASAN PESANAN',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 1.5,
               fontWeight: FontWeight.w600,
               color: TemaAplikasi.primary,
@@ -1322,7 +1322,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                     Text(
                       'SUBTOTAL ITEM TERPILIH',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.5,
                         fontWeight: FontWeight.w700,
                         color: TemaAplikasi.primary,
@@ -1332,7 +1332,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                     Text(
                       'Ongkir dihitung setelah memilih kurir',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         color: TemaAplikasi.secondary,
                       ),
                     ),
@@ -1392,7 +1392,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
               SizedBox(width: 5),
               Text(
                 'Keaslian Dijamin 100%',
-                style: TextStyle(fontSize: 11, color: TemaAplikasi.secondary),
+                style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
               ),
             ],
           ),
@@ -1412,7 +1412,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
               SizedBox(width: 5),
               Text(
                 'Pengembalian 14 Hari',
-                style: TextStyle(fontSize: 11, color: TemaAplikasi.secondary),
+                style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
               ),
             ],
           ),
@@ -1449,7 +1449,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                 const Text(
                   'SUBTOTAL',
                   style: TextStyle(
-                    fontSize: 9.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.5,
                     color: TemaAplikasi.secondary,
@@ -1500,7 +1500,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
                 icon: Text(
                   'CHECKOUT ($_jumlahItem)',
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.5,
                   ),

@@ -448,7 +448,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                               Text(
                                 'Pembayaran tunai kepada kurir',
                                 style: TextStyle(
-                                  fontSize: 11,
+                                  fontSize: 12,
                                   color: TemaAplikasi.secondary,
                                 ),
                               ),
@@ -480,7 +480,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                             child: Text(
                               'Anda akan membayar sebesar ${formatRupiah(total)} langsung kepada kurir saat barang tiba.',
                               style: const TextStyle(
-                                fontSize: 11,
+                                fontSize: 12,
                                 color: TemaAplikasi.secondary,
                                 height: 1.4,
                               ),
@@ -493,7 +493,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                     const Text(
                       'PILIH ALASAN PENGALIHAN',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.5,
                         color: TemaAplikasi.primary,
@@ -718,7 +718,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                     child: Text(
                       'Nomor: ${widget.nomorPesanan}',
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: TemaAplikasi.errorColor,
                       ),
@@ -977,7 +977,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
           Text(
             '${widget.nomorPesanan} • ${formatRupiah(_nominalTotal)}',
             style: const TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               color: Color(0xFF6B7280),
               fontWeight: FontWeight.w500,
             ),
@@ -1110,7 +1110,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                 label: const Text(
                   'BUKA OVERLAY MIDTRANS',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.5,
                   ),
@@ -1197,7 +1197,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                 const Text(
                   'Buka antarmuka resmi Midtrans Snap untuk memilih QRIS, BCA/Mandiri/BNI/BRI VA, atau Kartu Kredit agar langsung terdaftar di Midtrans Simulator.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, color: Color(0xFF6B7280), height: 1.4),
+                  style: TextStyle(fontSize: 12, color: Color(0xFF6B7280), height: 1.4),
                 ),
                 const SizedBox(height: 20),
 
@@ -1219,7 +1219,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                     label: const Text(
                       'BUKA GATEWAY MIDTRANS DI BROWSER',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
                       ),
@@ -1245,7 +1245,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                     label: const Text(
                       'SALIN TAUTAN MIDTRANS',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0.8,
                       ),
@@ -1276,7 +1276,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                     Text(
                       'CARA PENGUJIAN DI SIMULATOR:',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.0,
                         color: Color(0xFF111827),
@@ -1286,15 +1286,15 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                 ),
                 SizedBox(height: 8),
                 Text('1. Klik tombol "BUKA GATEWAY MIDTRANS DI BROWSER" di atas.',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
                 Text('2. Pilih saluran pembayaran (misal: Virtual Account BCA atau GoPay QRIS).',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
                 Text('3. Salin nomor VA yang diberikan Midtrans.',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
                 Text('4. Buka https://simulator.sandbox.midtrans.com/ lalu tempel nomor VA dan bayar.',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
                 Text('5. Aplikasi ME Atelier akan otomatis mendeteksi status LUNAS tanpa perlu reload.',
-                    style: TextStyle(fontSize: 11, color: Color(0xFF4B5563))),
+                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
               ],
             ),
           ),
@@ -1342,7 +1342,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                 label: const Text(
                   'CEK STATUS',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
                   ),
@@ -1368,7 +1368,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                   label: const Text(
                     'UBAH KE COD',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.8,
                     ),
@@ -1396,7 +1396,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                 label: const Text(
                   'SIMULASI',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
                   ),

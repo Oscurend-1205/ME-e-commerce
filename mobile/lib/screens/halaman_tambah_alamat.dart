@@ -362,7 +362,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                       const Text(
                         'PIN LOKASI PENGIRIMAN (LEAFLET & GPS)',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.w700,
                           color: TemaAplikasi.secondary,
@@ -423,7 +423,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                                       Text(
                                         _statusPeta!,
                                         style: const TextStyle(
-                                          fontSize: 11,
+                                          fontSize: 12,
                                           color: TemaAplikasi.secondary,
                                         ),
                                       ),
@@ -444,7 +444,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                       const Text(
                         'LABEL ALAMAT',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.w700,
                           color: TemaAplikasi.secondary,
@@ -478,7 +478,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                                   child: Text(
                                     label,
                                     style: TextStyle(
-                                      fontSize: 11,
+                                      fontSize: 12,
                                       letterSpacing: 1.2,
                                       fontWeight: FontWeight.w700,
                                       color: selected
@@ -622,7 +622,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                     child: const Text(
                       'BATAL',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         letterSpacing: 1.5,
                         color: TemaAplikasi.secondary,
                         fontWeight: FontWeight.w700,
@@ -657,7 +657,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
         Text(
           label,
           style: const TextStyle(
-            fontSize: 10,
+            fontSize: 12,
             letterSpacing: 1.4,
             fontWeight: FontWeight.w700,
             color: TemaAplikasi.secondary,
@@ -865,7 +865,7 @@ class _PemilihDestinasiRajaOngkirState
                                     subtitle: Text(
                                       'ID RajaOngkir: ${item.id}',
                                       style: const TextStyle(
-                                        fontSize: 11,
+                                        fontSize: 12,
                                         color: TemaAplikasi.secondary,
                                       ),
                                     ),

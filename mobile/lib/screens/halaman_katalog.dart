@@ -635,7 +635,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           text:
               '✦ BARU TIBA DI ATELIER • EDISI TERBATAS 2026 • READY-TO-WEAR & HAUTE COUTURE • GRATIS PENGIRIMAN EKSPRES • PERSONAL STYLIST CONCIERGE ✦',
           style: TextStyle(
-            fontSize: 10,
+            fontSize: 12,
             letterSpacing: 2.0,
             fontWeight: FontWeight.w600,
             color: Color(0xFFE5E2E1),
@@ -659,7 +659,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       Text(
                         'ÉDITION LIMITÉE // MUSIM INI',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 2.0,
                           fontWeight: FontWeight.w600,
                           color: TemaAplikasi.secondary,
@@ -681,7 +681,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     Text(
                       '${produkBaruTiba.length} ARTIKEL',
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.5,
                         fontWeight: FontWeight.w600,
                         color: TemaAplikasi.mutedGray,
@@ -728,7 +728,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                   Text(
                     'JELAJAHI SEMUA PRODUK',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       letterSpacing: 2.0,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.primary,
@@ -799,7 +799,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               Text(
                 'HASIL PENCARIAN // "${_cariController.text}"',
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w700,
                   color: TemaAplikasi.primary,
@@ -808,7 +808,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               Text(
                 '${_daftarProduk.length} PRODUK',
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w600,
                   color: TemaAplikasi.secondary,
@@ -978,7 +978,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                   child: const Text(
                     'Cari',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: TemaAplikasi.onPrimary,
                       letterSpacing: 0.5,
@@ -1076,7 +1076,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     Text(
                       story['label'] as String,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.0,
                         fontWeight: isSelected
                             ? FontWeight.w700
@@ -1209,7 +1209,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                           tagText,
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 9,
+                            fontSize: 11,
                             letterSpacing: 2.0,
                             fontWeight: FontWeight.w700,
                           ),
@@ -1220,7 +1220,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                         koleksiText,
                         style: const TextStyle(
                           color: Color(0xFFE5E2E1),
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 2.2,
                           fontWeight: FontWeight.w600,
                         ),
@@ -1295,7 +1295,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                   Text(
                     'EKSPLORASI LEMARI',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 2.0,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.secondary,
@@ -1326,7 +1326,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     Text(
                       'LIHAT SEMUA',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.5,
                         fontWeight: FontWeight.w600,
                         color: TemaAplikasi.primary,
@@ -1441,7 +1441,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                   Text(
                     kode,
                     style: const TextStyle(
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: 1.5,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFFE5E2E1),
@@ -1479,7 +1479,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           const Text(
             'MANIFESTO DESAIN',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 2.5,
               fontWeight: FontWeight.w600,
               color: Color(0xFF868381),
@@ -1535,7 +1535,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                   Text(
                     'EDISI KOLEKTOR',
                     style: TextStyle(
-                      fontSize: 9.5,
+                      fontSize: 12,
                       letterSpacing: 1.5,
                       fontWeight: FontWeight.w600,
                       color: Color(0xFFC8C6C5),
@@ -1570,7 +1570,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                   icon: const Text(
                     'JELAJAHI LOOKBOOK',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.5,
                     ),
@@ -1632,7 +1632,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       Text(
                         'SILUET BARU',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 2.0,
                           fontWeight: FontWeight.w600,
                           color: Color(0xFFE5E2E1),
@@ -1677,7 +1677,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           const Text(
             'STANDAR ME STUDIO',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 2.0,
               fontWeight: FontWeight.w600,
               color: TemaAplikasi.secondary,
@@ -1758,7 +1758,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                 Text(
                   deskripsi,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: TemaAplikasi.secondary,
                   ),
                 ),
@@ -1780,7 +1780,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           const Text(
             'ME PRIVÉ',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 2.5,
               fontWeight: FontWeight.w700,
               color: TemaAplikasi.secondary,
@@ -1856,7 +1856,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                   child: const Text(
                     'DAFTAR',
                     style: TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.5,
                     ),
@@ -1869,7 +1869,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           const Text(
             'PRIVASI ANDA TERJAMIN SEPENUHNYA',
             style: TextStyle(
-              fontSize: 9.5,
+              fontSize: 12,
               letterSpacing: 1.5,
               color: TemaAplikasi.mutedGray,
             ),
@@ -2126,7 +2126,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                 const Text(
                   'STATUS PRODUK',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.5,
                     color: TemaAplikasi.secondary,
@@ -2147,7 +2147,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                 const Text(
                   'PALET WARNA',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1.5,
                     color: TemaAplikasi.secondary,
@@ -2190,7 +2190,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     child: const Text(
                       'TERAPKAN FILTER (3)',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.5,
                       ),
@@ -2216,7 +2216,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
         label.toUpperCase(),
         style: TextStyle(
           color: aktif ? TemaAplikasi.onPrimary : TemaAplikasi.secondary,
-          fontSize: 9.5,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: 1.0,
         ),
@@ -2255,7 +2255,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     const Text(
                       'ÉDITION 2025 · CURATED',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 2.0,
                         fontWeight: FontWeight.w600,
                         color: TemaAplikasi.secondary,
@@ -2264,7 +2264,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     Text(
                       '${produkTerfilter.length} PRODUK PILIHAN',
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 2.0,
                         fontWeight: FontWeight.w700,
                         color: TemaAplikasi.primary,
@@ -2287,7 +2287,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               const Text(
                 'Siluet dekonstruksi modern, mantel wol kasmir struktural, gaun sutra murni, dan setelan tailored esensial untuk wanita kontemporer.',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   height: 1.45,
                   color: TemaAplikasi.secondary,
                 ),
@@ -2323,7 +2323,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     child: Text(
                       chip,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.5,
                         fontWeight: FontWeight.w600,
                         color: isSelected
@@ -2362,7 +2362,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       const Text(
                         'FILTER',
                         style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 12,
                           letterSpacing: 2.0,
                           fontWeight: FontWeight.w700,
                           color: TemaAplikasi.primary,
@@ -2381,7 +2381,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       const Text(
                         '(3)',
                         style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 12,
                           color: TemaAplikasi.secondary,
                         ),
                       ),
@@ -2395,7 +2395,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       const Text(
                         'URUTKAN: ',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 1.5,
                           color: TemaAplikasi.secondary,
                         ),
@@ -2403,7 +2403,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       Text(
                         _urutan,
                         style: const TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.w700,
                           color: TemaAplikasi.primary,
@@ -2487,7 +2487,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                 Text(
                   '— ME PHILOSOPHY',
                   style: TextStyle(
-                    fontSize: 9.5,
+                    fontSize: 12,
                     letterSpacing: 2.5,
                     fontWeight: FontWeight.w600,
                     color: TemaAplikasi.secondary,
@@ -2533,7 +2533,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     const Text(
                       'ÉDITION 2025 · CURATED',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 2.0,
                         fontWeight: FontWeight.w600,
                         color: TemaAplikasi.secondary,
@@ -2542,7 +2542,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     Text(
                       '${produkTerfilter.length} PRODUK PILIHAN',
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 2.0,
                         fontWeight: FontWeight.w700,
                         color: TemaAplikasi.primary,
@@ -2565,7 +2565,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               const Text(
                 'Siluet tailoring modern, mantel wol struktural, kemeja poplin presisi, dan rajutan kasmir esensial untuk pria.',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   height: 1.45,
                   color: TemaAplikasi.secondary,
                 ),
@@ -2601,7 +2601,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     child: Text(
                       chip,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.5,
                         fontWeight: FontWeight.w600,
                         color: isSelected
@@ -2640,7 +2640,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       const Text(
                         'FILTER',
                         style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 12,
                           letterSpacing: 2.0,
                           fontWeight: FontWeight.w700,
                           color: TemaAplikasi.primary,
@@ -2659,7 +2659,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       const Text(
                         '(3)',
                         style: TextStyle(
-                          fontSize: 10.5,
+                          fontSize: 12,
                           color: TemaAplikasi.secondary,
                         ),
                       ),
@@ -2673,7 +2673,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       const Text(
                         'URUTKAN: ',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 1.5,
                           color: TemaAplikasi.secondary,
                         ),
@@ -2681,7 +2681,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       Text(
                         _urutan,
                         style: const TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.w700,
                           color: TemaAplikasi.primary,
@@ -2765,7 +2765,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                 Text(
                   '— ME ATELIER HOMME',
                   style: TextStyle(
-                    fontSize: 9.5,
+                    fontSize: 12,
                     letterSpacing: 2.5,
                     fontWeight: FontWeight.w600,
                     color: TemaAplikasi.secondary,
@@ -2942,7 +2942,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       isPria ? 'EKSLUSIF ATELIER' : 'EKSKLUSIF ATELIER',
                       style: const TextStyle(
                         color: TemaAplikasi.primary,
-                        fontSize: 8.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.2,
                       ),
@@ -3007,7 +3007,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               Text(
                 colorName.toUpperCase(),
                 style: const TextStyle(
-                  fontSize: 9,
+                  fontSize: 11,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w500,
                   color: TemaAplikasi.secondary,
@@ -3059,7 +3059,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               label: Text(
                 isPria ? 'TAS BELANJA' : 'Tas Belanja',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.5,
                   color: isPria ? Colors.white : TemaAplikasi.primary,

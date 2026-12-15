@@ -237,7 +237,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
                 const Text(
                   'Silakan masuk untuk melanjutkan berbelanja di ME Atelier.',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13,
                     color: TemaAplikasi.secondary,
                     height: 1.5,
                   ),
@@ -248,7 +248,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
                 const Text(
                   'EMAIL',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
                     color: TemaAplikasi.secondary,
@@ -279,7 +279,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
                 const Text(
                   'PASSWORD',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
                     color: TemaAplikasi.secondary,
@@ -320,7 +320,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
                     child: const Text(
                       'Lupa password?',
                       style: TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: TemaAplikasi.primary,
                       ),
@@ -390,7 +390,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
                       const Text(
                         'Belum punya akun? ',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           color: TemaAplikasi.secondary,
                         ),
                       ),
@@ -406,7 +406,7 @@ class _HalamanLoginState extends State<HalamanLogin> {
                         child: const Text(
                           'Daftar di sini',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: TemaAplikasi.primary,
                             decoration: TextDecoration.underline,

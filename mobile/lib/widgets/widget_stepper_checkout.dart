@@ -88,8 +88,7 @@ class WidgetStepperCheckout extends StatelessWidget {
                   duration: const Duration(milliseconds: 350),
                   curve: Curves.easeOut,
                   style: TextStyle(
-                    fontFamily: 'PlayfairDisplay',
-                    fontSize: 11,
+                    fontSize: 12,
                     letterSpacing: 1.2,
                     fontWeight: (aktif || selesai) ? FontWeight.w700 : FontWeight.w500,
                     color: (aktif || selesai)
@@ -161,7 +160,7 @@ class _LingkaranLangkah extends StatelessWidget {
             : Text(
                 '$nomor',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: tercapai
                       ? TemaAplikasi.onPrimary

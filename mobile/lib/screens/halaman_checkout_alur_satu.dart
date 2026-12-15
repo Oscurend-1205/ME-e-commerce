@@ -217,7 +217,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                           Text(
                             'Kembali ke Tas Belanja',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               letterSpacing: 1.2,
                               fontWeight: FontWeight.w600,
                               color: TemaAplikasi.secondary,
@@ -230,7 +230,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                   const Text(
                     'LANGKAH 01 / 03',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.secondary,
@@ -242,7 +242,6 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
               const Text(
                 'Checkout Pesanan',
                 style: TextStyle(
-                  fontFamily: 'PlayfairDisplay',
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.3,
@@ -282,7 +281,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
               const Text(
                 'ITEM PESANAN',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.4,
                   fontWeight: FontWeight.w600,
                   color: TemaAplikasi.secondary,
@@ -291,7 +290,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
               Text(
                 '$_jumlahItem Barang',
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   color: TemaAplikasi.mutedGray,
                 ),
@@ -340,7 +339,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                 const Text(
                   'ATELIER ME LINE',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.4,
                     color: TemaAplikasi.mutedGray,
                   ),
@@ -361,7 +360,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                 Text(
                   'Warna: ${item.warna}  •  Ukuran: ${item.ukuran}',
                   style: const TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.0,
                     color: TemaAplikasi.secondary,
                   ),
@@ -380,7 +379,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                       Text(
                         'Jumlah: ${item.jumlah}',
                         style: const TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           letterSpacing: 1.0,
                           color: TemaAplikasi.secondary,
                         ),
@@ -414,7 +413,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
           const Text(
             'KODE PROMOSI & HAK ISTIMEWA',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 1.4,
               fontWeight: FontWeight.w600,
               color: TemaAplikasi.secondary,
@@ -441,7 +440,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                     controller: _kodePromoController,
                     textCapitalization: TextCapitalization.characters,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.primary,
@@ -449,7 +448,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                     decoration: const InputDecoration(
                       hintText: 'MASUKKAN KODE PROMO',
                       hintStyle: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         letterSpacing: 1.2,
                         color: TemaAplikasi.mutedGray,
                       ),
@@ -476,7 +475,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                     child: const Text(
                       'Pakai',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.2,
                         fontWeight: FontWeight.w600,
                         color: TemaAplikasi.primary,
@@ -507,7 +506,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
               const Text(
                 'RINGKASAN PEMBAYARAN',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.4,
                   fontWeight: FontWeight.w600,
                   color: TemaAplikasi.primary,
@@ -516,7 +515,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
               Text(
                 '$_jumlahItem Barang',
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   color: TemaAplikasi.secondary,
                 ),
@@ -579,7 +578,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                   Text(
                     'TOTAL PEMBAYARAN',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.4,
                       fontWeight: FontWeight.w600,
                       color: TemaAplikasi.primary,
@@ -589,7 +588,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                   Text(
                     'Harga Final Termasuk Asuransi',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: TemaAplikasi.mutedGray,
                     ),
                   ),
@@ -688,7 +687,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                     Text(
                       'TOTAL TAGIHAN',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.4,
                         color: TemaAplikasi.mutedGray,
                       ),
@@ -732,7 +731,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                     Text(
                       'LANJUT KE PENGIRIMAN',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         letterSpacing: 2.4,
                         fontWeight: FontWeight.w600,
                       ),
@@ -766,7 +765,7 @@ class _BadgeJaminan extends StatelessWidget {
         Text(
           teks,
           style: const TextStyle(
-            fontSize: 10,
+            fontSize: 12,
             letterSpacing: 1.4,
             color: TemaAplikasi.mutedGray,
           ),

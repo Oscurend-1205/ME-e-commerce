@@ -303,7 +303,6 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
         title: const Text(
           'ME Private Concierge',
           style: TextStyle(
-            fontFamily: 'PlayfairDisplay',
             fontSize: 18,
             fontWeight: FontWeight.w600,
             color: TemaAplikasi.primary,
@@ -409,7 +408,6 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
           const Text(
             'ME',
             style: TextStyle(
-              fontFamily: 'PlayfairDisplay',
               fontSize: 18,
               fontWeight: FontWeight.w700,
               letterSpacing: 2.0,
@@ -498,7 +496,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                                 jumlah > 9 ? '9+' : '$jumlah',
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 8,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -565,7 +563,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
           const Text(
             'ARSIP PEMBELIAN',
             style: TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               letterSpacing: 2.0,
               fontWeight: FontWeight.w600,
               color: TemaAplikasi.secondary,
@@ -575,7 +573,6 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
           const Text(
             'Daftar Transaksi',
             style: TextStyle(
-              fontFamily: 'PlayfairDisplay',
               fontSize: 22,
               fontWeight: FontWeight.w600,
               color: TemaAplikasi.primary,
@@ -649,7 +646,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
             Text(
               label,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 letterSpacing: 1.2,
                 fontWeight: aktif ? FontWeight.w700 : FontWeight.w500,
                 color: aktif ? TemaAplikasi.primary : TemaAplikasi.secondary,
@@ -667,7 +664,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               child: Text(
                 '$count',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   color: aktif ? Colors.white : TemaAplikasi.secondary,
                 ),
@@ -767,7 +764,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                     Text(
                       _formatTanggal(pesanan.createdAt),
                       style: const TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 0.8,
                         color: TemaAplikasi.secondary,
                       ),
@@ -827,7 +824,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                           const Text(
                             'KOLEKSI ATELIER ME',
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: 11,
                               letterSpacing: 1.4,
                               fontWeight: FontWeight.w600,
                               color: TemaAplikasi.secondary,
@@ -839,7 +836,6 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              fontFamily: 'PlayfairDisplay',
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: TemaAplikasi.primary,
@@ -849,7 +845,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                           Text(
                             '${firstItem.warna} • Ukuran ${firstItem.ukuran} • ${firstItem.jumlah} Item',
                             style: const TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: TemaAplikasi.secondary,
                             ),
                           ),
@@ -858,7 +854,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                             Text(
                               '+$sisaItem item aksesori lainnya',
                               style: const TextStyle(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: TemaAplikasi.primary,
                               ),
@@ -888,7 +884,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                     const Text(
                       'TOTAL PEMBAYARAN',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.4,
                         fontWeight: FontWeight.w600,
                         color: TemaAplikasi.secondary,
@@ -897,7 +893,6 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                     Text(
                       formatRupiah(pesanan.total),
                       style: const TextStyle(
-                        fontFamily: 'PlayfairDisplay',
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                         color: TemaAplikasi.primary,
@@ -983,7 +978,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
           Text(
             teks,
             style: TextStyle(
-              fontSize: 9,
+              fontSize: 11,
               letterSpacing: 0.8,
               fontWeight: FontWeight.w700,
               color: warna,
@@ -1032,7 +1027,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                 Text(
                   kurirNama.toUpperCase(),
                   style: const TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.0,
                     color: TemaAplikasi.primary,
@@ -1042,7 +1037,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                 Text(
                   statusTeks,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: TemaAplikasi.secondary,
                     height: 1.3,
                   ),
@@ -1076,7 +1071,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               child: const Text(
                 'DETAIL PESANAN',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1098,7 +1093,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               child: const Text(
                 'BAYAR SEKARANG',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1126,7 +1121,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               child: const Text(
                 'DETAIL PESANAN',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1148,7 +1143,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               child: const Text(
                 'LACAK PENGIRIMAN',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1181,7 +1176,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               child: const Text(
                 'BUKTI TRANSAKSI',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1203,7 +1198,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               child: const Text(
                 'BELI LAGI',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1228,7 +1223,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
         child: const Text(
           'RINCIAN & BANTUAN',
           style: TextStyle(
-            fontSize: 10,
+            fontSize: 12,
             letterSpacing: 1.2,
             fontWeight: FontWeight.w700,
           ),
@@ -1289,7 +1284,6 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                 Text(
                   judul,
                   style: const TextStyle(
-                    fontFamily: 'PlayfairDisplay',
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                     color: TemaAplikasi.primary,
@@ -1330,7 +1324,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                   child: const Text(
                     'LIHAT SEMUA PESANAN',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w700,
                     ),
@@ -1390,7 +1384,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                       Text(
                         'Layanan Asisten Pelanggan 24/7',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           color: TemaAplikasi.secondary,
                         ),
                       ),
@@ -1402,7 +1396,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               const Text(
                 'Memerlukan bantuan pengiriman khusus, perubahan alamat pengantaran, atau jadwal penyesuaian ukuran pakaian? Asisten mode pribadi kami siap mendampingi Anda.',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   color: TemaAplikasi.secondary,
                   height: 1.4,
                 ),
@@ -1419,7 +1413,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                         Text(
                           'HUBUNGI CONCIERGE',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.4,
                             color: TemaAplikasi.primary,
@@ -1437,7 +1431,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
                   const Text(
                     'Respon < 5 menit',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       color: TemaAplikasi.secondary,
                     ),
                   ),
@@ -1450,7 +1444,6 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
         const Text(
           '"Keanggunan yang abadi, dijahit dengan ketelitian sempurna."',
           style: TextStyle(
-            fontFamily: 'PlayfairDisplay',
             fontSize: 12,
             fontStyle: FontStyle.italic,
             color: TemaAplikasi.secondary,
@@ -1460,7 +1453,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
         const Text(
           'ME ATELIERS • PARIS • JAKARTA',
           style: TextStyle(
-            fontSize: 9,
+            fontSize: 11,
             letterSpacing: 2.0,
             fontWeight: FontWeight.w600,
             color: TemaAplikasi.secondary,
@@ -1514,7 +1507,7 @@ class _BangunModalLacak extends StatelessWidget {
                     const Text(
                       'LACAK PENGIRIMAN',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         letterSpacing: 1.5,
                         fontWeight: FontWeight.w700,
                         color: TemaAplikasi.primary,
@@ -1559,7 +1552,7 @@ class _BangunModalLacak extends StatelessWidget {
                         Text(
                           kurirNama.toUpperCase(),
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: TemaAplikasi.primary,
                           ),
@@ -1567,7 +1560,7 @@ class _BangunModalLacak extends StatelessWidget {
                         const Text(
                           'Estimasi Kedatangan: Besok (Sebelum 18:00 WIB)',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             color: TemaAplikasi.secondary,
                           ),
                         ),
@@ -1581,7 +1574,7 @@ class _BangunModalLacak extends StatelessWidget {
             const Text(
               'TIMELINE PERJALANAN PAKET',
               style: TextStyle(
-                fontSize: 10,
+                fontSize: 12,
                 letterSpacing: 1.2,
                 fontWeight: FontWeight.w700,
                 color: TemaAplikasi.secondary,
@@ -1628,7 +1621,7 @@ class _BangunModalLacak extends StatelessWidget {
                 child: const Text(
                   'TUTUP PELACAKAN',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
                   ),
@@ -1695,7 +1688,7 @@ class _BangunModalLacak extends StatelessWidget {
               Text(
                 deskripsi,
                 style: const TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   color: TemaAplikasi.secondary,
                 ),
               ),

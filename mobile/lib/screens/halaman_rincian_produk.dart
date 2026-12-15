@@ -439,7 +439,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                             produk.kategori.toUpperCase(),
                             style: const TextStyle(
                               color: TemaAplikasi.onPrimary,
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1.5,
                             ),
@@ -465,7 +465,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                               '${_indeksFotoAktif + 1} / ${daftarFoto.length}',
                               style: const TextStyle(
                                 color: Colors.white,
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 1.2,
                               ),
@@ -486,7 +486,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                           child: const Text(
                             'ME ATELIER / 2026',
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 12,
                               letterSpacing: 2.0,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
@@ -568,7 +568,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                     style: const TextStyle(
                       color: TemaAplikasi.secondary,
                       letterSpacing: 2.0,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -585,7 +585,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                       child: const Text(
                         'TIDAK AKTIF',
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.0,
                           color: TemaAplikasi.secondary,
@@ -631,7 +631,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                     'BAHAN',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 11,
+                      fontSize: 12,
                       letterSpacing: 1.5,
                       color: TemaAplikasi.primary,
                     ),
@@ -654,7 +654,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                 const Text(
                   'DESKRIPSI',
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.5,
                     color: TemaAplikasi.primary,
@@ -694,7 +694,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
               const Text(
                 'KUANTITAS',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
                   color: TemaAplikasi.primary,

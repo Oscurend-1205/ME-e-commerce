@@ -64,7 +64,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                 'Nama, email, nomor telepon, dan isi keranjang Anda akan dihapus permanen dan tidak dapat dikembalikan. '
                 'Riwayat pesanan tetap disimpan toko sebagai bukti transaksi.',
                 style: TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   height: 1.5,
                   color: TemaAplikasi.secondary,
                 ),
@@ -307,7 +307,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                           label: const Text(
                             'KELUAR DARI AKUN',
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               letterSpacing: 1.6,
                               fontWeight: FontWeight.w700,
                             ),
@@ -324,7 +324,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                         child: const Text(
                           'Hapus akun secara permanen',
                           style: TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             decoration: TextDecoration.underline,
                           ),
                         ),
@@ -347,13 +347,13 @@ class _HalamanAkunState extends State<HalamanAkun> {
             const SizedBox(height: 4),
             const Text(
               'ME Atelier Mobile App v2.4.0 • Paris & Jakarta',
-              style: TextStyle(fontSize: 11, color: TemaAplikasi.secondary),
+              style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
             ),
             const SizedBox(height: 4),
             const Text(
               'HAUTE COUTURE & READY-TO-WEAR',
               style: TextStyle(
-                fontSize: 9,
+                fontSize: 11,
                 letterSpacing: 1.5,
                 color: TemaAplikasi.mutedGray,
               ),
@@ -506,7 +506,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                   child: const Text(
                     'EDIT PROFIL',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.8,
                       fontWeight: FontWeight.w700,
                     ),
@@ -529,7 +529,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                     child: const Text(
                       'MASUK / DAFTAR',
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: 12,
                         letterSpacing: 1.8,
                         fontWeight: FontWeight.w700,
                       ),
@@ -720,7 +720,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                       Text(
                         'Kurasi identitas visual studio ME Atelier',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: TemaAplikasi.secondary,
                         ),
                       ),
@@ -820,7 +820,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                               Text(
                                 preset['label'] ?? '',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 12,
                                   fontWeight: isSelected
                                       ? FontWeight.w700
                                       : FontWeight.w500,
@@ -833,7 +833,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                               Text(
                                 preset['tipe'] ?? '',
                                 style: const TextStyle(
-                                  fontSize: 8.5,
+                                  fontSize: 11,
                                   color: TemaAplikasi.secondary,
                                 ),
                                 maxLines: 1,
@@ -854,7 +854,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
               const Text(
                 'ATAU GUNAKAN URL FOTO LAIN',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.w700,
                   color: TemaAplikasi.secondary,
@@ -870,7 +870,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                       decoration: const InputDecoration(
                         hintText: 'https://images.unsplash.com/...',
                         hintStyle: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           color: TemaAplikasi.mutedGray,
                         ),
                         isDense: true,
@@ -921,7 +921,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                     child: const Text(
                       'TERAPKAN',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.2,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1030,7 +1030,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
               const Text(
                 'NAMA LENGKAP',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                   color: TemaAplikasi.secondary,
@@ -1062,7 +1062,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
               const Text(
                 'ALAMAT EMAIL',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                   color: TemaAplikasi.secondary,
@@ -1092,7 +1092,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
               const Text(
                 'URL FOTO PROFIL',
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.2,
                   fontWeight: FontWeight.w700,
                   color: TemaAplikasi.secondary,
@@ -1133,7 +1133,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                       child: const Text(
                         'BATAL',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.w600,
                           color: TemaAplikasi.primary,
@@ -1179,7 +1179,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                       child: const Text(
                         'SIMPAN',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: 12,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1219,7 +1219,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                     Text(
                       'Keanggotaan Eksklusif',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.5,
                         color: Color(0xFFE9E3DF),
                       ),
@@ -1229,7 +1229,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                 Text(
                   'TINGKAT TERTINGGI',
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: 11,
                     letterSpacing: 1.5,
                     color: Colors.white.withAlpha(200),
                   ),
@@ -1261,7 +1261,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                 Text(
                   'Lihat Detail Keanggotaan',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
                     color: Color(0xFFE9E3DF),
@@ -1292,7 +1292,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
             child: Text(
               judul.toUpperCase(),
               style: const TextStyle(
-                fontSize: 10,
+                fontSize: 12,
                 letterSpacing: 1.6,
                 fontWeight: FontWeight.w700,
                 color: TemaAplikasi.secondary,
@@ -1371,7 +1371,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                           Text(
                             subtitle,
                             style: const TextStyle(
-                              fontSize: 11,
+                              fontSize: 12,
                               color: TemaAplikasi.secondary,
                             ),
                           ),
@@ -1391,7 +1391,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                   child: Text(
                     badge,
                     style: const TextStyle(
-                      fontSize: 9,
+                      fontSize: 11,
                       letterSpacing: 0.5,
                       fontWeight: FontWeight.w700,
                       color: TemaAplikasi.primary,
@@ -1404,7 +1404,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                   child: Text(
                     trailingText,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 12,
                       color: TemaAplikasi.secondary,
                     ),
                   ),
@@ -1445,7 +1445,7 @@ class _ChipKeanggotaan extends StatelessWidget {
       child: Text(
         label,
         style: const TextStyle(
-          fontSize: 10,
+          fontSize: 12,
           color: Colors.white,
           letterSpacing: 0.3,
         ),

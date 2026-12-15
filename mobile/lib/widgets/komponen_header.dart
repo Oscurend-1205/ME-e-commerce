@@ -206,7 +206,7 @@ class TombolChatHeader extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 8.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -265,7 +265,7 @@ class TombolTasHeader extends StatelessWidget {
                     totalItem > 99 ? '99+' : '$totalItem',
                     style: const TextStyle(
                       color: TemaAplikasi.onPrimary,
-                      fontSize: 8.5,
+                      fontSize: 11,
                       fontWeight: FontWeight.bold,
                     ),
                     textAlign: TextAlign.center,

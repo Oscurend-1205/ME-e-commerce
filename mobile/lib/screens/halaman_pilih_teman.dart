@@ -103,7 +103,7 @@ class _HalamanPilihTemanState extends State<HalamanPilihTeman> {
               child: Row(
                 children: [
                   Text('PILIH DARI KONTAK (${_dipilih.length} dipilih)',
-                      style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+                      style: const TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
@@ -127,7 +127,7 @@ class _HalamanPilihTemanState extends State<HalamanPilihTeman> {
                                 }),
                                 secondary: AvatarChat(nama: t.nama, foto: t.foto, ukuran: 40),
                                 title: Text(t.nama),
-                                subtitle: Text(t.kodeProfil, style: const TextStyle(fontSize: 11)),
+                                subtitle: Text(t.kodeProfil, style: const TextStyle(fontSize: 12)),
                               ))
                           .toList(),
                     ),

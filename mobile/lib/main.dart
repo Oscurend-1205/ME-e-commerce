@@ -160,7 +160,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: TemaAplikasi.onPrimary,
-                        fontSize: 10,
+                        fontSize: 12,
                         letterSpacing: 1.2,
                       ),
                     ),
@@ -292,7 +292,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
                                   : 'M',
                               style: const TextStyle(
                                 color: TemaAplikasi.onPrimary,
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.bold,
                                 height: 1.0,
                               ),
@@ -316,7 +316,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
               Text(
                 label,
                 style: TextStyle(
-                  fontSize: 10,
+                  fontSize: 12,
                   letterSpacing: 1.5,
                   fontWeight: isAktif ? FontWeight.w700 : FontWeight.w500,
                   color: isAktif

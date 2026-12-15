@@ -224,7 +224,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                 const Text(
                   'Daftarkan diri Anda untuk mulai berbelanja di ME Atelier.',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 13,
                     color: TemaAplikasi.secondary,
                     height: 1.5,
                   ),
@@ -235,7 +235,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                 const Text(
                   'NAMA LENGKAP',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
                     color: TemaAplikasi.secondary,
@@ -261,7 +261,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                 const Text(
                   'EMAIL',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
                     color: TemaAplikasi.secondary,
@@ -292,7 +292,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                 const Text(
                   'NO. TELEPON (OPSIONAL)',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
                     color: TemaAplikasi.secondary,
@@ -313,7 +313,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                 const Text(
                   'PASSWORD',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
                     color: TemaAplikasi.secondary,
@@ -355,7 +355,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                 const Text(
                   'KONFIRMASI PASSWORD',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
                     color: TemaAplikasi.secondary,
@@ -442,7 +442,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                       const Text(
                         'Sudah punya akun? ',
                         style: TextStyle(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           color: TemaAplikasi.secondary,
                         ),
                       ),
@@ -451,7 +451,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                         child: const Text(
                           'Masuk di sini',
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 13,
                             fontWeight: FontWeight.w700,
                             color: TemaAplikasi.primary,
                             decoration: TextDecoration.underline,

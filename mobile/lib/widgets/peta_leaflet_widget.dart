@@ -301,7 +301,7 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
                         Text(
                           widget.sedangMemuatGps ? 'Mencari...' : 'GPS Saya',
                           style: const TextStyle(
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: TemaAplikasi.primary,
                           ),

@@ -91,7 +91,7 @@ class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
         child: Text(
           teks,
           style: const TextStyle(
-            fontSize: 10.5,
+            fontSize: 12,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
             color: TemaAplikasi.secondary,

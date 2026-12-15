@@ -314,7 +314,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
               Text(
                 'BATAS WAKTU PEMBAYARAN',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.1,
                   color: TemaAplikasi.primary,
@@ -418,7 +418,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                 child: Text(
                   _pembayaranDiterima ? 'DIBAYAR' : 'MENUNGGU PEMBAYARAN',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: 12,
                     letterSpacing: 0.8,
                     fontWeight: FontWeight.w700,
                     color: _pembayaranDiterima
@@ -527,7 +527,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                       const Text(
                         'PEMBAYARAN DIGITAL',
                         style: TextStyle(
-                          fontSize: 9,
+                          fontSize: 11,
                           letterSpacing: 1.2,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -544,7 +544,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                     child: const Text(
                       'GPN',
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 12,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.0,
                         color: Colors.white,
@@ -573,7 +573,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                   Text(
                     'NMID: ID1020240981723 • MIDTRANS',
                     style: TextStyle(
-                      fontSize: 10,
+                      fontSize: 12,
                       letterSpacing: 1.1,
                       fontWeight: FontWeight.w500,
                       color: TemaAplikasi.secondary.withValues(alpha: 0.7),
@@ -638,7 +638,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                   'Scan QRIS di atas menggunakan GoPay, BCA, Mandiri, OVO, ShopeePay, atau m-Banking apa pun',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 12,
                     color: TemaAplikasi.secondary,
                     height: 1.4,
                   ),
@@ -674,7 +674,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                       icon: const Icon(Icons.copy, size: 14),
                       label: Text(
                         isMidtransOfficial ? 'SALIN URL QR MIDTRANS' : 'SALIN KODE QRIS',
-                        style: const TextStyle(fontSize: 10, letterSpacing: 1.0, fontWeight: FontWeight.w600),
+                        style: const TextStyle(fontSize: 12, letterSpacing: 1.0, fontWeight: FontWeight.w600),
                       ),
                     ),
                     TextButton.icon(
@@ -695,7 +695,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                       icon: const Icon(Icons.open_in_new, size: 14),
                       label: const Text(
                         'SIMULATOR',
-                        style: TextStyle(fontSize: 10, letterSpacing: 1.0, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 12, letterSpacing: 1.0, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ],
@@ -758,7 +758,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
           child: Text(
             '$nomor',
             style: const TextStyle(
-              fontSize: 10,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               color: TemaAplikasi.onPrimary,
             ),
@@ -804,7 +804,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
             : const Text(
                 'SAYA SUDAH BAYAR',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 12,
                   letterSpacing: 2.0,
                   fontWeight: FontWeight.w700,
                 ),

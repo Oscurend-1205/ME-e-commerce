@@ -188,10 +188,7 @@ class _HalamanChatState extends State<HalamanChat>
           foregroundColor: TemaAplikasi.primary,
           elevation: 0,
           scrolledUnderElevation: 0,
-          title: const Text(
-            'CHAT ME',
-            style: TextStyle(fontSize: 14, letterSpacing: 1.8, fontWeight: FontWeight.w600),
-          ),
+          title: const Text('Chat ME'),
           actions: [
             IconButton(
               tooltip: 'Tambah teman',
@@ -209,7 +206,8 @@ class _HalamanChatState extends State<HalamanChat>
             labelColor: TemaAplikasi.primary,
             unselectedLabelColor: TemaAplikasi.mutedGray,
             indicatorColor: TemaAplikasi.primary,
-            labelStyle: const TextStyle(fontSize: 11, letterSpacing: 1.2, fontWeight: FontWeight.w700),
+            labelStyle: const TextStyle(fontSize: 13, letterSpacing: 0.8, fontWeight: FontWeight.w600),
+            unselectedLabelStyle: const TextStyle(fontSize: 13, letterSpacing: 0.8, fontWeight: FontWeight.w500),
             tabs: [
               _labelTab('CHAT', StateChat.belumDibacaNotifier.value),
               _labelTab('TEMAN', 0),
@@ -281,7 +279,7 @@ class _HalamanChatState extends State<HalamanChat>
       onRefresh: _segarkan,
       child: ListView.separated(
         itemCount: _percakapan.length,
-        separatorBuilder: (_, _) => const Divider(height: 1, indent: 72, color: TemaAplikasi.borderGray),
+        separatorBuilder: (_, _) => const Divider(height: 1, indent: 76, color: TemaAplikasi.borderGray),
         itemBuilder: (context, i) {
           final p = _percakapan[i];
           final pratinjau = p.pesanTerakhir == null
@@ -291,15 +289,16 @@ class _HalamanChatState extends State<HalamanChat>
             tileColor: TemaAplikasi.surfaceWhite,
             onTap: () => _bukaRuang(p),
             leading: AvatarChat(nama: p.nama, foto: p.foto, grup: p.grup),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             title: Text(p.nama, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 16,
                   fontWeight: p.belumDibaca > 0 ? FontWeight.w700 : FontWeight.w600,
                   color: TemaAplikasi.primary,
                 )),
             subtitle: Text(pratinjau, maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   color: p.belumDibaca > 0 ? TemaAplikasi.primary : TemaAplikasi.secondary,
                 )),
             trailing: Column(
@@ -307,7 +306,7 @@ class _HalamanChatState extends State<HalamanChat>
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(formatWaktuChat(p.diperbaruiPada),
-                    style: const TextStyle(fontSize: 10, color: TemaAplikasi.mutedGray)),
+                    style: const TextStyle(fontSize: 12, color: TemaAplikasi.mutedGray)),
                 const SizedBox(height: 4),
                 LencanaAngka(jumlah: p.belumDibaca),
               ],
@@ -335,13 +334,13 @@ class _HalamanChatState extends State<HalamanChat>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('ID PROFIL ANDA',
-                      style: TextStyle(fontSize: 10, letterSpacing: 1.4, color: TemaAplikasi.secondary)),
+                      style: TextStyle(fontSize: 12, letterSpacing: 1.4, color: TemaAplikasi.secondary)),
                   const SizedBox(height: 2),
                   Text(profil?.kodeProfil ?? '...',
                       style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 1.5,
                           color: TemaAplikasi.primary)),
                   const Text('Bagikan ID ini agar teman dapat menambahkan Anda.',
-                      style: TextStyle(fontSize: 11, color: TemaAplikasi.secondary)),
+                      style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary)),
                 ],
               ),
             ),
@@ -372,13 +371,13 @@ class _HalamanChatState extends State<HalamanChat>
             child: Row(
               children: [
                 Text('KONTAK (${_teman.length})',
-                    style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700,
+                    style: const TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700,
                         color: TemaAplikasi.primary)),
                 const Spacer(),
                 TextButton.icon(
                   onPressed: _tambahTeman,
                   icon: const Icon(Icons.person_add_alt_1_outlined, size: 16),
-                  label: const Text('TAMBAH', style: TextStyle(fontSize: 11)),
+                  label: const Text('TAMBAH', style: TextStyle(fontSize: 12)),
                 ),
               ],
             ),
@@ -396,7 +395,7 @@ class _HalamanChatState extends State<HalamanChat>
                 tileColor: TemaAplikasi.surfaceWhite,
                 leading: AvatarChat(nama: t.nama, foto: t.foto, ukuran: 40),
                 title: Text(t.nama, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                subtitle: Text(t.kodeProfil, style: const TextStyle(fontSize: 11, color: TemaAplikasi.secondary)),
+                subtitle: Text(t.kodeProfil, style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary)),
                 onTap: () => _chatTeman(t),
                 trailing: PopupMenuButton<String>(
                   onSelected: (v) => v == 'chat' ? _chatTeman(t) : _hapusTeman(t),
@@ -438,7 +437,7 @@ class _HalamanChatState extends State<HalamanChat>
                           Text(p.pelanggan.nama,
                               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                           Text('${p.pelanggan.kodeProfil} · ingin berteman',
-                              style: const TextStyle(fontSize: 11, color: TemaAplikasi.secondary)),
+                              style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary)),
                         ],
                       ),
                     ),
@@ -450,7 +449,7 @@ class _HalamanChatState extends State<HalamanChat>
                     FilledButton(
                       style: FilledButton.styleFrom(backgroundColor: TemaAplikasi.primary),
                       onPressed: () => _prosesPermintaan(p, 'terima'),
-                      child: const Text('TERIMA', style: TextStyle(fontSize: 11)),
+                      child: const Text('TERIMA', style: TextStyle(fontSize: 12)),
                     ),
                   ],
                 ),
@@ -460,10 +459,10 @@ class _HalamanChatState extends State<HalamanChat>
                 tileColor: TemaAplikasi.surfaceWhite,
                 leading: AvatarChat(nama: p.pelanggan.nama, foto: p.pelanggan.foto, ukuran: 40),
                 title: Text(p.pelanggan.nama, style: const TextStyle(fontSize: 14)),
-                subtitle: Text(p.pelanggan.kodeProfil, style: const TextStyle(fontSize: 11)),
+                subtitle: Text(p.pelanggan.kodeProfil, style: const TextStyle(fontSize: 12)),
                 trailing: TextButton(
                   onPressed: () => _prosesPermintaan(p, 'batal'),
-                  child: const Text('BATALKAN', style: TextStyle(fontSize: 11)),
+                  child: const Text('BATALKAN', style: TextStyle(fontSize: 12)),
                 ),
               )),
         ],
@@ -474,7 +473,7 @@ class _HalamanChatState extends State<HalamanChat>
   Widget _judulBagian(String teks) => Padding(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
         child: Text(teks,
-            style: const TextStyle(fontSize: 11, letterSpacing: 1.4, fontWeight: FontWeight.w700,
+            style: const TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700,
                 color: TemaAplikasi.primary)),
       );
 }

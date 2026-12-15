@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Portal Operasional — Toko ME')</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1C1917;
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        /* Animasi simbolis ringan tanpa membebani browser */
+        @keyframes pulseRing {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.45); opacity: 0; }
+        }
+        @keyframes truckGlide {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(4px); }
+        }
+        @keyframes boxFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+        @keyframes toastSlide {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .anim-pulse-ring {
+            animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        .anim-truck {
+            animation: truckGlide 2.2s ease-in-out infinite;
+        }
+        .anim-box {
+            animation: boxFloat 2.4s ease-in-out infinite;
+        }
+        .anim-toast {
+            animation: toastSlide 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <header class="bg-white border-b border-[#E7E2DA] sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <a href="{{ route('portal.index') }}" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold tracking-tight shadow-sm group-hover:bg-amber-700 transition">
+                        ME
+                    </div>
+                    <div>
+                        <div class="font-semibold text-stone-900 leading-tight">Toko ME</div>
+                        <div class="text-[11px] text-stone-500 leading-tight">Operasional Toko &amp; Kurir</div>
+                    </div>
+                </a>
+            </div>
+
+            <nav class="flex items-center gap-1.5 sm:gap-2 text-sm">
+                <a href="{{ route('portal.toko') }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('portal.toko*') ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'text-stone-600 hover:bg-stone-100' }}">
+                    <i data-lucide="store" class="w-4 h-4"></i>
+                    <span>Toko</span>
+                </a>
+                <a href="{{ route('portal.kurir') }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('portal.kurir*') ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'text-stone-600 hover:bg-stone-100' }}">
+                    <i data-lucide="truck" class="w-4 h-4"></i>
+                    <span>Kurir</span>
+                </a>
+                <a href="/admin"
+                   class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium text-stone-600 hover:bg-stone-100 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Admin</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        @if(session('success'))
+            <div class="mb-5 flex items-center gap-2.5 bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-xl text-sm anim-toast">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600 shrink-0"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="mb-5 flex items-center gap-2.5 bg-red-50 border border-red-200 text-red-900 px-4 py-3 rounded-xl text-sm anim-toast">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-red-600 shrink-0"></i>
+                <span>{{ session('error') }}</span>
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="mb-5 bg-red-50 border border-red-200 text-red-900 px-4 py-3 rounded-xl text-sm anim-toast">
+                <div class="font-medium flex items-center gap-2 mb-1">
+                    <i data-lucide="alert-triangle" class="w-4 h-4 text-red-600"></i>
+                    <span>Periksa kembali input Anda:</span>
+                </div>
+                <ul class="list-disc list-inside text-xs space-y-0.5">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @yield('content')
+    </main>
+
+    <footer class="border-t border-[#E7E2DA] bg-white/60 py-4 text-center text-xs text-stone-500">
+        Toko ME &middot; Portal Operasional Harian &middot; {{ auth()->user()->name ?? 'Petugas' }}
+    </footer>
+
+    <script>
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

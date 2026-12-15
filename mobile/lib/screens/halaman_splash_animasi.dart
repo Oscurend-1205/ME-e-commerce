@@ -133,7 +133,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
                             'ATELIER  ·  MINIMALIST FASHION',
                             style: TextStyle(
                               color: TemaAplikasi.secondary,
-                              fontSize: 10,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               letterSpacing: 3.2,
                             ),
@@ -168,7 +168,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
                           'MEMUAT KOLEKSI...',
                           style: TextStyle(
                             color: TemaAplikasi.mutedGray,
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.w600,
                             letterSpacing: 2.4,
                           ),
