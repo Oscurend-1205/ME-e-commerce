@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../main.dart';
@@ -104,15 +103,10 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
                         opacity: _logoOpacity,
                         child: ScaleTransition(
                           scale: _logoScale,
-                          child: Text(
-                            'ME',
-                            style: GoogleFonts.playfairDisplay(
-                              color: TemaAplikasi.primary,
-                              fontSize: 56,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 12,
-                              height: 1.0,
-                            ),
+                          child: Image.asset(
+                            'assets/images/logo.png',
+                            width: 160,
+                            height: 160,
                           ),
                         ),
                       ),
