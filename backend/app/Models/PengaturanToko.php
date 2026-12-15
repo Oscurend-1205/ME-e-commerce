@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class PengaturanToko extends Model
 {
+    /** Origin bawaan bila admin belum mengatur: Gambir, Jakarta Pusat (ID destinasi RajaOngkir Komerce V1). */
+    public const KOTA_ID_DEFAULT = '17601';
+
+    public const ALAMAT_DEFAULT = 'Jl. Medan Merdeka Barat No. 1, Gambir';
+
     protected $table = 'pengaturan_toko';
 
     protected $fillable = [
@@ -33,12 +38,12 @@ class PengaturanToko extends Model
                 'nama_toko' => 'ME Atelier',
                 'telepon' => '081234567890',
                 'email' => 'contact@me-atelier.com',
-                'alamat_lengkap' => 'Jl. Kaliurang KM 5 No. 42, Sleman',
-                'kota_id' => '501', // Kabupaten Sleman
-                'nama_kota' => 'Kabupaten Sleman',
-                'provinsi_id' => '5', // DI Yogyakarta
-                'nama_provinsi' => 'DI Yogyakarta',
-                'kode_pos' => '55281',
+                'alamat_lengkap' => self::ALAMAT_DEFAULT,
+                'kota_id' => self::KOTA_ID_DEFAULT,
+                'nama_kota' => 'JAKARTA PUSAT',
+                'provinsi_id' => null,
+                'nama_provinsi' => 'DKI JAKARTA',
+                'kode_pos' => '10110',
                 'kurir_aktif' => 'jne,sicepat,jnt,pos',
             ]
         );
@@ -49,7 +54,7 @@ class PengaturanToko extends Model
      */
     public static function getOriginKotaId(): string
     {
-        return (string) (static::getPengaturan()->kota_id ?: '501');
+        return (string) (static::getPengaturan()->kota_id ?: self::KOTA_ID_DEFAULT);
     }
 }
 

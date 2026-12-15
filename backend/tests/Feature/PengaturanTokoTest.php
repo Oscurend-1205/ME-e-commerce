@@ -18,14 +18,14 @@ class PengaturanTokoTest extends TestCase
 
         $response->assertOk()
             ->assertJsonPath('data.nama_toko', 'ME Atelier')
-            ->assertJsonPath('data.kota_id', '501')
-            ->assertJsonPath('data.nama_kota', 'Kabupaten Sleman');
+            ->assertJsonPath('data.kota_id', '17601')
+            ->assertJsonPath('data.nama_kota', 'JAKARTA PUSAT');
     }
 
     public function test_api_ongkir_otomatis_menggunakan_origin_dari_pengaturan_toko(): void
     {
         Http::fake([
-            'https://pro.rajaongkir.com/api/cost' => Http::response([
+            'rajaongkir.komerce.id/*' => Http::response([
                 'rajaongkir' => [
                     'status' => ['code' => 200, 'description' => 'OK'],
                     'origin_details' => ['city_id' => '501', 'city_name' => 'Sleman'],
@@ -63,7 +63,7 @@ class PengaturanTokoTest extends TestCase
             ->assertJsonPath('status', 'sukses');
 
         Http::assertSent(function ($request) {
-            return $request['origin'] === '501' && $request['destination'] === '153';
+            return $request['origin'] === '17601' && $request['destination'] === '153';
         });
     }
 

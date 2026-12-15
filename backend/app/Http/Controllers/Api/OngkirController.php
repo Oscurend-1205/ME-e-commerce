@@ -44,7 +44,7 @@ class OngkirController extends Controller
         }
 
         $pengaturan = PengaturanToko::getPengaturan();
-        $originId = $request->input('origin') ?: (string) ($pengaturan->kota_id ?: '31517');
+        $originId = $request->input('origin') ?: (string) ($pengaturan->kota_id ?: PengaturanToko::KOTA_ID_DEFAULT);
         // Mapping ID lama Sleman (501) ke ID Komerce V1 (31517) jika belum diperbarui di DB
         if ($originId === '501') {
             $originId = '31517';

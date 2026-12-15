@@ -7,14 +7,18 @@ use App\Filament\Resources\PengaturanTokos\Pages\ListPengaturanTokos;
 use App\Models\PengaturanToko;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use App\Services\RajaOngkirService;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class PengaturanTokoResource extends Resource
 {
@@ -65,8 +69,28 @@ class PengaturanTokoResource extends Resource
                     ->columns(3),
 
                 Section::make('Lokasi Gudang & Asal Pengiriman (RajaOngkir Origin)')
-                    ->description('Lokasi awal keberangkatan paket saat menghitung tarif ongkos kirim real-time')
+                    ->description('Lokasi awal keberangkatan paket saat menghitung tarif ongkos kirim real-time. Bawaan: Gambir, Jakarta Pusat.')
                     ->schema([
+                        Select::make('cari_lokasi')
+                            ->label('Cari Kelurahan / Kecamatan / Kota Asal')
+                            ->placeholder('Ketik minimal 3 huruf, mis. "gambir" atau "kebayoran"')
+                            ->helperText('Pilih dari hasil RajaOngkir untuk mengisi ID kota, nama kota, provinsi, dan kode pos otomatis.')
+                            ->searchable()
+                            ->dehydrated(false)
+                            ->getSearchResultsUsing(fn (string $search): array => static::cariDestinasi($search))
+                            ->getOptionLabelUsing(fn ($value): ?string => Cache::get("rajaongkir_destinasi_{$value}")['label'] ?? null)
+                            ->live()
+                            ->afterStateUpdated(function ($state, Set $set): void {
+                                $data = $state ? Cache::get("rajaongkir_destinasi_{$state}") : null;
+                                if (!$data) {
+                                    return;
+                                }
+                                $set('kota_id', (string) $data['id']);
+                                $set('nama_kota', $data['city_name'] ?? '');
+                                $set('nama_provinsi', $data['province_name'] ?? '');
+                                $set('kode_pos', $data['zip_code'] ?? '');
+                            })
+                            ->columnSpanFull(),
                         TextInput::make('alamat_lengkap')
                             ->label('Alamat Lengkap Toko / Gudang')
                             ->maxLength(500)
@@ -75,20 +99,20 @@ class PengaturanTokoResource extends Resource
                             ->label('ID Kota RajaOngkir (Origin ID)')
                             ->required()
                             ->maxLength(10)
-                            ->helperText('Contoh ID: 501 (Kab. Sleman), 419 (Kota Yogyakarta), 153 (Jakarta Selatan), 444 (Surabaya), 22 (Bandung)'),
+                            ->helperText('Terisi otomatis dari pencarian di atas. Bawaan: 17601 (Gambir, Jakarta Pusat).'),
                         TextInput::make('nama_kota')
                             ->label('Nama Kota / Kabupaten')
                             ->required()
                             ->maxLength(255)
-                            ->helperText('Contoh: Kabupaten Sleman / Jakarta Selatan'),
+                            ->helperText('Contoh: JAKARTA PUSAT'),
                         TextInput::make('provinsi_id')
                             ->label('ID Provinsi RajaOngkir')
                             ->maxLength(10)
-                            ->helperText('Contoh: 5 (DI Yogyakarta), 6 (DKI Jakarta)'),
+                            ->helperText('Opsional (tidak dipakai RajaOngkir Komerce V1).'),
                         TextInput::make('nama_provinsi')
                             ->label('Nama Provinsi')
                             ->maxLength(255)
-                            ->helperText('Contoh: DI Yogyakarta / DKI Jakarta'),
+                            ->helperText('Contoh: DKI JAKARTA'),
                         TextInput::make('kode_pos')
                             ->label('Kode Pos Toko / Gudang')
                             ->maxLength(10),
@@ -106,6 +130,31 @@ class PengaturanTokoResource extends Resource
                             ->columnSpanFull(),
                     ]),
             ]);
+    }
+
+    /**
+     * Cari destinasi RajaOngkir untuk pilihan origin toko. Detail hasil disimpan
+     * sementara di cache agar bisa dipakai saat opsi dipilih.
+     *
+     * @return array<string, string>
+     */
+    public static function cariDestinasi(string $search): array
+    {
+        if (mb_strlen(trim($search)) < 3) {
+            return [];
+        }
+
+        $hasil = (new RajaOngkirService())->getKota($search);
+        $opsi = [];
+        foreach (($hasil['data'] ?? []) as $item) {
+            if (!isset($item['id'])) {
+                continue;
+            }
+            Cache::put("rajaongkir_destinasi_{$item['id']}", $item, now()->addHour());
+            $opsi[(string) $item['id']] = (string) ($item['label'] ?? $item['id']);
+        }
+
+        return $opsi;
     }
 
     public static function table(Table $table): Table

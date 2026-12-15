@@ -86,4 +86,9 @@ class Pelanggan extends Model
     {
         return $this->hasMany(Pesanan::class, 'pelanggan_id');
     }
+
+    public function alamat()
+    {
+        return $this->hasMany(AlamatPelanggan::class, 'pelanggan_id');
+    }
 }

@@ -13,6 +13,8 @@ import '../widgets/transisi_geser.dart';
 import '../widgets/widget_stepper_checkout.dart';
 import 'halaman_checkout_alur_tiga.dart';
 import 'halaman_tambah_alamat.dart';
+import '../services/state_alamat.dart';
+import '../services/state_pengguna.dart';
 import '../services/pengendali_tampilan.dart';
 
 /// Halaman Checkout Alur 02 — Pilih Alamat & Kurir
@@ -37,39 +39,11 @@ class HalamanCheckoutAlurDua extends StatefulWidget {
 
 class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
   final PengendaliTampilan _tampilan = PengendaliTampilan();
-  // Data alamat awal (backend belum menyediakan API alamat;
-  // alamat baru dari form disimpan sementara di memori alur ini)
-  final List<Alamat> _daftarAlamat = [
-    const Alamat(
-      id: '1',
-      nama: 'Clarissa Adiwidjaja',
-      telepon: '+62 812-3456-7890',
-      alamat:
-          'Apartemen Keraton At The Plaza, Lt. 28 Unit B, Jl. M.H. Thamrin No. 9, Menteng, Jakarta Pusat, DKI Jakarta 10350',
-      label: 'Rumah',
-      utama: true,
-      kotaId: '17473',
-      kotaNama: 'JAKARTA BARAT',
-      provinsiNama: 'DKI JAKARTA',
-      kodePos: '11450',
-      latitude: -6.1937,
-      longitude: 106.8230,
-    ),
-    const Alamat(
-      id: '2',
-      nama: 'Clarissa Adiwidjaja (ME Atelier HQ)',
-      telepon: '+62 812-9876-5432',
-      alamat:
-          'Sequis Center Lantai 12, Jl. Jend. Sudirman Kav 71, SCBD, Senayan, Kebayoran Baru, Jakarta Selatan 12190',
-      label: 'Kantor',
-      kotaId: '17474',
-      kotaNama: 'JAKARTA BARAT',
-      provinsiNama: 'DKI JAKARTA',
-      kodePos: '11460',
-      latitude: -6.2241,
-      longitude: 106.8095,
-    ),
-  ];
+  /// Alamat yang dipakai sekali untuk checkout ini (tidak disimpan ke buku alamat).
+  final List<Alamat> _alamatSekaliPakai = [];
+
+  /// Buku alamat akun (server) + alamat sekali pakai.
+  List<Alamat> get _daftarAlamat => [...StateAlamat.daftar, ..._alamatSekaliPakai];
 
   Alamat? _alamatTerpilih;
   Kurir? _kurirTerpilih;
@@ -103,15 +77,25 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
   @override
   void initState() {
     super.initState();
-    _alamatTerpilih = _daftarAlamat.firstWhere(
-      (a) => a.utama,
-      orElse: () => _daftarAlamat.first,
-    );
+    _alamatTerpilih = StateAlamat.alamatUtama;
     _kurirTerpilih = widget.daftarKurir.isNotEmpty
         ? widget.daftarKurir.first
         : null;
     _muatEstimasiCheckout();
     _muatOngkirRajaOngkir();
+    // Segarkan buku alamat dari server; pilih alamat utama bila belum ada pilihan.
+    StateAlamat.muat().then((_) => _sinkronkanAlamatTerpilih());
+  }
+
+  void _sinkronkanAlamatTerpilih() {
+    if (!mounted) return;
+    final daftar = _daftarAlamat;
+    final masihAda = _alamatTerpilih != null &&
+        daftar.any((a) => a.id == _alamatTerpilih!.id);
+    if (masihAda) return;
+    final sebelumnya = _alamatTerpilih?.kotaId;
+    _tampilan.perbarui(() => _alamatTerpilih = StateAlamat.alamatUtama);
+    if (_alamatTerpilih?.kotaId != sebelumnya) _muatOngkirRajaOngkir();
   }
 
   List<Kurir> get _daftarKurirAktif => _daftarKurirRajaOngkir.isNotEmpty
@@ -220,24 +204,40 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
   }
 
   Future<void> _tambahAlamat() async {
+    // Form menyimpan ke buku alamat (server) kecuali pengguna memilih sekali pakai.
     final alamatBaru = await Navigator.push<Alamat>(
       context,
-      ruteGeser(const HalamanTambahAlamat()),
+      ruteGeser(const HalamanTambahAlamat(tampilkanOpsiSimpan: true)),
     );
 
     if (alamatBaru == null || !mounted) return;
 
     _tampilan.perbarui(() {
-      if (alamatBaru.utama) {
-        for (var i = 0; i < _daftarAlamat.length; i++) {
-          final lama = _daftarAlamat[i];
-          if (lama.utama) {
-            _daftarAlamat[i] = lama.copyWith(utama: false);
-          }
+      if (!alamatBaru.tersimpanDiServer) {
+        _alamatSekaliPakai.add(alamatBaru);
+      }
+      _alamatTerpilih = alamatBaru;
+    });
+    _muatOngkirRajaOngkir();
+  }
+
+  Future<void> _ubahAlamat(Alamat alamat) async {
+    final hasil = await Navigator.push<Alamat>(
+      context,
+      ruteGeser(HalamanTambahAlamat(alamatAwal: alamat)),
+    );
+    if (hasil == null || !mounted) return;
+    _tampilan.perbarui(() {
+      final i = _alamatSekaliPakai.indexWhere((a) => a.id == alamat.id);
+      if (i >= 0) {
+        // Alamat sekali pakai yang diubah kini tersimpan di buku alamat
+        if (hasil.tersimpanDiServer) {
+          _alamatSekaliPakai.removeAt(i);
+        } else {
+          _alamatSekaliPakai[i] = hasil;
         }
       }
-      _daftarAlamat.add(alamatBaru);
-      _alamatTerpilih = alamatBaru;
+      _alamatTerpilih = hasil;
     });
     _muatOngkirRajaOngkir();
   }
@@ -279,7 +279,11 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _tampilan,
+      listenable: Listenable.merge([
+        _tampilan,
+        StateAlamat.daftarNotifier,
+        StateAlamat.memuatNotifier,
+      ]),
       builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
@@ -418,8 +422,64 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
               ),
             ],
           ),
+          const SizedBox(height: 6),
+          ValueListenableBuilder<String>(
+            valueListenable: StatePengguna.namaUserNotifier,
+            builder: (context, nama, _) => Text(
+              'Pemesan: $nama${StatePengguna.emailUserNotifier.value.isNotEmpty ? ' · ${StatePengguna.emailUserNotifier.value}' : ''}',
+              style: const TextStyle(
+                fontSize: 11,
+                color: TemaAplikasi.secondary,
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
-          ..._daftarAlamat.map((alamat) => _bangunKartuAlamat(alamat)),
+          if (_daftarAlamat.isEmpty && StateAlamat.memuatNotifier.value)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: TemaAplikasi.primary,
+                ),
+              ),
+            )
+          else if (_daftarAlamat.isEmpty)
+            _bangunAlamatKosong()
+          else
+            ..._daftarAlamat.map((alamat) => _bangunKartuAlamat(alamat)),
+        ],
+      ),
+    );
+  }
+
+  Widget _bangunAlamatKosong() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      color: TemaAplikasi.surfaceContainerLow,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Buku alamat Anda masih kosong.',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: TemaAplikasi.primary,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Tambahkan alamat pengiriman. Alamat akan tersimpan di akun Anda dan bisa dipakai lagi pada pesanan berikutnya.',
+            style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary, height: 1.4),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _tambahAlamat,
+            icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+            label: const Text('TAMBAH ALAMAT'),
+          ),
         ],
       ),
     );
@@ -541,9 +601,33 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                       height: 1.4,
                     ),
                   ),
+                  if (alamat.kotaId == null || alamat.kotaId!.isEmpty) ...[
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Kota RajaOngkir belum dipilih — ongkir memakai tarif standar. Ketuk UBAH untuk melengkapi.',
+                      style: TextStyle(fontSize: 11, color: TemaAplikasi.errorColor, height: 1.3),
+                    ),
+                  ],
                 ],
               ),
             ),
+            if (alamat.tersimpanDiServer || _alamatSekaliPakai.contains(alamat))
+              InkWell(
+                onTap: () => _ubahAlamat(alamat),
+                child: const Padding(
+                  padding: EdgeInsets.only(left: 8, top: 2),
+                  child: Text(
+                    'UBAH',
+                    style: TextStyle(
+                      fontSize: 10,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w600,
+                      color: TemaAplikasi.primary,
+                      decoration: TextDecoration.underline,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

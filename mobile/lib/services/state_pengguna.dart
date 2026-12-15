@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'layanan_api.dart';
+import 'state_alamat.dart';
 
 /// State reaktif global untuk profil pengguna dan item keranjang
 /// Menjamin foto profil dan status pengguna selalu sinkron seketika di seluruh header dan halaman
@@ -39,6 +40,12 @@ class StatePengguna {
     if (token == null || token.isEmpty) return;
 
     tokenNotifier.value = token;
+    // Pulihkan identitas tersimpan dulu agar data per-akun (mis. cache buku
+    // alamat) tetap tersedia walau server belum bisa dihubungi.
+    pelangganIdNotifier.value = prefs.getInt(_kPelangganId);
+    namaUserNotifier.value = prefs.getString(_kNama) ?? namaUserNotifier.value;
+    emailUserNotifier.value = prefs.getString(_kEmail) ?? emailUserNotifier.value;
+    noTelpNotifier.value = prefs.getString(_kNoTelp);
     isLoggedInNotifier.value = true;
 
     final respon = await LayananApi.ambilProfil();
@@ -66,6 +73,7 @@ class StatePengguna {
       fotoProfilNotifier.value = foto;
     }
     await _simpanSesiTersimpan();
+    StateAlamat.muat();
   }
 
   static Future<void> _simpanSesiTersimpan() async {
@@ -219,6 +227,7 @@ class StatePengguna {
     }
     isLoggedInNotifier.value = true;
     _simpanSesiTersimpan();
+    StateAlamat.muat();
   }
 
   /// Set state pengguna logout (kembali ke guest)
@@ -230,6 +239,7 @@ class StatePengguna {
     noTelpNotifier.value = null;
     jumlahKeranjangNotifier.value = 0;
     isLoggedInNotifier.value = false;
+    StateAlamat.reset();
     _hapusSesiTersimpan();
     // Data pribadi di SQLite (keranjang, dll.) tidak boleh tersisa setelah keluar.
     LayananApi.hapusCachePribadi();

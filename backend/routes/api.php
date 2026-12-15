@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AlamatController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\HeroBannerController;
@@ -58,6 +59,15 @@ Route::middleware('auth.pelanggan')->group(function () {
     Route::post('/keranjang', [KeranjangController::class, 'store']);
     Route::put('/keranjang/{id}', [KeranjangController::class, 'update']);
     Route::delete('/keranjang/{id}', [KeranjangController::class, 'destroy']);
+});
+
+// 2.5 Buku Alamat pelanggan (dipakai halaman Akun & Checkout) — butuh login
+Route::middleware('auth.pelanggan')->group(function () {
+    Route::get('/alamat', [AlamatController::class, 'index']);
+    Route::post('/alamat', [AlamatController::class, 'store']);
+    Route::put('/alamat/{id}', [AlamatController::class, 'update']);
+    Route::patch('/alamat/{id}/utama', [AlamatController::class, 'jadikanUtama']);
+    Route::delete('/alamat/{id}', [AlamatController::class, 'destroy']);
 });
 
 // 3. Endpoint Kurir & Metode Pembayaran — dapat diakses guest

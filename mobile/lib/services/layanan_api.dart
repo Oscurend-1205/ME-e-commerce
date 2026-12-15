@@ -445,10 +445,72 @@ class LayananApi {
     }
   }
 
-  /// POST /api/checkout — Proses checkout dengan Idempotency Key
+  // =====================================================================
+  //  BUKU ALAMAT (sumber tunggal untuk halaman Akun & Checkout)
+  // =====================================================================
+
+  /// GET /api/alamat
+  static Future<ApiResponse> ambilAlamat() async {
+    try {
+      final respons = await _dio.get<dynamic>('${Konstan.baseUrl}/alamat');
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// POST /api/alamat
+  static Future<ApiResponse> tambahAlamat(Map<String, dynamic> data) async {
+    try {
+      final respons =
+          await _dio.post<dynamic>('${Konstan.baseUrl}/alamat', data: data);
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// PUT /api/alamat/{id}
+  static Future<ApiResponse> ubahAlamat(
+      int id, Map<String, dynamic> data) async {
+    try {
+      final respons =
+          await _dio.put<dynamic>('${Konstan.baseUrl}/alamat/$id', data: data);
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// PATCH /api/alamat/{id}/utama — mengembalikan daftar alamat terbaru
+  static Future<ApiResponse> jadikanAlamatUtama(int id) async {
+    try {
+      final respons =
+          await _dio.patch<dynamic>('${Konstan.baseUrl}/alamat/$id/utama');
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// DELETE /api/alamat/{id} — mengembalikan daftar alamat terbaru
+  static Future<ApiResponse> hapusAlamat(int id) async {
+    try {
+      final respons =
+          await _dio.delete<dynamic>('${Konstan.baseUrl}/alamat/$id');
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// POST /api/checkout — Proses checkout dengan Idempotency Key.
+  /// Bila [alamatId] diisi, backend memakai nama/telepon/alamat dari buku alamat.
   static Future<ApiResponse> checkout({
     required String nama,
     required String alamat,
+    int? alamatId,
+    String? telepon,
     String? catatan,
     required int kurirId,
     required int metodePembayaranId,
@@ -461,6 +523,8 @@ class LayananApi {
       final body = {
         'nama': nama,
         'alamat': alamat,
+        'alamat_id': ?alamatId,
+        if (telepon != null && telepon.isNotEmpty) 'telepon': telepon,
         if (catatan != null && catatan.isNotEmpty) 'catatan': catatan,
         'kurir_id': kurirId,
         'metode_pembayaran_id': metodePembayaranId,

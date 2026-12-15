@@ -37,6 +37,8 @@ class Pesanan extends Model
         'kurir_id',
         'metode_pembayaran_id',
         'nama_penerima',
+        'telepon_penerima',
+        'alamat_pelanggan_id',
         'alamat',
         'catatan',
         'subtotal',
@@ -166,6 +168,8 @@ class Pesanan extends Model
             'ongkir' => (int) $this->ongkir,
             'total' => (int) $this->total,
             'nama_penerima' => $this->nama_penerima,
+            'telepon_penerima' => $this->telepon_penerima,
+            'alamat_pelanggan_id' => $this->alamat_pelanggan_id,
             'alamat' => $this->alamat,
             'catatan' => $this->catatan,
             'pelanggan' => $this->pelanggan ? [

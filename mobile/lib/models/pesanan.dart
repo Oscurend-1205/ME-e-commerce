@@ -8,6 +8,7 @@ class Pesanan {
   final int ongkir;
   final int total;
   final String namaPenerima;
+  final String? teleponPenerima;
   final String alamat;
   final String? catatan;
   final String? namaKurir;
@@ -36,6 +37,7 @@ class Pesanan {
     required this.ongkir,
     required this.total,
     required this.namaPenerima,
+    this.teleponPenerima,
     required this.alamat,
     this.catatan,
     this.namaKurir,
@@ -80,6 +82,7 @@ class Pesanan {
       ongkir: json['ongkir'] ?? 0,
       total: json['total'] ?? 0,
       namaPenerima: json['nama_penerima'] ?? '',
+      teleponPenerima: json['telepon_penerima']?.toString(),
       alamat: json['alamat'] ?? '',
       catatan: json['catatan'],
       namaKurir: json['nama_kurir'],

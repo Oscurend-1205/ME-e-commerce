@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Exceptions\KonflikCheckoutException;
 use App\Http\Controllers\Controller;
+use App\Models\AlamatPelanggan;
 use App\Models\AuditLogPembayaran;
 use App\Models\DetailPesanan;
 use App\Models\Keranjang;
@@ -53,6 +54,43 @@ class CheckoutController extends Controller
             'Pesanan telah berhasil diproses sebelumnya (Idempotent replay)',
             200
         );
+    }
+
+    /**
+     * Data penerima untuk pesanan. Jika alamat_id dikirim, data diambil dari buku
+     * alamat milik pelanggan (bukan dari klien); nama & telepon kosong diisi dari profil.
+     *
+     * @return array{nama: string, telepon: ?string, alamat: string, alamat_id: ?int}|null
+     */
+    protected function tentukanPenerima(Request $request, int $pelangganId): ?array
+    {
+        $pelanggan = $request->attributes->get('pelanggan');
+        $alamatId = $request->input('alamat_id');
+
+        if ($alamatId !== null && $alamatId !== '') {
+            $alamat = AlamatPelanggan::where('pelanggan_id', $pelangganId)->find((int) $alamatId);
+            if (!$alamat) {
+                return null;
+            }
+            $teks = $alamat->alamat;
+            if ($alamat->kode_pos && !str_contains($teks, $alamat->kode_pos)) {
+                $teks .= ' ' . $alamat->kode_pos;
+            }
+
+            return [
+                'nama' => $alamat->nama_penerima ?: ($pelanggan?->nama ?? ''),
+                'telepon' => $alamat->telepon ?: $pelanggan?->no_telp,
+                'alamat' => $teks,
+                'alamat_id' => $alamat->id,
+            ];
+        }
+
+        return [
+            'nama' => trim((string) $request->input('nama')) ?: ($pelanggan?->nama ?? ''),
+            'telepon' => trim((string) $request->input('telepon')) ?: $pelanggan?->no_telp,
+            'alamat' => (string) $request->input('alamat'),
+            'alamat_id' => null,
+        ];
     }
 
     /**
@@ -132,8 +170,11 @@ class CheckoutController extends Controller
 
         // 3. Validasi payload formulir
         $validator = Validator::make($request->all(), [
-            'nama' => 'required|string|max:255',
-            'alamat' => 'required|string',
+            // Alamat dari buku alamat (disarankan) ATAU nama + alamat manual
+            'alamat_id' => 'nullable|integer',
+            'nama' => 'required_without:alamat_id|nullable|string|max:255',
+            'alamat' => 'required_without:alamat_id|nullable|string',
+            'telepon' => 'nullable|string|max:30',
             'catatan' => 'nullable|string|max:1000',
             'kurir_id' => 'required|exists:kurir,id',
             'metode_pembayaran_id' => 'required|exists:metode_pembayaran,id',
@@ -142,8 +183,8 @@ class CheckoutController extends Controller
             'ongkir_rajaongkir' => 'nullable|integer|min:0',
             'kurir_layanan' => 'nullable|string|max:150',
         ], [
-            'nama.required' => 'Nama penerima wajib diisi.',
-            'alamat.required' => 'Alamat pengiriman lengkap wajib diisi.',
+            'nama.required_without' => 'Nama penerima wajib diisi.',
+            'alamat.required_without' => 'Alamat pengiriman lengkap wajib diisi.',
             'kurir_id.required' => 'Kurir pengiriman wajib dipilih.',
             'kurir_id.exists' => 'Kurir yang dipilih tidak valid.',
             'metode_pembayaran_id.required' => 'Metode pembayaran wajib dipilih.',
@@ -156,6 +197,13 @@ class CheckoutController extends Controller
 
         if ($validator->fails()) {
             return $this->gagal('Validasi formulir checkout gagal.', 422, $validator->errors());
+        }
+
+        $penerima = $this->tentukanPenerima($request, $pelangganId);
+        if ($penerima === null) {
+            return $this->gagal('Validasi formulir checkout gagal.', 422, [
+                'alamat_id' => ['Alamat pengiriman tidak ditemukan di buku alamat Anda.'],
+            ]);
         }
 
         $kurir = Kurir::findOrFail($request->input('kurir_id'));
@@ -181,7 +229,7 @@ class CheckoutController extends Controller
             //    stok, dan kosongkan keranjang — semuanya atomik. Kegagalan pada langkah
             //    mana pun akan me-rollback perubahan sehingga stok kembali ke keadaan semula.
             $itemKeranjangIds = $request->input('item_keranjang_ids');
-            $pesananBaru = DB::transaction(function () use ($request, $pelangganId, $kunciIdempoten, $kurir, $metode, $itemKeranjangIds) {
+            $pesananBaru = DB::transaction(function () use ($request, $pelangganId, $kunciIdempoten, $kurir, $metode, $itemKeranjangIds, $penerima) {
                 // Keranjang dibaca DI DALAM transaksi dan dikunci, supaya dua checkout bersamaan
                 // dari pelanggan yang sama tidak membuat dua pesanan dari item yang sama.
                 $queryItemsKeranjang = Keranjang::with('produk')
@@ -290,8 +338,10 @@ class CheckoutController extends Controller
                     'pelanggan_id' => $pelangganId,
                     'kurir_id' => $kurir->id,
                     'metode_pembayaran_id' => $metode->id,
-                    'nama_penerima' => $request->input('nama'),
-                    'alamat' => $request->input('alamat'),
+                    'nama_penerima' => $penerima['nama'],
+                    'telepon_penerima' => $penerima['telepon'],
+                    'alamat_pelanggan_id' => $penerima['alamat_id'],
+                    'alamat' => $penerima['alamat'],
                     'catatan' => $catatanFinal !== '' ? $catatanFinal : null,
                     'subtotal' => $subtotal,
                     'ongkir' => $ongkir,
@@ -314,7 +364,7 @@ class CheckoutController extends Controller
                 return $pesanan;
             });
 
-            $pesananBaru->load(['kurir', 'metodePembayaran', 'detail']);
+            $pesananBaru->load(['pelanggan', 'kurir', 'metodePembayaran', 'detail']);
 
             // Bukan hasil create() di atas = pesanan dari permintaan lain dengan kunci yang sama
             if (!$pesananBaru->wasRecentlyCreated) {
@@ -368,8 +418,8 @@ class CheckoutController extends Controller
                     'order_id' => $pesananBaru->nomor_pesanan,
                     'gross_amount' => (int) $pesananBaru->total,
                     'customer_name' => $pesananBaru->nama_penerima,
-                    'customer_email' => 'customer@example.com',
-                    'customer_phone' => '',
+                    'customer_email' => $pesananBaru->pelanggan?->email ?: 'customer@example.com',
+                    'customer_phone' => (string) ($pesananBaru->telepon_penerima ?? ''),
                     'item_details' => $itemDetails,
                 ];
 

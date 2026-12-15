@@ -726,6 +726,16 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                         color: TemaAplikasi.primary,
                       ),
                     ),
+                    if ((pesanan.teleponPenerima ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        pesanan.teleponPenerima!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: TemaAplikasi.secondary,
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 4),
                     Text(
                       pesanan.alamat,

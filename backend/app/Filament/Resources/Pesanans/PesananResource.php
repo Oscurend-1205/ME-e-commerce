@@ -106,6 +106,10 @@ class PesananResource extends Resource
                             ->label('Nama Penerima')
                             ->required()
                             ->maxLength(255),
+                        TextInput::make('telepon_penerima')
+                            ->label('Telepon Penerima')
+                            ->tel()
+                            ->maxLength(30),
                         TextInput::make('nomor_resi')
                             ->label('Nomor Resi')
                             ->helperText('Diisi otomatis lewat aksi "Kirim ke Kurir"; ubah di sini bila salah ketik.')

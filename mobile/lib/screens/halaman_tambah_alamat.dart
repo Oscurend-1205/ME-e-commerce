@@ -5,16 +5,25 @@ import 'package:material_ui/material_ui.dart';
 import '../models/alamat.dart';
 import '../services/layanan_api.dart';
 import '../services/layanan_lokasi.dart';
+import '../services/state_alamat.dart';
+import '../services/state_pengguna.dart';
 import '../theme.dart';
 import '../widgets/peta_leaflet_widget.dart';
 import '../services/pengendali_tampilan.dart';
 
+/// Form tambah/ubah alamat. Secara bawaan alamat langsung disimpan ke buku
+/// alamat akun (server) dan halaman mengembalikan alamat yang tersimpan.
 class HalamanTambahAlamat extends StatefulWidget {
   final Alamat? alamatAwal;
+
+  /// Tampilkan pilihan "Simpan ke Buku Alamat" (dipakai dari Checkout, agar
+  /// pengguna bisa memakai alamat sekali kirim tanpa menyimpannya).
+  final bool tampilkanOpsiSimpan;
 
   const HalamanTambahAlamat({
     super.key,
     this.alamatAwal,
+    this.tampilkanOpsiSimpan = false,
   });
 
   @override
@@ -45,6 +54,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
 
   bool _sedangMemuatGps = false;
   bool _sedangReverseGeocode = false;
+  bool _sedangMenyimpan = false;
   String? _statusPeta;
 
   @override
@@ -53,7 +63,7 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
     final alamatAwal = widget.alamatAwal;
     if (alamatAwal != null) {
       _namaController.text = alamatAwal.nama;
-      _teleponController.text = alamatAwal.telepon.replaceFirst('+62 ', '');
+      _teleponController.text = _tanpaKodeNegara(alamatAwal.telepon);
       _alamatController.text = alamatAwal.alamat;
       _catatanController.text = alamatAwal.catatan;
       _labelAlamat = alamatAwal.label;
@@ -75,20 +85,31 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
         ].join(' - ');
       }
     } else {
-      _namaController.text = 'Clarissa Adiwidjaja';
-      _teleponController.text = '811 8899 21';
-      _kotaController.text = 'GROGOL, GROGOL PETAMBURAN, JAKARTA BARAT, 11450';
-      _kotaId = '17473';
-      _kotaNama = 'JAKARTA BARAT';
-      _provinsiNama = 'DKI JAKARTA';
-      _kodePos = '11450';
-      _alamatController.text =
-          'Apartemen Keraton At The Plaza, Lantai 28 Unit B, Jl. M.H. Thamrin No. 9';
-      _catatanController.text = 'Titip di resepsionis Lobby B / concierge service';
-      _labelAlamat = 'Rumah';
-      _jadikanUtama = true;
+      // Penerima bawaan = pemilik akun (profil); tetap bisa diubah.
+      final nama = StatePengguna.namaUserNotifier.value.trim();
+      if (StatePengguna.isLoggedInNotifier.value && nama.isNotEmpty) {
+        _namaController.text = nama;
+      }
+      _teleponController.text =
+          _tanpaKodeNegara(StatePengguna.noTelpNotifier.value ?? '');
+      _labelAlamat = StateAlamat.daftar.isEmpty ? 'Rumah' : 'Lainnya';
+      // Alamat pertama selalu menjadi alamat utama
+      _jadikanUtama = StateAlamat.daftar.isEmpty;
       _simpanKeBukuAlamat = true;
     }
+  }
+
+  /// "+62 812..." / "62812..." / "0812..." -> "812..." (prefix +62 sudah tampil di form).
+  static String _tanpaKodeNegara(String telepon) {
+    var t = telepon.trim();
+    if (t.startsWith('+62')) {
+      t = t.substring(3);
+    } else if (t.startsWith('62')) {
+      t = t.substring(2);
+    } else if (t.startsWith('0')) {
+      t = t.substring(1);
+    }
+    return t.trim();
   }
 
   @override
@@ -244,31 +265,57 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
     }
   }
 
-  void _simpan() {
+  Future<void> _simpan() async {
+    if (_sedangMenyimpan) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final alamatLengkap = [
-      _alamatController.text.trim(),
-      _kotaController.text.trim(),
-    ].where((s) => s.isNotEmpty).join(', ');
+    final jalanSaja = _alamatController.text.trim();
+    final labelKota = _kotaController.text.trim();
+    // Saat mengubah alamat lama, teks kota bisa sudah termasuk di kolom alamat.
+    final alamatLengkap = (labelKota.isEmpty || jalanSaja.contains(labelKota))
+        ? jalanSaja
+        : '$jalanSaja, $labelKota';
 
-    Navigator.pop(
-      context,
-      Alamat(
-        id: widget.alamatAwal?.id ??
-            DateTime.now().microsecondsSinceEpoch.toString(),
-        nama: _namaController.text.trim(),
-        telepon: '+62 ${_teleponController.text.trim()}',
-        alamat: alamatLengkap,
-        label: _labelAlamat,
-        catatan: _catatanController.text.trim(),
-        utama: _jadikanUtama,
-        kotaId: _kotaId,
-        kotaNama: _kotaNama,
-        provinsiNama: _provinsiNama,
-        kodePos: _kodePos,
-        latitude: _latitude,
-        longitude: _longitude,
+    final alamat = Alamat(
+      id: widget.alamatAwal?.id ??
+          DateTime.now().microsecondsSinceEpoch.toString(),
+      serverId: widget.alamatAwal?.serverId,
+      nama: _namaController.text.trim(),
+      telepon: '+62 ${_tanpaKodeNegara(_teleponController.text)}',
+      alamat: alamatLengkap,
+      label: _labelAlamat,
+      catatan: _catatanController.text.trim(),
+      utama: _jadikanUtama,
+      kotaId: _kotaId,
+      kotaNama: _kotaNama,
+      provinsiNama: _provinsiNama,
+      kodePos: _kodePos,
+      latitude: _latitude,
+      longitude: _longitude,
+    );
+
+    final simpanKeAkun = StatePengguna.isLoggedInNotifier.value &&
+        (!widget.tampilkanOpsiSimpan || _simpanKeBukuAlamat);
+    if (!simpanKeAkun) {
+      // Alamat sekali pakai untuk checkout ini saja
+      Navigator.pop(context, alamat);
+      return;
+    }
+
+    _tampilan.perbarui(() => _sedangMenyimpan = true);
+    final hasil = await StateAlamat.simpan(alamat);
+    if (!mounted) return;
+    _tampilan.perbarui(() => _sedangMenyimpan = false);
+
+    if (hasil.alamat != null) {
+      Navigator.pop(context, hasil.alamat);
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(hasil.galat ?? 'Gagal menyimpan alamat.'),
+        backgroundColor: TemaAplikasi.errorColor,
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
@@ -506,7 +553,8 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                         onChanged: (value) =>
                             _tampilan.perbarui(() => _jadikanUtama = value),
                       ),
-                      const SizedBox(height: 8),
+                      if (widget.tampilkanOpsiSimpan) const SizedBox(height: 8),
+                      if (widget.tampilkanOpsiSimpan)
                       SwitchListTile.adaptive(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(
@@ -548,16 +596,18 @@ class _HalamanTambahAlamatState extends State<HalamanTambahAlamat> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _simpan,
+                      onPressed: _sedangMenyimpan ? null : _simpan,
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         backgroundColor: TemaAplikasi.primary,
                         foregroundColor: TemaAplikasi.onPrimary,
                       ),
                       child: Text(
-                        widget.alamatAwal == null
-                            ? 'SIMPAN ALAMAT'
-                            : 'PERBARUI ALAMAT',
+                        _sedangMenyimpan
+                            ? 'MENYIMPAN...'
+                            : widget.alamatAwal == null
+                                ? 'SIMPAN ALAMAT'
+                                : 'PERBARUI ALAMAT',
                         style: const TextStyle(
                           fontSize: 12,
                           letterSpacing: 1.5,

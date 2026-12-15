@@ -279,6 +279,9 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
       kunciIdempoten: _kunciIdempotenSaatIni!,
       nama: widget.alamatTerpilih.nama,
       alamat: alamatLengkap,
+      // Alamat dari buku alamat: backend memakai data tersimpan (snapshot penerima)
+      alamatId: widget.alamatTerpilih.serverId,
+      telepon: widget.alamatTerpilih.telepon,
       catatan: catatan.isEmpty ? null : catatan,
       kurirId: kurirTerpilih?.id ?? 0,
       metodePembayaranId: _metodeTerpilihFinal!.id,
@@ -672,6 +675,14 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
             ),
           ),
           _bangunErrorField('nama', 'Nama penerima'),
+          if (widget.alamatTerpilih.telepon.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              widget.alamatTerpilih.telepon,
+              style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
+            ),
+          ],
+          _bangunErrorField('alamat_id', 'Alamat pengiriman'),
           const SizedBox(height: 4),
           Text(
             widget.alamatTerpilih.alamat,

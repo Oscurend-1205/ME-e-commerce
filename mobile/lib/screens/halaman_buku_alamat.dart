@@ -1,15 +1,15 @@
-import 'dart:convert';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/alamat.dart';
 import '../services/pengendali_tampilan.dart';
+import '../services/state_alamat.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
 import 'halaman_login.dart';
 import 'halaman_tambah_alamat.dart';
 
+/// Buku alamat akun. Data berasal dari [StateAlamat] (server) sehingga
+/// alamat yang sama langsung tersedia di Checkout.
 class HalamanBukuAlamat extends StatefulWidget {
   const HalamanBukuAlamat({super.key});
 
@@ -19,49 +19,24 @@ class HalamanBukuAlamat extends StatefulWidget {
 
 class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
   final PengendaliTampilan _tampilan = PengendaliTampilan();
-  final List<Alamat> _daftarAlamat = [];
+
+  List<Alamat> get _daftarAlamat => StateAlamat.daftar;
 
   @override
   void initState() {
     super.initState();
-    _muatAlamatAkun();
+    StateAlamat.muat();
   }
 
-  String get _kunciSimpan =>
-      'buku_alamat_${StatePengguna.pelangganIdNotifier.value ?? 0}';
-
-  Future<void> _muatAlamatAkun() async {
-    if (!StatePengguna.isLoggedInNotifier.value) {
-      _tampilan.perbarui(() => _daftarAlamat.clear());
-      return;
-    }
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_kunciSimpan);
-      if (raw == null || raw.isEmpty) return;
-      final list = jsonDecode(raw) as List<dynamic>;
-      if (!mounted) return;
-      _tampilan.perbarui(() {
-        _daftarAlamat
-          ..clear()
-          ..addAll(
-            list
-                .whereType<Map>()
-                .map((e) => Alamat.fromJson(Map<String, dynamic>.from(e))),
-          );
-      });
-    } catch (_) {}
-  }
-
-  Future<void> _simpanAlamatAkun() async {
-    if (!StatePengguna.isLoggedInNotifier.value) return;
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(
-        _kunciSimpan,
-        jsonEncode(_daftarAlamat.map((a) => a.toJson()).toList()),
-      );
-    } catch (_) {}
+  void _tampilkanPesan(String pesan, {bool galat = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(pesan),
+        backgroundColor: galat ? TemaAplikasi.errorColor : TemaAplikasi.primary,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   Future<void> _bukaTambahAlamat() async {
@@ -71,30 +46,17 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
         MaterialPageRoute(builder: (_) => const HalamanLogin()),
       );
       if (hasil == true && mounted) {
-        await _muatAlamatAkun();
+        await StateAlamat.muat();
       }
       return;
     }
 
+    // Form menyimpan langsung ke server lalu memperbarui StateAlamat.
     final alamatBaru = await Navigator.push<Alamat>(
       context,
       MaterialPageRoute(builder: (_) => const HalamanTambahAlamat()),
     );
-
-    if (!mounted || alamatBaru == null) return;
-
-    _tampilan.perbarui(() {
-      if (alamatBaru.utama) {
-        for (var i = 0; i < _daftarAlamat.length; i++) {
-          final item = _daftarAlamat[i];
-          if (item.utama) {
-            _daftarAlamat[i] = item.copyWith(utama: false);
-          }
-        }
-      }
-      _daftarAlamat.add(alamatBaru);
-    });
-    await _simpanAlamatAkun();
+    if (alamatBaru != null) _tampilkanPesan('Alamat berhasil disimpan.');
   }
 
   Future<void> _ubahAlamat(Alamat alamat) async {
@@ -104,59 +66,54 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
         builder: (_) => HalamanTambahAlamat(alamatAwal: alamat),
       ),
     );
-
-    if (!mounted || hasil == null) return;
-
-    _tampilan.perbarui(() {
-      final index = _daftarAlamat.indexWhere((item) => item.id == hasil.id);
-      if (index >= 0) {
-        _daftarAlamat[index] = hasil;
-      } else {
-        _daftarAlamat.add(hasil);
-      }
-    });
-    _simpanAlamatAkun();
+    if (hasil != null) _tampilkanPesan('Alamat berhasil diperbarui.');
   }
 
-  void _jadikanUtama(Alamat alamat) {
-    _tampilan.perbarui(() {
-      for (var i = 0; i < _daftarAlamat.length; i++) {
-        final item = _daftarAlamat[i];
-        _daftarAlamat[i] = Alamat(
-          id: item.id,
-          nama: item.nama,
-          telepon: item.telepon,
-          alamat: item.alamat,
-          label: item.label,
-          catatan: item.catatan,
-          utama: item.id == alamat.id,
-        );
-      }
-    });
-    _simpanAlamatAkun();
+  Future<void> _jadikanUtama(Alamat alamat) async {
+    final galat = await StateAlamat.jadikanUtama(alamat);
+    if (galat != null) _tampilkanPesan(galat, galat: true);
   }
 
-  void _hapusAlamat(Alamat alamat) {
-    if (alamat.utama) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Alamat utama tidak dapat dihapus.'),
-          behavior: SnackBarBehavior.floating,
-        ),
+  Future<void> _hapusAlamat(Alamat alamat) async {
+    if (alamat.utama && _daftarAlamat.length > 1) {
+      _tampilkanPesan(
+        'Jadikan alamat lain sebagai utama sebelum menghapus alamat ini.',
+        galat: true,
       );
       return;
     }
 
-    _tampilan.perbarui(() {
-      _daftarAlamat.removeWhere((item) => item.id == alamat.id);
-    });
-    _simpanAlamatAkun();
+    final yakin = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus alamat?'),
+        content: Text('Alamat "${alamat.label}" akan dihapus dari buku alamat.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('BATAL'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('HAPUS'),
+          ),
+        ],
+      ),
+    );
+    if (yakin != true) return;
+
+    final galat = await StateAlamat.hapus(alamat);
+    if (galat != null) _tampilkanPesan(galat, galat: true);
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _tampilan,
+      listenable: Listenable.merge([
+        _tampilan,
+        StateAlamat.daftarNotifier,
+        StateAlamat.memuatNotifier,
+      ]),
       builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
