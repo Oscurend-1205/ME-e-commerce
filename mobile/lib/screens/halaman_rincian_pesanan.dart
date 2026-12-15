@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../enums.dart';
 import '../constants.dart';
@@ -14,6 +13,7 @@ import '../widgets/foto_dummy.dart';
 import '../widgets/widget_keadaan.dart';
 import 'halaman_ajukan_retur.dart';
 import 'halaman_konfirmasi_cod.dart';
+import 'halaman_lacak_pengiriman.dart';
 import 'halaman_login.dart';
 import 'halaman_pembayaran.dart';
 import '../services/pengendali_tampilan.dart';
@@ -1113,9 +1113,19 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               );
             },
           ),
-          if (urlLacak != null && urlLacak.isNotEmpty)
+          if ((urlLacak != null && urlLacak.isNotEmpty) ||
+              pesanan.status == 'diproses' ||
+              pesanan.status == 'dikirim' ||
+              pesanan.status == 'selesai')
             TextButton(
-              onPressed: () => _bukaTautanLacak(urlLacak),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => HalamanLacakPengiriman(pesanan: pesanan),
+                  ),
+                );
+              },
               child: const Text(
                 'LACAK',
                 style: TextStyle(
@@ -1129,22 +1139,6 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
         ],
       ),
     );
-  }
-
-  Future<void> _bukaTautanLacak(String url) async {
-    final berhasil = await launchUrl(
-      Uri.parse(url),
-      mode: LaunchMode.externalApplication,
-    );
-    if (!berhasil && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tidak dapat membuka halaman lacak. Salin nomor resi dan cek di situs kurir.'),
-          backgroundColor: TemaAplikasi.errorColor,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
   }
 
   Widget _bangunAksiStatus(Pesanan pesanan) {

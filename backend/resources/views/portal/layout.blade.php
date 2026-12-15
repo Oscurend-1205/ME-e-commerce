@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Portal Operasional — Toko ME')</title>
+    <link rel="icon" type="image/png" href="{{ asset('assets/logo.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
@@ -48,9 +49,8 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <a href="{{ route('portal.index') }}" class="flex items-center gap-2.5 group">
-                    <div class="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold tracking-tight shadow-sm group-hover:bg-amber-700 transition">
-                        ME
-                    </div>
+                    <img src="{{ asset('assets/logo.png') }}" alt="Logo Toko ME"
+                         class="w-9 h-9 rounded-lg object-contain bg-white border border-[#E7E2DA] p-0.5 shadow-xs group-hover:scale-105 transition">
                     <div>
                         <div class="font-semibold text-stone-900 leading-tight">Toko ME</div>
                         <div class="text-[11px] text-stone-500 leading-tight">Operasional Toko &amp; Kurir</div>
@@ -69,11 +69,21 @@
                     <i data-lucide="truck" class="w-4 h-4"></i>
                     <span>Kurir</span>
                 </a>
-                <a href="/admin"
-                   class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium text-stone-600 hover:bg-stone-100 transition">
-                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                    <span>Admin</span>
-                </a>
+                @if(strtolower((string) auth()->user()?->email) === 'admin@toko-me.test')
+                    <a href="/admin"
+                       class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium text-stone-600 hover:bg-stone-100 transition">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        <span>Admin</span>
+                    </a>
+                @endif
+                <form method="POST" action="{{ route('portal.logout') }}" class="inline">
+                    @csrf
+                    <button type="submit"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium text-stone-500 hover:text-red-700 hover:bg-red-50 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </form>
             </nav>
         </div>
     </header>

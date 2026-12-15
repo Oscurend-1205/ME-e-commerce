@@ -62,14 +62,16 @@
         </a>
     </div>
 
-    <div class="mt-6 bg-white border border-[#E7E2DA] rounded-xl p-4 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3 text-sm text-stone-600">
-            <i data-lucide="settings-2" class="w-4 h-4 text-stone-400 shrink-0"></i>
-            <span>Perlu kelola katalog produk, banner, atau pengaturan toko?</span>
+    @if(strtolower((string) auth()->user()?->email) === 'admin@toko-me.test')
+        <div class="mt-6 bg-white border border-[#E7E2DA] rounded-xl p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-sm text-stone-600">
+                <i data-lucide="settings-2" class="w-4 h-4 text-stone-400 shrink-0"></i>
+                <span>Perlu kelola katalog produk, banner, atau pengaturan toko?</span>
+            </div>
+            <a href="/admin" class="text-sm font-medium text-amber-700 hover:text-amber-800 whitespace-nowrap">
+                Buka Admin &rarr;
+            </a>
         </div>
-        <a href="/admin" class="text-sm font-medium text-amber-700 hover:text-amber-800 whitespace-nowrap">
-            Buka Admin &rarr;
-        </a>
-    </div>
+    @endif
 </div>
 @endsection

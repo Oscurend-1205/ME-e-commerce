@@ -92,6 +92,44 @@
                             </div>
                         @endif
                     </div>
+
+                    @php
+                        $rute = $paket->rute_pemberhentian ?? [];
+                        $indeksAktif = (int) ($paket->indeks_pemberhentian ?? 0);
+                        $jumlahTitik = count($rute);
+                        $diTitikAkhir = $jumlahTitik > 0 && $indeksAktif >= ($jumlahTitik - 1);
+                        $titikBerikutnya = ($jumlahTitik > 0 && !$diTitikAkhir) ? ($rute[$indeksAktif + 1]['nama'] ?? 'Pemberhentian Berikutnya') : null;
+                    @endphp
+
+                    @if($jumlahTitik > 0)
+                        <div class="bg-[#FAF8F5] border border-[#E7E2DA] rounded-xl p-3 space-y-1.5">
+                            <div class="text-[11px] font-semibold text-stone-500 uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="route" class="w-3.5 h-3.5 text-amber-600"></i>
+                                <span>Rute Pemberhentian ({{ $indeksAktif + 1 }}/{{ $jumlahTitik }})</span>
+                            </div>
+                            <div class="space-y-1">
+                                @foreach($rute as $idx => $titik)
+                                    <div class="flex items-center gap-2 text-xs {{ $idx === $indeksAktif ? 'font-semibold text-amber-800' : ($idx < $indeksAktif ? 'text-emerald-700' : 'text-stone-400') }}">
+                                        @if($idx < $indeksAktif)
+                                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0 text-emerald-600"></i>
+                                        @elseif($idx === $indeksAktif)
+                                            <span class="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
+                                                <span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>
+                                            </span>
+                                        @else
+                                            <span class="w-3.5 h-3.5 shrink-0 flex items-center justify-center">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-stone-300"></span>
+                                            </span>
+                                        @endif
+                                        <span class="truncate">{{ $titik['nama'] ?? 'Pos ' . ($idx + 1) }}</span>
+                                        @if(!empty($titik['waktu']))
+                                            <span class="ml-auto text-[10px] text-stone-400 shrink-0">{{ $titik['waktu'] }}</span>
+                                        @endif
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
@@ -102,15 +140,28 @@
                     </a>
 
                     @if($paket->status === 'dikirim')
-                        <form method="POST" action="{{ route('portal.kurir.selesai', $paket) }}"
-                              onsubmit="return confirm('Pastikan paket {{ $paket->nomor_pesanan }} sudah diterima pelanggan. Lanjutkan?')">
-                            @csrf
-                            <button type="submit"
-                                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-medium transition shadow-xs">
-                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                                <span>Tandai Sudah Diterima</span>
-                            </button>
-                        </form>
+                        <div class="flex flex-wrap items-center gap-2">
+                            @if(!$diTitikAkhir)
+                                <form method="POST" action="{{ route('portal.kurir.lanjutkan', $paket) }}">
+                                    @csrf
+                                    <button type="submit"
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-medium transition shadow-xs">
+                                        <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+                                        <span>Lanjutkan: {{ \Illuminate\Support\Str::limit($titikBerikutnya ?? 'Pos Berikutnya', 20) }}</span>
+                                    </button>
+                                </form>
+                            @endif
+
+                            <form method="POST" action="{{ route('portal.kurir.selesai', $paket) }}"
+                                  onsubmit="return confirm('Pastikan paket {{ $paket->nomor_pesanan }} sudah diterima pelanggan. Lanjutkan?')">
+                                @csrf
+                                <button type="submit"
+                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-medium transition shadow-xs">
+                                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    <span>Tandai Selesai</span>
+                                </button>
+                            </form>
+                        </div>
                     @endif
                 </div>
             </div>

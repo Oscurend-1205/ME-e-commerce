@@ -149,16 +149,21 @@ class MidtransService
     }
 
     /**
-     * Ambil detail transaksi (untuk verifikasi)
-     *
-     * @param string $orderId - order ID
-     * @return array|null
+     * Ambil detail transaksi (untuk verifikasi).
+     * Transaction::status() mengembalikan stdClass, sehingga dikonversi ke array.
      */
     public function getTransactionDetail(string $orderId): ?array
     {
         try {
-            return Transaction::status($orderId);
-        } catch (\Exception $e) {
+            $status = Transaction::status($orderId);
+            if (is_array($status)) {
+                return $status;
+            }
+            if (is_object($status)) {
+                return json_decode(json_encode($status), true);
+            }
+            return null;
+        } catch (\Throwable $e) {
             return null;
         }
     }

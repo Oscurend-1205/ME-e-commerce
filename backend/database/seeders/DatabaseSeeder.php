@@ -29,6 +29,15 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
+        // 0a. Akun Operasional Toko & Kurir (/portal, /toko, /kurir)
+        User::updateOrCreate(
+            ['email' => 'aurilnarendra75@gmail.com'],
+            [
+                'name' => 'Auril Narendra (Toko ME)',
+                'password' => 'password',
+            ],
+        );
+
         // 0b. Aset Tampilan (Gambar Banner/Beranda) yang dapat diedit dari Filament
         $this->call(AsetTampilanSeeder::class);
 

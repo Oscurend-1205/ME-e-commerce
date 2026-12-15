@@ -108,8 +108,8 @@ class PaymentController extends Controller
     {
         switch ($transactionStatus) {
             case 'capture':
-                // Pembayaran berhasil ditahan gateway; hanya lanjut bila lolos cek fraud
-                return $fraudStatus === 'accept' ? 'dibayar' : 'dibatalkan';
+                // Pembayaran berhasil ditahan gateway; lanjut bila accept atau tidak ada fraud_status
+                return (empty($fraudStatus) || $fraudStatus === 'accept') ? 'dibayar' : 'dibatalkan';
             case 'settlement':
                 return 'dibayar';
             case 'pending':
@@ -135,49 +135,7 @@ class PaymentController extends Controller
             return $this->gagal('Pesanan tidak ditemukan.', 404);
         }
 
-        // Jika masih menunggu pembayaran, cek langsung ke Midtrans API
-        // untuk mendukung sinkronisasi real-time tanpa harus menunggu webhook (misal di localhost)
-        if ($pesanan->status === 'menunggu_pembayaran') {
-            try {
-                $midtransStatus = $this->midtrans->getTransactionDetail($orderId);
-                if ($midtransStatus) {
-                    $trxStatus = is_object($midtransStatus)
-                        ? ($midtransStatus->transaction_status ?? null)
-                        : ($midtransStatus['transaction_status'] ?? null);
-                    $fraudStatus = is_object($midtransStatus)
-                        ? ($midtransStatus->fraud_status ?? null)
-                        : ($midtransStatus['fraud_status'] ?? null);
-
-                    if ($trxStatus) {
-                        $statusBaru = $this->tentukanStatusSah($trxStatus, $fraudStatus);
-                        $bisaPindah = $statusBaru && $statusBaru !== $pesanan->status && (
-                            $pesanan->bolehPindahKe($statusBaru) ||
-                            ($pesanan->status === 'menunggu_pembayaran' && $statusBaru === 'dibayar')
-                        );
-                        if ($bisaPindah) {
-                            $pesanan->update(['status' => $statusBaru]);
-                        }
-
-                        if (in_array($trxStatus, ['deny', 'cancel', 'expire', 'failure'])) {
-                            AuditLogPembayaran::catat(
-                                jenisKejadian: 'midtrans_error',
-                                pesanan: $pesanan,
-                                metode: 'midtrans',
-                                pesanError: "Status transaksi Midtrans: {$trxStatus}"
-                            );
-                        }
-                    }
-                }
-            } catch (\Throwable $e) {
-                Log::info('Cek status Midtrans silent error: ' . $e->getMessage());
-                AuditLogPembayaran::catat(
-                    jenisKejadian: 'midtrans_error',
-                    pesanan: $pesanan,
-                    metode: 'midtrans',
-                    pesanError: $e->getMessage()
-                );
-            }
-        }
+        $this->sinkronkanDariMidtrans($pesanan);
 
         $isCod = $pesanan->isCod();
 
@@ -190,6 +148,55 @@ class PaymentController extends Controller
             'fallback_cod_tersedia' => !$isCod && $pesanan->status === 'menunggu_pembayaran' && (int) $pesanan->total <= 2500000,
             'created_at' => $pesanan->created_at->format('Y-m-d H:i:s'),
         ], 'Status pembayaran berhasil dicek');
+    }
+
+    /**
+     * Sinkronkan status pesanan yang masih menunggu_pembayaran langsung dari Midtrans API.
+     */
+    public function sinkronkanDariMidtrans(Pesanan $pesanan): void
+    {
+        if ($pesanan->status !== 'menunggu_pembayaran' || $pesanan->isCod()) {
+            return;
+        }
+
+        try {
+            $midtransStatus = $this->midtrans->getTransactionDetail($pesanan->nomor_pesanan);
+            if (!$midtransStatus) {
+                return;
+            }
+
+            $trxStatus = is_object($midtransStatus)
+                ? ($midtransStatus->transaction_status ?? null)
+                : ($midtransStatus['transaction_status'] ?? null);
+            $fraudStatus = is_object($midtransStatus)
+                ? ($midtransStatus->fraud_status ?? null)
+                : ($midtransStatus['fraud_status'] ?? null);
+
+            if (!$trxStatus) {
+                return;
+            }
+
+            $statusBaru = $this->tentukanStatusSah((string) $trxStatus, $fraudStatus);
+            $bisaPindah = $statusBaru && $statusBaru !== $pesanan->status && (
+                $pesanan->bolehPindahKe($statusBaru) ||
+                ($pesanan->status === 'menunggu_pembayaran' && $statusBaru === 'dibayar')
+            );
+
+            if ($bisaPindah) {
+                $pesanan->update(['status' => $statusBaru]);
+            }
+
+            if (in_array($trxStatus, ['deny', 'cancel', 'expire', 'failure'], true)) {
+                AuditLogPembayaran::catat(
+                    jenisKejadian: 'midtrans_error',
+                    pesanan: $pesanan,
+                    metode: 'midtrans',
+                    pesanError: "Status transaksi Midtrans: {$trxStatus}"
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::info('Cek status Midtrans silent error: ' . $e->getMessage());
+        }
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Kurir;
 use App\Models\Pesanan;
+use App\Services\GeminiRuteService;
 use App\Support\StatusPesanan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -85,6 +86,10 @@ class PortalTokoController extends Controller
 
         $pesanan->status = $statusBaru;
         $pesanan->save();
+
+        if ($statusBaru === 'dikirim') {
+            app(GeminiRuteService::class)->buatRuteUntukPesanan($pesanan);
+        }
 
         return back()->with('success', "Pesanan {$pesanan->nomor_pesanan} diperbarui ke status " . StatusPesanan::label($statusBaru) . '.');
     }

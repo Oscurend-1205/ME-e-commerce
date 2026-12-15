@@ -19,6 +19,12 @@ class User extends Authenticatable implements FilamentUser
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+    ];
+
     /**
      * Izinkan user mengakses panel admin Filament.
      * Sementara semua user yang login boleh masuk; tambahkan kolom role

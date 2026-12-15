@@ -28,6 +28,8 @@ class Pesanan {
   final bool returTersedia;
   final String? batasRetur;
   final List<DetailPesanan>? detail;
+  final List<TitikPemberhentian> rutePemberhentian;
+  final int indeksPemberhentian;
 
   Pesanan({
     required this.id,
@@ -57,6 +59,8 @@ class Pesanan {
     this.returTersedia = false,
     this.batasRetur,
     this.detail,
+    this.rutePemberhentian = const [],
+    this.indeksPemberhentian = 0,
   });
 
   factory Pesanan.fromJson(Map<String, dynamic> json) {
@@ -108,6 +112,42 @@ class Pesanan {
               .map((d) => DetailPesanan.fromJson(d))
               .toList()
           : null,
+      rutePemberhentian: json['rute_pemberhentian'] is List
+          ? (json['rute_pemberhentian'] as List)
+              .whereType<Map<String, dynamic>>()
+              .map(TitikPemberhentian.fromJson)
+              .toList()
+          : const [],
+      indeksPemberhentian: (json['indeks_pemberhentian'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+class TitikPemberhentian {
+  final String nama;
+  final String kota;
+  final double lat;
+  final double lng;
+  final String keterangan;
+  final String? waktu;
+
+  const TitikPemberhentian({
+    required this.nama,
+    required this.kota,
+    required this.lat,
+    required this.lng,
+    required this.keterangan,
+    this.waktu,
+  });
+
+  factory TitikPemberhentian.fromJson(Map<String, dynamic> json) {
+    return TitikPemberhentian(
+      nama: json['nama']?.toString() ?? '',
+      kota: json['kota']?.toString() ?? '',
+      lat: (json['lat'] as num?)?.toDouble() ?? -6.9175,
+      lng: (json['lng'] as num?)?.toDouble() ?? 107.6191,
+      keterangan: json['keterangan']?.toString() ?? '',
+      waktu: json['waktu']?.toString(),
     );
   }
 }

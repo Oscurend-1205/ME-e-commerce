@@ -145,4 +145,87 @@ class RajaOngkirService
             ];
         }
     }
+
+    /**
+     * Hitung jarak Haversine (km) antara dua koordinat.
+     */
+    public function hitungJarakKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earthRadius = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+
+        $a = sin($dLat / 2) * sin($dLat / 2)
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2))
+            * sin($dLng / 2) * sin($dLng / 2);
+
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        return round($earthRadius * $c, 1);
+    }
+
+    /**
+     * Hasilkan daftar ongkir berbasis jarak (km) dan berat (kg) saat API eksternal
+     * tidak tersedia atau tidak mengembalikan hasil.
+     */
+    public function hitungOngkirBerdasarkanJarak(
+        float $jarakKm,
+        int $weightGram = 1000,
+        string $courier = 'jne:sicepat:jnt:pos'
+    ): array {
+        $beratKg = max(1, (int) ceil($weightGram / 1000));
+        $jarakEfektif = max(1.0, $jarakKm);
+
+        $dasarReguler = (int) (round((8000 + ($jarakEfektif * 140)) / 1000) * 1000) * $beratKg;
+        $dasarReguler = max(8000, min($dasarReguler, 250000));
+
+        $estimasiHari = match (true) {
+            $jarakEfektif <= 30 => '1-2 hari',
+            $jarakEfektif <= 200 => '2-3 hari',
+            $jarakEfektif <= 600 => '3-4 hari',
+            default => '4-6 hari',
+        };
+
+        $katalog = [
+            'jne' => [
+                ['nama' => 'JNE', 'service' => 'REG', 'deskripsi' => "Layanan Reguler (~{$jarakEfektif} km)", 'pengali' => 1.0, 'etd' => $estimasiHari, 'tipe' => 'reguler'],
+                ['nama' => 'JNE', 'service' => 'YES', 'deskripsi' => "Yakin Esok Sampai (~{$jarakEfektif} km)", 'pengali' => 1.55, 'etd' => '1 hari', 'tipe' => 'ekspres'],
+            ],
+            'sicepat' => [
+                ['nama' => 'SiCepat', 'service' => 'REG', 'deskripsi' => "SiCepat Reguler (~{$jarakEfektif} km)", 'pengali' => 0.95, 'etd' => $estimasiHari, 'tipe' => 'reguler'],
+                ['nama' => 'SiCepat', 'service' => 'BEST', 'deskripsi' => "Besok Sampai Tujuan (~{$jarakEfektif} km)", 'pengali' => 1.45, 'etd' => '1 hari', 'tipe' => 'ekspres'],
+            ],
+            'jnt' => [
+                ['nama' => 'J&T Express', 'service' => 'EZ', 'deskripsi' => "J&T Reguler (~{$jarakEfektif} km)", 'pengali' => 1.0, 'etd' => $estimasiHari, 'tipe' => 'reguler'],
+            ],
+            'pos' => [
+                ['nama' => 'POS Indonesia', 'service' => 'Pos Reguler', 'deskripsi' => "Pos Kilat Khusus (~{$jarakEfektif} km)", 'pengali' => 0.9, 'etd' => $estimasiHari, 'tipe' => 'reguler'],
+            ],
+        ];
+
+        $kodeDiminta = array_filter(array_map('trim', explode(':', strtolower(str_replace(',', ':', $courier)))));
+        if (empty($kodeDiminta)) {
+            $kodeDiminta = array_keys($katalog);
+        }
+
+        $hasil = [];
+        foreach ($kodeDiminta as $kode) {
+            foreach ($katalog[$kode] ?? [] as $layanan) {
+                $tarif = (int) (round(($dasarReguler * $layanan['pengali']) / 1000) * 1000);
+                $hasil[] = [
+                    'id' => "{$kode}_" . strtolower(str_replace(' ', '_', $layanan['service'])) . "_{$tarif}",
+                    'kode' => $kode,
+                    'nama' => $layanan['nama'],
+                    'service' => $layanan['service'],
+                    'deskripsi' => $layanan['deskripsi'],
+                    'tarif' => $tarif,
+                    'estimasi' => $layanan['etd'],
+                    'tipe' => $layanan['tipe'],
+                    'jarak_km' => $jarakEfektif,
+                ];
+            }
+        }
+
+        return $hasil;
+    }
 }

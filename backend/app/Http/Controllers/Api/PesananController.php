@@ -59,6 +59,20 @@ class PesananController extends Controller
 
         $pesanans = $query->orderBy('id', 'desc')->get();
 
+        // Sinkronkan pesanan menunggu_pembayaran (non-COD) ke Midtrans agar status
+        // di riwayat pesanan selalu akurat meski webhook terlambat/belum masuk.
+        $pendingMidtrans = $pesanans
+            ->filter(fn (Pesanan $p): bool => $p->status === 'menunggu_pembayaran' && !$p->isCod())
+            ->take(5);
+
+        if ($pendingMidtrans->isNotEmpty()) {
+            $paymentCtrl = app(PaymentController::class);
+            foreach ($pendingMidtrans as $pending) {
+                $paymentCtrl->sinkronkanDariMidtrans($pending);
+            }
+            $pesanans->each(fn (Pesanan $p) => $p->refresh());
+        }
+
         $data = $pesanans->map(function ($p) {
             return $p->formatLengkap();
         });
@@ -78,6 +92,11 @@ class PesananController extends Controller
             return $this->gagal('Pesanan tidak ditemukan.', 404);
         }
 
+        if ($pesanan->status === 'menunggu_pembayaran' && !$pesanan->isCod()) {
+            app(PaymentController::class)->sinkronkanDariMidtrans($pesanan);
+            $pesanan->refresh();
+        }
+
         if ($pelangganId > 0 && $pesanan->pelanggan_id !== $pelangganId) {
             return $this->gagal('Anda tidak memiliki izin untuk melihat pesanan ini.', 403);
         }
@@ -95,6 +114,11 @@ class PesananController extends Controller
 
         if (!$pesanan) {
             return $this->gagal('Pesanan tidak ditemukan.', 404);
+        }
+
+        if ($pesanan->status === 'menunggu_pembayaran' && !$pesanan->isCod()) {
+            app(PaymentController::class)->sinkronkanDariMidtrans($pesanan);
+            $pesanan->refresh();
         }
 
         // 1. Verifikasi kepemilikan pesanan: Pelanggan hanya boleh mengubah pesanan miliknya sendiri

@@ -13,6 +13,7 @@ import '../widgets/transisi_geser.dart';
 import '../widgets/widget_keadaan.dart';
 import 'halaman_bukti_transaksi.dart';
 import 'halaman_keranjang.dart';
+import 'halaman_lacak_pengiriman.dart';
 import 'halaman_login.dart';
 import 'halaman_pembayaran.dart';
 import 'halaman_rincian_pesanan.dart';
@@ -286,11 +287,9 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
   }
 
   void _lacakPengirimanRajaOngkir(Pesanan pesanan) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => _BangunModalLacak(pesanan: pesanan),
+    Navigator.push(
+      context,
+      ruteGeser(HalamanLacakPengiriman(pesanan: pesanan)),
     );
   }
 

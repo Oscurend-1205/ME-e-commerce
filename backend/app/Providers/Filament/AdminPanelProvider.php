@@ -29,6 +29,9 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->brandName('Admin Toko ME')
+            ->brandLogo(asset('assets/logo.png'))
+            ->brandLogoHeight('2rem')
+            ->favicon(asset('assets/logo.png'))
             ->colors([
                 'primary' => Color::Amber,
             ])

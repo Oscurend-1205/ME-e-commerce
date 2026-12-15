@@ -638,27 +638,109 @@ class _HalamanAkunState extends State<HalamanAkun> {
     }
   }
 
+  void _tampilkanPreviewFoto(BuildContext context) {
+    final urlFoto = StatePengguna.fotoProfilNotifier.value;
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.black,
+        insetPadding: const EdgeInsets.all(16),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            InteractiveViewer(
+              minScale: 0.8,
+              maxScale: 4.0,
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: FotoDummy.bangunGambar(
+                  url: urlFoto,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: 0.6),
+                  foregroundColor: Colors.white,
+                ),
+                icon: const Icon(Icons.close_rounded),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _tampilkanPemilihAvatar(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
       backgroundColor: TemaAplikasi.surfaceWhite,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (ctx) {
-        final urlKustomController = TextEditingController();
         return Padding(
           padding: EdgeInsets.only(
             left: 20,
             right: 20,
-            top: 20,
+            top: 14,
             bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: TemaAplikasi.borderGray,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'FOTO PROFIL',
+                    style: TextStyle(
+                      fontSize: 13,
+                      letterSpacing: 1.8,
+                      fontWeight: FontWeight.w700,
+                      color: TemaAplikasi.primary,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    onPressed: () => Navigator.pop(ctx),
+                  ),
+                ],
+              ),
+              const Divider(height: 8, color: TemaAplikasi.borderGray),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(
+                  Icons.visibility_outlined,
+                  color: TemaAplikasi.primary,
+                ),
+                title: const Text(
+                  'Lihat Foto Terpasang',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _tampilkanPreviewFoto(context);
+                },
+              ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(
@@ -689,246 +771,6 @@ class _HalamanAkunState extends State<HalamanAkun> {
                   _ambilDanUnggahFoto(ImageSource.gallery);
                 },
               ),
-              const Divider(height: 16),
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: TemaAplikasi.borderGray,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text(
-                        'PILIH AVATAR EDITORIAL',
-                        style: TextStyle(
-                          fontSize: 13,
-                          letterSpacing: 1.8,
-                          fontWeight: FontWeight.w700,
-                          color: TemaAplikasi.primary,
-                        ),
-                      ),
-                      SizedBox(height: 2),
-                      Text(
-                        'Kurasi identitas visual studio ME Atelier',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: TemaAplikasi.secondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, size: 20),
-                    onPressed: () => Navigator.pop(ctx),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-              const Divider(height: 1, color: TemaAplikasi.borderGray),
-              const SizedBox(height: 16),
-              ValueListenableBuilder<String>(
-                valueListenable: StatePengguna.fotoProfilNotifier,
-                builder: (context, currentFoto, _) {
-                  return GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 14,
-                          childAspectRatio: 0.82,
-                        ),
-                    itemCount: StatePengguna.daftarPresetAvatar.length,
-                    itemBuilder: (context, idx) {
-                      final preset = StatePengguna.daftarPresetAvatar[idx];
-                      final isSelected = currentFoto == preset['url'];
-
-                      return InkWell(
-                        onTap: () {
-                          StatePengguna.perbaruiFotoProfil(preset['url']!);
-                          Navigator.pop(ctx);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Avatar diubah: ${preset['label']}',
-                              ),
-                              behavior: SnackBarBehavior.floating,
-                              duration: const Duration(seconds: 2),
-                            ),
-                          );
-                        },
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: isSelected
-                                  ? TemaAplikasi.primary
-                                  : TemaAplikasi.borderGray,
-                              width: isSelected ? 2 : 1,
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                            color: isSelected
-                                ? TemaAplikasi.surfaceContainerLow
-                                : Colors.transparent,
-                          ),
-                          padding: const EdgeInsets.all(6),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Stack(
-                                children: [
-                                  ClipOval(
-                                    child: SizedBox(
-                                      width: 54,
-                                      height: 54,
-                                      child: FotoDummy.bangunGambar(
-                                        url: preset['url']!,
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                  ),
-                                  if (isSelected)
-                                    Positioned(
-                                      right: 0,
-                                      bottom: 0,
-                                      child: Container(
-                                        padding: const EdgeInsets.all(2),
-                                        decoration: const BoxDecoration(
-                                          color: TemaAplikasi.primary,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Icon(
-                                          Icons.check,
-                                          size: 12,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                preset['label'] ?? '',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  color: TemaAplikasi.primary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                              ),
-                              Text(
-                                preset['tipe'] ?? '',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: TemaAplikasi.secondary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              const Divider(height: 1, color: TemaAplikasi.borderGray),
-              const SizedBox(height: 14),
-              const Text(
-                'ATAU GUNAKAN URL FOTO LAIN',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: urlKustomController,
-                      style: const TextStyle(fontSize: 12),
-                      decoration: const InputDecoration(
-                        hintText: 'https://images.unsplash.com/...',
-                        hintStyle: TextStyle(
-                          fontSize: 12,
-                          color: TemaAplikasi.mutedGray,
-                        ),
-                        isDense: true,
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(
-                            color: TemaAplikasi.borderGray,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: TemaAplikasi.primary),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: () {
-                      final url = urlKustomController.text.trim();
-                      if (url.isNotEmpty) {
-                        StatePengguna.perbaruiFotoProfil(url);
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Foto profil kustom berhasil diterapkan.',
-                            ),
-                            behavior: SnackBarBehavior.floating,
-                          ),
-                        );
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: TemaAplikasi.primary,
-                      foregroundColor: TemaAplikasi.onPrimary,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 11,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      'TERAPKAN',
-                      style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
         );
@@ -942,9 +784,6 @@ class _HalamanAkunState extends State<HalamanAkun> {
     );
     final emailController = TextEditingController(
       text: StatePengguna.emailUserNotifier.value,
-    );
-    final fotoController = TextEditingController(
-      text: StatePengguna.fotoProfilNotifier.value,
     );
 
     showModalBottomSheet(
@@ -1088,35 +927,6 @@ class _HalamanAkunState extends State<HalamanAkun> {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
-              const Text(
-                'URL FOTO PROFIL',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextField(
-                controller: fotoController,
-                style: const TextStyle(fontSize: 12),
-                decoration: const InputDecoration(
-                  hintText: 'https://...',
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide(color: TemaAplikasi.borderGray),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: TemaAplikasi.primary),
-                  ),
-                ),
-              ),
               const SizedBox(height: 22),
               Row(
                 children: [
@@ -1147,16 +957,12 @@ class _HalamanAkunState extends State<HalamanAkun> {
                       onPressed: () {
                         final nama = namaController.text.trim();
                         final email = emailController.text.trim();
-                        final foto = fotoController.text.trim();
 
                         if (nama.isNotEmpty) {
                           StatePengguna.perbaruiNama(nama);
                         }
                         if (email.isNotEmpty) {
                           StatePengguna.emailUserNotifier.value = email;
-                        }
-                        if (foto.isNotEmpty) {
-                          StatePengguna.perbaruiFotoProfil(foto);
                         }
 
                         Navigator.pop(ctx);

@@ -4,7 +4,7 @@ import '../theme.dart';
 import 'format_rupiah.dart';
 import 'foto_dummy.dart';
 
-class KartuProduk extends StatelessWidget {
+class KartuProduk extends StatefulWidget {
   final Produk produk;
   final VoidCallback onTap;
   final VoidCallback? onTambahKeranjang;
@@ -20,6 +20,19 @@ class KartuProduk extends StatelessWidget {
     this.isWishlist = false,
   });
 
+  @override
+  State<KartuProduk> createState() => _KartuProdukState();
+}
+
+class _KartuProdukState extends State<KartuProduk> {
+  int _indeksFoto = 0;
+
+  Produk get produk => widget.produk;
+  VoidCallback get onTap => widget.onTap;
+  VoidCallback? get onTambahKeranjang => widget.onTambahKeranjang;
+  VoidCallback? get onToggleWishlist => widget.onToggleWishlist;
+  bool get isWishlist => widget.isWishlist;
+
   bool get _habis => produk.stok == 0 || !produk.tersedia;
 
   @override
@@ -29,7 +42,8 @@ class KartuProduk extends StatelessWidget {
         ? produk.varian!.map((v) => v.ukuran).toSet().take(4).join(' ')
         : (produk.kategori.toLowerCase() == 'aksesori' ? 'One Size' : 'S M L');
 
-    final fotoUrl = FotoDummy.untukProduk(produk);
+    final daftarFoto = produk.daftarFotoUrl;
+    final bool bisaSlide = daftarFoto.length > 1;
 
     // Tentukan label badge (Bestseller untuk produk tertentu, Habis, atau New Arrival)
     final String labelBadge = _habis
@@ -53,36 +67,50 @@ class KartuProduk extends StatelessWidget {
                     borderRadius: BorderRadius.circular(2),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: FotoDummy.bangunGambar(
-                    url: fotoUrl,
-                    fit: BoxFit.cover,
-                    cacheWidth: 600,
-                    fallbackWidget: Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            produk.kategori.toLowerCase() == 'aksesori'
-                                ? Icons.watch_outlined
-                                : Icons.checkroom_outlined,
-                            size: 36,
-                            color: TemaAplikasi.mutedGray,
+                  child: bisaSlide
+                      ? PageView.builder(
+                          itemCount: daftarFoto.length,
+                          onPageChanged: (idx) {
+                            if (mounted) setState(() => _indeksFoto = idx);
+                          },
+                          itemBuilder: (_, idx) => FotoDummy.bangunGambar(
+                            url: daftarFoto[idx],
+                            fit: BoxFit.cover,
+                            cacheWidth: 600,
+                            fallbackWidget: _bangunFallback(),
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            produk.merek.toUpperCase(),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              letterSpacing: 2.0,
-                              fontWeight: FontWeight.w600,
-                              color: TemaAplikasi.mutedGray,
-                            ),
+                        )
+                      : FotoDummy.bangunGambar(
+                          url: daftarFoto.first,
+                          fit: BoxFit.cover,
+                          cacheWidth: 600,
+                          fallbackWidget: _bangunFallback(),
+                        ),
+                ),
+
+                if (bisaSlide)
+                  Positioned(
+                    bottom: 6,
+                    left: 0,
+                    right: 0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: List.generate(
+                        daftarFoto.length,
+                        (idx) => Container(
+                          width: idx == _indeksFoto ? 12 : 5,
+                          height: 5,
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          decoration: BoxDecoration(
+                            color: idx == _indeksFoto
+                                ? TemaAplikasi.primary
+                                : Colors.white.withValues(alpha: 0.75),
+                            borderRadius: BorderRadius.circular(3),
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
 
                 // Label Status (New Arrival / Bestseller / Habis)
                 Positioned(
@@ -244,6 +272,33 @@ class KartuProduk extends StatelessWidget {
                   letterSpacing: 1.0,
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bangunFallback() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            produk.kategori.toLowerCase() == 'aksesori'
+                ? Icons.watch_outlined
+                : Icons.checkroom_outlined,
+            size: 36,
+            color: TemaAplikasi.mutedGray,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            produk.merek.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 11,
+              letterSpacing: 2.0,
+              fontWeight: FontWeight.w600,
+              color: TemaAplikasi.mutedGray,
             ),
           ),
         ],

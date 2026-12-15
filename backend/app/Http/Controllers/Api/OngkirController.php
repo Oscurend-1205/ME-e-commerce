@@ -31,6 +31,9 @@ class OngkirController extends Controller
             'destination' => 'required|string|max:10',
             'weight' => 'required|integer|min:1|max:30000',
             'courier' => 'nullable|string|max:100',
+            'destination_lat' => 'nullable|numeric|between:-90,90',
+            'destination_lng' => 'nullable|numeric|between:-180,180',
+            'destination_name' => 'nullable|string|max:150',
         ], [
             'destination.required' => 'ID kota tujuan wajib diisi.',
             'weight.required' => 'Berat paket (gram) wajib diisi.',
@@ -58,37 +61,21 @@ class OngkirController extends Controller
             courier: $courier,
         );
 
-        if (isset($hasil['status']) && $hasil['status'] === false) {
-            return $this->gagal(
-                $hasil['message'] ?? 'Gagal menghitung ongkir',
-                400
-            );
-        }
-
-        $metaCode = $hasil['meta']['code'] ?? null;
-        if ($metaCode !== null && (int) $metaCode !== 200) {
-            return $this->gagal(
-                $hasil['meta']['message'] ?? 'Gagal menghitung ongkir',
-                400
-            );
-        }
-
-        $statusCode = $hasil['rajaongkir']['status']['code'] ?? null;
-        if ($statusCode !== null && (int) $statusCode !== 200) {
-            return $this->gagal(
-                $hasil['rajaongkir']['status']['description'] ?? 'Gagal menghitung ongkir',
-                400
-            );
-        }
-
         // Format data hasil ongkir (mendukung Komerce V1 flat `data` dan legacy nested `rajaongkir.results`)
         $daftarOngkir = [];
-        if (!empty($hasil['data']) && is_array($hasil['data'])) {
+        $apiGagal = (isset($hasil['status']) && $hasil['status'] === false)
+            || (($hasil['meta']['code'] ?? null) !== null && (int) $hasil['meta']['code'] !== 200)
+            || (($hasil['rajaongkir']['status']['code'] ?? null) !== null && (int) $hasil['rajaongkir']['status']['code'] !== 200);
+
+        if (!$apiGagal && !empty($hasil['data']) && is_array($hasil['data'])) {
             foreach ($hasil['data'] as $item) {
                 $namaKurir = $item['name'] ?? strtoupper((string) ($item['code'] ?? ''));
                 $kodeKurir = strtolower((string) ($item['code'] ?? ''));
                 $service = $item['service'] ?? '';
                 $tarif = (int) ($item['cost'] ?? 0);
+                if ($tarif <= 0) {
+                    continue;
+                }
                 $daftarOngkir[] = [
                     'id' => $kodeKurir . '_' . md5($service . ($item['description'] ?? '') . $tarif),
                     'kode' => $kodeKurir,
@@ -100,24 +87,45 @@ class OngkirController extends Controller
                     'tipe' => 'reguler',
                 ];
             }
-        } else {
+        } elseif (!$apiGagal) {
             $daftarKurir = $hasil['rajaongkir']['results'] ?? [];
             foreach ($daftarKurir as $kurirData) {
                 $namaKurir = $kurirData['name'] ?? '';
                 foreach ($kurirData['costs'] ?? [] as $cost) {
                     $costDetail = $cost['cost'][0] ?? [];
+                    $tarif = (int) ($costDetail['value'] ?? 0);
+                    if ($tarif <= 0) {
+                        continue;
+                    }
                     $daftarOngkir[] = [
-                        'id' => strtolower(str_replace(' ', '_', $namaKurir)) . '_' . md5(($cost['service'] ?? '') . ($cost['description'] ?? '') . ($costDetail['value'] ?? 0)),
+                        'id' => strtolower(str_replace(' ', '_', $namaKurir)) . '_' . md5(($cost['service'] ?? '') . ($cost['description'] ?? '') . $tarif),
                         'kode' => strtolower((string) ($kurirData['code'] ?? '')),
                         'nama' => $namaKurir,
                         'service' => $cost['service'] ?? '',
                         'deskripsi' => $cost['description'] ?? '',
-                        'tarif' => (int) ($costDetail['value'] ?? 0),
+                        'tarif' => $tarif,
                         'estimasi' => $costDetail['etd'] ?? ($cost['etd'] ?? ''),
                         'tipe' => $cost['type'] ?? 'reguler',
                     ];
                 }
             }
+        }
+
+        // Fallback otomatis berbasis jarak (Haversine) bila RajaOngkir API gagal/kosong
+        if (empty($daftarOngkir)) {
+            $jarakKm = $this->estimasiJarakTujuan(
+                latTujuan: $request->input('destination_lat') !== null ? (float) $request->input('destination_lat') : null,
+                lngTujuan: $request->input('destination_lng') !== null ? (float) $request->input('destination_lng') : null,
+                namaTujuan: (string) ($request->input('destination_name') ?? ''),
+                destinationId: (string) $request->input('destination'),
+                originId: $originId,
+            );
+
+            $daftarOngkir = $this->rajaOngkir->hitungOngkirBerdasarkanJarak(
+                jarakKm: $jarakKm,
+                weightGram: (int) $request->input('weight'),
+                courier: $courier,
+            );
         }
 
         return $this->sukses($daftarOngkir, 'Ongkir berhasil dihitung', 200);
@@ -239,5 +247,57 @@ class OngkirController extends Controller
     {
         $pengaturan = PengaturanToko::getPengaturan();
         return $this->sukses($pengaturan, 'Pengaturan toko berhasil diambil', 200);
+    }
+
+    /**
+     * Estimasi jarak (km) dari gudang asal ke tujuan untuk fallback ongkir berbasis jarak.
+     */
+    private function estimasiJarakTujuan(
+        ?float $latTujuan,
+        ?float $lngTujuan,
+        string $namaTujuan,
+        string $destinationId,
+        string $originId
+    ): float {
+        // Koordinat asal default (Gudang Toko ME Bandung)
+        $latAsal = -6.9175;
+        $lngAsal = 107.6191;
+
+        if ($latTujuan !== null && $lngTujuan !== null) {
+            return $this->rajaOngkir->hitungJarakKm($latAsal, $lngAsal, $latTujuan, $lngTujuan);
+        }
+
+        if ($destinationId !== '' && $destinationId === $originId) {
+            return 8.0;
+        }
+
+        $lower = strtolower($namaTujuan);
+        $koordinatKota = [
+            'bandung' => [-6.9175, 107.6191],
+            'jakarta' => [-6.2088, 106.8456],
+            'bekasi' => [-6.2383, 106.9756],
+            'tangerang' => [-6.1783, 106.6319],
+            'depok' => [-6.4025, 106.7942],
+            'bogor' => [-6.5971, 106.8060],
+            'semarang' => [-6.9667, 110.4167],
+            'yogyakarta' => [-7.7956, 110.3695],
+            'jogja' => [-7.7956, 110.3695],
+            'solo' => [-7.5755, 110.8243],
+            'surabaya' => [-7.2575, 112.7521],
+            'malang' => [-7.9666, 112.6326],
+            'medan' => [3.5952, 98.6722],
+            'palembang' => [-2.9761, 104.7754],
+            'makassar' => [-5.1477, 119.4327],
+            'bali' => [-8.6705, 115.2126],
+            'denpasar' => [-8.6705, 115.2126],
+        ];
+
+        foreach ($koordinatKota as $kata => [$lat, $lng]) {
+            if (str_contains($lower, $kata)) {
+                return $this->rajaOngkir->hitungJarakKm($latAsal, $lngAsal, $lat, $lng);
+            }
+        }
+
+        return 120.0;
     }
 }

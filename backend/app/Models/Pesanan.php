@@ -50,6 +50,8 @@ class Pesanan extends Model
         'nomor_resi',
         'dikirim_pada',
         'selesai_pada',
+        'rute_pemberhentian',
+        'indeks_pemberhentian',
     ];
 
     protected $casts = [
@@ -58,6 +60,8 @@ class Pesanan extends Model
         'total' => 'integer',
         'dikirim_pada' => 'datetime',
         'selesai_pada' => 'datetime',
+        'rute_pemberhentian' => 'array',
+        'indeks_pemberhentian' => 'integer',
     ];
 
     /**
@@ -219,6 +223,8 @@ class Pesanan extends Model
             'url_lacak' => $this->urlLacak(),
             'dikirim_pada' => $this->dikirim_pada?->format('Y-m-d H:i:s'),
             'selesai_pada' => $this->selesai_pada?->format('Y-m-d H:i:s'),
+            'rute_pemberhentian' => $this->rute_pemberhentian ?? [],
+            'indeks_pemberhentian' => (int) ($this->indeks_pemberhentian ?? 0),
             'retur' => $this->retur?->format(),
             'retur_tersedia' => $this->retur === null
                 && ($batas = $this->batasRetur()) !== null
