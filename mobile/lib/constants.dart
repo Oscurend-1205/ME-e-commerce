@@ -8,6 +8,8 @@ class Konstan {
   /// Deteksi koneksi otomatis:
   /// Jika dijalankan di HP fisik dengan ADB reverse aktif, otomatis arahkan ke 127.0.0.1:8000.
   static Future<void> inisialisasiJaringanOtomatis() async {
+    // Build release memakai server produksi; probe ADB reverse hanya untuk debug.
+    if (kReleaseMode) return;
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android && customHost == null) {
       const envApi = String.fromEnvironment('API_URL');
       if (envApi.isEmpty) {
@@ -29,9 +31,15 @@ class Konstan {
     return host;
   }
 
-  /// URL API terpusat:
-  /// - Jika customHost diisi, gunakan customHost.
-  /// - Default: http://127.0.0.1:8000/api (berfungsi di Web, Windows, dan HP fisik via USB/ADB Reverse).
+  /// Alamat Load Balancer produksi (VPS 1). Dipakai build release bila
+  /// `--dart-define=API_URL=...` tidak diberikan.
+  static const String apiProduksi = 'http://203.194.114.29/api';
+
+  /// URL API terpusat (urutan prioritas):
+  /// 1. customHost (diisi saat runtime).
+  /// 2. `--dart-define=API_URL=...`.
+  /// 3. Build release → [apiProduksi].
+  /// 4. Debug: 10.0.2.2:8000 (emulator Android) / 127.0.0.1:8000 (lainnya).
   static String get baseUrl {
     if (customHost != null && customHost!.trim().isNotEmpty) {
       final host = _normalisasiHost(customHost!);
@@ -41,6 +49,9 @@ class Konstan {
     if (envApi.isNotEmpty) {
       final host = envApi.trim().replaceAll(RegExp(r'/+$'), '');
       return host.endsWith('/api') ? host : '$host/api';
+    }
+    if (kReleaseMode) {
+      return apiProduksi;
     }
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:8000/api';
@@ -71,4 +82,12 @@ class Konstan {
   /// SIMULASI BAYAR tetap tampil di APK release untuk penguji.
   /// Backend juga harus memakai MODE_UTS=true (tidak pernah aktif di produksi).
   static const bool modeUts = bool.fromEnvironment('MODE_UTS');
+
+  /// Harus sama dengan MIDTRANS_IS_PRODUCTION di backend. Default sandbox;
+  /// build dengan `--dart-define=MIDTRANS_PRODUCTION=true` saat memakai key produksi.
+  static const bool midtransProduksi = bool.fromEnvironment('MIDTRANS_PRODUCTION');
+
+  static String get midtransRedirectBase => midtransProduksi
+      ? 'https://app.midtrans.com/snap/v4/redirection'
+      : 'https://app.sandbox.midtrans.com/snap/v4/redirection';
 }

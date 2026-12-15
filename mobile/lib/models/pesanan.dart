@@ -1,3 +1,5 @@
+import '../constants.dart';
+
 class Pesanan {
   final int id;
   final String nomorPesanan;
@@ -61,7 +63,7 @@ class Pesanan {
     final computedRedirect = (rawRedirect != null && rawRedirect.isNotEmpty)
         ? rawRedirect
         : (token != null && token.isNotEmpty
-            ? 'https://app.sandbox.midtrans.com/snap/v4/redirection/$token'
+            ? '${Konstan.midtransRedirectBase}/$token'
             : null);
 
     final bool isCod = json['is_cod'] == true ||

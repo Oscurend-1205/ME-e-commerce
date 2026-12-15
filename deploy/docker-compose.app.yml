@@ -7,7 +7,9 @@ services:
     restart: unless-stopped
     working_dir: /var/www/html
     volumes:
-      - ../backend/.env:/var/www/html/.env
+      # Env khusus server (tidak di-track git) agar `git pull` tidak bentrok
+      # dengan backend/.env yang di-track untuk laptop tim.
+      - ./app.env:/var/www/html/.env
       - app_storage:/var/www/html/storage/app/public
     networks:
       - me_net

@@ -1,0 +1,3 @@
+# Rahasia per-server, jangan pernah di-commit
+.env
+app.env

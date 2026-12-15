@@ -85,12 +85,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
     if (token.isEmpty) {
       return '';
     }
-    final isSandbox = Konstan.baseUrl.contains('localhost') ||
-        Konstan.baseUrl.contains('127.0.0.1');
-    final baseUrl = isSandbox
-        ? 'https://app.sandbox.midtrans.com/snap/v4/redirection'
-        : 'https://app.midtrans.com/snap/v4/redirection';
-    return '$baseUrl/$token';
+    return '${Konstan.midtransRedirectBase}/$token';
   }
 
   int get _nominalTotal => widget.total ?? _pesanan?.total ?? 0;

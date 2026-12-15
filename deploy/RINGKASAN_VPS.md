@@ -75,6 +75,8 @@ flowchart TD
 5. **Deployment Berbasis Docker & GitHub:**
    - Menggunakan `backend/Dockerfile` + `deploy/docker-compose.app.yml` + `deploy/docker-compose.db.yml` agar environment `server2` dan `server3` 100% identik.
    - Repo di-clone ke `/opt/me-app` sehingga update kode cukup dengan `git pull` dan `docker compose up -d --build`.
+   - Konfigurasi rahasia server disimpan di `deploy/app.env` (di-ignore git, disalin utuh dari server2 ke server3 agar `APP_KEY` identik), bukan di `backend/.env` yang di-track untuk laptop tim — sehingga `git pull` tidak pernah bentrok.
+   - Opsional: storage upload dibagi via NFS dari `serverdb` (`docker-compose.storage-nfs.yml`) agar gambar konsisten di kedua App Server.
 
 ---
 
