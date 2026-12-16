@@ -3,17 +3,26 @@ import 'package:intl/intl.dart';
 
 import '../enums.dart';
 import '../models/pesanan.dart';
+import '../motion/fade_slide_in.dart';
+import '../motion/motion_tokens.dart';
 import '../services/layanan_api.dart';
 import '../services/state_pengguna.dart';
-import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
+import '../widgets/app_scaffold.dart';
+import '../widgets/app_skeleton.dart';
+import '../widgets/app_states.dart';
 import '../widgets/format_rupiah.dart';
 import '../widgets/komponen_header.dart';
-import '../widgets/widget_keadaan.dart';
+import '../widgets/pill_buttons.dart';
+import '../widgets/peta_leaflet_widget.dart';
+import '../widgets/soft_card.dart';
 import 'halaman_rincian_pesanan.dart';
 import '../services/pengendali_tampilan.dart';
 
-/// Halaman Pembayaran Berhasil â€” konfirmasi pesanan setelah pembayaran
-/// diterima. Desain mengikuti cek-pembayaran-berhasil.html.
+/// Pembayaran berhasil (design_mobile.md): header Navigasi, ikon sukses
+/// circular, ucapan terima kasih, nomor pesanan, rincian, CTA detail.
 class HalamanPembayaranBerhasil extends StatefulWidget {
   final int pesananId;
 
@@ -27,9 +36,10 @@ class HalamanPembayaranBerhasil extends StatefulWidget {
 class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
   final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
-  JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
   Pesanan? _pesanan;
+
+  bool _animasiMasuk = true;
 
   @override
   void initState() {
@@ -39,6 +49,9 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
     // checkout, jadi badge dihitung ulang agar sesuai keadaan terbaru.
     StatePengguna.sinkronkanKeranjang();
     StatePengguna.triggerRefreshKatalog();
+    Future.delayed(MotionDur.reveal * 2, () {
+      if (mounted) _animasiMasuk = false;
+    });
   }
 
   Future<void> _muatPesanan() async {
@@ -73,7 +86,6 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
     } else {
       _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.galat;
-        _jenisGalat = tentukanJenisGalat(respon.code);
         _pesanGalat = respon.message;
       });
     }
@@ -101,12 +113,12 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
 
   String get _estimasiKedatangan {
     final dibuat = _pesanan?.createdAt;
-    if (dibuat == null) return 'Â± 3 Hari Kerja';
+    if (dibuat == null) return '± 3 hari kerja';
     try {
       final tanggal = DateTime.parse(dibuat).add(const Duration(days: 3));
-      return DateFormat("d MMMM y, HH:mm", 'id_ID').format(tanggal);
+      return DateFormat('d MMMM y, HH:mm', 'id_ID').format(tanggal);
     } catch (_) {
-      return 'Â± 3 Hari Kerja';
+      return '± 3 hari kerja';
     }
   }
 
@@ -115,282 +127,301 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
     return ListenableBuilder(
       listenable: _tampilan,
       builder: (context, _) {
-    return Scaffold(
-      backgroundColor: TemaAplikasi.surfaceBright,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _bangunHeader(),
-            Expanded(child: _bangunKonten()),
-          ],
-        ),
-      ),
-    );
-  },
+        return AppScaffold(
+          header: HeaderNavigasi(
+            judul: 'Pembayaran berhasil',
+            onKembali: () => NavigasiUniversal.keBeranda(context),
+          ),
+          body: _keadaan == KeadaanMuat.berhasil
+              ? _bangunDenganPeta()
+              : _bangunKonten(),
+          bottomPanel: _keadaan == KeadaanMuat.berhasil ? _bangunPanelBawah() : null,
+        );
+      },
     );
   }
 
-  // Header: tombol kembali, label "Atelier ME" + judul serif, ikon bantuan
-  Widget _bangunHeader() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        border: Border(
-          bottom: BorderSide(color: TemaAplikasi.borderGray, width: 0.8),
-        ),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: SizedBox(
-        height: 56,
-        child: Row(
-          children: [
-            IconButton(
-              onPressed: () => NavigasiUniversal.keBeranda(context),
-              tooltip: 'Kembali',
-              icon: const Icon(Icons.arrow_back_rounded, size: 22),
-            ),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Text(
-                    'ATELIER ME',
-                    style: TextStyle(
-                      fontSize: 11,
-                      letterSpacing: 2.5,
-                      fontWeight: FontWeight.w600,
-                      color: TemaAplikasi.secondary,
+  double get _tinggiPeta =>
+      (MediaQuery.of(context).size.height * 0.38).clamp(200.0, 340.0);
+
+  /// Lookup koordinat kota dari teks alamat — sama seperti lacak pengiriman.
+  ({double lat, double lng}) _koordinatTujuan() {
+    final lower = (_pesanan?.alamat ?? '').toLowerCase();
+    const peta = <String, ({double lat, double lng})>{
+      'malang': (lat: -7.9666, lng: 112.6326),
+      'surabaya': (lat: -7.2575, lng: 112.7521),
+      'semarang': (lat: -6.9667, lng: 110.4167),
+      'yogyakarta': (lat: -7.7956, lng: 110.3695),
+      'jogja': (lat: -7.7956, lng: 110.3695),
+      'bandung': (lat: -6.9175, lng: 107.6191),
+      'jakarta': (lat: -6.2088, lng: 106.8456),
+      'bekasi': (lat: -6.2383, lng: 106.9756),
+      'tangerang': (lat: -6.1783, lng: 106.6319),
+      'depok': (lat: -6.4025, lng: 106.7942),
+      'bogor': (lat: -6.5971, lng: 106.8060),
+      'medan': (lat: 3.5952, lng: 98.6722),
+      'makassar': (lat: -5.1477, lng: 119.4327),
+      'denpasar': (lat: -8.6705, lng: 115.2126),
+      'bali': (lat: -8.6705, lng: 115.2126),
+      'palembang': (lat: -2.9761, lng: 104.7754),
+    };
+    for (final e in peta.entries) {
+      if (lower.contains(e.key)) return e.value;
+    }
+    return (lat: -6.2088, lng: 106.8456);
+  }
+
+  /// Peta tujuan di belakang konten — konten scroll menindihinya
+  /// sehingga peta tidak terpotong di tepi viewport.
+  Widget _bangunDenganPeta() {
+    final koor = _koordinatTujuan();
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: _tinggiPeta,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: PetaLeafletWidget(
+                  latitudeAwal: koor.lat,
+                  longitudeAwal: koor.lng,
+                  tinggi: _tinggiPeta,
+                  onLokasiDipilih: (_, _) {},
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: 90,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          AppColors.background.withValues(alpha: 0),
+                          AppColors.background,
+                        ],
+                      ),
                     ),
                   ),
-                  Text(
-                    'Konfirmasi Pesanan',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: TemaAplikasi.primary,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-            IconButton(
-              onPressed: () {},
-              tooltip: 'Bantuan Concierge',
-              icon: const Icon(
-                Icons.support_agent_rounded,
-                size: 20,
-                color: TemaAplikasi.primary,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
+        _bangunKonten(),
+      ],
     );
   }
 
   Widget _bangunKonten() {
+    final masuk = _animasiMasuk;
     switch (_keadaan) {
       case KeadaanMuat.memuat:
-        return const WidgetMemuat();
+        return ListView(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+          children: [
+            const SizedBox(height: AppSpace.s32),
+            AppSkeleton.kotak(
+              height: 80,
+              width: 80,
+              radius: AppRadius.pillAll,
+            ),
+            const SizedBox(height: AppSpace.s24),
+            AppSkeleton.kotak(height: 26, width: 220, radius: AppRadius.pillAll),
+            const SizedBox(height: AppSpace.s12),
+            AppSkeleton.kotak(height: 16, width: 260, radius: AppRadius.pillAll),
+          ],
+        );
       case KeadaanMuat.galat:
-        return WidgetGalat(
-          jenisGalat: _jenisGalat,
-          pesan: _pesanGalat,
+        return AppErrorState(
+          pesan: _pesanGalat.isNotEmpty
+              ? _pesanGalat
+              : 'Gagal memuat pesanan.',
           onCobaLagi: _muatPesanan,
         );
       case KeadaanMuat.kosong:
       case KeadaanMuat.berhasil:
-        return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          child: Column(
-            children: [
-              _bangunIkonSukses(),
-              const SizedBox(height: 20),
-              const Text(
-                'KONFIRMASI PEMBAYARAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 3.0,
-                  fontWeight: FontWeight.w600,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Terima Kasih, $_namaDepan',
-                style: const TextStyle(
-                  fontSize: 28,
-                  height: 1.2,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.3,
-                  color: TemaAplikasi.primary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Pesanan eksklusif Anda telah terkonfirmasi dan sedang dipersiapkan oleh kurator Atelier ME.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.6,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-              const SizedBox(height: 22),
-              _bangunNomorPesanan(),
-              const SizedBox(height: 22),
-              _bangunRincian(),
-              const SizedBox(height: 26),
-              _bangunTombolAksi(),
-              const SizedBox(height: 30),
-              _bangunFooterBrand(),
-            ],
+        return ListView(
+          padding: EdgeInsets.only(
+            top: _keadaan == KeadaanMuat.berhasil
+                ? _tinggiPeta - 40
+                : AppSpace.s24,
+            left: AppSpace.layar,
+            right: AppSpace.layar,
+            bottom: AppSpace.s24,
           ),
+          children: [
+            if (_keadaan != KeadaanMuat.berhasil)
+              const SizedBox(height: AppSpace.s24),
+            // Ikon sukses
+            FadeSlideIn(
+              aktif: masuk,
+              dari: const Offset(0, 24),
+              child: Center(
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: const BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 40,
+                    color: AppColors.success,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s24),
+            FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerJudul,
+              dari: const Offset(0, 16),
+              child: Column(
+                children: [
+                  Text(
+                    'Konfirmasi pembayaran',
+                    textAlign: TextAlign.center,
+                    style: AppText.label,
+                  ),
+                  const SizedBox(height: AppSpace.s8),
+                  Text(
+                    'Terima kasih, $_namaDepan',
+                    textAlign: TextAlign.center,
+                    style: AppText.h1.copyWith(fontSize: 26),
+                  ),
+                  const SizedBox(height: AppSpace.s12),
+                  Text(
+                    'Pesanan eksklusif Anda telah terkonfirmasi dan sedang disiapkan oleh atelier.',
+                    textAlign: TextAlign.center,
+                    style: AppText.body.copyWith(color: AppColors.onSurfaceMuted),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpace.s24),
+
+            // Nomor pesanan
+            FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerJudul * 2,
+              dari: const Offset(0, 16),
+              child: Container(
+                padding: const EdgeInsets.only(bottom: AppSpace.s12),
+                decoration: const BoxDecoration(
+                  border: Border(
+                    bottom: BorderSide(color: AppColors.divider),
+                  ),
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: AppSpace.s8,
+                  runSpacing: AppSpace.s4,
+                  children: [
+                    Text('PESANAN', style: AppText.label),
+                    Text(
+                      '#${_pesanan?.nomorPesanan ?? '-'}',
+                      style: AppText.title.copyWith(fontSize: 13),
+                    ),
+                    const Text('·', style: TextStyle(color: AppColors.onSurfaceMuted)),
+                    Text(_labelStatus, style: AppText.label.copyWith(color: AppColors.success)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s20),
+
+            // Rincian
+            FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerJudul * 3,
+              dari: const Offset(0, 20),
+              child: SoftCard(
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppSpace.s8,
+                ),
+                child: Column(
+                  children: [
+                    _barisRincian(
+                      'Total pembayaran',
+                      formatRupiah(_pesanan?.total ?? 0),
+                      besar: true,
+                    ),
+                    _barisRincian(
+                      'Metode',
+                      _pesanan?.metodePembayaran ?? '-',
+                    ),
+                    _barisRincian(
+                      'Estimasi kedatangan',
+                      _estimasiKedatangan,
+                    ),
+                    _barisRincian(
+                      'Tujuan',
+                      _pesanan?.alamat ?? '-',
+                      rataKanan: true,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s40),
+
+            // Footer brand
+            FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerJudul * 4,
+              dari: const Offset(0, 12),
+              child: const Column(
+                children: [
+                  Text('ME', style: TextStyle(fontSize: 18, letterSpacing: 4, color: AppColors.onSurface)),
+                  SizedBox(height: AppSpace.s4),
+                  Text(
+                    'HAUTE COUTURE & MODERN TAILORING',
+                    style: TextStyle(fontSize: 10, letterSpacing: 2.5, color: AppColors.onSurfaceMuted),
+                  ),
+                ],
+              ),
+            ),
+          ],
         );
     }
   }
 
-  Widget _bangunIkonSukses() {
-    return Container(
-      width: 64,
-      height: 64,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: TemaAplikasi.primary, width: 1.2),
-      ),
-      alignment: Alignment.center,
-      child: const Icon(
-        Icons.check_rounded,
-        size: 30,
-        color: TemaAplikasi.primary,
-      ),
-    );
-  }
-
-  // "Pesanan #ME-XXXXXX â€¢ LUNAS" dengan garis bawah
-  Widget _bangunNomorPesanan() {
-    final p = _pesanan;
-    return Container(
-      padding: const EdgeInsets.only(bottom: 10),
-      decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: TemaAplikasi.borderGray, width: 0.8),
-        ),
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 10,
-        runSpacing: 4,
-        children: [
-          const Text(
-            'PESANAN',
-            style: TextStyle(
-              fontSize: 12,
-              letterSpacing: 1.8,
-              fontWeight: FontWeight.w600,
-              color: TemaAplikasi.secondary,
-            ),
-          ),
-          Text(
-            '#${p?.nomorPesanan ?? '-'}',
-            style: const TextStyle(
-              fontSize: 12,
-              letterSpacing: 1.0,
-              fontWeight: FontWeight.w700,
-              color: TemaAplikasi.primary,
-            ),
-          ),
-          const Text('â€¢', style: TextStyle(color: TemaAplikasi.secondary)),
-          Text(
-            _labelStatus,
-            style: const TextStyle(
-              fontSize: 12,
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w600,
-              color: TemaAplikasi.primary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Kotak rincian: Total, Metode, Estimasi Kedatangan, Tujuan
-  Widget _bangunRincian() {
-    final p = _pesanan;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(color: TemaAplikasi.borderGray, width: 0.8),
-          bottom: BorderSide(color: TemaAplikasi.borderGray, width: 0.8),
-        ),
-      ),
-      child: Column(
-        children: [
-          _barisRincian(
-            label: 'TOTAL PEMBAYARAN',
-            nilai: formatRupiah(p?.total ?? 0),
-            serif: true,
-          ),
-          _barisRincian(
-            label: 'METODE',
-            nilai: p?.metodePembayaran ?? '-',
-          ),
-          _barisRincian(
-            label: 'ESTIMASI KEDATANGAN',
-            nilai: _estimasiKedatangan,
-          ),
-          _barisRincian(
-            label: 'TUJUAN',
-            nilai: p?.alamat ?? '-',
-            rataKanan: true,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _barisRincian({
-    required String label,
-    required String nilai,
-    bool serif = false,
+  Widget _barisRincian(
+    String label,
+    String nilai, {
+    bool besar = false,
     bool rataKanan = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
             width: 110,
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w600,
-                color: TemaAplikasi.secondary,
-              ),
-            ),
+            child: Text(label, style: AppText.label),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Text(
               nilai,
               textAlign: rataKanan ? TextAlign.right : TextAlign.left,
               maxLines: rataKanan ? 2 : 3,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: serif ? 18 : 12,
-                fontWeight: FontWeight.w500,
-                height: 1.4,
-                color: TemaAplikasi.primary,
-              ),
+              style: besar
+                  ? AppText.priceSmall.copyWith(fontSize: 17)
+                  : AppText.body.copyWith(color: AppColors.onSurface),
             ),
           ),
         ],
@@ -398,72 +429,27 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
     );
   }
 
-  Widget _bangunTombolAksi() {
+  Widget _bangunPanelBawah() {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          width: double.infinity,
-          height: 44,
-          child: ElevatedButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      HalamanRincianPesanan(pesananId: widget.pesananId),
-                ),
-              );
-            },
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text('LIHAT DETAIL PESANAN'),
-                SizedBox(width: 8),
-                Icon(Icons.arrow_forward_rounded, size: 16),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 6),
-        SizedBox(
-          width: double.infinity,
-          height: 44,
-          child: TextButton(
-            onPressed: () => NavigasiUniversal.keBeranda(context),
-            child: const Text(
-              'KEMBALI KE BERANDA',
-              style: TextStyle(
-                fontSize: 12,
-                letterSpacing: 1.8,
-                fontWeight: FontWeight.w600,
-                color: TemaAplikasi.secondary,
+        PrimaryPillButton(
+          label: 'Lihat detail pesanan',
+          ikonAkhir: Icons.arrow_forward_rounded,
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    HalamanRincianPesanan(pesananId: widget.pesananId),
               ),
-            ),
-          ),
+            );
+          },
         ),
-      ],
-    );
-  }
-
-  Widget _bangunFooterBrand() {
-    return const Column(
-      children: [
-        Text(
-          'M E',
-          style: TextStyle(
-            fontSize: 18,
-            letterSpacing: 4.0,
-            color: TemaAplikasi.primary,
-          ),
-        ),
-        SizedBox(height: 4),
-        Text(
-          'HAUTE COUTURE & MODERN TAILORING',
-          style: TextStyle(
-            fontSize: 11,
-            letterSpacing: 3.0,
-            color: TemaAplikasi.mutedGray,
-          ),
+        const SizedBox(height: AppSpace.s8),
+        SecondaryPillButton(
+          label: 'Kembali ke beranda',
+          onPressed: () => NavigasiUniversal.keBeranda(context),
         ),
       ],
     );

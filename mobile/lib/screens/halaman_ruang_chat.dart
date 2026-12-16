@@ -13,9 +13,18 @@ import '../services/layanan_api.dart';
 import '../services/pengendali_tampilan.dart';
 import '../services/state_chat.dart';
 import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_shadows.dart';
+import '../theme/app_text_styles.dart';
+import '../widgets/app_scaffold.dart';
+import '../widgets/app_toast.dart';
 import '../widgets/avatar_chat.dart';
+import '../widgets/circle_icon_button.dart';
 import '../widgets/format_rupiah.dart';
 import '../widgets/foto_dummy.dart';
+import '../widgets/pill_buttons.dart';
+import '../widgets/soft_card.dart';
 import 'halaman_chat.dart' show formatWaktuChat;
 import 'halaman_pilih_teman.dart';
 import 'halaman_rincian_produk.dart';
@@ -273,9 +282,9 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
     final dipilih = await showModalBottomSheet<Produk>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: TemaAplikasi.surfaceWhite,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.panel)),
       ),
       builder: (ctx) => _SheetPilihProdukChat(daftar: daftarProduk),
     );
@@ -323,22 +332,27 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
   void _bukaMenuLampiran() {
     showModalBottomSheet(
       context: context,
-      backgroundColor: TemaAplikasi.surfaceWhite,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.panel)),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.s20,
+            AppSpace.s12,
+            AppSpace.s20,
+            AppSpace.s24,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 36,
+                width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: TemaAplikasi.borderGray,
-                  borderRadius: BorderRadius.circular(2),
+                  color: AppColors.surfaceMuted,
+                  borderRadius: AppRadius.pillAll,
                 ),
               ),
               const SizedBox(height: 16),
@@ -475,12 +489,11 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
   }
 
   void _tampilkanGalat(String pesan) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(pesan),
-        backgroundColor: TemaAplikasi.errorColor,
-        behavior: SnackBarBehavior.floating,
-      ),
+    AppToast.tampilkan(
+      context,
+      pesan: pesan,
+      ikon: Icons.error_outline_rounded,
+      warnaIkon: AppColors.danger,
     );
   }
 
@@ -506,68 +519,16 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
       builder: (context, _) {
         final urutan = _pesan.reversed.toList();
         return Scaffold(
-          backgroundColor: const Color(0xFFF6F2EA),
-          appBar: AppBar(
-            backgroundColor: TemaAplikasi.surfaceWhite,
-            foregroundColor: TemaAplikasi.primary,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            titleSpacing: 0,
-            shape: const Border(bottom: BorderSide(color: TemaAplikasi.borderGray)),
-            title: InkWell(
-              onTap: _percakapan.grup ? _bukaInfo : _tampilkanFotoProfilTeman,
-              child: Row(
-                children: [
-                  AvatarChat(
-                    nama: _percakapan.nama,
-                    foto: _percakapan.foto,
-                    grup: _percakapan.grup,
-                    ukuran: 40,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _percakapan.nama,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            height: 1.25,
-                          ),
-                        ),
-                        const SizedBox(height: 1),
-                        Text(
-                          _percakapan.grup
-                              ? '${_percakapan.jumlahAnggota} anggota · ketuk untuk info'
-                              : 'Ketuk foto untuk lihat profil',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: TemaAplikasi.mutedGray,
-                            height: 1.2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              if (_percakapan.grup)
-                IconButton(icon: const Icon(Icons.info_outline), onPressed: _bukaInfo),
-            ],
-          ),
+          backgroundColor: AppColors.background,
           body: Stack(
             children: [
               // Background Fancy Roomchat (Gradien hangat + pola geometris halus)
               const Positioned.fill(child: _LatarRoomChatFancy()),
-              Column(
-                children: [
-                  Expanded(
+              SafeArea(
+                child: Column(
+                  children: [
+                    _bangunHeader(),
+                    Expanded(
                     child: _memuat
                         ? const Center(
                             child: CircularProgressIndicator(
@@ -641,12 +602,77 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
                               ),
                   ),
                   _bangunInput(),
-                ],
-              ),
+                    ],
+                  ),
+                ),
             ],
           ),
         );
       },
+    );
+  }
+
+  /// Header ruang chat: tombol kembali, avatar + nama, info grup.
+  Widget _bangunHeader() {
+    return Container(
+      height: AppSize.header + AppSpace.s8,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.divider, width: 0.5)),
+      ),
+      child: Row(
+        children: [
+          CircleIconButton(
+            ikon: Icons.arrow_back_rounded,
+            tooltip: 'Kembali',
+            onTap: () => Navigator.pop(context),
+          ),
+          const SizedBox(width: AppSpace.s8),
+          GestureDetector(
+            onTap: _percakapan.grup ? _bukaInfo : _tampilkanFotoProfilTeman,
+            child: AvatarChat(
+              nama: _percakapan.nama,
+              foto: _percakapan.foto,
+              grup: _percakapan.grup,
+              ukuran: 38,
+            ),
+          ),
+          const SizedBox(width: AppSpace.s10),
+          Expanded(
+            child: GestureDetector(
+              onTap: _percakapan.grup ? _bukaInfo : _tampilkanFotoProfilTeman,
+              behavior: HitTestBehavior.opaque,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _percakapan.nama,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.title.copyWith(fontSize: 15),
+                  ),
+                  Text(
+                    _percakapan.grup
+                        ? '${_percakapan.jumlahAnggota} anggota'
+                        : 'Ketuk untuk lihat profil',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(fontSize: 11),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (_percakapan.grup)
+            CircleIconButton(
+              ikon: Icons.info_outline_rounded,
+              tooltip: 'Info grup',
+              onTap: _bukaInfo,
+            ),
+        ],
+      ),
     );
   }
 
@@ -656,72 +682,88 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
   Widget _bangunInput() {
     return Container(
       decoration: const BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        border: Border(top: BorderSide(color: TemaAplikasi.borderGray)),
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.divider, width: 0.5)),
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              IconButton(
-                tooltip: 'Kirim Foto, Dokumen, atau Produk',
-                onPressed: _bukaMenuLampiran,
-                icon: const Icon(
-                  Icons.add_circle_outline_rounded,
-                  color: TemaAplikasi.primary,
-                  size: 26,
-                ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.s8,
+          AppSpace.s8,
+          AppSpace.s10,
+          AppSpace.s8,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            IconButton(
+              tooltip: 'Kirim Foto, Dokumen, atau Produk',
+              onPressed: _bukaMenuLampiran,
+              icon: const Icon(
+                Icons.add_circle_outline_rounded,
+                color: AppColors.onSurface,
+                size: 26,
               ),
-              Expanded(
-                child: TextField(
-                  controller: _input,
-                  minLines: 1,
-                  maxLines: 5,
-                  maxLength: 2000,
-                  style: const TextStyle(fontSize: 15, height: 1.35),
-                  textCapitalization: TextCapitalization.sentences,
-                  onSubmitted: (_) => _kirim(),
-                  decoration: InputDecoration(
-                    hintText: 'Tulis pesan atau tempel link...',
-                    hintStyle: const TextStyle(fontSize: 14, color: TemaAplikasi.mutedGray),
-                    counterText: '',
-                    filled: true,
-                    fillColor: TemaAplikasi.surfaceContainerLow,
-                    isDense: true,
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      borderSide: BorderSide.none,
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      borderSide:
-                          const BorderSide(color: TemaAplikasi.primary, width: 1),
+            ),
+            Expanded(
+              child: TextField(
+                controller: _input,
+                minLines: 1,
+                maxLines: 5,
+                maxLength: 2000,
+                style: AppText.body.copyWith(
+                  fontSize: 15,
+                  height: 1.35,
+                  color: AppColors.onSurface,
+                ),
+                textCapitalization: TextCapitalization.sentences,
+                onSubmitted: (_) => _kirim(),
+                decoration: InputDecoration(
+                  hintText: 'Tulis pesan atau tempel link…',
+                  hintStyle: AppText.caption.copyWith(fontSize: 14),
+                  counterText: '',
+                  filled: true,
+                  fillColor: AppColors.surfaceMuted,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.s16,
+                    vertical: AppSpace.s12,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: AppRadius.pillAll,
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.pillAll,
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: AppRadius.pillAll,
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 44,
-                height: 44,
-                child: IconButton.filled(
-                  tooltip: 'Kirim',
-                  style: IconButton.styleFrom(backgroundColor: TemaAplikasi.primary),
-                  icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 22),
-                  onPressed: _kirim,
+            ),
+            const SizedBox(width: AppSpace.s8),
+            SizedBox(
+              width: AppSize.headerButton,
+              height: AppSize.headerButton,
+              child: IconButton.filled(
+                tooltip: 'Kirim',
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.primary,
                 ),
+                icon: const Icon(
+                  Icons.arrow_upward_rounded,
+                  color: AppColors.onPrimary,
+                  size: 22,
+                ),
+                onPressed: _kirim,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -806,22 +848,17 @@ class _PenandaTanggal extends StatelessWidget {
   Widget build(BuildContext context) {
     if (waktu == null) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.s12),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s12,
+          vertical: AppSpace.s4,
+        ),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.78),
-          borderRadius: BorderRadius.circular(12),
+          color: AppColors.surface.withValues(alpha: 0.78),
+          borderRadius: AppRadius.pillAll,
         ),
-        child: Text(
-          _teks,
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.3,
-            color: TemaAplikasi.secondary,
-          ),
-        ),
+        child: Text(_teks, style: AppText.caption.copyWith(fontSize: 11)),
       ),
     );
   }
@@ -844,21 +881,24 @@ class _GelembungPesan extends StatelessWidget {
   Widget build(BuildContext context) {
     if (pesan.sistem) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
         child: Center(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.s14,
+              vertical: AppSpace.s6,
+            ),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(14),
+              color: AppColors.surface.withValues(alpha: 0.85),
+              borderRadius: AppRadius.cardAll,
             ),
             child: Text(
               pesan.isi,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: AppText.caption.copyWith(
                 fontSize: 12,
                 height: 1.35,
-                color: TemaAplikasi.secondary,
+                color: AppColors.onSurfaceMuted,
               ),
             ),
           ),
@@ -867,8 +907,10 @@ class _GelembungPesan extends StatelessWidget {
     }
 
     final milik = pesan.milikSaya;
-    final warnaTeks = milik ? Colors.white : TemaAplikasi.primary;
-    final warnaWaktu = milik ? const Color(0xB3FFFFFF) : TemaAplikasi.mutedGray;
+    final warnaTeks = milik ? AppColors.onPrimary : AppColors.onSurface;
+    final warnaWaktu = milik
+        ? AppColors.onPrimary.withValues(alpha: 0.7)
+        : AppColors.onSurfaceMuted;
 
     return Align(
       alignment: milik ? Alignment.centerRight : Alignment.centerLeft,
@@ -879,22 +921,27 @@ class _GelembungPesan extends StatelessWidget {
         child: IntrinsicWidth(
           child: Container(
             margin: EdgeInsets.only(top: tampilNama ? 10 : 3, bottom: 3),
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.s12,
+              AppSpace.s8,
+              AppSpace.s12,
+              AppSpace.s6,
+            ),
             decoration: BoxDecoration(
-              color: milik ? TemaAplikasi.primary : TemaAplikasi.surfaceWhite,
-              border: milik ? null : Border.all(color: const Color(0xFFE5DFD3)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 5,
-                  offset: const Offset(0, 1.5),
-                ),
-              ],
+              color: milik ? AppColors.primary : AppColors.surface,
+              border: milik
+                  ? null
+                  : Border.all(color: AppColors.divider),
+              boxShadow: milik
+                  ? null
+                  : AppShadows.soft,
               borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(16),
-                topRight: const Radius.circular(16),
-                bottomLeft: Radius.circular(milik ? 16 : 4),
-                bottomRight: Radius.circular(milik ? 4 : 16),
+                topLeft: const Radius.circular(AppRadius.card),
+                topRight: const Radius.circular(AppRadius.card),
+                bottomLeft:
+                    Radius.circular(milik ? AppRadius.card : AppSpace.s6),
+                bottomRight:
+                    Radius.circular(milik ? AppSpace.s6 : AppRadius.card),
               ),
             ),
             child: Column(
@@ -903,13 +950,13 @@ class _GelembungPesan extends StatelessWidget {
               children: [
                 if (tampilNama)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
+                    padding: const EdgeInsets.only(bottom: AppSpace.s4),
                     child: Text(
                       pesan.pengirim?.nama ?? 'Pengguna ME',
-                      style: const TextStyle(
+                      style: AppText.caption.copyWith(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFB45309),
+                        color: AppColors.onSurfaceMuted,
                       ),
                     ),
                   ),
@@ -971,12 +1018,12 @@ class _GelembungPesan extends StatelessWidget {
                   mode: LaunchMode.externalApplication,
                 ),
         child: Container(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(AppSpace.s10),
           decoration: BoxDecoration(
             color: pesan.milikSaya
-                ? Colors.white.withValues(alpha: 0.14)
-                : const Color(0xFFF5F2EB),
-            borderRadius: BorderRadius.circular(10),
+                ? AppColors.primary.withValues(alpha: 0.15)
+                : AppColors.surfaceMuted,
+            borderRadius: AppRadius.thumbAll,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -1027,9 +1074,9 @@ class _GelembungPesan extends StatelessWidget {
         child: Container(
           width: 220,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE5DFD3)),
+            color: AppColors.surface,
+            borderRadius: AppRadius.thumbAll,
+            border: Border.all(color: AppColors.divider),
           ),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -1155,29 +1202,39 @@ class _SheetPilihProdukChatState extends State<_SheetPilihProdukChat> {
             child: Column(
               children: [
                 Container(
-                  width: 36,
+                  width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: TemaAplikasi.borderGray,
-                    borderRadius: BorderRadius.circular(2),
+                    color: AppColors.surfaceMuted,
+                    borderRadius: AppRadius.pillAll,
                   ),
                 ),
-                const SizedBox(height: 12),
-                const Text(
+                const SizedBox(height: AppSpace.s12),
+                Text(
                   'Bagikan Produk Katalog ME',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  style: AppText.h2.copyWith(fontSize: 17),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpace.s10),
                 TextField(
                   onChanged: (v) => setState(() => _kataKunci = v),
+                  style: AppText.body.copyWith(color: AppColors.onSurface),
                   decoration: InputDecoration(
-                    hintText: 'Cari baju atau aksesori...',
-                    prefixIcon: const Icon(Icons.search, size: 18),
+                    hintText: 'Cari baju atau aksesori…',
+                    hintStyle: AppText.caption,
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      size: 20,
+                      color: AppColors.onSurfaceMuted,
+                    ),
                     isDense: true,
                     filled: true,
-                    fillColor: TemaAplikasi.surfaceContainerLow,
+                    fillColor: AppColors.surfaceMuted,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s16,
+                      vertical: AppSpace.s12,
+                    ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: AppRadius.cardAll,
                       borderSide: BorderSide.none,
                     ),
                   ),
@@ -1190,7 +1247,7 @@ class _SheetPilihProdukChatState extends State<_SheetPilihProdukChat> {
               controller: scrollCtrl,
               itemCount: tersaring.length,
               separatorBuilder: (_, _) =>
-                  const Divider(height: 1, color: TemaAplikasi.borderGray),
+                  const Divider(height: 1, color: AppColors.divider),
               itemBuilder: (_, i) {
                 final p = tersaring[i];
                 return ListTile(
@@ -1206,17 +1263,20 @@ class _SheetPilihProdukChatState extends State<_SheetPilihProdukChat> {
                     p.nama,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                    style: AppText.title.copyWith(fontSize: 14),
                   ),
                   subtitle: Text(
                     formatRupiah(p.harga),
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: Color(0xFF059669),
+                    style: AppText.title.copyWith(
+                      fontSize: 13,
+                      color: AppColors.onSurface,
                     ),
                   ),
-                  trailing: const Icon(Icons.send_rounded, size: 18, color: TemaAplikasi.primary),
+                  trailing: const Icon(
+                    Icons.send_rounded,
+                    size: 18,
+                    color: AppColors.onSurface,
+                  ),
                   onTap: () => Navigator.pop(ctx, p),
                 );
               },
@@ -1308,64 +1368,123 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _tampilan,
-      builder: (context, _) => Scaffold(
-        backgroundColor: TemaAplikasi.surfaceBright,
-        appBar: AppBar(
-          backgroundColor: TemaAplikasi.surfaceWhite,
-          foregroundColor: TemaAplikasi.primary,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          title: const Text('Info Grup'),
+      builder: (context, _) => AppScaffold(
+        header: HeaderNavigasi(
+          judul: 'Info grup',
+          onKembali: () => Navigator.pop(context),
         ),
         body: ListView(
+          padding: EdgeInsets.zero,
           children: [
-            Container(
-              color: TemaAplikasi.surfaceWhite,
-              padding: const EdgeInsets.all(24),
+            const SizedBox(height: AppSpace.s16),
+            SoftCard(
+              padding: const EdgeInsets.all(AppSpace.s24),
               child: Column(
                 children: [
                   AvatarChat(nama: _grup.nama, grup: true, ukuran: 72),
-                  const SizedBox(height: 12),
-                  Text(_grup.nama, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text('${_grup.anggota.length} anggota',
-                      style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary)),
+                  const SizedBox(height: AppSpace.s12),
+                  Text(_grup.nama, style: AppText.h2.copyWith(fontSize: 20)),
+                  const SizedBox(height: AppSpace.s2),
+                  Text(
+                    '${_grup.anggota.length} anggota',
+                    style: AppText.caption,
+                  ),
                 ],
               ),
             ),
+            const SizedBox(height: AppSpace.s20),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
               child: Row(
                 children: [
-                  const Text('ANGGOTA',
-                      style: TextStyle(fontSize: 12, letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+                  Text('Anggota', style: AppText.title.copyWith(fontSize: 13)),
                   const Spacer(),
                   if (_grup.sayaAdmin)
-                    TextButton.icon(
-                      onPressed: _tambahAnggota,
-                      icon: const Icon(Icons.person_add_alt_1_outlined, size: 16),
-                      label: const Text('TAMBAH', style: TextStyle(fontSize: 12)),
+                    GestureDetector(
+                      onTap: _tambahAnggota,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.s8,
+                          vertical: AppSpace.s8,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.person_add_alt_1_rounded,
+                              size: 16,
+                              color: AppColors.onSurface,
+                            ),
+                            const SizedBox(width: AppSpace.s4),
+                            Text('Tambah', style: AppText.caption.copyWith(
+                              color: AppColors.onSurface,
+                              fontWeight: FontWeight.w700,
+                            )),
+                          ],
+                        ),
+                      ),
                     ),
                 ],
               ),
             ),
-            ..._grup.anggota.map((a) => ListTile(
-                  tileColor: TemaAplikasi.surfaceWhite,
-                  leading: AvatarChat(nama: a.nama, foto: a.foto, ukuran: 40),
-                  title: Text(a.nama),
-                  subtitle: Text(a.kodeProfil, style: const TextStyle(fontSize: 11, color: TemaAplikasi.mutedGray)),
-                  trailing: a.peran == 'admin'
-                      ? const Text('ADMIN',
-                          style: TextStyle(fontSize: 12, letterSpacing: 1.2, fontWeight: FontWeight.w700))
-                      : null,
-                )),
-            const SizedBox(height: 24),
-            ListTile(
-              tileColor: TemaAplikasi.surfaceWhite,
-              leading: const Icon(Icons.logout_rounded, color: TemaAplikasi.errorColor),
-              title: const Text('Keluar dari grup', style: TextStyle(color: TemaAplikasi.errorColor)),
-              onTap: _keluar,
+            const SizedBox(height: AppSpace.s8),
+            ..._grup.anggota.map(
+              (a) => Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.layar,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpace.s8),
+                  child: SoftCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.s16,
+                      vertical: AppSpace.s10,
+                    ),
+                    child: Row(
+                      children: [
+                        AvatarChat(nama: a.nama, foto: a.foto, ukuran: 40),
+                        const SizedBox(width: AppSpace.s14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(a.nama, style: AppText.title.copyWith(fontSize: 14)),
+                              Text(a.kodeProfil, style: AppText.caption),
+                            ],
+                          ),
+                        ),
+                        if (a.peran == 'admin')
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.s8,
+                              vertical: AppSpace.s4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceMuted,
+                              borderRadius: AppRadius.pillAll,
+                            ),
+                            child: Text('ADMIN', style: AppText.label.copyWith(
+                              fontSize: 10,
+                              color: AppColors.onSurface,
+                            )),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
+            const SizedBox(height: AppSpace.s16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+              child: SecondaryPillButton(
+                label: 'Keluar dari grup',
+                ikon: Icons.logout_rounded,
+                teksWarna: AppColors.danger,
+                onPressed: _keluar,
+              ),
+            ),
+            const SizedBox(height: AppSpace.s24),
           ],
         ),
       ),

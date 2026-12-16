@@ -92,6 +92,7 @@ flutter:
   assets:
     - assets/images/foto-koleksi.jpeg
     - assets/images/logo.png
+    - assets/images/logonoborder.png
 
   fonts:
     - family: Inter
@@ -102,6 +103,28 @@ flutter:
         - asset: assets/fonts/Inter-600.ttf
           weight: 600
         - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+    # Tipografi ME: DM Sans (UI & isi) + Playfair Display (judul editorial).
+    # Bobot 700 dipetakan ke file 600 agar tidak terjadi faux-bold.
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/DMSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/DMSans-600.ttf
+          weight: 700
+    - family: Playfair Display
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-500.ttf
+          weight: 400
+        - asset: assets/fonts/PlayfairDisplay-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlayfairDisplay-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlayfairDisplay-600.ttf
           weight: 700
 
 

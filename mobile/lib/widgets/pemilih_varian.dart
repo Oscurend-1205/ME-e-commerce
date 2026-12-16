@@ -1,11 +1,17 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../models/produk.dart';
-import '../theme.dart';
+import '../motion/motion.dart';
+import '../motion/motion_tokens.dart';
+import '../motion/pressable_scale.dart';
 import '../services/pengendali_tampilan.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
 
-/// Widget pemilih varian produk (ukuran + warna) dengan dua langkah penyaringan
-/// Sesuai estetika minimalis ZARA / cek-beranda.html
+/// Pemilih varian produk (ukuran + warna) dua langkah penyaringan,
+/// bergaya chip pill design_mobile.md §6.
 class PemilihVarian extends StatefulWidget {
   final List<Varian> daftarVarian;
   final Varian? varianTerpilih;
@@ -129,143 +135,78 @@ class _PemilihVarianState extends State<PemilihVarian> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Pemilih Ukuran
-        const Text(
-          'PILIH UKURAN',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: TemaAplikasi.secondary,
-            letterSpacing: 2.0,
-          ),
-        ),
-        const SizedBox(height: 8),
+        Text('Ukuran', style: AppText.title),
+        const SizedBox(height: AppSpace.s12),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppSpace.s8,
+          runSpacing: AppSpace.s8,
           children: _daftarUkuran.map((ukuran) {
-            final dipilih = _ukuranTerpilih == ukuran;
-            final habis = _ukuranHabis(ukuran);
-
-            return ChoiceChip(
-              label: Text(ukuran),
-              selected: dipilih,
-              onSelected: habis ? null : (_) => _pilihUkuran(ukuran),
-              backgroundColor: TemaAplikasi.surfaceWhite,
-              selectedColor: TemaAplikasi.primary,
-              disabledColor: TemaAplikasi.surfaceContainer,
-              labelStyle: TextStyle(
-                color: habis
-                    ? TemaAplikasi.mutedGray
-                    : dipilih
-                    ? TemaAplikasi.onPrimary
-                    : TemaAplikasi.primary,
-                fontSize: 12,
-                fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
-              ),
-              side: BorderSide(
-                color: habis
-                    ? TemaAplikasi.borderGray
-                    : dipilih
-                    ? TemaAplikasi.primary
-                    : TemaAplikasi.borderGray,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(2),
-              ),
-              showCheckmark: false,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            return _ChipVarian(
+              label: ukuran,
+              dipilih: _ukuranTerpilih == ukuran,
+              habis: _ukuranHabis(ukuran),
+              onTap: () => _pilihUkuran(ukuran),
             );
           }).toList(),
         ),
 
-        const SizedBox(height: 20),
+        const SizedBox(height: AppSpace.s20),
 
-        // Pemilih Warna
-        const Text(
-          'PILIH WARNA',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            color: TemaAplikasi.secondary,
-            letterSpacing: 2.0,
-          ),
-        ),
-        const SizedBox(height: 8),
+        Text('Warna', style: AppText.title),
+        const SizedBox(height: AppSpace.s12),
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: AppSpace.s8,
+          runSpacing: AppSpace.s8,
           children: _daftarWarna.map((warna) {
-            final dipilih = _warnaTerpilih == warna;
-            final habis = _warnaHabis(warna);
-
-            return ChoiceChip(
-              label: Text(warna),
-              selected: dipilih,
-              onSelected: habis ? null : (_) => _pilihWarna(warna),
-              backgroundColor: TemaAplikasi.surfaceWhite,
-              selectedColor: TemaAplikasi.primary,
-              disabledColor: TemaAplikasi.surfaceContainer,
-              labelStyle: TextStyle(
-                color: habis
-                    ? TemaAplikasi.mutedGray
-                    : dipilih
-                    ? TemaAplikasi.onPrimary
-                    : TemaAplikasi.primary,
-                fontSize: 12,
-                fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
-              ),
-              side: BorderSide(
-                color: habis
-                    ? TemaAplikasi.borderGray
-                    : dipilih
-                    ? TemaAplikasi.primary
-                    : TemaAplikasi.borderGray,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(2),
-              ),
-              showCheckmark: false,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            return _ChipVarian(
+              label: warna,
+              dipilih: _warnaTerpilih == warna,
+              habis: _warnaHabis(warna),
+              titikWarna: true,
+              onTap: () => _pilihWarna(warna),
             );
           }).toList(),
         ),
 
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpace.s16),
 
-        // Informasi Stok Varian Terpilih
+        // Informasi stok varian terpilih
         if (varianCocok != null)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.s12,
+              vertical: AppSpace.s8,
+            ),
             decoration: BoxDecoration(
-              color: varianCocok.stok > 0
-                  ? TemaAplikasi.surfaceContainer
-                  : TemaAplikasi.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(2),
+              color: AppColors.surfaceMuted,
+              borderRadius: AppRadius.pillAll,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   varianCocok.stok > 0
-                      ? Icons.check_circle_outline
-                      : Icons.error_outline,
-                  size: 14,
+                      ? Icons.check_circle_outline_rounded
+                      : Icons.error_outline_rounded,
+                  size: 16,
                   color: varianCocok.stok > 0
-                      ? Colors.green.shade800
-                      : TemaAplikasi.errorColor,
+                      ? AppColors.success
+                      : AppColors.danger,
                 ),
-                const SizedBox(width: 6),
-                Text(
-                  varianCocok.stok > 0
-                      ? 'Stok varian ini tersedia: ${varianCocok.stok} unit'
-                      : 'Stok varian ini habis',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: varianCocok.stok > 0
-                        ? Colors.green.shade900
-                        : TemaAplikasi.errorColor,
+                const SizedBox(width: AppSpace.s8),
+                Flexible(
+                  child: Text(
+                    varianCocok.stok > 0
+                        ? 'Stok varian ini tersedia: ${varianCocok.stok} unit'
+                        : 'Stok varian ini habis',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: varianCocok.stok > 0
+                          ? AppColors.success
+                          : AppColors.danger,
+                    ),
                   ),
                 ),
               ],
@@ -281,5 +222,77 @@ class _PemilihVarianState extends State<PemilihVarian> {
   void dispose() {
     _tampilan.dispose();
     super.dispose();
+  }
+}
+
+class _ChipVarian extends StatelessWidget {
+  final String label;
+  final bool dipilih;
+  final bool habis;
+  final bool titikWarna;
+  final VoidCallback onTap;
+
+  const _ChipVarian({
+    required this.label,
+    required this.dipilih,
+    required this.habis,
+    required this.onTap,
+    this.titikWarna = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final warnaTeks = habis
+        ? AppColors.onSurfaceMuted
+        : dipilih
+            ? AppColors.onPrimary
+            : AppColors.onSurface;
+
+    return PressableScale(
+      jenis: JenisTekan.chip,
+      onTap: habis ? null : () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      semanticLabel: label,
+      child: AnimatedContainer(
+        duration: Motion.of(context).scaled(MotionDur.quick),
+        curve: MotionCurve.enter,
+        height: AppSize.chip,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
+        decoration: BoxDecoration(
+          color: habis
+              ? AppColors.surfaceMuted.withValues(alpha: 0.6)
+              : dipilih
+                  ? AppColors.primary
+                  : AppColors.surfaceMuted,
+          borderRadius: AppRadius.pillAll,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (titikWarna) ...[
+              Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.only(right: AppSpace.s8),
+                decoration: BoxDecoration(
+                  color: warnaTeks,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+            Text(
+              label,
+              style: AppText.title.copyWith(
+                fontSize: 13,
+                color: warnaTeks,
+                decoration: habis ? TextDecoration.lineThrough : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

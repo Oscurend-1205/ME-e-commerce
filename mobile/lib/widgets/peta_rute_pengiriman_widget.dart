@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show Factory, kIsWeb;
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer, OneSequenceGestureRecognizer;
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_windows/webview_windows.dart' as win_wv;
@@ -179,7 +180,7 @@ class _PetaRutePengirimanWidgetState extends State<PetaRutePengirimanWidget> {
     .kontrol-peta {
       position: absolute;
       right: 14px;
-      bottom: 14px;
+      top: 14px;
       z-index: 1000;
       display: flex;
       flex-direction: column;
@@ -234,7 +235,10 @@ class _PetaRutePengirimanWidgetState extends State<PetaRutePengirimanWidget> {
 
     const map = L.map('map', {
       zoomControl: false,
-      attributionControl: false
+      attributionControl: false,
+      dragging: true,
+      touchZoom: true,
+      tap: true
     });
 
     const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -485,6 +489,11 @@ class _PetaRutePengirimanWidgetState extends State<PetaRutePengirimanWidget> {
     if (_mobileController == null) {
       return const ColoredBox(color: Color(0xFF0F1E33));
     }
-    return WebViewWidget(controller: _mobileController!);
+    return WebViewWidget(
+      controller: _mobileController!,
+      gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{
+        Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
+      },
+    );
   }
 }

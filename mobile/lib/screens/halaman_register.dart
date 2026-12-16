@@ -204,7 +204,7 @@ class _HalamanRegisterState extends State<HalamanRegister> {
               children: [
                 const Text(
                   'ME',
-                  style: TextStyle(
+                  style: TextStyle(fontFamily: TemaAplikasi.fontLogo, 
                     fontSize: 42,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 6,

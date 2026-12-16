@@ -5,6 +5,9 @@ import 'package:permission_handler/permission_handler.dart';
 import '../services/layanan_api.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
 import '../widgets/foto_dummy.dart';
 import '../widgets/komponen_header.dart';
 import 'halaman_buku_alamat.dart';
@@ -51,7 +54,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setStateDialog) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Text(
             'Hapus Akun?',
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
@@ -85,7 +88,9 @@ class _HalamanAkunState extends State<HalamanAkun> {
           ),
           actions: [
             TextButton(
-              onPressed: sedangMemproses ? null : () => Navigator.pop(ctx, false),
+              onPressed: sedangMemproses
+                  ? null
+                  : () => Navigator.pop(ctx, false),
               child: const Text(
                 'BATAL',
                 style: TextStyle(color: TemaAplikasi.secondary),
@@ -96,14 +101,18 @@ class _HalamanAkunState extends State<HalamanAkun> {
                   ? null
                   : () async {
                       if (passwordController.text.isEmpty) {
-                        setStateDialog(() => pesanGalat = 'Password wajib diisi.');
+                        setStateDialog(
+                          () => pesanGalat = 'Password wajib diisi.',
+                        );
                         return;
                       }
                       setStateDialog(() {
                         sedangMemproses = true;
                         pesanGalat = null;
                       });
-                      final respon = await LayananApi.hapusAkun(passwordController.text);
+                      final respon = await LayananApi.hapusAkun(
+                        passwordController.text,
+                      );
                       if (!ctx.mounted) return;
                       if (respon.berhasil) {
                         Navigator.pop(ctx, true);
@@ -182,188 +191,232 @@ class _HalamanAkunState extends State<HalamanAkun> {
     return ListenableBuilder(
       listenable: _tampilan,
       builder: (context, _) {
-    return Scaffold(
-      backgroundColor: TemaAplikasi.surfaceBright,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: TemaAplikasi.surfaceWhite,
-        foregroundColor: TemaAplikasi.primary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text(
-          'PROFIL & PENGATURAN',
-          style: TextStyle(
-            fontSize: 14,
-            letterSpacing: 1.8,
-            fontWeight: FontWeight.w600,
-            color: TemaAplikasi.primary,
-          ),
-        ),
-        actions: const [
-          TombolChatHeader(),
-          TombolTasHeader(),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _bangunRingkasanProfil(),
-            _bangunKeanggotaan(),
-            _bangunGrupPengaturan('Pesanan & Transaksi', [
-              _bangunItemDaftar(
-                icon: Icons.local_mall_outlined,
-                label: 'Riwayat Pesanan & Pelacakan',
-                badge: '1 Aktif',
-                onTap: () {
-                  if (!StatePengguna.isLoggedInNotifier.value) {
-                    _bukaLoginDanLanjut(const HalamanRiwayatPesanan());
-                    return;
-                  }
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const HalamanRiwayatPesanan()),
-                  );
-                },
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          body: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [AppColors.background, AppColors.surface],
               ),
-              _bangunItemDaftar(
-                icon: Icons.receipt_long_outlined,
-                label: 'Faktur & Bukti Transaksi',
-                onTap: () {
-                  if (!StatePengguna.isLoggedInNotifier.value) {
-                    _bukaLoginDanLanjut(const HalamanBuktiTransaksi());
-                    return;
-                  }
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const HalamanBuktiTransaksi(),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  Container(
+                    height: 56,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.layar,
                     ),
-                  );
-                },
-              ),
-            ]),
-            _bangunGrupPengaturan('Preferensi & Pengaturan', [
-              _bangunItemDaftar(
-                icon: Icons.location_on_outlined,
-                label: 'Alamat Pengiriman',
-                trailingText: StatePengguna.isLoggedInNotifier.value
-                    ? ''
-                    : 'Perlu Login',
-                onTap: () {
-                  if (!StatePengguna.isLoggedInNotifier.value) {
-                    _bukaLoginDanLanjut(const HalamanBukuAlamat());
-                    return;
-                  }
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const HalamanBukuAlamat(),
+                    child: Row(
+                      children: [
+                        Image.asset(
+                          'assets/images/logo.png',
+                          height: 28,
+                          fit: BoxFit.contain,
+                        ),
+                        const SizedBox(width: AppSpace.s12),
+                        const Expanded(
+                          child: Text(
+                            'Akun',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.h2,
+                          ),
+                        ),
+                        const TombolChatHeader(),
+                        const TombolTasHeader(),
+                      ],
                     ),
-                  );
-                },
-              ),
-              _bangunItemDaftar(
-                key: const ValueKey('metode_pembayaran_item'),
-                icon: Icons.credit_card_outlined,
-                label: 'Metode Pembayaran',
-                trailingText: StatePengguna.isLoggedInNotifier.value
-                    ? ''
-                    : 'Perlu Login',
-                onTap: () {
-                  if (!StatePengguna.isLoggedInNotifier.value) {
-                    _bukaLoginDanLanjut(const HalamanMetodePembayaran());
-                    return;
-                  }
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => const HalamanMetodePembayaran(),
-                    ),
-                  );
-                },
-              ),
-            ]),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
-              child: ValueListenableBuilder<bool>(
-                valueListenable: StatePengguna.isLoggedInNotifier,
-                builder: (context, isLoggedIn, _) {
-                  if (!isLoggedIn) return const SizedBox.shrink();
-                  return Column(
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: TextButton.icon(
-                          onPressed: _logout,
-                          style: TextButton.styleFrom(
-                            backgroundColor: TemaAplikasi.surfaceContainerLow,
-                            foregroundColor: TemaAplikasi.errorColor,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(2),
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(bottom: AppSpace.bawah),
+                      child: Column(
+                        children: [
+                          _bangunRingkasanProfil(),
+                          _bangunKeanggotaan(),
+                          _bangunGrupPengaturan('Pesanan & Transaksi', [
+                            _bangunItemDaftar(
+                              icon: Icons.local_mall_outlined,
+                              label: 'Riwayat Pesanan & Pelacakan',
+                              badge: '1 Aktif',
+                              onTap: () {
+                                if (!StatePengguna.isLoggedInNotifier.value) {
+                                  _bukaLoginDanLanjut(
+                                    const HalamanRiwayatPesanan(),
+                                  );
+                                  return;
+                                }
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const HalamanRiwayatPesanan(),
+                                  ),
+                                );
+                              },
+                            ),
+                            _bangunItemDaftar(
+                              icon: Icons.receipt_long_outlined,
+                              label: 'Faktur & Bukti Transaksi',
+                              onTap: () {
+                                if (!StatePengguna.isLoggedInNotifier.value) {
+                                  _bukaLoginDanLanjut(
+                                    const HalamanBuktiTransaksi(),
+                                  );
+                                  return;
+                                }
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const HalamanBuktiTransaksi(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ]),
+                          _bangunGrupPengaturan('Preferensi & Pengaturan', [
+                            _bangunItemDaftar(
+                              icon: Icons.location_on_outlined,
+                              label: 'Alamat Pengiriman',
+                              trailingText:
+                                  StatePengguna.isLoggedInNotifier.value
+                                  ? ''
+                                  : 'Perlu Login',
+                              onTap: () {
+                                if (!StatePengguna.isLoggedInNotifier.value) {
+                                  _bukaLoginDanLanjut(
+                                    const HalamanBukuAlamat(),
+                                  );
+                                  return;
+                                }
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const HalamanBukuAlamat(),
+                                  ),
+                                );
+                              },
+                            ),
+                            _bangunItemDaftar(
+                              key: const ValueKey('metode_pembayaran_item'),
+                              icon: Icons.credit_card_outlined,
+                              label: 'Metode Pembayaran',
+                              trailingText:
+                                  StatePengguna.isLoggedInNotifier.value
+                                  ? ''
+                                  : 'Perlu Login',
+                              onTap: () {
+                                if (!StatePengguna.isLoggedInNotifier.value) {
+                                  _bukaLoginDanLanjut(
+                                    const HalamanMetodePembayaran(),
+                                  );
+                                  return;
+                                }
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const HalamanMetodePembayaran(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ]),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
+                            child: ValueListenableBuilder<bool>(
+                              valueListenable: StatePengguna.isLoggedInNotifier,
+                              builder: (context, isLoggedIn, _) {
+                                if (!isLoggedIn) return const SizedBox.shrink();
+                                return Column(
+                                  children: [
+                                    SizedBox(
+                                      width: double.infinity,
+                                      child: TextButton.icon(
+                                        onPressed: _logout,
+                                        style: TextButton.styleFrom(
+                                          backgroundColor:
+                                              TemaAplikasi.surfaceContainerLow,
+                                          foregroundColor:
+                                              TemaAplikasi.errorColor,
+                                          padding: const EdgeInsets.symmetric(
+                                            vertical: 16,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                          ),
+                                        ),
+                                        icon: const Icon(
+                                          Icons.logout_rounded,
+                                          size: 18,
+                                        ),
+                                        label: const Text(
+                                          'KELUAR DARI AKUN',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            letterSpacing: 1.6,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    TextButton(
+                                      key: const Key('tombol_hapus_akun'),
+                                      onPressed: _konfirmasiHapusAkun,
+                                      style: TextButton.styleFrom(
+                                        foregroundColor: TemaAplikasi.secondary,
+                                      ),
+                                      child: const Text(
+                                        'Hapus akun secara permanen',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          decoration: TextDecoration.underline,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
                             ),
                           ),
-                          icon: const Icon(Icons.logout_rounded, size: 18),
-                          label: const Text(
-                            'KELUAR DARI AKUN',
+                          const SizedBox(height: 10),
+                          const Text(
+                            'ME ATELIER',
                             style: TextStyle(
                               fontSize: 12,
-                              letterSpacing: 1.6,
-                              fontWeight: FontWeight.w700,
+                              letterSpacing: 2.5,
+                              fontWeight: FontWeight.w600,
+                              color: TemaAplikasi.mutedGray,
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton(
-                        key: const Key('tombol_hapus_akun'),
-                        onPressed: _konfirmasiHapusAkun,
-                        style: TextButton.styleFrom(
-                          foregroundColor: TemaAplikasi.secondary,
-                        ),
-                        child: const Text(
-                          'Hapus akun secara permanen',
-                          style: TextStyle(
-                            fontSize: 12,
-                            decoration: TextDecoration.underline,
+                          const SizedBox(height: 4),
+                          const Text(
+                            'ME Atelier Mobile App v2.0 • Malang',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: TemaAplikasi.secondary,
+                            ),
                           ),
-                        ),
+
+                          const SizedBox(height: 28),
+                        ],
                       ),
-                    ],
-                  );
-                },
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 10),
-            const Text(
-              'ME ATELIER',
-              style: TextStyle(
-                fontSize: 12,
-                letterSpacing: 2.5,
-                fontWeight: FontWeight.w600,
-                color: TemaAplikasi.mutedGray,
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'ME Atelier Mobile App v2.4.0 • Paris & Jakarta',
-              style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'HAUTE COUTURE & READY-TO-WEAR',
-              style: TextStyle(
-                fontSize: 11,
-                letterSpacing: 1.5,
-                color: TemaAplikasi.mutedGray,
-              ),
-            ),
-            const SizedBox(height: 28),
-          ],
-        ),
-      ),
-    );
-  },
+          ),
+        );
+      },
     );
   }
 
@@ -374,8 +427,9 @@ class _HalamanAkunState extends State<HalamanAkun> {
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
-          decoration:
-              const BoxDecoration(color: TemaAplikasi.surfaceContainerLow),
+          decoration: const BoxDecoration(
+            color: TemaAplikasi.surfaceContainerLow,
+          ),
           child: Column(
             children: [
               GestureDetector(
@@ -412,11 +466,14 @@ class _HalamanAkunState extends State<HalamanAkun> {
                                       color: const Color(0xFF1D1D1D),
                                       child: Center(
                                         child: Text(
-                                          StatePengguna.namaUserNotifier
-                                                  .value.isNotEmpty
-                                              ? StatePengguna.namaUserNotifier
-                                                  .value[0]
-                                                  .toUpperCase()
+                                          StatePengguna
+                                                  .namaUserNotifier
+                                                  .value
+                                                  .isNotEmpty
+                                              ? StatePengguna
+                                                    .namaUserNotifier
+                                                    .value[0]
+                                                    .toUpperCase()
                                               : 'M',
                                           style: const TextStyle(
                                             color: Colors.white,
@@ -500,7 +557,9 @@ class _HalamanAkunState extends State<HalamanAkun> {
                     backgroundColor: TemaAplikasi.surfaceWhite,
                     foregroundColor: TemaAplikasi.primary,
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 10),
+                      horizontal: 18,
+                      vertical: 10,
+                    ),
                     side: const BorderSide(color: TemaAplikasi.borderGray),
                   ),
                   child: const Text(
@@ -521,8 +580,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: TemaAplikasi.primary,
                       foregroundColor: TemaAplikasi.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(2),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999),
                       ),
                       elevation: 0,
                     ),
@@ -605,9 +663,9 @@ class _HalamanAkunState extends State<HalamanAkun> {
     );
     if (picked == null || !mounted) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Mengunggah foto profil...')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Mengunggah foto profil...')));
 
     final respon = await LayananApi.unggahFotoProfil(picked.path);
     if (!mounted) return;
@@ -702,7 +760,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: TemaAplikasi.borderGray,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
               ),
@@ -842,7 +900,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                   height: 4,
                   decoration: BoxDecoration(
                     color: TemaAplikasi.borderGray,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                 ),
               ),
@@ -936,8 +994,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         side: const BorderSide(color: TemaAplikasi.borderGray),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(2),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999),
                         ),
                       ),
                       child: const Text(
@@ -977,8 +1034,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                         backgroundColor: TemaAplikasi.primary,
                         foregroundColor: TemaAplikasi.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(2),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999),
                         ),
                         elevation: 0,
                       ),
@@ -1007,7 +1063,10 @@ class _HalamanAkunState extends State<HalamanAkun> {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(18),
-        decoration: const BoxDecoration(color: Color(0xFF1D1B1A)),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1D1B1A),
+          borderRadius: BorderRadius.circular(20),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1109,8 +1168,10 @@ class _HalamanAkunState extends State<HalamanAkun> {
             width: double.infinity,
             decoration: BoxDecoration(
               color: TemaAplikasi.surfaceWhite,
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(color: TemaAplikasi.borderGray),
             ),
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: List.generate(items.length, (index) {
                 final item = items[index];

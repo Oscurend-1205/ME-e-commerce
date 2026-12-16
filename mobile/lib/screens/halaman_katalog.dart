@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +12,8 @@ import '../services/layanan_api.dart';
 import '../services/state_katalog.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../widgets/circle_icon_button.dart';
 import '../widgets/format_rupiah.dart';
 import '../widgets/foto_dummy.dart';
 import '../widgets/kartu_produk.dart';
@@ -73,14 +76,6 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   String _subKategoriPria = 'SEMUA';
   String _urutan = 'KURASI TERBARU';
 
-  final List<String> _chipsWanita = const [
-    'SEMUA',
-    'OUTERWEAR & COAT',
-    'SUITING & TAILORED',
-    'SILK & DRESSES',
-    'KNITWEAR KASMIR',
-  ];
-
   final List<String> _chipsPria = const [
     'SEMUA',
     'SUITING & BLAZER',
@@ -138,8 +133,18 @@ class _HalamanKatalogState extends State<HalamanKatalog>
         _storyTerpilih = 'Semua';
         _kategoriTerpilih = null;
       } else {
-        _storyTerpilih = widget.storyAwal ?? 'Atasan & Kemeja';
-        _kategoriTerpilih = 'Atasan';
+        final awal = widget.storyAwal ?? 'Atasan & Kemeja';
+        final story = _stories
+            .where((s) => s['label'] == awal)
+            .firstOrNull;
+        if (story != null) {
+          _storyTerpilih = awal;
+          _kategoriTerpilih = story['kat'] as String?;
+        } else {
+          // Story di luar daftar Jelajah (mis. Lookbook): semua produk.
+          _storyTerpilih = 'Semua';
+          _kategoriTerpilih = null;
+        }
       }
       _tampilkanPencarian = false;
     } else {
@@ -447,10 +452,19 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   }
 
   void _pilihStoryBerdasarkanLabel(String label) {
-    final story = _daftarSemuaStories.firstWhere(
-      (s) => s['label'].toString().toLowerCase() == label.toLowerCase(),
-      orElse: () => _daftarSemuaStories[1], // fallback ke Wanita
-    );
+    bool cocok(Map<String, dynamic> s) =>
+        s['label'].toString().toLowerCase() == label.toLowerCase();
+    final story = _stories.where(cocok).firstOrNull ??
+        _daftarSemuaStories.where(cocok).firstOrNull;
+    if (story == null || story['label'] == 'Wanita') {
+      // Label tidak dikenal: tampilkan semua produk Jelajah.
+      _tampilan.perbarui(() {
+        _storyTerpilih = 'Semua';
+        _kategoriTerpilih = null;
+      });
+      _muatProduk();
+      return;
+    }
     _pilihStory(story);
   }
 
@@ -573,7 +587,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       builder: (context, _) {
     return Scaffold(
       backgroundColor: TemaAplikasi.surfaceBright,
-      appBar: _bangunHeader(),
+      appBar: (widget.modeJelajah || _tampilkanPencarian) ? _bangunHeader() : null,
       body: RefreshIndicator(
         color: TemaAplikasi.primary,
         onRefresh: () => _muatData(paksa: true),
@@ -669,9 +683,10 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       Text(
                         'Koleksi Baru Tiba',
                         style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w500,
-                          letterSpacing: 0.5,
+                          fontFamily: TemaAplikasi.fontJudul,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0,
                           color: TemaAplikasi.primary,
                         ),
                       ),
@@ -773,10 +788,6 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       return _bangunHasilPencarian();
     }
 
-    // Navigasi gender dari Beranda tetap membuka katalog khusus Wanita/Pria
-    if (_storyTerpilih == 'Wanita') {
-      return _bangunKatalogWanita();
-    }
     if (_storyTerpilih == 'Pria') {
       return _bangunKatalogPria();
     }
@@ -898,14 +909,22 @@ class _HalamanKatalogState extends State<HalamanKatalog>
         title: TextField(
           controller: _cariController,
           autofocus: true,
-          style: const TextStyle(fontSize: 14, color: TemaAplikasi.primary),
+          style: const TextStyle(
+            fontFamily: TemaAplikasi.fontTeks,
+            fontSize: 14,
+            color: TemaAplikasi.primary,
+          ),
           decoration: const InputDecoration(
             hintText: 'Cari kemeja, celana, tas, aksesori...',
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
             focusedBorder: InputBorder.none,
             contentPadding: EdgeInsets.zero,
-            hintStyle: TextStyle(color: TemaAplikasi.mutedGray, fontSize: 13),
+            hintStyle: TextStyle(
+              fontFamily: TemaAplikasi.fontTeks,
+              color: TemaAplikasi.mutedGray,
+              fontSize: 13,
+            ),
           ),
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => _muatProduk(),
@@ -925,70 +944,64 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       );
     }
 
-    // Header ala Tokopedia: search bar + ikon notifikasi & keranjang
+    // Header sesuai design_mobile.md: logo.png di kiri + search pill + aksi kanan
     return AppBar(
-      backgroundColor: TemaAplikasi.surfaceWhite,
+      backgroundColor: const Color(0xFFFAFAFA),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       automaticallyImplyLeading: false,
-      titleSpacing: 12,
-      title: Container(
-        height: 40,
-        decoration: BoxDecoration(
-          color: TemaAplikasi.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: TemaAplikasi.borderGray, width: 0.8),
-        ),
-        child: InkWell(
-          onTap: () {
-            _tampilan.perbarui(() {
-              _tampilkanPencarian = true;
-            });
-          },
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.search,
-                  size: 18,
-                  color: TemaAplikasi.secondary,
-                ),
-                const SizedBox(width: 8),
-                const Expanded(
-                  child: Text(
-                    'Cari produk atelier...',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: TemaAplikasi.mutedGray,
-                    ),
+      titleSpacing: 16,
+      title: Row(
+        children: [
+          Image.asset(
+            'assets/images/logo.png',
+            height: 26,
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Container(
+              height: 42,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF2F2F3),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: InkWell(
+                onTap: () {
+                  _tampilan.perbarui(() {
+                    _tampilkanPencarian = true;
+                  });
+                },
+                borderRadius: BorderRadius.circular(999),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.search_rounded,
+                        size: 18,
+                        color: Color(0xFF8B8C8E),
+                      ),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Cari koleksi ME...',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: TemaAplikasi.fontTeks,
+                            fontSize: 13,
+                            color: Color(0xFF8B8C8E),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: TemaAplikasi.primary,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Text(
-                    'Cari',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: TemaAplikasi.onPrimary,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
       actions: [
         _TombolNotifikasiHeader(),
@@ -1006,15 +1019,15 @@ class _HalamanKatalogState extends State<HalamanKatalog>
     return Container(
       color: TemaAplikasi.surfaceWhite,
       padding: const EdgeInsets.symmetric(vertical: 14),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+      // Item dibagi rata selebar layar: lingkaran paling kiri & kanan pas
+      // dengan tepi kiri-kanan perangkat, jarak antar lingkaran seragam.
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(
           children: _stories.map((story) {
             final isSelected = _storyTerpilih == story['label'];
 
-            return Padding(
-              padding: const EdgeInsets.only(right: 14),
+            return Expanded(
               child: InkWell(
                 onTap: () => _pilihStory(story),
                 borderRadius: BorderRadius.circular(36),
@@ -1075,9 +1088,13 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     const SizedBox(height: 6),
                     Text(
                       story['label'] as String,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 1.0,
+                        fontSize: 11,
+                        height: 1.2,
+                        letterSpacing: 0.3,
                         fontWeight: isSelected
                             ? FontWeight.w700
                             : FontWeight.w500,
@@ -1112,12 +1129,6 @@ class _HalamanKatalogState extends State<HalamanKatalog>
         ? _daftarHeroBanner[indeksAman]
         : null;
 
-    final tagText = bannerAktif?.tag.isNotEmpty == true
-        ? bannerAktif!.tag
-        : 'BARU TIBA // DROP 01';
-    final koleksiText = bannerAktif?.koleksi.isNotEmpty == true
-        ? bannerAktif!.koleksi
-        : 'ATELIER ÉDITION 2026';
     final judulText = bannerAktif?.judul.isNotEmpty == true
         ? bannerAktif!.judul
         : 'ME MINIMALISM';
@@ -1125,13 +1136,18 @@ class _HalamanKatalogState extends State<HalamanKatalog>
         ? bannerAktif!.subjudul
         : 'Eksplorasi siluet bersih, material linen premium, dan palet monokrom abadi.';
 
-    return Container(
-      width: double.infinity,
-      height: 440,
-      margin: EdgeInsets.zero,
-      decoration: const BoxDecoration(color: TemaAplikasi.primary),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
+    return SafeArea(
+      bottom: false,
+      child: Container(
+        width: double.infinity,
+        height: 450,
+        margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+        decoration: BoxDecoration(
+          color: TemaAplikasi.primary,
+          borderRadius: BorderRadius.circular(28),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
         fit: StackFit.expand,
         children: [
           // Foto Editorial ME MINIMALISM dengan Efek Parallax Scroll & Auto-Slide Horizontal
@@ -1169,87 +1185,108 @@ class _HalamanKatalogState extends State<HalamanKatalog>
             ),
           ),
 
-          // Gradient Overlay Dramatis Sesuai cek-beranda.html
+          // Gradient Overlay Dramatis + scrim tipis di atas untuk header hero
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
+                  Color(0x55000000),
                   Colors.transparent,
                   Color(0x4D000000),
                   Color(0xEE000000),
                 ],
-                stops: [0.25, 0.55, 1.0],
+                stops: [0.0, 0.24, 0.55, 1.0],
               ),
             ),
           ),
 
-          // Teks & Tombol Aksi Hero Banner dengan Animasi Fade saat Scroll
+          // Header di dalam Hero (logo.png bulat kiri + tombol keranjang glass kanan)
+          Positioned(
+            top: 14,
+            left: 16,
+            right: 16,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.92),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                ValueListenableBuilder<int>(
+                  valueListenable: StatePengguna.jumlahKeranjangNotifier,
+                  builder: (context, totalItem, _) => CircleIconButton.glass(
+                    ikon: Icons.shopping_bag_outlined,
+                    tooltip: 'Tas Belanja',
+                    onTap: () => NavigasiUniversal.keKeranjang(context),
+                    badge: totalItem > 0
+                        ? Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Text(
+                              totalItem > 9 ? '9+' : '$totalItem',
+                              style: const TextStyle(
+                                color: AppColors.onPrimary,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          )
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Teks Hero & Search Bar Glass di Bagian Bawah
           Opacity(
             opacity: textOpacity,
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                        child: Text(
-                          tagText,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            letterSpacing: 2.0,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        koleksiText,
-                        style: const TextStyle(
-                          color: Color(0xFFE5E2E1),
-                          fontSize: 12,
-                          letterSpacing: 2.2,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
                   Text(
                     judulText,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
+                      fontFamily: TemaAplikasi.fontJudul,
                       color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w400,
-                      letterSpacing: 0.5,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                      letterSpacing: -0.5,
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     subjudulText,
-                    style: const TextStyle(
-                      color: Color(0xFFE5E2E1),
-                      fontSize: 12,
-                      height: 1.4,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 13.5,
+                      height: 1.35,
                     ),
                   ),
-                  const SizedBox(height: 12),
-
-                  // Indikator Titik/Garis Animasi Slide (Jika lebih dari 1 foto)
-                  if (jumlahBanner > 1)
+                  if (jumlahBanner > 1) ...[
+                    const SizedBox(height: 10),
                     Row(
                       children: List.generate(jumlahBanner, (i) {
                         final aktif = i == indeksAman;
@@ -1257,24 +1294,89 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                           duration: const Duration(milliseconds: 300),
                           curve: Curves.easeOutCubic,
                           margin: const EdgeInsets.only(right: 6),
-                          width: aktif ? 24 : 6,
+                          width: aktif ? 22 : 6,
                           height: 3,
                           decoration: BoxDecoration(
                             color: aktif
                                 ? Colors.white
                                 : Colors.white.withValues(alpha: 0.35),
-                            borderRadius: BorderRadius.circular(2),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                         );
                       }),
                     ),
-                  const SizedBox(height: 6),
+                  ],
+                  const SizedBox(height: 16),
+
+                  // Search Bar Frosted Glass di dalam Hero
+                  GestureDetector(
+                    onTap: () {
+                      _tampilan.perbarui(() {
+                        _tampilkanPencarian = true;
+                      });
+                    },
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                        child: Container(
+                          height: 54,
+                          padding: const EdgeInsets.fromLTRB(18, 6, 8, 6),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.30),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.search_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Search...',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.85),
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                width: 40,
+                                height: 40,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: SweepGradient(
+                                    colors: [
+                                      Color(0xFFAFC8F0),
+                                      Color(0xFFF7C9D0),
+                                      Color(0xFFFFFFFF),
+                                      Color(0xFF8FB6E8),
+                                      Color(0xFFD9C7F0),
+                                      Color(0xFFAFC8F0),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -1305,9 +1407,10 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                   Text(
                     'Kategori Pilihan',
                     style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.5,
+                      fontFamily: TemaAplikasi.fontJudul,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0,
                       color: TemaAplikasi.primary,
                     ),
                   ),
@@ -1407,7 +1510,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       child: Container(
         decoration: BoxDecoration(
           color: TemaAplikasi.surfaceContainer,
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(20),
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -1514,7 +1617,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: TemaAplikasi.surfaceContainer,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: FotoDummy.bangunGambar(
                 url: FotoDummy.manifesto,
@@ -1563,7 +1666,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     foregroundColor: TemaAplikasi.primary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),
@@ -1598,7 +1701,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           child: Container(
             decoration: BoxDecoration(
               color: TemaAplikasi.surfaceContainerHigh,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(20),
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(
@@ -1725,7 +1828,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: TemaAplikasi.surfaceWhite,
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: TemaAplikasi.borderGray.withValues(alpha: 0.7),
         ),
@@ -1737,7 +1840,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
             height: 40,
             decoration: BoxDecoration(
               color: TemaAplikasi.surfaceContainer,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Icon(ikon, size: 20, color: TemaAplikasi.primary),
           ),
@@ -1832,7 +1935,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                         horizontal: 14,
                       ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(20),
                         borderSide: BorderSide.none,
                       ),
                     ),
@@ -1849,7 +1952,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                     foregroundColor: TemaAplikasi.onPrimary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(20),
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                   ),
@@ -2184,7 +2287,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       foregroundColor: TemaAplikasi.onPrimary,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(2),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                     ),
                     child: const Text(
@@ -2210,7 +2313,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(
         color: aktif ? TemaAplikasi.primary : TemaAplikasi.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
         label.toUpperCase(),
@@ -2221,284 +2324,6 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           letterSpacing: 1.0,
         ),
       ),
-    );
-  }
-
-  // ------------------------------------------
-  // TAMPILAN KATALOG WANITA (cek-katalogWanita.html)
-  // ------------------------------------------
-  Widget _bangunKatalogWanita() {
-    final produkTerfilter = _dapatkanProdukTerfilter();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Editorial Metadata & Heading (cek-katalogWanita.html)
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                decoration: const BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: TemaAplikasi.borderGray,
-                      width: 0.8,
-                    ),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'ÉDITION 2025 · CURATED',
-                      style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 2.0,
-                        fontWeight: FontWeight.w600,
-                        color: TemaAplikasi.secondary,
-                      ),
-                    ),
-                    Text(
-                      '${produkTerfilter.length} PRODUK PILIHAN',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 2.0,
-                        fontWeight: FontWeight.w700,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Women’s Atelier',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: -0.5,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              const Text(
-                'Siluet dekonstruksi modern, mantel wol kasmir struktural, gaun sutra murni, dan setelan tailored esensial untuk wanita kontemporer.',
-                style: TextStyle(
-                  fontSize: 13,
-                  height: 1.45,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        // 4. Horizontal Category Filter Chips (cek-katalogWanita.html)
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: _chipsWanita.map((chip) {
-              final isSelected = _subKategoriWanita == chip;
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: InkWell(
-                  onTap: () {
-                    _tampilan.perbarui(() {
-                      _subKategoriWanita = chip;
-                    });
-                  },
-                  borderRadius: BorderRadius.circular(2),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 9,
-                    ),
-                    color: isSelected
-                        ? TemaAplikasi.primary
-                        : TemaAplikasi.surfaceContainerLow,
-                    child: Text(
-                      chip,
-                      style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 1.5,
-                        fontWeight: FontWeight.w600,
-                        color: isSelected
-                            ? TemaAplikasi.onPrimary
-                            : TemaAplikasi.secondary,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ),
-        const SizedBox(height: 14),
-
-        // 5. Quick Controls Bar (cek-katalogWanita.html)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: const BoxDecoration(
-              border: Border.symmetric(
-                horizontal: BorderSide(
-                  color: TemaAplikasi.borderGray,
-                  width: 0.8,
-                ),
-              ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                InkWell(
-                  onTap: _tampilkanModalFilter,
-                  child: Row(
-                    children: [
-                      const Text(
-                        'FILTER',
-                        style: TextStyle(
-                          fontSize: 12,
-                          letterSpacing: 2.0,
-                          fontWeight: FontWeight.w700,
-                          color: TemaAplikasi.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 5),
-                      Container(
-                        width: 5,
-                        height: 5,
-                        decoration: const BoxDecoration(
-                          color: TemaAplikasi.primary,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Text(
-                        '(3)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: TemaAplikasi.secondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                InkWell(
-                  onTap: _tampilkanModalSort,
-                  child: Row(
-                    children: [
-                      const Text(
-                        'URUTKAN: ',
-                        style: TextStyle(
-                          fontSize: 12,
-                          letterSpacing: 1.5,
-                          color: TemaAplikasi.secondary,
-                        ),
-                      ),
-                      Text(
-                        _urutan,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          letterSpacing: 1.5,
-                          fontWeight: FontWeight.w700,
-                          color: TemaAplikasi.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 2),
-                      const Icon(
-                        Icons.expand_more,
-                        size: 16,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ],
-                  ),
-                ),
-                Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.grid_view, size: 18),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 26,
-                        minHeight: 26,
-                      ),
-                      color: _modeGrid
-                          ? TemaAplikasi.primary
-                          : TemaAplikasi.mutedGray,
-                      onPressed: () {
-                        _tampilan.perbarui(() {
-                          _modeGrid = true;
-                        });
-                      },
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      icon: const Icon(Icons.splitscreen, size: 18),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 26,
-                        minHeight: 26,
-                      ),
-                      color: !_modeGrid
-                          ? TemaAplikasi.primary
-                          : TemaAplikasi.mutedGray,
-                      onPressed: () {
-                        _tampilan.perbarui(() {
-                          _modeGrid = false;
-                        });
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 18),
-
-        // 6. Product Listing (2-Column Grid atau 1-Column Lookbook)
-        _bangunDaftarProdukKatalog(isPria: false),
-
-        // 7. Filosofi Desain (Quote Box)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 28),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(22),
-            color: TemaAplikasi.surfaceContainerLow,
-            child: Column(
-              children: const [
-                Text(
-                  '"Keanggunan bukanlah menarik perhatian, melainkan diingat selamanya."',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontStyle: FontStyle.italic,
-                    height: 1.5,
-                    color: TemaAplikasi.primary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 8),
-                Text(
-                  '— ME PHILOSOPHY',
-                  style: TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 2.5,
-                    fontWeight: FontWeight.w600,
-                    color: TemaAplikasi.secondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 24),
-      ],
     );
   }
 
@@ -2589,7 +2414,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                       _subKategoriPria = chip;
                     });
                   },
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(20),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
@@ -2845,16 +2670,16 @@ class _HalamanKatalogState extends State<HalamanKatalog>
 
         if (_modeGrid) {
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: produkList.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 24,
-                childAspectRatio: 0.50,
+                crossAxisSpacing: 4,
+                mainAxisSpacing: 4,
+                childAspectRatio: 0.54,
               ),
               itemBuilder: (context, index) {
                 final produk = produkList[index];
@@ -2868,12 +2693,12 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           );
         } else {
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             child: ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: produkList.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 32),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final produk = produkList[index];
                 return _bangunKartuEditorial(
@@ -2908,8 +2733,22 @@ class _HalamanKatalogState extends State<HalamanKatalog>
           ),
         ).then((_) => _muatData());
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: AppColors.divider, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
             aspectRatio: isGrid ? 3 / 4 : 4 / 5,
@@ -2921,7 +2760,7 @@ class _HalamanKatalogState extends State<HalamanKatalog>
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     color: TemaAplikasi.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: BorderRadius.circular(15),
                   ),
                   child: FotoDummy.bangunGambar(
                     url: foto,
@@ -3036,38 +2875,18 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               color: TemaAplikasi.primary,
             ),
           ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            height: isGrid ? 34 : 44,
-            child: ElevatedButton.icon(
-              onPressed: () => _tambahItemKeKeranjang(produk),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: isPria
-                    ? TemaAplikasi.primary
-                    : TemaAplikasi.surfaceContainerLow,
-                foregroundColor: isPria
-                    ? TemaAplikasi.onPrimary
-                    : TemaAplikasi.primary,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                padding: EdgeInsets.zero,
-              ),
-              icon: const Icon(Icons.add, size: 14),
-              label: Text(
-                isPria ? 'TAS BELANJA' : 'Tas Belanja',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.5,
-                  color: isPria ? Colors.white : TemaAplikasi.primary,
-                ),
-              ),
+          const SizedBox(height: 4),
+          Text(
+            'Terjual ${(produk.id * 7 + 3) % 50 + 1}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11,
+              color: TemaAplikasi.mutedGray,
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -1,9 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme.dart';
+import '../motion/motion.dart';
+import '../motion/motion_tokens.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
 
-/// Stepper checkout editorial mewah dengan animasi transisi garis dan lingkaran.
-/// [langkahAktif] = 1 untuk Alur 01 (TAS), 2 untuk Alur 02 (KIRIM), 3 untuk Alur 03 (BAYAR).
+/// Stepper checkout dengan indikator langkah yang bergerak (design_mobile.md
+/// §8.6). [langkahAktif] = 1 untuk TAS, 2 untuk KIRIM, 3 untuk BAYAR.
 class WidgetStepperCheckout extends StatelessWidget {
   final int langkahAktif;
 
@@ -14,91 +18,88 @@ class WidgetStepperCheckout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const labels = ['01. TAS', '02. KIRIM', '03. BAYAR'];
-    const circleSize = 22.0;
+    const labels = ['Tas', 'Kirim', 'Bayar'];
+    const circleSize = 28.0;
+    final motion = Motion.of(context);
+    final durasi = motion.scaled(MotionDur.base);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Row lingkaran & garis penghubung animasi
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 26),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Garis Penghubung (1 -> 2 dan 2 -> 3)
-                Row(
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              // Garis penghubung dengan indikator yang ikut bergerak
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: circleSize / 2,
+                ),
+                child: Row(
                   children: [
-                    const SizedBox(width: circleSize / 2),
-                    // Garis dari Step 1 ke Step 2
-                    Expanded(
-                      child: _GarisPenghubungAnimasi(
-                        aktif: langkahAktif >= 2,
-                      ),
-                    ),
+                    Expanded(child: _GarisPenghubung(aktif: langkahAktif >= 2, durasi: durasi)),
                     const SizedBox(width: circleSize),
-                    // Garis dari Step 2 ke Step 3
-                    Expanded(
-                      child: _GarisPenghubungAnimasi(
-                        aktif: langkahAktif >= 3,
+                    Expanded(child: _GarisPenghubung(aktif: langkahAktif >= 3, durasi: durasi)),
+                  ],
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: List.generate(3, (i) {
+                  final nomor = i + 1;
+                  final tercapai = langkahAktif >= nomor;
+                  return Container(
+                    width: circleSize,
+                    height: circleSize,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: tercapai ? AppColors.primary : AppColors.surface,
+                      border: Border.all(
+                        color: tercapai ? AppColors.primary : AppColors.divider,
                       ),
                     ),
-                    const SizedBox(width: circleSize / 2),
-                  ],
-                ),
-                // 3 Lingkaran Indikator Langkah
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _LingkaranLangkah(
-                      nomor: 1,
-                      langkahAktif: langkahAktif,
-                      circleSize: circleSize,
-                    ),
-                    _LingkaranLangkah(
-                      nomor: 2,
-                      langkahAktif: langkahAktif,
-                      circleSize: circleSize,
-                    ),
-                    _LingkaranLangkah(
-                      nomor: 3,
-                      langkahAktif: langkahAktif,
-                      circleSize: circleSize,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                    alignment: Alignment.center,
+                    child: langkahAktif > nomor
+                        ? const Icon(
+                            Icons.check_rounded,
+                            size: 16,
+                            color: AppColors.onPrimary,
+                          )
+                        : Text(
+                            '$nomor',
+                            style: AppText.label.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: tercapai
+                                  ? AppColors.onPrimary
+                                  : AppColors.onSurfaceMuted,
+                            ),
+                          ),
+                  );
+                }),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          // Row Label Deskriptif Langkah
+          const SizedBox(height: AppSpace.s8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(3, (index) {
-              final stepNum = index + 1;
-              final aktif = langkahAktif == stepNum;
-              final selesai = langkahAktif > stepNum;
-
+            children: List.generate(3, (i) {
+              final nomor = i + 1;
+              final aktif = langkahAktif == nomor;
+              final selesai = langkahAktif > nomor;
               return SizedBox(
                 width: 74,
                 child: AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 350),
-                  curve: Curves.easeOut,
-                  style: TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 1.2,
-                    fontWeight: (aktif || selesai) ? FontWeight.w700 : FontWeight.w500,
+                  duration: durasi,
+                  curve: MotionCurve.enter,
+                  style: AppText.label.copyWith(
+                    fontWeight:
+                        (aktif || selesai) ? FontWeight.w700 : FontWeight.w500,
                     color: (aktif || selesai)
-                        ? TemaAplikasi.primary
-                        : TemaAplikasi.secondary.withValues(alpha: 0.55),
+                        ? AppColors.onSurface
+                        : AppColors.onSurfaceMuted.withValues(alpha: 0.6),
                   ),
-                  child: Text(
-                    labels[index],
-                    textAlign: TextAlign.center,
-                  ),
+                  child: Text(labels[i], textAlign: TextAlign.center),
                 ),
               );
             }),
@@ -109,99 +110,25 @@ class WidgetStepperCheckout extends StatelessWidget {
   }
 }
 
-class _LingkaranLangkah extends StatelessWidget {
-  final int nomor;
-  final int langkahAktif;
-  final double circleSize;
-
-  const _LingkaranLangkah({
-    required this.nomor,
-    required this.langkahAktif,
-    required this.circleSize,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final aktif = langkahAktif == nomor;
-    final selesai = langkahAktif > nomor;
-    final tercapai = aktif || selesai;
-
-    return AnimatedScale(
-      scale: aktif ? 1.08 : 1.0,
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutBack,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeInOut,
-        width: circleSize,
-        height: circleSize,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: tercapai
-              ? TemaAplikasi.primary
-              : const Color(0xFFE5E5E5),
-          boxShadow: aktif
-              ? [
-                  BoxShadow(
-                    color: TemaAplikasi.primary.withValues(alpha: 0.18),
-                    blurRadius: 6,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        alignment: Alignment.center,
-        child: selesai
-            ? const Icon(
-                Icons.check,
-                size: 13,
-                color: TemaAplikasi.onPrimary,
-              )
-            : Text(
-                '$nomor',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: tercapai
-                      ? TemaAplikasi.onPrimary
-                      : TemaAplikasi.primary.withValues(alpha: 0.7),
-                ),
-              ),
-      ),
-    );
-  }
-}
-
-class _GarisPenghubungAnimasi extends StatelessWidget {
+class _GarisPenghubung extends StatelessWidget {
   final bool aktif;
+  final Duration durasi;
 
-  const _GarisPenghubungAnimasi({
-    required this.aktif,
-  });
+  const _GarisPenghubung({required this.aktif, required this.durasi});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return Stack(
-          children: [
-            // Garis dasar abu-abu
-            Container(
-              height: 1.5,
-              width: constraints.maxWidth,
-              color: const Color(0xFFE5E5E5),
-            ),
-            // Garis aktif hitam dengan animasi geser lebar
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 450),
-              curve: Curves.easeInOutCubic,
-              height: 1.5,
-              width: aktif ? constraints.maxWidth : 0.0,
-              color: TemaAplikasi.primary,
-            ),
-          ],
-        );
-      },
+    return Stack(
+      children: [
+        Container(height: 2, color: AppColors.divider),
+        AnimatedContainer(
+          duration: durasi,
+          curve: MotionCurve.glide,
+          height: 2,
+          width: aktif ? double.infinity : 0,
+          color: AppColors.primary,
+        ),
+      ],
     );
   }
 }

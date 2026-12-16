@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'constants.dart';
 import 'screens/halaman_akun.dart';
+import 'screens/halaman_beranda.dart';
 import 'screens/halaman_chat.dart';
 import 'screens/halaman_katalog.dart';
 import 'screens/halaman_riwayat_pesanan.dart';
@@ -123,7 +124,7 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
     if (!_tabSudahDibuka.contains(indeks)) return const SizedBox.shrink();
     switch (indeks) {
       case 0:
-        return HalamanKatalog(onPindahTab: _pindahKeTab);
+        return HalamanBeranda(onPindahTab: _pindahKeTab);
       case 1:
         return HalamanKatalog(
           modeJelajah: true,

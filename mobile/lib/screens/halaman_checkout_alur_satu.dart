@@ -5,19 +5,28 @@ import '../enums.dart';
 import '../models/keranjang.dart';
 import '../models/kurir.dart';
 import '../models/metode_pembayaran.dart';
+import '../motion/fade_slide_in.dart';
+import '../motion/motion_tokens.dart';
+import '../motion/pressable_scale.dart';
 import '../services/layanan_api.dart';
-import '../theme.dart';
-import '../widgets/format_rupiah.dart';
+import '../services/pengendali_tampilan.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
+import '../widgets/app_scaffold.dart';
+import '../widgets/app_skeleton.dart';
+import '../widgets/app_states.dart';
+import '../widgets/app_toast.dart';
 import '../widgets/foto_dummy.dart';
+import '../widgets/format_rupiah.dart';
+import '../widgets/pill_buttons.dart';
+import '../widgets/soft_card.dart';
 import '../widgets/transisi_geser.dart';
-import '../widgets/widget_keadaan.dart';
 import '../widgets/widget_stepper_checkout.dart';
 import 'halaman_checkout_alur_dua.dart';
-import '../services/pengendali_tampilan.dart';
 
-/// Halaman Checkout Alur 01 — Review pesanan sesuai cek-checkout1.html
-/// Menampilkan ringkasan item, alamat (placeholder), kurir & pembayaran
-/// terpilih, voucher, dan ringkasan tagihan sebelum lanjut ke langkah 02.
+/// Checkout Alur 01 — Review pesanan (design_mobile.md): header Navigasi +
+/// stepper, item SoftCard, voucher pill, ringkasan, panel aksi bawah.
 class HalamanCheckoutAlurSatu extends StatefulWidget {
   final List<int> selectedItemIds;
 
@@ -35,17 +44,21 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
   final TextEditingController _kodePromoController = TextEditingController();
 
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
-  JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
 
   DataKeranjang? _dataKeranjang;
   List<Kurir> _daftarKurir = [];
   List<MetodePembayaran> _daftarMetode = [];
 
+  bool _animasiMasuk = true;
+
   @override
   void initState() {
     super.initState();
     _muatData();
+    Future.delayed(MotionDur.reveal * 2, () {
+      if (mounted) _animasiMasuk = false;
+    });
   }
 
   @override
@@ -80,7 +93,6 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
       final respon = responGagal.first;
       _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.galat;
-        _jenisGalat = tentukanJenisGalat(respon.code);
         _pesanGalat = respon.message;
       });
       return;
@@ -145,12 +157,10 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
   void _pakaiKodePromo() {
     final kode = _kodePromoController.text.trim();
     if (kode.isEmpty) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Fitur kode promo segera hadir.'),
-        backgroundColor: TemaAplikasi.primary,
-        behavior: SnackBarBehavior.floating,
-      ),
+    AppToast.tampilkan(
+      context,
+      pesan: 'Fitur kode promo segera hadir.',
+      ikon: Icons.sell_outlined,
     );
   }
 
@@ -159,146 +169,125 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
     return ListenableBuilder(
       listenable: _tampilan,
       builder: (context, _) {
-    return Scaffold(
-      backgroundColor: TemaAplikasi.surfaceBright,
-      body: _keadaan == KeadaanMuat.memuat
-          ? const WidgetMemuat()
-          : _keadaan == KeadaanMuat.galat
-          ? WidgetGalat(
-              jenisGalat: _jenisGalat,
-              pesan: _pesanGalat,
-              onCobaLagi: _muatData,
-            )
-          : _keadaan == KeadaanMuat.kosong
-          ? WidgetKosong(
-              ikon: Icons.shopping_bag_outlined,
-              pesan: 'Keranjang kosong. Tambahkan produk sebelum checkout.',
-              saranAksi: 'KEMBALI',
-              onAksi: () => Navigator.pop(context),
-            )
-          : _bangunKonten(),
-      bottomNavigationBar: _keadaan == KeadaanMuat.berhasil
-          ? _bangunBilahBawah()
-          : null,
-    );
-  },
-    );
-  }
-
-  // 1. Header Bar & Editorial Checkout Stepper
-  Widget _bangunHeader() {
-    return Container(
-      width: double.infinity,
-      color: TemaAplikasi.surfaceBright,
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  InkWell(
-                    onTap: () => Navigator.pop(context),
-                    borderRadius: BorderRadius.circular(2),
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.arrow_back,
-                            size: 18,
-                            color: TemaAplikasi.secondary,
-                          ),
-                          SizedBox(width: 6),
-                          Text(
-                            'Kembali ke Tas Belanja',
-                            style: TextStyle(
-                              fontSize: 12,
-                              letterSpacing: 1.2,
-                              fontWeight: FontWeight.w600,
-                              color: TemaAplikasi.secondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const Text(
-                    'LANGKAH 01 / 03',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w600,
-                      color: TemaAplikasi.secondary,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Checkout Pesanan',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.3,
-                  color: TemaAplikasi.primary,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 2),
-              const Text(
-                'Tinjau pesanan dan ringkasan tas belanja Anda',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: TemaAplikasi.secondary,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 16),
-              const WidgetStepperCheckout(langkahAktif: 1),
-            ],
+        return AppScaffold(
+          header: HeaderNavigasi(
+            judul: 'Checkout',
+            onKembali: () => Navigator.pop(context),
           ),
-        ),
-      ),
+          body: _bangunKonten(),
+          bottomPanel: _keadaan == KeadaanMuat.berhasil ? _bangunPanelBawah() : null,
+        );
+      },
     );
   }
 
-  // 3. Item Pesanan yang Dicheckout (Review Mode)
-  Widget _bangunItemPesanan() {
+  Widget _bangunKonten() {
+    final masuk = _animasiMasuk;
+    switch (_keadaan) {
+      case KeadaanMuat.memuat:
+        return ListView(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+          children: [
+            const WidgetStepperCheckout(langkahAktif: 1),
+            const SizedBox(height: AppSpace.s16),
+            AppSkeleton.kotak(height: 26, width: 160, radius: AppRadius.pillAll),
+            const SizedBox(height: AppSpace.s16),
+            for (var i = 0; i < 2; i++) ...[
+              AppSkeleton(
+                child: Container(
+                  height: 120,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceMuted,
+                    borderRadius: AppRadius.cardAll,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpace.s12),
+            ],
+            AppSkeleton(
+              child: Container(
+                height: 160,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: AppRadius.cardAll,
+                ),
+              ),
+            ),
+          ],
+        );
+      case KeadaanMuat.galat:
+        return AppErrorState(
+          pesan: _pesanGalat.isNotEmpty ? _pesanGalat : 'Gagal memuat checkout.',
+          onCobaLagi: _muatData,
+        );
+      case KeadaanMuat.kosong:
+        return AppEmptyState(
+          ikon: Icons.shopping_bag_outlined,
+          judul: 'Keranjang kosong',
+          pesan: 'Tambahkan produk sebelum checkout.',
+          labelAksi: 'Kembali',
+          onAksi: () => Navigator.pop(context),
+        );
+      case KeadaanMuat.berhasil:
+        return ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            // Stepper
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpace.layar),
+              child: WidgetStepperCheckout(langkahAktif: 1),
+            ),
+            const SizedBox(height: AppSpace.s8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+              child: FadeSlideIn(
+                aktif: masuk,
+                dari: const Offset(0, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Review pesanan', style: AppText.h2.copyWith(fontSize: 20)),
+                    const SizedBox(height: AppSpace.s4),
+                    Text(
+                      'Tinjau pesanan dan ringkasan tas belanja Anda',
+                      style: AppText.body,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s24),
+            _bangunItemPesanan(masuk),
+            _bangunVoucher(masuk),
+            _bangunRingkasan(masuk),
+            const SizedBox(height: AppSpace.s24),
+          ],
+        );
+    }
+  }
+
+  // Item pesanan
+  Widget _bangunItemPesanan(bool masuk) {
     final items = _dataKeranjang!.items;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'ITEM PESANAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.4,
-                  fontWeight: FontWeight.w600,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-              Text(
-                '$_jumlahItem Barang',
-                style: const TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  color: TemaAplikasi.mutedGray,
-                ),
-              ),
-            ],
+          JudulSection(
+            judul: 'Item pesanan',
+            aksi: '$_jumlahItem barang',
           ),
-          const SizedBox(height: 8),
-          ...items.map(_bangunKartuItem),
+          const SizedBox(height: AppSpace.s12),
+          for (var i = 0; i < items.length; i++) ...[
+            FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerKartu * (i + 1),
+              dari: const Offset(0, 20),
+              child: _bangunKartuItem(items[i]),
+            ),
+            const SizedBox(height: AppSpace.s12),
+          ],
         ],
       ),
     );
@@ -309,21 +298,17 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
         ? '${Konstan.storageUrl}/${item.gambar}'
         : '${Konstan.storageUrl}/${item.produkId}.jpg';
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        border: Border.all(color: TemaAplikasi.surfaceContainerHigh),
-      ),
+    return SoftCard(
+      padding: const EdgeInsets.all(AppSpace.s12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRect(
+          ClipRRect(
+            borderRadius: AppRadius.thumbAll,
             child: Container(
-              width: 80,
-              height: 96,
-              color: TemaAplikasi.surfaceContainer,
+              width: 72,
+              height: 88,
+              color: AppColors.surfaceMuted,
               child: FotoDummy.bangunGambar(
                 url: gambar,
                 fit: BoxFit.cover,
@@ -331,69 +316,32 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'ATELIER ME LINE',
-                  style: TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 1.4,
-                    color: TemaAplikasi.mutedGray,
-                  ),
-                ),
-                const SizedBox(height: 2),
                 Text(
                   item.namaProduk,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: TemaAplikasi.primary,
-                    height: 1.3,
-                  ),
+                  style: AppText.title,
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s4),
                 Text(
-                  'Warna: ${item.warna}  •  Ukuran: ${item.ukuran}',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 1.0,
-                    color: TemaAplikasi.secondary,
-                  ),
+                  'Warna: ${item.warna}  ·  Ukuran: ${item.ukuran}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.caption,
                 ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.only(top: 8),
-                  decoration: const BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: TemaAplikasi.surfaceContainerHigh),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Jumlah: ${item.jumlah}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          letterSpacing: 1.0,
-                          color: TemaAplikasi.secondary,
-                        ),
-                      ),
-                      Text(
-                        formatRupiah(item.subtotalItem),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: TemaAplikasi.primary,
-                        ),
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: AppSpace.s8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text('Jumlah: ${item.jumlah}', style: AppText.caption),
+                    Text(formatRupiah(item.subtotalItem), style: AppText.priceSmall),
+                  ],
                 ),
               ],
             ),
@@ -403,209 +351,153 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
     );
   }
 
-  // 6. Voucher / Kode Promo ME
-  Widget _bangunVoucher() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'KODE PROMOSI & HAK ISTIMEWA',
-            style: TextStyle(
-              fontSize: 12,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w600,
-              color: TemaAplikasi.secondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Container(
-            decoration: BoxDecoration(
-              color: TemaAplikasi.surfaceWhite,
-              border: Border.all(color: TemaAplikasi.surfaceContainerHigh),
-            ),
-            child: Row(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(left: 12),
-                  child: Icon(
-                    Icons.sell_outlined,
-                    size: 20,
-                    color: TemaAplikasi.mutedGray,
-                  ),
-                ),
-                Expanded(
-                  child: TextField(
-                    controller: _kodePromoController,
-                    textCapitalization: TextCapitalization.characters,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w600,
-                      color: TemaAplikasi.primary,
-                    ),
-                    decoration: const InputDecoration(
-                      hintText: 'MASUKKAN KODE PROMO',
-                      hintStyle: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                        color: TemaAplikasi.mutedGray,
-                      ),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      filled: false,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 14,
-                      ),
-                    ),
-                    onSubmitted: (_) => _pakaiKodePromo(),
-                  ),
-                ),
-                InkWell(
-                  onTap: _pakaiKodePromo,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    color: TemaAplikasi.surfaceContainerLow,
-                    child: const Text(
-                      'Pakai',
-                      style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.w600,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // 7. Ringkasan Rincian Pembayaran
-  Widget _bangunRingkasan() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-      padding: const EdgeInsets.all(14),
-      color: TemaAplikasi.surfaceContainerLow,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'RINGKASAN PEMBAYARAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.4,
-                  fontWeight: FontWeight.w600,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
-              Text(
-                '$_jumlahItem Barang',
-                style: const TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          _barisRingkasan('Subtotal Produk', formatRupiah(_dataKeranjang!.subtotal)),
-          const SizedBox(height: 6),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Biaya Pengiriman',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-              Text(
-                'Dihitung di langkah berikutnya',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: TemaAplikasi.mutedGray,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Pajak Pertambahan Nilai (PPN 11%)',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-              Text(
-                'Sudah Termasuk',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-            ],
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: Divider(color: TemaAplikasi.surfaceContainerHigh, height: 1),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+  // Voucher / kode promo
+  Widget _bangunVoucher(bool masuk) {
+    return FadeSlideIn(
+      aktif: masuk,
+      delay: MotionDur.staggerJudul * 4,
+      dari: const Offset(0, 20),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.layar,
+          AppSpace.s24,
+          AppSpace.layar,
+          0,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            JudulSection(judul: 'Kode promosi'),
+            const SizedBox(height: AppSpace.s12),
+            SoftCard(
+              padding: EdgeInsets.zero,
+              child: Row(
                 children: [
-                  Text(
-                    'TOTAL PEMBAYARAN',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.4,
-                      fontWeight: FontWeight.w600,
-                      color: TemaAplikasi.primary,
+                  const Padding(
+                    padding: EdgeInsets.only(left: AppSpace.s16),
+                    child: Icon(
+                      Icons.sell_outlined,
+                      size: 20,
+                      color: AppColors.onSurfaceMuted,
                     ),
                   ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Harga Final Termasuk Asuransi',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: TemaAplikasi.mutedGray,
+                  Expanded(
+                    child: TextField(
+                      controller: _kodePromoController,
+                      textCapitalization: TextCapitalization.characters,
+                      style: AppText.title.copyWith(fontSize: 13),
+                      decoration: InputDecoration(
+                        hintText: 'Masukkan kode promo',
+                        hintStyle: AppText.caption,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.s12,
+                          vertical: AppSpace.s16,
+                        ),
+                      ),
+                      onSubmitted: (_) => _pakaiKodePromo(),
+                    ),
+                  ),
+                  PressableScale(
+                    jenis: JenisTekan.chip,
+                    onTap: _pakaiKodePromo,
+                    semanticLabel: 'Pakai kode promo',
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.s16,
+                        vertical: AppSpace.s12,
+                      ),
+                      decoration: const BoxDecoration(
+                        color: AppColors.surfaceMuted,
+                        borderRadius: AppRadius.pillAll,
+                      ),
+                      child: Text('Pakai', style: AppText.title.copyWith(fontSize: 13)),
                     ),
                   ),
                 ],
               ),
-              Text(
-                formatRupiah(_total),
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                  color: TemaAplikasi.primary,
-                  height: 1.2,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Ringkasan pembayaran
+  Widget _bangunRingkasan(bool masuk) {
+    return FadeSlideIn(
+      aktif: masuk,
+      delay: MotionDur.staggerJudul * 5,
+      dari: const Offset(0, 20),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.layar,
+          AppSpace.s24,
+          AppSpace.layar,
+          AppSpace.s8,
+        ),
+        child: SoftCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              JudulSection(
+                judul: 'Ringkasan pembayaran',
+                aksi: '$_jumlahItem barang',
+              ),
+              const SizedBox(height: AppSpace.s12),
+              _barisRingkasan('Subtotal produk', formatRupiah(_dataKeranjang!.subtotal)),
+              const SizedBox(height: AppSpace.s8),
+              _barisRingkasan('Biaya pengiriman', 'Dihitung di langkah berikutnya'),
+              const SizedBox(height: AppSpace.s8),
+              _barisRingkasan('Pajak (PPN 11%)', 'Sudah termasuk'),
+              const SizedBox(height: AppSpace.s16),
+              Container(
+                padding: const EdgeInsets.all(AppSpace.s12),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: AppRadius.cardAll,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Total pembayaran',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.label.copyWith(color: AppColors.onSurface),
+                          ),
+                          Text(
+                            'Harga final termasuk asuransi',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.caption,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.s8),
+                    Flexible(
+                      child: Text(
+                        formatRupiah(_total),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.price,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -614,177 +506,56 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
-        ),
-        Text(
-          nilai,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: TemaAplikasi.primary,
+        Text(label, style: AppText.caption),
+        const SizedBox(width: AppSpace.s8),
+        Flexible(
+          child: Text(
+            nilai,
+            textAlign: TextAlign.right,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.body.copyWith(
+              color: AppColors.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
     );
   }
 
-  // Jaminan Belanja Tenang Editorial ME
-  Widget _bangunJaminan() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+  Widget _bangunPanelBawah() {
+    return SoftCard(
+      padding: const EdgeInsets.all(AppSpace.s16),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: const [
-          _BadgeJaminan(ikon: Icons.verified_outlined, teks: '100% Autentik'),
-          _PemisahJaminan(),
-          _BadgeJaminan(
-            ikon: Icons.published_with_changes_outlined,
-            teks: '30 Hari Retur',
-          ),
-          _PemisahJaminan(),
-          _BadgeJaminan(ikon: Icons.lock_outline, teks: 'Aman Enkripsi'),
-        ],
-      ),
-    );
-  }
-
-  Widget _bangunKonten() {
-    return ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        _bangunHeader(),
-        _bangunItemPesanan(),
-        _bangunVoucher(),
-        _bangunRingkasan(),
-        _bangunJaminan(),
-      ],
-    );
-  }
-
-  // 8. Sticky Bottom Checkout Bar
-  Widget _bangunBilahBawah() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceWhite.withValues(alpha: 0.95),
-        border: const Border(
-          top: BorderSide(color: TemaAplikasi.surfaceContainerHigh),
-        ),
-      ),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'TOTAL TAGIHAN',
-                      style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 1.4,
-                        color: TemaAplikasi.mutedGray,
-                      ),
-                    ),
-                  ],
-                ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      formatRupiah(_total),
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w500,
-                        letterSpacing: -0.3,
-                        color: TemaAplikasi.primary,
-                        height: 1.2,
-                      ),
-                    ),
-                  ],
+                Text('Total tagihan', style: AppText.label),
+                const SizedBox(height: 2),
+                Text(
+                  formatRupiah(_total),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.priceSmall,
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: _lanjutKePengiriman,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TemaAplikasi.primary,
-                  foregroundColor: TemaAplikasi.onPrimary,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                child: const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'LANJUT KE PENGIRIMAN',
-                      style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 2.4,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward, size: 18),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BadgeJaminan extends StatelessWidget {
-  final IconData ikon;
-  final String teks;
-
-  const _BadgeJaminan({required this.ikon, required this.teks});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(ikon, size: 16, color: TemaAplikasi.mutedGray),
-        const SizedBox(width: 6),
-        Text(
-          teks,
-          style: const TextStyle(
-            fontSize: 12,
-            letterSpacing: 1.4,
-            color: TemaAplikasi.mutedGray,
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PemisahJaminan extends StatelessWidget {
-  const _PemisahJaminan();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 1,
-      height: 12,
-      margin: const EdgeInsets.symmetric(horizontal: 12),
-      color: TemaAplikasi.surfaceContainerHigh,
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
+            flex: 2,
+            child: PrimaryPillButton(
+              label: 'Lanjut',
+              ikonAkhir: Icons.arrow_forward_rounded,
+              onPressed: _lanjutKePengiriman,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
 import 'foto_dummy.dart';
 
 /// Avatar bulat untuk teman / percakapan; fallback ke inisial atau ikon grup.
@@ -22,7 +23,7 @@ class AvatarChat extends StatelessWidget {
   Widget build(BuildContext context) {
     final inisial = nama.trim().isEmpty ? '?' : nama.trim()[0].toUpperCase();
     final fallback = Container(
-      color: grup ? TemaAplikasi.secondary : TemaAplikasi.primary,
+      color: grup ? AppColors.onSurfaceMuted : AppColors.primary,
       alignment: Alignment.center,
       child: grup
           ? Icon(Icons.groups_rounded, color: Colors.white, size: ukuran * 0.5)
@@ -65,8 +66,8 @@ class LencanaAngka extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 18),
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
       decoration: BoxDecoration(
-        color: TemaAplikasi.errorColor,
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.danger,
+        borderRadius: AppRadius.pillAll,
       ),
       child: Text(
         jumlah > 99 ? '99+' : '$jumlah',

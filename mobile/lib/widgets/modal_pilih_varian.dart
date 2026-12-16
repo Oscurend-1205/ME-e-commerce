@@ -1,18 +1,29 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../models/keranjang.dart';
 import '../models/produk.dart';
+import '../motion/motion.dart';
+import '../motion/motion_tokens.dart';
+import '../motion/pressable_scale.dart';
 import '../services/layanan_api.dart';
+import '../services/pengendali_tampilan.dart';
 import '../services/state_pengguna.dart';
-import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_shadows.dart';
+import '../theme/app_text_styles.dart';
+import 'circle_icon_button.dart';
 import 'format_rupiah.dart';
 import 'foto_dummy.dart';
-import '../services/pengendali_tampilan.dart';
+import 'pill_buttons.dart';
+import 'quantity_stepper.dart';
 
 enum ModeModalVarian { tambah, ubah }
 
-/// Modal Bottom Sheet Editorial ME Atelier untuk pemilihan Ukuran, Warna, dan Jumlah
-/// Dapat digunakan untuk Tambah ke Keranjang dari Beranda/Katalog atau Edit di Keranjang
+/// Bottom sheet pemilihan Ukuran, Warna, dan Jumlah (design_mobile.md §7):
+/// radius 28, handle 40×4, latar `surface` + bayangan `lift`.
+/// Dipakai untuk Tambah ke Keranjang dan Edit item di Keranjang.
 class ModalPilihVarian extends StatefulWidget {
   final Produk? produk;
   final int? produkId;
@@ -256,26 +267,6 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
     });
   }
 
-  void _tambahJumlah() {
-    final v = _varianCocok;
-    final maxStok = v != null ? v.stok : 99;
-    if (_jumlah < maxStok) {
-      _tampilan.perbarui(() {
-        _jumlah++;
-        _pesanGalatAksi = null;
-      });
-    }
-  }
-
-  void _kurangJumlah() {
-    if (_jumlah > 1) {
-      _tampilan.perbarui(() {
-        _jumlah--;
-        _pesanGalatAksi = null;
-      });
-    }
-  }
-
   Future<void> _kirimAksi() async {
     final v = _varianCocok;
     if (v == null) {
@@ -287,7 +278,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
 
     if (v.stok <= 0) {
       _tampilan.perbarui(() {
-        _pesanGalatAksi = 'Stok untuk ukuran $v.ukuran warna $v.warna sedang habis.';
+        _pesanGalatAksi = 'Stok untuk ukuran ${v.ukuran} warna ${v.warna} sedang habis.';
       });
       return;
     }
@@ -330,8 +321,11 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.panel),
+        ),
+        boxShadow: AppShadows.lift,
       ),
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -342,48 +336,45 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Handle Bar
+            // Handle bar 40×4 radius 999 (§7)
             Center(
               child: Container(
-                margin: const EdgeInsets.only(top: 10, bottom: 8),
-                width: 38,
+                margin: const EdgeInsets.only(
+                  top: AppSpace.s12,
+                  bottom: AppSpace.s8,
+                ),
+                width: 40,
                 height: 4,
-                decoration: BoxDecoration(
-                  color: TemaAplikasi.borderGray,
-                  borderRadius: BorderRadius.circular(2),
+                decoration: const BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: AppRadius.pillAll,
                 ),
               ),
             ),
 
-            // Header Modal: Judul & Tombol Tutup
+            // Header modal
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.s20,
+                vertical: AppSpace.s4,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     widget.mode == ModeModalVarian.ubah
-                        ? 'UBAH VARIAN ITEM'
-                        : 'PILIH VARIAN PRODUK',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 2.0,
-                      fontWeight: FontWeight.w700,
-                      color: TemaAplikasi.primary,
-                    ),
+                        ? 'Ubah varian item'
+                        : 'Pilih varian',
+                    style: AppText.h2.copyWith(fontSize: 18),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.close, size: 20),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-                    color: TemaAplikasi.primary,
-                    onPressed: () => Navigator.of(context).pop(false),
+                  CircleIconButton(
+                    ikon: Icons.close_rounded,
+                    tooltip: 'Tutup',
+                    onTap: () => Navigator.of(context).pop(false),
                   ),
                 ],
               ),
             ),
-
-            const Divider(height: 1, thickness: 0.8, color: TemaAplikasi.borderGray),
 
             // Content Body
             if (_memuatProduk)
@@ -395,25 +386,25 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                     height: 28,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: TemaAplikasi.primary,
+                      color: AppColors.primary,
                     ),
                   ),
                 ),
               )
             else if (_pesanGalatProduk != null)
               Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpace.s24),
                 child: Center(
                   child: Column(
                     children: [
-                      const Icon(Icons.error_outline, size: 36, color: TemaAplikasi.errorColor),
+                      const Icon(Icons.error_outline_rounded, size: 36, color: AppColors.danger),
                       const SizedBox(height: 10),
                       Text(
                         _pesanGalatProduk!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 13, color: TemaAplikasi.secondary),
+                        style: AppText.body,
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpace.s12),
                       TextButton(
                         onPressed: () {
                           if (widget.produk != null) {
@@ -422,7 +413,7 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                             _ambilRincianProduk(widget.produkId!);
                           }
                         },
-                        child: const Text('Coba Lagi'),
+                        child: Text('Coba lagi', style: AppText.title.copyWith(fontSize: 13)),
                       ),
                     ],
                   ),
@@ -431,21 +422,23 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
             else if (produk != null)
               Flexible(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.s20,
+                    vertical: AppSpace.s8,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Ringkasan Produk Header (Thumbnail + Merek + Nama + Harga)
+                      // Ringkasan produk: thumbnail + merek + nama + harga
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            width: 68,
-                            height: 88,
-                            decoration: BoxDecoration(
-                              color: TemaAplikasi.surfaceContainer,
-                              borderRadius: BorderRadius.circular(2),
-                              border: Border.all(color: TemaAplikasi.borderGray, width: 0.6),
+                            width: 64,
+                            height: 80,
+                            decoration: const BoxDecoration(
+                              color: AppColors.surfaceMuted,
+                              borderRadius: AppRadius.thumbAll,
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: FotoDummy.bangunGambar(
@@ -453,39 +446,30 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                               fit: BoxFit.cover,
                             ),
                           ),
-                          const SizedBox(width: 14),
+                          const SizedBox(width: AppSpace.s16),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  produk.merek.toUpperCase(),
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    letterSpacing: 1.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: TemaAplikasi.secondary,
-                                  ),
+                                  produk.merek.isNotEmpty
+                                      ? produk.merek
+                                      : produk.kategori,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.caption,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   produk.nama,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: TemaAplikasi.primary,
-                                  ),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
+                                  style: AppText.title,
                                 ),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: AppSpace.s4),
                                 Text(
                                   formatRupiah(produk.harga),
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: TemaAplikasi.primary,
-                                  ),
+                                  style: AppText.priceSmall,
                                 ),
                               ],
                             ),
@@ -493,305 +477,151 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                         ],
                       ),
 
-                      const SizedBox(height: 16),
-                      const Divider(height: 1, thickness: 0.8, color: TemaAplikasi.borderGray),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.s20),
 
-                      // 1. Pemilih Ukuran
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'UKURAN',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 2.0,
-                              color: TemaAplikasi.secondary,
-                            ),
-                          ),
-                          if (_ukuranTerpilih != null)
-                            Text(
-                              'Terpilih: $_ukuranTerpilih',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: TemaAplikasi.primary,
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
+                      // 1. Pemilih Ukuran — chip pill (§6 CategoryChip)
+                      Text('Ukuran', style: AppText.title),
+                      const SizedBox(height: AppSpace.s12),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: AppSpace.s8,
+                        runSpacing: AppSpace.s8,
                         children: _daftarUkuran.map((ukuran) {
                           final dipilih = _ukuranTerpilih == ukuran;
                           final habis = _ukuranHabis(ukuran);
 
-                          return InkWell(
-                            onTap: habis ? null : () => _pilihUkuran(ukuran),
-                            borderRadius: BorderRadius.circular(2),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 150),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: habis
-                                    ? TemaAplikasi.surfaceContainerLow
-                                    : (dipilih ? TemaAplikasi.primary : TemaAplikasi.surfaceWhite),
-                                border: Border.all(
-                                  color: habis
-                                      ? TemaAplikasi.borderGray
-                                      : (dipilih ? TemaAplikasi.primary : TemaAplikasi.borderGray),
-                                  width: dipilih ? 1.2 : 0.8,
-                                ),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                              child: Text(
-                                ukuran,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
-                                  decoration: habis ? TextDecoration.lineThrough : null,
-                                  color: habis
-                                      ? TemaAplikasi.mutedGray
-                                      : (dipilih ? TemaAplikasi.onPrimary : TemaAplikasi.primary),
-                                ),
-                              ),
-                            ),
+                          return _ChipVarian(
+                            label: ukuran,
+                            dipilih: dipilih,
+                            habis: habis,
+                            onTap: () => _pilihUkuran(ukuran),
                           );
                         }).toList(),
                       ),
 
-                      const SizedBox(height: 18),
+                      const SizedBox(height: AppSpace.s20),
 
                       // 2. Pemilih Warna
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'WARNA',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: 2.0,
-                              color: TemaAplikasi.secondary,
-                            ),
-                          ),
-                          if (_warnaTerpilih != null)
-                            Text(
-                              _warnaTerpilih!,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: TemaAplikasi.primary,
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
+                      Text('Warna', style: AppText.title),
+                      const SizedBox(height: AppSpace.s12),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: AppSpace.s8,
+                        runSpacing: AppSpace.s8,
                         children: _daftarWarna.map((warna) {
                           final dipilih = _warnaTerpilih == warna;
                           final habis = _warnaHabis(warna);
 
-                          return InkWell(
-                            onTap: habis ? null : () => _pilihWarna(warna),
-                            borderRadius: BorderRadius.circular(2),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 150),
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: habis
-                                    ? TemaAplikasi.surfaceContainerLow
-                                    : (dipilih ? TemaAplikasi.primary : TemaAplikasi.surfaceWhite),
-                                border: Border.all(
-                                  color: habis
-                                      ? TemaAplikasi.borderGray
-                                      : (dipilih ? TemaAplikasi.primary : TemaAplikasi.borderGray),
-                                  width: dipilih ? 1.2 : 0.8,
-                                ),
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    margin: const EdgeInsets.only(right: 6),
-                                    decoration: BoxDecoration(
-                                      color: habis
-                                          ? TemaAplikasi.mutedGray
-                                          : (dipilih ? TemaAplikasi.onPrimary : TemaAplikasi.primary),
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  Text(
-                                    warna,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: dipilih ? FontWeight.w700 : FontWeight.w500,
-                                      decoration: habis ? TextDecoration.lineThrough : null,
-                                      color: habis
-                                          ? TemaAplikasi.mutedGray
-                                          : (dipilih ? TemaAplikasi.onPrimary : TemaAplikasi.primary),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          return _ChipVarian(
+                            label: warna,
+                            dipilih: dipilih,
+                            habis: habis,
+                            titikWarna: true,
+                            onTap: () => _pilihWarna(warna),
                           );
                         }).toList(),
                       ),
 
-                      const SizedBox(height: 18),
+                      const SizedBox(height: AppSpace.s20),
 
-                      // 3. Status Stok & Kuantitas
+                      // 3. Status stok & kuantitas
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          // Status Stok
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'STATUS STOK',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 2.0,
-                                  color: TemaAplikasi.secondary,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              if (varian != null)
-                                Row(
-                                  children: [
-                                    Icon(
-                                      stokTersedia ? Icons.check_circle_outline : Icons.cancel_outlined,
-                                      size: 14,
-                                      color: stokTersedia ? Colors.green.shade700 : TemaAplikasi.errorColor,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Text(
-                                      stokTersedia
-                                          ? 'Tersedia: ${varian.stok} unit'
-                                          : 'Stok varian ini habis',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: stokTersedia ? Colors.green.shade800 : TemaAplikasi.errorColor,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Stok', style: AppText.label),
+                                const SizedBox(height: AppSpace.s4),
+                                if (varian != null)
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        stokTersedia
+                                            ? Icons.check_circle_outline_rounded
+                                            : Icons.cancel_outlined,
+                                        size: 16,
+                                        color: stokTersedia
+                                            ? AppColors.success
+                                            : AppColors.danger,
                                       ),
-                                    ),
-                                  ],
-                                )
-                              else
-                                const Text(
-                                  'Pilih ukuran & warna',
-                                  style: TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
-                                ),
-                            ],
+                                      const SizedBox(width: AppSpace.s4),
+                                      Flexible(
+                                        child: Text(
+                                          stokTersedia
+                                              ? 'Tersedia ${varian.stok} unit'
+                                              : 'Stok habis',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: AppText.caption.copyWith(
+                                            color: stokTersedia
+                                                ? AppColors.success
+                                                : AppColors.danger,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                else
+                                  Text(
+                                    'Pilih ukuran & warna',
+                                    style: AppText.caption,
+                                  ),
+                              ],
+                            ),
                           ),
-
-                          // Pengatur Kuantitas (Stepper)
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              const Text(
-                                'KUANTITAS',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 2.0,
-                                  color: TemaAplikasi.secondary,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Container(
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: TemaAplikasi.surfaceLight,
-                                  borderRadius: BorderRadius.circular(2),
-                                  border: Border.all(color: TemaAplikasi.borderGray),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    InkWell(
-                                      onTap: stokTersedia && _jumlah > 1 ? _kurangJumlah : null,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                                        child: Icon(
-                                          Icons.remove,
-                                          size: 15,
-                                          color: stokTersedia && _jumlah > 1
-                                              ? TemaAplikasi.primary
-                                              : TemaAplikasi.mutedGray,
-                                        ),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(
-                                        '$_jumlah',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w700,
-                                          color: stokTersedia
-                                              ? TemaAplikasi.primary
-                                              : TemaAplikasi.mutedGray,
-                                        ),
-                                      ),
-                                    ),
-                                    InkWell(
-                                      onTap: stokTersedia && _jumlah < varian.stok
-                                          ? _tambahJumlah
-                                          : null,
-                                      child: Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                                        child: Icon(
-                                          Icons.add,
-                                          size: 15,
-                                          color: stokTersedia && _jumlah < varian.stok
-                                              ? TemaAplikasi.primary
-                                              : TemaAplikasi.mutedGray,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              Text('Kuantitas', style: AppText.label),
+                              const SizedBox(height: AppSpace.s8),
+                              QuantityStepper(
+                                nilai: _jumlah,
+                                maksimum: varian != null ? varian.stok : 99,
+                                enabled: stokTersedia,
+                                onUbah: (v) {
+                                  _tampilan.perbarui(() {
+                                    _jumlah = v;
+                                    _pesanGalatAksi = null;
+                                  });
+                                },
                               ),
                             ],
                           ),
                         ],
                       ),
 
-                      // Pesan Galat Aksi (jika ada)
+                      // Pesan galat aksi
                       if (_pesanGalatAksi != null) ...[
-                        const SizedBox(height: 14),
+                        const SizedBox(height: AppSpace.s16),
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.s12,
+                            vertical: AppSpace.s8,
+                          ),
                           decoration: BoxDecoration(
-                            color: TemaAplikasi.errorColor.withValues(alpha: 0.08),
-                            borderRadius: BorderRadius.circular(2),
-                            border: Border.all(color: TemaAplikasi.errorColor.withValues(alpha: 0.3)),
+                            color: AppColors.danger.withValues(alpha: 0.08),
+                            borderRadius: AppRadius.cardAll,
+                            border: Border.all(
+                              color: AppColors.danger.withValues(alpha: 0.3),
+                            ),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.info_outline, size: 14, color: TemaAplikasi.errorColor),
-                              const SizedBox(width: 8),
+                              const Icon(
+                                Icons.info_outline_rounded,
+                                size: 16,
+                                color: AppColors.danger,
+                              ),
+                              const SizedBox(width: AppSpace.s8),
                               Expanded(
                                 child: Text(
                                   _pesanGalatAksi!,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: TemaAplikasi.errorColor,
-                                    fontWeight: FontWeight.w500,
+                                  style: AppText.caption.copyWith(
+                                    color: AppColors.danger,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
@@ -800,74 +630,35 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
                         ),
                       ],
 
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpace.s20),
                     ],
                   ),
                 ),
               ),
 
-            // Tombol Aksi Bawah Sticky
+            // Tombol aksi bawah
             Container(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-              decoration: const BoxDecoration(
-                color: TemaAplikasi.surfaceWhite,
-                border: Border(
-                  top: BorderSide(color: TemaAplikasi.borderGray, width: 0.8),
-                ),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.s20,
+                AppSpace.s8,
+                AppSpace.s20,
+                AppSpace.s12,
               ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 46,
-                child: ElevatedButton(
-                  onPressed: (!stokTersedia || _sedangMemproses || _memuatProduk)
-                      ? null
-                      : _kirimAksi,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: TemaAplikasi.primary,
-                    foregroundColor: TemaAplikasi.onPrimary,
-                    disabledBackgroundColor: TemaAplikasi.surfaceContainer,
-                    disabledForegroundColor: TemaAplikasi.mutedGray,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  child: _sedangMemproses
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              widget.mode == ModeModalVarian.ubah
-                                  ? Icons.check
-                                  : Icons.shopping_bag_outlined,
-                              size: 16,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              !stokTersedia
-                                  ? (varian != null && varian.stok == 0
-                                      ? 'STOK VARIAN HABIS'
-                                      : 'PILIH UKURAN & WARNA')
-                                  : (widget.mode == ModeModalVarian.ubah
-                                      ? 'SIMPAN PERUBAHAN VARIAN'
-                                      : 'TAMBAH KE TAS BELANJA • ${formatRupiah(totalHarga)}'),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.2,
-                              ),
-                            ),
-                          ],
-                        ),
-                ),
+              child: PrimaryPillButton(
+                label: !stokTersedia
+                    ? (varian != null && varian.stok == 0
+                        ? 'Stok varian habis'
+                        : 'Pilih ukuran & warna')
+                    : (widget.mode == ModeModalVarian.ubah
+                        ? 'Simpan perubahan'
+                        : 'Tambah ke tas • ${formatRupiah(totalHarga)}'),
+                loading: _sedangMemproses,
+                onPressed: (!stokTersedia || _sedangMemproses || _memuatProduk)
+                    ? null
+                    : _kirimAksi,
+                ikonAkhir: widget.mode == ModeModalVarian.ubah
+                    ? Icons.check_rounded
+                    : Icons.shopping_bag_outlined,
               ),
             ),
           ],
@@ -882,5 +673,79 @@ class _ModalPilihVarianState extends State<ModalPilihVarian> {
   void dispose() {
     _tampilan.dispose();
     super.dispose();
+  }
+}
+
+/// Chip varian pill: aktif `primary`/`onPrimary`, non-aktif `surfaceMuted`/
+/// `onSurface`, habis dicoret. Haptic saat memilih (§8.3).
+class _ChipVarian extends StatelessWidget {
+  final String label;
+  final bool dipilih;
+  final bool habis;
+  final bool titikWarna;
+  final VoidCallback onTap;
+
+  const _ChipVarian({
+    required this.label,
+    required this.dipilih,
+    required this.habis,
+    required this.onTap,
+    this.titikWarna = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final warnaTeks = habis
+        ? AppColors.onSurfaceMuted
+        : dipilih
+            ? AppColors.onPrimary
+            : AppColors.onSurface;
+
+    return PressableScale(
+      jenis: JenisTekan.chip,
+      onTap: habis ? null : () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      semanticLabel: label,
+      child: AnimatedContainer(
+        duration: Motion.of(context).scaled(MotionDur.quick),
+        curve: MotionCurve.enter,
+        height: AppSize.chip,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
+        decoration: BoxDecoration(
+          color: habis
+              ? AppColors.surfaceMuted.withValues(alpha: 0.6)
+              : dipilih
+                  ? AppColors.primary
+                  : AppColors.surfaceMuted,
+          borderRadius: AppRadius.pillAll,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (titikWarna) ...[
+              Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.only(right: AppSpace.s8),
+                decoration: BoxDecoration(
+                  color: warnaTeks,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
+            Text(
+              label,
+              style: AppText.title.copyWith(
+                fontSize: 13,
+                color: warnaTeks,
+                decoration: habis ? TextDecoration.lineThrough : null,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

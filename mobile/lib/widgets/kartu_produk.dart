@@ -246,32 +246,14 @@ class _KartuProdukState extends State<KartuProduk> {
               color: TemaAplikasi.primary,
             ),
           ),
-          const SizedBox(height: 8),
-
-          // Tombol "+ Tas Belanja" Sesuai cek-beranda.html
-          SizedBox(
-            width: double.infinity,
-            height: 32,
-            child: ElevatedButton.icon(
-              onPressed: _habis ? null : onTambahKeranjang,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: TemaAplikasi.surfaceContainerHigh,
-                foregroundColor: TemaAplikasi.primary,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                padding: EdgeInsets.zero,
-              ),
-              icon: const Icon(Icons.add, size: 14),
-              label: Text(
-                _habis ? 'HABIS' : 'TAS BELANJA',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.0,
-                ),
-              ),
+          const SizedBox(height: 4),
+          Text(
+            'Terjual ${(produk.id * 7 + 3) % 50 + 1}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11,
+              color: TemaAplikasi.mutedGray,
             ),
           ),
         ],

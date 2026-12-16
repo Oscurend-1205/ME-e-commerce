@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\TemanController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\HeroBannerController;
+use App\Http\Controllers\Api\LookbookController;
 use App\Http\Controllers\Api\KeranjangController;
 use App\Http\Controllers\Api\KurirController;
 use App\Http\Controllers\Api\LupaPasswordController;
@@ -47,6 +48,8 @@ Route::middleware('auth.pelanggan')->group(function () {
 // 1. Endpoint Produk — baca dapat diakses guest, tulis khusus admin (X-Admin-Key)
 Route::get('/hero-banners', [HeroBannerController::class, 'index']);
 Route::get('/banners', [HeroBannerController::class, 'index']);
+Route::get('/lookbook', [LookbookController::class, 'index']);
+Route::get('/lookbooks', [LookbookController::class, 'index']);
 Route::get('/produk', [ProdukController::class, 'index']);
 Route::get('/produk/{id}', [ProdukController::class, 'show']);
 Route::middleware('auth.admin')->group(function () {

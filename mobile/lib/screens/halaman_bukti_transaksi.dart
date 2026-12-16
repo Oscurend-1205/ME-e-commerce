@@ -1,9 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../motion/fade_slide_in.dart';
+import '../motion/motion_tokens.dart';
+import '../motion/page_transitions.dart';
 import '../services/state_pengguna.dart';
-import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
+import '../widgets/app_scaffold.dart';
+import '../widgets/app_states.dart';
+import '../widgets/pill_buttons.dart';
+import '../widgets/soft_card.dart';
 import 'halaman_login.dart';
 
+/// Bukti transaksi (design_mobile.md): kartu status verifikasi + daftar
+/// dokumen terkait + CTA unduh.
 class HalamanBuktiTransaksi extends StatelessWidget {
   const HalamanBuktiTransaksi({super.key});
 
@@ -13,59 +24,19 @@ class HalamanBuktiTransaksi extends StatelessWidget {
       valueListenable: StatePengguna.isLoggedInNotifier,
       builder: (context, isLoggedIn, _) {
         if (!isLoggedIn) {
-          return Scaffold(
-            backgroundColor: TemaAplikasi.surfaceBright,
-            appBar: AppBar(
-              automaticallyImplyLeading: false,
-              backgroundColor: TemaAplikasi.surfaceWhite,
-              foregroundColor: TemaAplikasi.primary,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              title: const Text(
-                'BUKTI TRANSAKSI',
-                style: TextStyle(
-                  fontSize: 14,
-                  letterSpacing: 1.8,
-                  fontWeight: FontWeight.w700,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
-              leading: IconButton(
-                onPressed: () => Navigator.maybePop(context),
-                tooltip: 'Kembali',
-                icon: const Icon(Icons.arrow_back_rounded),
-              ),
+          return AppScaffold(
+            header: HeaderNavigasi(
+              judul: 'Bukti transaksi',
+              onKembali: () => Navigator.maybePop(context),
             ),
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.lock_outline_rounded, size: 48, color: TemaAplikasi.primary),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Silakan masuk untuk melihat bukti transaksi.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => const HalamanLogin()),
-                        ),
-                        child: const Text('MASUK SEKARANG'),
-                      ),
-                    ),
-                  ],
-                ),
+            body: AppEmptyState(
+              ikon: Icons.lock_outline_rounded,
+              judul: 'Masuk diperlukan',
+              pesan: 'Silakan masuk untuk melihat bukti transaksi Anda.',
+              labelAksi: 'Masuk sekarang',
+              onAksi: () => Navigator.push(
+                context,
+                fadeThroughRoute(const HalamanLogin()),
               ),
             ),
           );
@@ -78,62 +49,39 @@ class HalamanBuktiTransaksi extends StatelessWidget {
 
   Widget _bangunKonten(BuildContext context) {
     final daftarBukti = [
-      _BuktiTransaksiItem(
+      _BuktiItem(
         judul: 'Invoice Pembelian',
-        deskripsi: 'ME Atelier • INV-2026-1048',
-        subtitle: 'PDF • 1.2 MB',
+        deskripsi: 'ME Atelier · INV-2026-1048',
+        subtitle: 'PDF · 1.2 MB',
         ikon: Icons.receipt_long_outlined,
       ),
-      _BuktiTransaksiItem(
+      _BuktiItem(
         judul: 'Bukti Pembayaran',
-        deskripsi: 'Transfer VA BCA • 12 Nov 2026',
-        subtitle: 'JPG • 840 KB',
+        deskripsi: 'Transfer VA BCA · 12 Nov 2026',
+        subtitle: 'JPG · 840 KB',
         ikon: Icons.image_outlined,
       ),
-      _BuktiTransaksiItem(
-        judul: 'E-Ticket Pengiriman',
-        deskripsi: 'ME White Glove • AWB 88240177',
-        subtitle: 'PDF • 540 KB',
+      _BuktiItem(
+        judul: 'E-Tiket Pengiriman',
+        deskripsi: 'ME White Glove · AWB 88240177',
+        subtitle: 'PDF · 540 KB',
         ikon: Icons.local_shipping_outlined,
       ),
     ];
 
-    return Scaffold(
-      backgroundColor: TemaAplikasi.surfaceBright,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: TemaAplikasi.surfaceWhite,
-        foregroundColor: TemaAplikasi.primary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text(
-          'BUKTI TRANSAKSI',
-          style: TextStyle(
-            fontSize: 14,
-            letterSpacing: 1.8,
-            fontWeight: FontWeight.w700,
-            color: TemaAplikasi.primary,
-          ),
-        ),
-        leading: IconButton(
-          onPressed: () => Navigator.maybePop(context),
-          tooltip: 'Kembali',
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
+    return AppScaffold(
+      header: HeaderNavigasi(
+        judul: 'Bukti transaksi',
+        onKembali: () => Navigator.maybePop(context),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: TemaAplikasi.surfaceWhite,
-                  border: Border.all(color: TemaAplikasi.borderGray),
-                ),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          FadeSlideIn(
+            dari: const Offset(0, 20),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+              child: SoftCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -141,41 +89,35 @@ class HalamanBuktiTransaksi extends StatelessWidget {
                       children: const [
                         Icon(
                           Icons.check_circle_rounded,
-                          color: TemaAplikasi.primary,
-                          size: 18,
+                          color: AppColors.success,
+                          size: 20,
                         ),
-                        SizedBox(width: 8),
+                        SizedBox(width: AppSpace.s8),
                         Text(
-                          'PEMBAYARAN TELAH DIVERIFIKASI',
+                          'Pembayaran telah diverifikasi',
                           style: TextStyle(
-                            fontSize: 12,
-                            letterSpacing: 1.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: TemaAplikasi.primary,
+                            color: AppColors.success,
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: AppSpace.s16),
                     const Text(
                       'INV-2026-1048',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
-                        color: TemaAplikasi.primary,
+                        color: AppColors.onSurface,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
-                      'ME Atelier • Pesanan NO. 1048',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: TemaAplikasi.secondary,
-                      ),
+                    const SizedBox(height: AppSpace.s4),
+                    Text(
+                      'ME Atelier · Pesanan No. 1048',
+                      style: AppText.caption,
                     ),
-                    const SizedBox(height: 18),
-                    const Divider(color: TemaAplikasi.borderGray),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.s16),
                     _barisInfo('Nominal', 'Rp 2.498.000'),
                     _barisInfo('Tanggal', '12 Nov 2026'),
                     _barisInfo('Metode', 'Virtual Account BCA'),
@@ -183,100 +125,80 @@ class HalamanBuktiTransaksi extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              const Text(
-                'DOKUMEN TERKAIT',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.7,
-                  fontWeight: FontWeight.w700,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-              const SizedBox(height: 12),
-              ...daftarBukti.map((item) => _kartuDokumen(item)),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    backgroundColor: TemaAplikasi.primary,
-                    foregroundColor: TemaAplikasi.onPrimary,
-                  ),
-                  icon: const Icon(Icons.download_rounded, size: 18),
-                  label: const Text(
-                    'UNDUH SEMUA DOKUMEN',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpace.s24),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+            child: FadeSlideIn(
+              delay: MotionDur.staggerJudul,
+              dari: const Offset(0, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Dokumen terkait', style: AppText.title),
+                  const SizedBox(height: AppSpace.s12),
+                  ...daftarBukti.map(
+                    (item) => Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpace.s12),
+                      child: _kartuDokumen(item),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
+        ],
+      ),
+      bottomPanel: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+        child: PrimaryPillButton(
+          label: 'Unduh semua dokumen',
+          ikonAkhir: Icons.download_rounded,
+          onPressed: () {},
         ),
       ),
     );
   }
 
-  Widget _kartuDokumen(_BuktiTransaksiItem item) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        border: Border.all(color: TemaAplikasi.borderGray),
-      ),
+  Widget _kartuDokumen(_BuktiItem item) {
+    return SoftCard(
+      padding: const EdgeInsets.all(AppSpace.s14),
+      onTap: () {},
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: TemaAplikasi.surfaceContainerLow,
+              color: AppColors.surfaceMuted,
+              borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(item.ikon, color: TemaAplikasi.primary),
+            child: Icon(item.ikon, color: AppColors.onSurface, size: 20),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   item.judul,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: TemaAplikasi.primary,
-                  ),
+                  style: AppText.title.copyWith(fontSize: 14),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  item.deskripsi,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: TemaAplikasi.secondary,
-                  ),
-                ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppSpace.s2),
+                Text(item.deskripsi, style: AppText.caption),
+                const SizedBox(height: AppSpace.s2),
                 Text(
                   item.subtitle,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 1.2,
-                    color: TemaAplikasi.mutedGray,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppText.label.copyWith(fontSize: 10),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: TemaAplikasi.secondary),
+          const Icon(
+            Icons.chevron_right_rounded,
+            color: AppColors.onSurfaceMuted,
+          ),
         ],
       ),
     );
@@ -284,23 +206,16 @@ class HalamanBuktiTransaksi extends StatelessWidget {
 
   static Widget _barisInfo(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: AppSpace.s10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              color: TemaAplikasi.secondary,
-            ),
-          ),
+          Text(label, style: AppText.caption),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: TemaAplikasi.primary,
+            style: AppText.body.copyWith(
+              color: AppColors.onSurface,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -309,13 +224,13 @@ class HalamanBuktiTransaksi extends StatelessWidget {
   }
 }
 
-class _BuktiTransaksiItem {
+class _BuktiItem {
   final String judul;
   final String deskripsi;
   final String subtitle;
   final IconData ikon;
 
-  const _BuktiTransaksiItem({
+  const _BuktiItem({
     required this.judul,
     required this.deskripsi,
     required this.subtitle,

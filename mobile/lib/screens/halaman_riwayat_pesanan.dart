@@ -4,23 +4,33 @@ import 'package:intl/intl.dart';
 import '../constants.dart';
 import '../enums.dart';
 import '../models/pesanan.dart';
+import '../motion/fade_slide_in.dart';
+import '../motion/motion_tokens.dart';
 import '../services/layanan_api.dart';
+import '../services/pengendali_tampilan.dart';
 import '../services/state_pengguna.dart';
-import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
+import '../widgets/app_scaffold.dart';
+import '../widgets/app_skeleton.dart';
+import '../widgets/app_states.dart';
+import '../widgets/app_toast.dart';
+import '../widgets/circle_icon_button.dart';
 import '../widgets/format_rupiah.dart';
 import '../widgets/foto_dummy.dart';
+import '../widgets/pill_buttons.dart';
+import '../widgets/soft_card.dart';
 import '../widgets/transisi_geser.dart';
-import '../widgets/widget_keadaan.dart';
 import 'halaman_bukti_transaksi.dart';
 import 'halaman_keranjang.dart';
 import 'halaman_lacak_pengiriman.dart';
 import 'halaman_login.dart';
 import 'halaman_pembayaran.dart';
 import 'halaman_rincian_pesanan.dart';
-import '../services/pengendali_tampilan.dart';
 
-/// Halaman Riwayat Pesanan — Desain Editorial Mewah mengikuti cek-daftar-pesanan.html
-/// Terintegrasi dengan alur Checkout, Midtrans QRIS/Snap, dan Lacak Pengiriman RajaOngkir.
+/// Halaman Pesanan Saya — daftar transaksi dengan tab Dalam Proses /
+/// Selesai / Dibatalkan, pencarian, dan aksi kontekstual per status.
 class HalamanRiwayatPesanan extends StatefulWidget {
   const HalamanRiwayatPesanan({super.key});
 
@@ -31,7 +41,6 @@ class HalamanRiwayatPesanan extends StatefulWidget {
 class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
   final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
-  JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
   List<Pesanan> _daftarSemuaPesanan = [];
 
@@ -46,6 +55,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
   bool _modeCari = false;
   final TextEditingController _cariController = TextEditingController();
   String _kataKunci = '';
+  bool _animasiMasuk = true;
 
   @override
   void initState() {
@@ -57,6 +67,9 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     } else {
       _keadaan = KeadaanMuat.kosong;
     }
+    Future.delayed(MotionDur.reveal, () {
+      if (mounted) _animasiMasuk = false;
+    });
   }
 
   void _onAuthStatusBerubah() {
@@ -111,7 +124,6 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     } else {
       _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.galat;
-        _jenisGalat = tentukanJenisGalat(respon.code);
         _pesanGalat = respon.message;
       });
     }
@@ -229,22 +241,20 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
   Future<void> _beliLagi(Pesanan pesanan) async {
     final items = pesanan.detail ?? [];
     if (items.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Detail produk tidak tersedia untuk dipesan ulang.'),
-          backgroundColor: TemaAplikasi.primary,
-        ),
+      AppToast.tampilkan(
+        context,
+        pesan: 'Detail produk tidak tersedia untuk dipesan ulang.',
+        ikon: Icons.error_outline_rounded,
+        warnaIkon: AppColors.danger,
       );
       return;
     }
 
     // Tampilkan snackbar memuat
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Menambahkan produk ke tas belanja...'),
-        backgroundColor: TemaAplikasi.primary,
-        duration: Duration(seconds: 1),
-      ),
+    AppToast.tampilkan(
+      context,
+      pesan: 'Menambahkan produk ke tas belanja…',
+      ikon: Icons.shopping_bag_outlined,
     );
 
     int berhasilCount = 0;
@@ -269,11 +279,11 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
           content: Text(
             '$berhasilCount produk berhasil dimasukkan ke tas belanja!',
           ),
-          backgroundColor: TemaAplikasi.primary,
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
             label: 'LIHAT TAS',
-            textColor: Colors.white,
+            textColor: AppColors.onPrimary,
             onPressed: () {
               Navigator.push(context, ruteGeser(const HalamanKeranjang()));
             },
@@ -296,52 +306,39 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
   void _hubungiConcierge() {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: TemaAplikasi.surfaceWhite,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
-        title: const Text(
-          'ME Private Concierge',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: TemaAplikasi.primary,
+      builder: (ctx) => Dialog(
+        backgroundColor: AppColors.surface,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.panelAll),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('ME Private Concierge', style: AppText.h2.copyWith(fontSize: 17)),
+              const SizedBox(height: AppSpace.s12),
+              Text(
+                'Asisten pribadi Atelier ME siap melayani kebutuhan Anda 24/7:',
+                style: AppText.body.copyWith(
+                  color: AppColors.onSurfaceMuted,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: AppSpace.s14),
+              Text(
+                '• Layanan Pelanggan: +62 812-3456-7890\n• Email: concierge@atelier-me.com\n• Penyesuaian Ukuran & Pengiriman Prioritas',
+                style: AppText.body.copyWith(height: 1.6),
+              ),
+              const SizedBox(height: AppSpace.s24),
+              Center(
+                child: SecondaryPillButton(
+                  label: 'Tutup',
+                  onPressed: () => Navigator.pop(ctx),
+                ),
+              ),
+            ],
           ),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text(
-              'Asisten pribadi Atelier ME siap melayani kebutuhan Anda 24/7:',
-              style: TextStyle(
-                fontSize: 13,
-                color: TemaAplikasi.secondary,
-                height: 1.4,
-              ),
-            ),
-            SizedBox(height: 14),
-            Text(
-              '• Layanan Pelanggan: +62 812-3456-7890\n• Email: concierge@atelier-me.com\n• Penyesuaian Ukuran & Pengiriman Prioritas',
-              style: TextStyle(
-                fontSize: 12,
-                color: TemaAplikasi.primary,
-                height: 1.6,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'TUTUP',
-              style: TextStyle(
-                color: TemaAplikasi.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -351,194 +348,151 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     return ListenableBuilder(
       listenable: _tampilan,
       builder: (context, _) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: StatePengguna.isLoggedInNotifier,
-      builder: (context, isLoggedIn, _) {
-        // Jika sudah login tetapi pesanan belum pernah dimuat, muat otomatis.
-        // Penanda _sudahMemuatPertama mencegah pemuatan berulang saat daftar
-        // memang kosong (tanpa pesanan), agar empty state tetap tampil.
-        if (isLoggedIn &&
-            !_sudahMemuatPertama &&
-            _keadaan != KeadaanMuat.memuat) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted &&
-                StatePengguna.isLoggedInNotifier.value &&
+        return ValueListenableBuilder<bool>(
+          valueListenable: StatePengguna.isLoggedInNotifier,
+          builder: (context, isLoggedIn, _) {
+            // Jika sudah login tetapi pesanan belum pernah dimuat, muat otomatis.
+            // Penanda _sudahMemuatPertama mencegah pemuatan berulang saat daftar
+            // memang kosong (tanpa pesanan), agar empty state tetap tampil.
+            if (isLoggedIn &&
                 !_sudahMemuatPertama &&
                 _keadaan != KeadaanMuat.memuat) {
-              _muatPesanan();
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted &&
+                    StatePengguna.isLoggedInNotifier.value &&
+                    !_sudahMemuatPertama &&
+                    _keadaan != KeadaanMuat.memuat) {
+                  _muatPesanan();
+                }
+              });
             }
-          });
-        }
 
-        return Scaffold(
-          backgroundColor: TemaAplikasi.surfaceBright,
-          body: SafeArea(
-            child: Column(
-              children: [
-                _bangunAppBar(),
-                if (_modeCari) _bangunKolomPencarian(),
-                _bangunHeaderArsip(),
-                _bangunTabBarMinimalis(),
-                Expanded(child: _bangunKonten()),
-              ],
-            ),
-          ),
+            return AppScaffold(
+              header: _bangunHeader(),
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_modeCari) _bangunKolomPencarian(),
+                  _bangunTabBar(),
+                  Expanded(child: _bangunKonten()),
+                ],
+              ),
+            );
+          },
         );
       },
     );
-  },
-    );
   }
 
-  // 1. App Bar Editorial
-  Widget _bangunAppBar() {
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        border: Border(
-          bottom: BorderSide(color: TemaAplikasi.borderGray, width: 0.8),
+  // 1. Header Brand dengan logo + aksi refresh/cari/keranjang
+  Widget _bangunHeader() {
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: () {},
+          child: Image.asset(
+            'assets/images/logo.png',
+            height: 28,
+            fit: BoxFit.contain,
+            semanticLabel: 'ME',
+          ),
         ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const Text(
-            'ME',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2.0,
-              color: TemaAplikasi.primary,
-            ),
-          ),
-          const SizedBox(width: 8),
-          const Flexible(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                'PESANAN SAYA',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2.0,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Row(
-            children: [
-              IconButton(
-                onPressed: _keadaan == KeadaanMuat.memuat ? null : _muatPesanan,
-                icon: const Icon(
-                  Icons.refresh,
-                  size: 20,
-                  color: TemaAplikasi.primary,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                tooltip: 'Segarkan Pesanan',
-              ),
-              const SizedBox(width: 14),
-              IconButton(
-                onPressed: () {
-                  _tampilan.perbarui(() {
-                    _modeCari = !_modeCari;
-                    if (!_modeCari) {
-                      _cariController.clear();
-                      _kataKunci = '';
-                    }
-                  });
-                },
-                icon: Icon(
-                  _modeCari ? Icons.close : Icons.search,
-                  size: 20,
-                  color: TemaAplikasi.primary,
-                ),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-                tooltip: 'Cari Pesanan',
-              ),
-              const SizedBox(width: 14),
-              ValueListenableBuilder<int>(
-                valueListenable: StatePengguna.jumlahKeranjangNotifier,
-                builder: (context, jumlah, _) {
-                  return InkWell(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        ruteGeser(const HalamanKeranjang()),
-                      );
-                    },
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        const Icon(
-                          Icons.shopping_bag_outlined,
-                          size: 20,
-                          color: TemaAplikasi.primary,
-                        ),
-                        if (jumlah > 0)
-                          Positioned(
-                            top: -4,
-                            right: -6,
-                            child: Container(
-                              padding: const EdgeInsets.all(3),
-                              decoration: const BoxDecoration(
-                                color: TemaAplikasi.primary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                jumlah > 9 ? '9+' : '$jumlah',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
+        const SizedBox(width: AppSpace.s12),
+        const Expanded(
+          child: Text('Pesanan Saya', style: AppText.h2),
+        ),
+        CircleIconButton(
+          ikon: Icons.refresh_rounded,
+          tooltip: 'Segarkan Pesanan',
+          onTap: _keadaan == KeadaanMuat.memuat ? null : _muatPesanan,
+        ),
+        const SizedBox(width: AppSpace.s8),
+        CircleIconButton(
+          ikon: _modeCari ? Icons.close_rounded : Icons.search_rounded,
+          tooltip: 'Cari Pesanan',
+          onTap: () {
+            _tampilan.perbarui(() {
+              _modeCari = !_modeCari;
+              if (!_modeCari) {
+                _cariController.clear();
+                _kataKunci = '';
+              }
+            });
+          },
+        ),
+        const SizedBox(width: AppSpace.s8),
+        ValueListenableBuilder<int>(
+          valueListenable: StatePengguna.jumlahKeranjangNotifier,
+          builder: (context, jumlah, _) => CircleIconButton(
+            ikon: Icons.shopping_bag_outlined,
+            tooltip: 'Tas Belanja',
+            onTap: () {
+              Navigator.push(
+                context,
+                ruteGeser(const HalamanKeranjang()),
+              );
+            },
+            badge: jumlah > 0
+                ? Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: const BoxDecoration(
+                      color: AppColors.primary,
+                      shape: BoxShape.circle,
                     ),
-                  );
-                },
-              ),
-            ],
+                    child: Text(
+                      jumlah > 9 ? '9+' : '$jumlah',
+                      style: const TextStyle(
+                        color: AppColors.onPrimary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  )
+                : null,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
-  // 2. Bar Pencarian Cepat
+  // 2. Bar Pencarian
   Widget _bangunKolomPencarian() {
-    return Container(
-      color: TemaAplikasi.surfaceWhite,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.layar,
+        AppSpace.s8,
+        AppSpace.layar,
+        AppSpace.s8,
+      ),
       child: TextField(
         controller: _cariController,
         autofocus: true,
-        style: const TextStyle(fontSize: 13, color: TemaAplikasi.primary),
+        style: AppText.body.copyWith(color: AppColors.onSurface),
         decoration: InputDecoration(
-          hintText: 'Cari nomor pesanan, produk, atau kurir...',
-          hintStyle: const TextStyle(
-            fontSize: 12,
-            color: TemaAplikasi.secondary,
-          ),
+          hintText: 'Cari nomor pesanan, produk, atau kurir…',
+          hintStyle: AppText.caption,
           prefixIcon: const Icon(
-            Icons.search,
-            size: 18,
-            color: TemaAplikasi.secondary,
+            Icons.search_rounded,
+            size: 20,
+            color: AppColors.onSurfaceMuted,
           ),
           filled: true,
-          fillColor: TemaAplikasi.surfaceContainer,
-          contentPadding: const EdgeInsets.symmetric(vertical: 8),
+          fillColor: AppColors.surfaceMuted,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.s16,
+            vertical: AppSpace.s12,
+          ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: AppRadius.cardAll,
             borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: AppRadius.cardAll,
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: AppRadius.cardAll,
+            borderSide: const BorderSide(color: AppColors.primary),
           ),
         ),
         onChanged: (val) {
@@ -550,122 +504,69 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     );
   }
 
-  // 3. Header Arsip Pembelian
-  Widget _bangunHeaderArsip() {
-    return Container(
-      width: double.infinity,
-      color: TemaAplikasi.surfaceWhite,
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'ARSIP PEMBELIAN',
-            style: TextStyle(
-              fontSize: 12,
-              letterSpacing: 2.0,
-              fontWeight: FontWeight.w600,
-              color: TemaAplikasi.secondary,
-            ),
-          ),
-          const SizedBox(height: 2),
-          const Text(
-            'Daftar Transaksi',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
-              color: TemaAplikasi.primary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // 4. Tab Bar Minimalis Editorial (sesuai cek-daftar-pesanan.html)
-  Widget _bangunTabBarMinimalis() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: const BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        border: Border(
-          bottom: BorderSide(color: TemaAplikasi.borderGray, width: 0.8),
+  // 3. Tab Bar pill: Dalam Proses / Selesai / Dibatalkan
+  Widget _bangunTabBar() {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s8, bottom: AppSpace.s12),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _itemTab('proses', 'Dalam proses', _pesananProses.length),
+            const SizedBox(width: AppSpace.s8),
+            _itemTab('selesai', 'Selesai', _pesananSelesai.length),
+            const SizedBox(width: AppSpace.s8),
+            _itemTab('dibatalkan', 'Dibatalkan', _pesananDibatalkan.length),
+          ],
         ),
       ),
-      child: Row(
-        children: [
-          _bangunItemTab(
-            key: 'proses',
-            label: 'DALAM PROSES',
-            count: _pesananProses.length,
-          ),
-          const SizedBox(width: 20),
-          _bangunItemTab(
-            key: 'selesai',
-            label: 'SELESAI',
-            count: _pesananSelesai.length,
-          ),
-          const SizedBox(width: 20),
-          _bangunItemTab(
-            key: 'dibatalkan',
-            label: 'DIBATALKAN',
-            count: _pesananDibatalkan.length,
-          ),
-        ],
-      ),
     );
   }
 
-  Widget _bangunItemTab({
-    required String key,
-    required String label,
-    required int count,
-  }) {
+  Widget _itemTab(String key, String label, int count) {
     final aktif = _tabAktif == key;
-
-    return InkWell(
+    return GestureDetector(
       onTap: () {
         _tampilan.perbarui(() {
           _tabAktif = key;
         });
       },
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+      child: AnimatedContainer(
+        duration: MotionDur.quick,
+        height: AppSize.chip,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
         decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: aktif ? TemaAplikasi.primary : Colors.transparent,
-              width: 2,
-            ),
-          ),
+          color: aktif ? AppColors.primary : AppColors.surfaceMuted,
+          borderRadius: AppRadius.pillAll,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               label,
-              style: TextStyle(
-                fontSize: 12,
-                letterSpacing: 1.2,
-                fontWeight: aktif ? FontWeight.w700 : FontWeight.w500,
-                color: aktif ? TemaAplikasi.primary : TemaAplikasi.secondary,
+              style: AppText.title.copyWith(
+                fontSize: 13,
+                color: aktif ? AppColors.onPrimary : AppColors.onSurface,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: AppSpace.s6),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.s8,
+                vertical: AppSpace.s2,
+              ),
               decoration: BoxDecoration(
                 color: aktif
-                    ? TemaAplikasi.primary
-                    : TemaAplikasi.surfaceContainer,
-                borderRadius: BorderRadius.circular(10),
+                    ? AppColors.onPrimary.withValues(alpha: 0.2)
+                    : AppColors.surface,
+                borderRadius: AppRadius.pillAll,
               ),
               child: Text(
                 '$count',
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: aktif ? Colors.white : TemaAplikasi.secondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: aktif ? AppColors.onPrimary : AppColors.onSurfaceMuted,
                 ),
               ),
             ),
@@ -675,14 +576,15 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     );
   }
 
-  // 5. Konten Daftar Pesanan
+  // 4. Konten daftar pesanan
   Widget _bangunKonten() {
     if (!StatePengguna.isLoggedInNotifier.value) {
-      return WidgetKosong(
+      return AppEmptyState(
         ikon: Icons.lock_outline_rounded,
+        judul: 'Masuk diperlukan',
         pesan:
             'Silakan masuk untuk melihat riwayat pesanan dan status pengiriman Anda.',
-        saranAksi: 'MASUK',
+        labelAksi: 'Masuk',
         onAksi: () async {
           final res = await Navigator.push<bool>(
             context,
@@ -695,11 +597,21 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
 
     switch (_keadaan) {
       case KeadaanMuat.memuat:
-        return const WidgetMemuat();
+        return ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            const SizedBox(height: AppSpace.s16),
+            for (var i = 0; i < 3; i++) ...[
+              AppSkeleton.kotak(height: 220, radius: AppRadius.cardAll),
+              const SizedBox(height: AppSpace.s14),
+            ],
+          ],
+        );
       case KeadaanMuat.galat:
-        return WidgetGalat(
-          jenisGalat: _jenisGalat,
-          pesan: _pesanGalat,
+        return AppErrorState(
+          pesan: _pesanGalat.isNotEmpty
+              ? _pesanGalat
+              : 'Gagal memuat pesanan.',
           onCobaLagi: _muatPesanan,
         );
       case KeadaanMuat.kosong:
@@ -709,153 +621,120 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
           return _bangunEmptyTab();
         }
 
+        final masuk = _animasiMasuk;
         return RefreshIndicator(
           onRefresh: _muatPesanan,
-          color: TemaAplikasi.primary,
+          color: AppColors.onSurface,
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.only(
+              top: AppSpace.s8,
+              bottom: AppSpace.bawah,
+            ),
             itemCount: daftar.length + 1, // +1 untuk banner concierge di akhir
-            separatorBuilder: (_, index) => const SizedBox(height: 14),
+            separatorBuilder: (_, index) => const SizedBox(height: AppSpace.s14),
             itemBuilder: (context, index) {
               if (index == daftar.length) {
                 return _bangunConciergeDanFilosofi();
               }
-              return _bangunKartuPesananMewah(daftar[index]);
+              return FadeSlideIn(
+                aktif: masuk,
+                delay: MotionDur.staggerKartu * (index % 8),
+                dari: const Offset(0, 18),
+                child: _bangunKartuPesanan(daftar[index]),
+              );
             },
           ),
         );
     }
   }
 
-  // 6. Kartu Pesanan Mewah (Sesuai cek-daftar-pesanan.html)
-  Widget _bangunKartuPesananMewah(Pesanan pesanan) {
+  // 5. Kartu pesanan
+  Widget _bangunKartuPesanan(Pesanan pesanan) {
     final status = pesanan.status.toLowerCase();
     final items = pesanan.detail ?? [];
     final firstItem = items.isNotEmpty ? items.first : null;
     final totalItem = items.fold<int>(0, (t, d) => t + d.jumlah);
     final sisaItem = totalItem > 1 ? totalItem - 1 : 0;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: TemaAplikasi.borderGray),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.02),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    return SoftCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // A. Header Meta: Tanggal, Nomor Pesanan, Badge Status
+          // A. Header meta: tanggal, nomor, badge status
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.s16,
+              AppSpace.s14,
+              AppSpace.s16,
+              AppSpace.s12,
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      _formatTanggal(pesanan.createdAt),
-                      style: const TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 0.8,
-                        color: TemaAplikasi.secondary,
-                      ),
-                    ),
-                    const SizedBox(height: 1),
-                    Text(
-                      '#${pesanan.nomorPesanan}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
+                    Text(_formatTanggal(pesanan.createdAt), style: AppText.caption),
+                    const SizedBox(height: AppSpace.s2),
+                    Text('#${pesanan.nomorPesanan}', style: AppText.title.copyWith(fontSize: 13)),
                   ],
                 ),
                 _bangunBadgeStatus(status),
               ],
             ),
           ),
-          const Divider(height: 1, color: TemaAplikasi.borderGray),
 
-          // B. Product Preview Row
+          // B. Preview produk
           if (firstItem != null)
             InkWell(
               onTap: () => _bukaRincian(pesanan),
               child: Container(
-                color: TemaAplikasi.surfaceBright.withValues(alpha: 0.5),
-                padding: const EdgeInsets.all(12),
+                color: AppColors.surfaceMuted.withValues(alpha: 0.5),
+                padding: const EdgeInsets.all(AppSpace.s12),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Gambar Produk
-                    Container(
-                      width: 72,
-                      height: 88,
-                      decoration: BoxDecoration(
-                        color: TemaAplikasi.surfaceContainer,
-                        border: Border.all(color: TemaAplikasi.borderGray),
-                      ),
-                      child: FotoDummy.bangunGambar(
-                        url:
-                            firstItem.gambar != null &&
-                                firstItem.gambar!.isNotEmpty
-                            ? (firstItem.gambar!.startsWith('http')
-                                  ? firstItem.gambar!
-                                  : '${Konstan.storageUrl}/${firstItem.gambar}')
-                            : '${Konstan.storageUrl}/1.jpg',
-                        fit: BoxFit.cover,
+                    ClipRRect(
+                      borderRadius: AppRadius.thumbAll,
+                      child: SizedBox(
+                        width: 72,
+                        height: 88,
+                        child: FotoDummy.bangunGambar(
+                          url:
+                              firstItem.gambar != null &&
+                                  firstItem.gambar!.isNotEmpty
+                              ? (firstItem.gambar!.startsWith('http')
+                                    ? firstItem.gambar!
+                                    : '${Konstan.storageUrl}/${firstItem.gambar}')
+                              : '${Konstan.storageUrl}/1.jpg',
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpace.s12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'KOLEKSI ATELIER ME',
-                            style: TextStyle(
-                              fontSize: 11,
-                              letterSpacing: 1.4,
-                              fontWeight: FontWeight.w600,
-                              color: TemaAplikasi.secondary,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
                           Text(
                             firstItem.namaProduk,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: TemaAplikasi.primary,
-                            ),
+                            style: AppText.title.copyWith(fontSize: 14),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpace.s4),
                           Text(
-                            '${firstItem.warna} • Ukuran ${firstItem.ukuran} • ${firstItem.jumlah} Item',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: TemaAplikasi.secondary,
-                            ),
+                            '${firstItem.warna} • Ukuran ${firstItem.ukuran} • ${firstItem.jumlah} item',
+                            style: AppText.caption,
                           ),
                           if (sisaItem > 0) ...[
-                            const SizedBox(height: 6),
+                            const SizedBox(height: AppSpace.s6),
                             Text(
-                              '+$sisaItem item aksesori lainnya',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: TemaAplikasi.primary,
+                              '+$sisaItem item lainnya',
+                              style: AppText.caption.copyWith(
+                                color: AppColors.onSurface,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
@@ -867,39 +746,24 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
               ),
             ),
 
-          // C. Tracking & RajaOngkir Kurir Banner
-          _bangunBannerKurirRajaOngkir(pesanan),
+          // C. Banner kurir
+          _bangunBannerKurir(pesanan),
 
-          const Divider(height: 1, color: TemaAplikasi.borderGray),
+          const Divider(height: 1, color: AppColors.divider),
 
-          // D. Summary & Action Buttons
+          // D. Total + aksi
           Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpace.s16),
             child: Column(
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
-                      'TOTAL PEMBAYARAN',
-                      style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 1.4,
-                        fontWeight: FontWeight.w600,
-                        color: TemaAplikasi.secondary,
-                      ),
-                    ),
-                    Text(
-                      formatRupiah(pesanan.total),
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
+                    Text('Total pembayaran', style: AppText.label.copyWith(color: AppColors.onSurface)),
+                    Text(formatRupiah(pesanan.total), style: AppText.priceSmall.copyWith(fontSize: 17)),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.s14),
                 _bangunTombolAksi(pesanan),
               ],
             ),
@@ -909,7 +773,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     );
   }
 
-  // Badge Status Desain Minimalis dengan Pulse Dot
+  // Badge status pill
   Widget _bangunBadgeStatus(String status) {
     Color warna;
     String teks;
@@ -917,51 +781,54 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
 
     switch (status) {
       case 'dikirim':
-        warna = const Color(0xFF107C41);
-        teks = 'SEDANG DIKIRIM';
+        warna = AppColors.success;
+        teks = 'Sedang dikirim';
         adaPulse = true;
         break;
       case 'diproses':
-        warna = const Color(0xFF168AAD);
-        teks = 'DIPROSES ATELIER';
+        warna = AppColors.info;
+        teks = 'Diproses';
         adaPulse = true;
         break;
       case 'menunggu_verifikasi':
         warna = const Color(0xFFC77700);
-        teks = 'VERIFIKASI COD';
+        teks = 'Verifikasi COD';
         adaPulse = true;
         break;
       case 'menunggu_pembayaran':
         warna = const Color(0xFFC77700);
-        teks = 'MENUNGGU BAYAR';
+        teks = 'Menunggu bayar';
         adaPulse = true;
         break;
       case 'menunggu_konfirmasi':
-        warna = const Color(0xFF1E6091);
-        teks = 'KONFIRMASI DANA';
+        warna = AppColors.info;
+        teks = 'Konfirmasi dana';
         break;
       case 'dibayar':
-        warna = const Color(0xFF184E77);
-        teks = 'SUDAH DIBAYAR';
+        warna = AppColors.onSurface;
+        teks = 'Sudah dibayar';
         break;
       case 'selesai':
-        warna = const Color(0xFF2D6A4F);
-        teks = 'SELESAI DITERIMA';
+        warna = AppColors.success;
+        teks = 'Selesai diterima';
         break;
       case 'dibatalkan':
-        warna = TemaAplikasi.errorColor;
-        teks = 'DIBATALKAN';
+        warna = AppColors.danger;
+        teks = 'Dibatalkan';
         break;
       default:
-        warna = TemaAplikasi.secondary;
-        teks = status.toUpperCase();
+        warna = AppColors.onSurfaceMuted;
+        teks = status;
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s10,
+        vertical: AppSpace.s4,
+      ),
       decoration: BoxDecoration(
         color: warna.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: AppRadius.pillAll,
         border: Border.all(color: warna.withValues(alpha: 0.2)),
       ),
       child: Row(
@@ -969,16 +836,15 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
         children: [
           if (adaPulse)
             Container(
-              width: 5,
-              height: 5,
-              margin: const EdgeInsets.only(right: 5),
+              width: 6,
+              height: 6,
+              margin: const EdgeInsets.only(right: AppSpace.s6),
               decoration: BoxDecoration(color: warna, shape: BoxShape.circle),
             ),
           Text(
             teks,
             style: TextStyle(
               fontSize: 11,
-              letterSpacing: 0.8,
               fontWeight: FontWeight.w700,
               color: warna,
             ),
@@ -988,8 +854,8 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     );
   }
 
-  // Banner Kurir & Lacak Pengiriman RajaOngkir
-  Widget _bangunBannerKurirRajaOngkir(Pesanan pesanan) {
+  // Banner kurir
+  Widget _bangunBannerKurir(Pesanan pesanan) {
     final status = pesanan.status.toLowerCase();
     final kurirNama = pesanan.namaKurir ?? 'Kurir Concierge ME';
 
@@ -1008,39 +874,32 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-      color: TemaAplikasi.surfaceContainer,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s16,
+        vertical: AppSpace.s10,
+      ),
+      color: AppColors.surfaceMuted.withValues(alpha: 0.5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Icon(
             Icons.local_shipping_outlined,
-            size: 16,
-            color: TemaAplikasi.primary,
+            size: 18,
+            color: AppColors.onSurface,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  kurirNama.toUpperCase(),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
-                    color: TemaAplikasi.primary,
-                  ),
+                  kurirNama,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.title.copyWith(fontSize: 13),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  statusTeks,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: TemaAplikasi.secondary,
-                    height: 1.3,
-                  ),
-                ),
+                const SizedBox(height: AppSpace.s2),
+                Text(statusTeks, style: AppText.caption.copyWith(height: 1.4)),
               ],
             ),
           ),
@@ -1049,7 +908,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     );
   }
 
-  // Tombol Aksi Kontekstual Sesuai Alur
+  // Tombol aksi kontekstual
   Widget _bangunTombolAksi(Pesanan pesanan) {
     final status = pesanan.status.toLowerCase();
 
@@ -1057,46 +916,18 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
       return Row(
         children: [
           Expanded(
-            child: OutlinedButton(
-              onPressed: () => _bukaRincian(pesanan),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: TemaAplikasi.primary,
-                side: const BorderSide(color: TemaAplikasi.borderGray),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              child: const Text(
-                'DETAIL PESANAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            child: _TombolAksiKecil(
+              label: 'Detail',
+              primer: false,
+              onTap: () => _bukaRincian(pesanan),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s10),
           Expanded(
-            child: ElevatedButton(
-              onPressed: () => _bayarSekarang(pesanan),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: TemaAplikasi.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              child: const Text(
-                'BAYAR SEKARANG',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            child: _TombolAksiKecil(
+              label: 'Bayar sekarang',
+              primer: true,
+              onTap: () => _bayarSekarang(pesanan),
             ),
           ),
         ],
@@ -1107,46 +938,18 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
       return Row(
         children: [
           Expanded(
-            child: OutlinedButton(
-              onPressed: () => _bukaRincian(pesanan),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: TemaAplikasi.primary,
-                side: const BorderSide(color: TemaAplikasi.borderGray),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              child: const Text(
-                'DETAIL PESANAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            child: _TombolAksiKecil(
+              label: 'Detail',
+              primer: false,
+              onTap: () => _bukaRincian(pesanan),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s10),
           Expanded(
-            child: ElevatedButton(
-              onPressed: () => _lacakPengirimanRajaOngkir(pesanan),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: TemaAplikasi.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              child: const Text(
-                'LACAK PENGIRIMAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            child: _TombolAksiKecil(
+              label: 'Lacak',
+              primer: true,
+              onTap: () => _lacakPengirimanRajaOngkir(pesanan),
             ),
           ),
         ],
@@ -1157,81 +960,37 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
       return Row(
         children: [
           Expanded(
-            child: OutlinedButton(
-              onPressed: () {
+            child: _TombolAksiKecil(
+              label: 'Bukti',
+              primer: false,
+              onTap: () {
                 Navigator.push(
                   context,
                   ruteGeser(const HalamanBuktiTransaksi()),
                 );
               },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: TemaAplikasi.primary,
-                side: const BorderSide(color: TemaAplikasi.borderGray),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              child: const Text(
-                'BUKTI TRANSAKSI',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: AppSpace.s10),
           Expanded(
-            child: ElevatedButton(
-              onPressed: () => _beliLagi(pesanan),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: TemaAplikasi.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              child: const Text(
-                'BELI LAGI',
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+            child: _TombolAksiKecil(
+              label: 'Beli lagi',
+              primer: true,
+              onTap: () => _beliLagi(pesanan),
             ),
           ),
         ],
       );
     }
 
-    // Default (diproses / dibatalkan)
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        onPressed: () => _bukaRincian(pesanan),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: TemaAplikasi.primary,
-          side: const BorderSide(color: TemaAplikasi.borderGray),
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
-        ),
-        child: const Text(
-          'RINCIAN & BANTUAN',
-          style: TextStyle(
-            fontSize: 12,
-            letterSpacing: 1.2,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+    // Default (diproses / dibatalkan / lainnya)
+    return SecondaryPillButton(
+      label: 'Rincian & bantuan',
+      onPressed: () => _bukaRincian(pesanan),
     );
   }
 
-  // 7. Empty State Per Tab
+  // 6. Empty state per tab
   Widget _bangunEmptyTab() {
     IconData ikon;
     String judul;
@@ -1239,21 +998,21 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
 
     switch (_tabAktif) {
       case 'selesai':
-        ikon = Icons.check_circle_outline;
-        judul = 'Belum Ada Pesanan Selesai';
+        ikon = Icons.check_circle_outline_rounded;
+        judul = 'Belum ada pesanan selesai';
         deskripsi =
             'Pesanan yang telah Anda terima akan tercatat rapi di arsip ini.';
         break;
       case 'dibatalkan':
         ikon = Icons.assignment_turned_in_outlined;
-        judul = 'Tidak Ada Pesanan Dibatalkan';
+        judul = 'Tidak ada pesanan dibatalkan';
         deskripsi =
             'Seluruh pesanan Anda tercatat diproses dengan sempurna oleh Atelier ME tanpa pembatalan.';
         break;
       case 'proses':
       default:
         ikon = Icons.shopping_bag_outlined;
-        judul = 'Tidak Ada Pesanan Aktif';
+        judul = 'Tidak ada pesanan aktif';
         deskripsi =
             'Anda sedang tidak memiliki pesanan yang dalam proses pengiriman.';
         break;
@@ -1261,440 +1020,144 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
 
     return RefreshIndicator(
       onRefresh: _muatPesanan,
-      color: TemaAplikasi.primary,
+      color: AppColors.onSurface,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(32, 60, 32, 40),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: const BoxDecoration(
-                    color: TemaAplikasi.surfaceContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(ikon, size: 28, color: TemaAplikasi.secondary),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  judul,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: TemaAplikasi.primary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  deskripsi,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: TemaAplikasi.secondary,
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                OutlinedButton(
-                  onPressed: () {
-                    _tampilan.perbarui(() {
-                      _tabAktif = 'proses';
-                      _modeCari = false;
-                      _kataKunci = '';
-                      _cariController.clear();
-                    });
-                    _muatPesanan();
-                  },
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: TemaAplikasi.primary,
-                    side: const BorderSide(color: TemaAplikasi.primary),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  child: const Text(
-                    'LIHAT SEMUA PESANAN',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          const SizedBox(height: AppSpace.s40),
+          AppEmptyState(
+            ikon: ikon,
+            judul: judul,
+            pesan: deskripsi,
+            labelAksi: 'Lihat semua pesanan',
+            onAksi: () {
+              _tampilan.perbarui(() {
+                _tabAktif = 'proses';
+                _modeCari = false;
+                _kataKunci = '';
+                _cariController.clear();
+              });
+              _muatPesanan();
+            },
           ),
         ],
       ),
     );
   }
 
-  // 8. ME Private Concierge & Filosofi Footer (sesuai cek-daftar-pesanan.html)
+  // 7. Banner concierge di akhir daftar
   Widget _bangunConciergeDanFilosofi() {
-    return Column(
-      children: [
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: TemaAplikasi.surfaceContainer,
-            borderRadius: BorderRadius.circular(2),
-            border: Border.all(color: TemaAplikasi.borderGray),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      color: TemaAplikasi.primary,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.support_agent,
-                      size: 18,
-                      color: Colors.white,
-                    ),
+    return FadeSlideIn(
+      aktif: _animasiMasuk,
+      dari: const Offset(0, 16),
+      child: SoftCard(
+        padding: const EdgeInsets.all(AppSpace.s16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(width: 10),
-                  const Column(
+                  child: const Icon(
+                    Icons.support_agent_rounded,
+                    size: 20,
+                    color: AppColors.onPrimary,
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s12),
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text('ME Private Concierge', style: AppText.title),
+                      Text('Layanan asisten pelanggan 24/7', style: AppText.caption),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.s12),
+            Text(
+              'Memerlukan bantuan pengiriman khusus, perubahan alamat pengantaran, atau jadwal penyesuaian ukuran pakaian? Asisten mode pribadi kami siap mendampingi Anda.',
+              style: AppText.caption.copyWith(height: 1.5),
+            ),
+            const SizedBox(height: AppSpace.s14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                GestureDetector(
+                  onTap: _hubungiConcierge,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       Text(
-                        'ME Private Concierge',
-                        style: TextStyle(
-                          fontSize: 13,
+                        'Hubungi concierge',
+                        style: AppText.caption.copyWith(
+                          color: AppColors.onSurface,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: 0.5,
-                          color: TemaAplikasi.primary,
                         ),
                       ),
-                      Text(
-                        'Layanan Asisten Pelanggan 24/7',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: TemaAplikasi.secondary,
-                        ),
+                      const SizedBox(width: AppSpace.s4),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 14,
+                        color: AppColors.onSurface,
                       ),
                     ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'Memerlukan bantuan pengiriman khusus, perubahan alamat pengantaran, atau jadwal penyesuaian ukuran pakaian? Asisten mode pribadi kami siap mendampingi Anda.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: TemaAplikasi.secondary,
-                  height: 1.4,
                 ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  InkWell(
-                    onTap: _hubungiConcierge,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Text(
-                          'HUBUNGI CONCIERGE',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.4,
-                            color: TemaAplikasi.primary,
-                          ),
-                        ),
-                        SizedBox(width: 4),
-                        Icon(
-                          Icons.arrow_forward,
-                          size: 12,
-                          color: TemaAplikasi.primary,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Text(
-                    'Respon < 5 menit',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: TemaAplikasi.secondary,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+                Text('Respon < 5 menit', style: AppText.caption),
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 24),
-        const Text(
-          '"Keanggunan yang abadi, dijahit dengan ketelitian sempurna."',
-          style: TextStyle(
-            fontSize: 12,
-            fontStyle: FontStyle.italic,
-            color: TemaAplikasi.secondary,
-          ),
-        ),
-        const SizedBox(height: 4),
-        const Text(
-          'ME ATELIERS • PARIS • JAKARTA',
-          style: TextStyle(
-            fontSize: 11,
-            letterSpacing: 2.0,
-            fontWeight: FontWeight.w600,
-            color: TemaAplikasi.secondary,
-          ),
-        ),
-        const SizedBox(height: 20),
-      ],
+      ),
     );
   }
 }
 
-/// Modal Lacak Pengiriman RajaOngkir Real-Time
-class _BangunModalLacak extends StatelessWidget {
-  final Pesanan pesanan;
+/// Tombol aksi kompak di dalam kartu pesanan — sedikit lebih kecil dari
+/// pill standar, tetap ramping dua kolom.
+class _TombolAksiKecil extends StatelessWidget {
+  final String label;
+  final bool primer;
+  final VoidCallback onTap;
 
-  const _BangunModalLacak({required this.pesanan});
+  const _TombolAksiKecil({
+    required this.label,
+    required this.primer,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final kurirNama = pesanan.namaKurir ?? 'Kurir Mitra RajaOngkir';
-    final nomorResi = 'ME-EXP-${pesanan.nomorPesanan.replaceAll('ORD-', '')}';
-
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-      child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'LACAK PENGIRIMAN',
-                      style: TextStyle(
-                        fontSize: 12,
-                        letterSpacing: 1.5,
-                        fontWeight: FontWeight.w700,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Nomor Resi: $nomorResi',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: TemaAplikasi.secondary,
-                      ),
-                    ),
-                  ],
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close, size: 20),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: TemaAplikasi.surfaceContainer,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.local_shipping,
-                    size: 22,
-                    color: TemaAplikasi.primary,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          kurirNama.toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: TemaAplikasi.primary,
-                          ),
-                        ),
-                        const Text(
-                          'Estimasi Kedatangan: Besok (Sebelum 18:00 WIB)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: TemaAplikasi.secondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'TIMELINE PERJALANAN PAKET',
-              style: TextStyle(
-                fontSize: 12,
-                letterSpacing: 1.2,
-                fontWeight: FontWeight.w700,
-                color: TemaAplikasi.secondary,
-              ),
-            ),
-            const SizedBox(height: 12),
-            _stepLacak(
-              'Kurir Sedang Menuju Alamat Penerima',
-              'Paket telah dibawa kurir ke Jakarta Pusat',
-              true,
-              true,
-            ),
-            _stepLacak(
-              'Paket Tiba di Hub Transit Jakarta DC',
-              'Selesai disortir di Pusat Distribusi RajaOngkir',
-              true,
-              false,
-            ),
-            _stepLacak(
-              'Diserahkan oleh Atelier ME HQ',
-              'Barang dipaketkan dengan segel garansi eksklusif',
-              true,
-              false,
-            ),
-            _stepLacak(
-              'Pesanan Dibuat & Pembayaran Terverifikasi',
-              pesanan.createdAt ?? 'Terkonfirmasi otomatis',
-              true,
-              false,
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: TemaAplikasi.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                child: const Text(
-                  'TUTUP PELACAKAN',
-                  style: TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
-          ],
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 42,
+        decoration: BoxDecoration(
+          color: primer ? AppColors.primary : AppColors.surfaceMuted,
+          borderRadius: AppRadius.pillAll,
         ),
-      ),
-    );
-  }
-
-  Widget _stepLacak(String judul, String deskripsi, bool selesai, bool aktif) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
-          children: [
-            Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: aktif
-                    ? TemaAplikasi.primary
-                    : (selesai ? Colors.black : Colors.grey.shade300),
-                border: aktif
-                    ? Border.all(color: Colors.black, width: 2)
-                    : null,
-              ),
-              child: aktif
-                  ? Container(
-                      margin: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white,
-                      ),
-                    )
-                  : (selesai
-                        ? const Icon(Icons.check, size: 9, color: Colors.white)
-                        : null),
+        child: Center(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.title.copyWith(
+              fontSize: 13,
+              color: primer ? AppColors.onPrimary : AppColors.onSurface,
             ),
-            Container(
-              width: 1.5,
-              height: 36,
-              color: selesai ? Colors.black : Colors.grey.shade300,
-            ),
-          ],
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                judul,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: aktif ? FontWeight.w700 : FontWeight.w500,
-                  color: aktif ? TemaAplikasi.primary : TemaAplikasi.secondary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                deskripsi,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

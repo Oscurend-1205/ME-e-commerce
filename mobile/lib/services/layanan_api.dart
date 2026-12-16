@@ -255,6 +255,14 @@ class LayananApi {
     );
   }
 
+  /// GET /api/lookbooks — Ambil edisi lookbook majalah
+  static Future<ApiResponse> ambilLookbook() {
+    return _getDenganCache(
+      '${Konstan.baseUrl}/lookbooks',
+      'publik:lookbooks',
+    );
+  }
+
   /// GET /api/produk — Ambil daftar produk (opsional: filter kategori, cari)
   static Future<ApiResponse> ambilProduk({String? kategori, String? cari}) {
     final params = <String, dynamic>{};

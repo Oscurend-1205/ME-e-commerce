@@ -4,20 +4,32 @@ import 'package:flutter/services.dart';
 import '../enums.dart';
 import '../constants.dart';
 import '../models/pesanan.dart';
+import '../motion/fade_slide_in.dart';
+import '../motion/motion_tokens.dart';
 import '../services/layanan_api.dart';
 import '../services/state_pengguna.dart';
-import '../theme.dart';
+import '../services/pengendali_tampilan.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
+import '../widgets/app_scaffold.dart';
+import '../widgets/app_skeleton.dart';
+import '../widgets/app_states.dart';
+import '../widgets/app_toast.dart';
+import '../widgets/circle_icon_button.dart';
 import '../widgets/dialog_konfirmasi.dart';
 import '../widgets/format_rupiah.dart';
 import '../widgets/foto_dummy.dart';
-import '../widgets/widget_keadaan.dart';
+import '../widgets/pill_buttons.dart';
+import '../widgets/soft_card.dart';
 import 'halaman_ajukan_retur.dart';
 import 'halaman_konfirmasi_cod.dart';
 import 'halaman_lacak_pengiriman.dart';
 import 'halaman_login.dart';
 import 'halaman_pembayaran.dart';
-import '../services/pengendali_tampilan.dart';
 
+/// Rincian pesanan (design_mobile.md): header Navigasi, kartu status,
+/// info pengiriman + resi, item pesanan, rincian pembayaran, aksi status.
 class HalamanRincianPesanan extends StatefulWidget {
   final int pesananId;
 
@@ -30,11 +42,12 @@ class HalamanRincianPesanan extends StatefulWidget {
 class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
   final PengendaliTampilan _tampilan = PengendaliTampilan();
   KeadaanMuat _keadaan = KeadaanMuat.memuat;
-  JenisGalat _jenisGalat = JenisGalat.tidakDiketahui;
   String _pesanGalat = '';
 
   Pesanan? _pesanan;
   bool _sedangMemperbaruiStatus = false;
+
+  bool _animasiMasuk = true;
 
   @override
   void initState() {
@@ -45,6 +58,9 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
     } else {
       _keadaan = KeadaanMuat.kosong;
     }
+    Future.delayed(MotionDur.reveal * 2, () {
+      if (mounted) _animasiMasuk = false;
+    });
   }
 
   void _onAuthBerubah() {
@@ -100,7 +116,6 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
         _keadaan = respon.code == '404'
             ? KeadaanMuat.kosong
             : KeadaanMuat.galat;
-        _jenisGalat = tentukanJenisGalat(respon.code);
         _pesanGalat = respon.message;
       });
     }
@@ -149,23 +164,18 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
     });
 
     if (respon.berhasil) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Status pesanan berhasil diperbarui menjadi "$statusBaru".',
-          ),
-          backgroundColor: TemaAplikasi.primary,
-          behavior: SnackBarBehavior.floating,
-        ),
+      AppToast.tampilkan(
+        context,
+        pesan: 'Status pesanan berhasil diperbarui menjadi "$statusBaru".',
+        ikon: Icons.check_circle_rounded,
       );
       _muatRincianPesanan();
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(respon.message),
-          backgroundColor: TemaAplikasi.errorColor,
-          behavior: SnackBarBehavior.floating,
-        ),
+      AppToast.tampilkan(
+        context,
+        pesan: respon.message,
+        ikon: Icons.error_outline_rounded,
+        warnaIkon: AppColors.danger,
       );
     }
   }
@@ -190,13 +200,11 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
   Future<void> _tampilkanDialogUbahMetode(Pesanan pesanan) async {
     final total = pesanan.total;
     if (total > 2500000) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
+      AppToast.tampilkan(
+        context,
+        pesan:
             'COD hanya tersedia untuk pesanan maksimal ${formatRupiah(2500000)}.',
-          ),
-          backgroundColor: TemaAplikasi.errorColor,
-        ),
+        ikon: Icons.info_outline_rounded,
       );
       return;
     }
@@ -215,131 +223,121 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
     final hasil = await showModalBottomSheet<Map<String, String>>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: TemaAplikasi.surfaceWhite,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            return Padding(
+            return Container(
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.panel),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 24,
+                    offset: Offset(0, -8),
+                  ),
+                ],
+              ),
               padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 24,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+                left: AppSpace.s20,
+                right: AppSpace.s20,
+                top: AppSpace.s20,
+                bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.s24,
               ),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: AppSpace.s16),
+                        decoration: const BoxDecoration(
+                          color: AppColors.surfaceMuted,
+                          borderRadius: AppRadius.pillAll,
+                        ),
+                      ),
+                    ),
                     Row(
                       children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: TemaAplikasi.surfaceContainer,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Icon(
-                            Icons.swap_horiz,
-                            color: TemaAplikasi.primary,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'UBAH METODE PEMBAYARAN',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.2,
-                                  color: TemaAplikasi.primary,
-                                ),
+                                'Ubah metode pembayaran',
+                                style: AppText.h2.copyWith(fontSize: 18),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: AppSpace.s2),
                               Text(
-                                'Ganti ke Bayar di Tempat (COD)',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: TemaAplikasi.secondary,
-                                ),
+                                'Ganti ke bayar di tempat (COD)',
+                                style: AppText.caption,
                               ),
                             ],
                           ),
                         ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          icon: const Icon(Icons.close, size: 20),
-                          color: TemaAplikasi.secondary,
+                        CircleIconButton(
+                          ikon: Icons.close_rounded,
+                          tooltip: 'Tutup',
+                          onTap: () => Navigator.pop(ctx),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.s16),
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(AppSpace.s12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF9F7F5),
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0xFFE2DDD8)),
+                        color: AppColors.surfaceMuted,
+                        borderRadius: AppRadius.cardAll,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline,
-                              size: 16, color: TemaAplikasi.primary),
-                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            size: 16,
+                            color: AppColors.onSurface,
+                          ),
+                          const SizedBox(width: AppSpace.s8),
                           Expanded(
                             child: Text(
                               'Anda akan membayar ${formatRupiah(total)} tunai kepada kurir saat pesanan sampai.',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: TemaAplikasi.secondary,
-                                height: 1.4,
-                              ),
+                              style: AppText.caption.copyWith(height: 1.4),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'PILIH ALASAN PERUBAHAN',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.s16),
+                    Text('Pilih alasan perubahan', style: AppText.title),
+                    const SizedBox(height: AppSpace.s8),
                     ...daftarAlasan.map((alasan) {
                       final terpilih = alasanTerpilih == alasan;
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: InkWell(
+                        padding: const EdgeInsets.only(bottom: AppSpace.s8),
+                        child: GestureDetector(
                           onTap: () {
                             setModalState(() => alasanTerpilih = alasan);
                           },
-                          borderRadius: BorderRadius.circular(4),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                              horizontal: AppSpace.s16,
+                              vertical: AppSpace.s12,
+                            ),
                             decoration: BoxDecoration(
                               color: terpilih
-                                  ? TemaAplikasi.primary.withValues(alpha: 0.05)
-                                  : TemaAplikasi.surfaceWhite,
-                              borderRadius: BorderRadius.circular(4),
+                                  ? AppColors.primary.withValues(alpha: 0.06)
+                                  : AppColors.surface,
+                              borderRadius: AppRadius.cardAll,
                               border: Border.all(
                                 color: terpilih
-                                    ? TemaAplikasi.primary
-                                    : TemaAplikasi.borderGray,
+                                    ? AppColors.primary
+                                    : AppColors.divider,
                               ),
                             ),
                             child: Row(
@@ -350,21 +348,20 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                                       : Icons.radio_button_off,
                                   size: 18,
                                   color: terpilih
-                                      ? TemaAplikasi.primary
-                                      : TemaAplikasi.secondary,
+                                      ? AppColors.primary
+                                      : AppColors.onSurfaceMuted,
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: AppSpace.s12),
                                 Expanded(
                                   child: Text(
                                     alasan,
-                                    style: TextStyle(
-                                      fontSize: 12,
+                                    style: AppText.body.copyWith(
+                                      color: terpilih
+                                          ? AppColors.onSurface
+                                          : AppColors.onSurfaceMuted,
                                       fontWeight: terpilih
                                           ? FontWeight.w600
                                           : FontWeight.w400,
-                                      color: terpilih
-                                          ? TemaAplikasi.primary
-                                          : TemaAplikasi.secondary,
                                     ),
                                   ),
                                 ),
@@ -376,60 +373,45 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                     }),
                     if (alasanTerpilih != null &&
                         alasanTerpilih!.contains('lainnya')) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.s8),
                       TextField(
                         controller: alasanController,
                         maxLines: 2,
                         decoration: InputDecoration(
-                          hintText: 'Tulis alasan Anda...',
-                          hintStyle: const TextStyle(
-                            fontSize: 12,
-                            color: TemaAplikasi.mutedGray,
-                          ),
+                          hintText: 'Tulis alasan Anda…',
+                          hintStyle: AppText.caption,
+                          filled: true,
+                          fillColor: AppColors.surfaceMuted,
+                          contentPadding: const EdgeInsets.all(AppSpace.s12),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(4),
-                            borderSide:
-                                const BorderSide(color: TemaAplikasi.borderGray),
+                            borderRadius: AppRadius.cardAll,
+                            borderSide: BorderSide.none,
                           ),
-                          contentPadding: const EdgeInsets.all(12),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: AppRadius.cardAll,
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: AppRadius.cardAll,
+                            borderSide: const BorderSide(color: AppColors.primary),
+                          ),
                         ),
-                        style: const TextStyle(fontSize: 12),
+                        style: AppText.body,
                       ),
                     ],
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: alasanTerpilih == null
-                            ? null
-                            : () {
-                                final alasanFinal =
-                                    alasanTerpilih!.contains('lainnya') &&
-                                            alasanController.text.isNotEmpty
-                                        ? alasanController.text
-                                        : alasanTerpilih!;
-                                Navigator.pop(
-                                    ctx, {'alasan': alasanFinal});
-                              },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: TemaAplikasi.primary,
-                          foregroundColor: TemaAplikasi.onPrimary,
-                          disabledBackgroundColor: TemaAplikasi.borderGray,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        child: const Text(
-                          'KONFIRMASI GANTI KE COD',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
+                    const SizedBox(height: AppSpace.s20),
+                    PrimaryPillButton(
+                      label: 'Konfirmasi ganti ke COD',
+                      onPressed: alasanTerpilih == null
+                          ? null
+                          : () {
+                              final alasanFinal =
+                                  alasanTerpilih!.contains('lainnya') &&
+                                          alasanController.text.isNotEmpty
+                                      ? alasanController.text
+                                      : alasanTerpilih!;
+                              Navigator.pop(ctx, {'alasan': alasanFinal});
+                            },
                     ),
                   ],
                 ),
@@ -464,21 +446,21 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
           ),
         ).then((_) => _muatRincianPesanan());
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(respon.message),
-            backgroundColor: TemaAplikasi.errorColor,
-          ),
+        AppToast.tampilkan(
+          context,
+          pesan: respon.message,
+          ikon: Icons.error_outline_rounded,
+          warnaIkon: AppColors.danger,
         );
       }
     } catch (e) {
       if (mounted) {
         _tampilan.perbarui(() => _sedangMemperbaruiStatus = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Gagal mengganti ke COD: $e'),
-            backgroundColor: TemaAplikasi.errorColor,
-          ),
+        AppToast.tampilkan(
+          context,
+          pesan: 'Gagal mengganti ke COD: $e',
+          ikon: Icons.error_outline_rounded,
+          warnaIkon: AppColors.danger,
         );
       }
     }
@@ -501,32 +483,32 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       case 'selesai':
         return const Color(0xFF2D6A4F);
       case 'dibatalkan':
-        return TemaAplikasi.errorColor;
+        return AppColors.danger;
       default:
-        return TemaAplikasi.secondary;
+        return AppColors.onSurfaceMuted;
     }
   }
 
   String _labelStatus(String status) {
     switch (status.toLowerCase()) {
       case 'menunggu_pembayaran':
-        return 'MENUNGGU PEMBAYARAN';
+        return 'Menunggu pembayaran';
       case 'menunggu_verifikasi':
-        return 'MENUNGGU VERIFIKASI COD';
+        return 'Menunggu verifikasi COD';
       case 'menunggu_konfirmasi':
-        return 'MENUNGGU KONFIRMASI';
+        return 'Menunggu konfirmasi';
       case 'dibayar':
-        return 'SUDAH DIBAYAR';
+        return 'Sudah dibayar';
       case 'diproses':
-        return 'SEDANG DIPROSES';
+        return 'Sedang diproses';
       case 'dikirim':
-        return 'DALAM PENGIRIMAN';
+        return 'Dalam pengiriman';
       case 'selesai':
-        return 'SELESAI';
+        return 'Selesai';
       case 'dibatalkan':
-        return 'DIBATALKAN';
+        return 'Dibatalkan';
       default:
-        return status.toUpperCase();
+        return status;
     }
   }
 
@@ -535,65 +517,71 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
     return ListenableBuilder(
       listenable: _tampilan,
       builder: (context, _) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: StatePengguna.isLoggedInNotifier,
-      builder: (context, isLoggedIn, _) {
-        if (isLoggedIn && _pesanan == null && _keadaan != KeadaanMuat.memuat) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted &&
-                StatePengguna.isLoggedInNotifier.value &&
+        return ValueListenableBuilder<bool>(
+          valueListenable: StatePengguna.isLoggedInNotifier,
+          builder: (context, isLoggedIn, _) {
+            if (isLoggedIn &&
+                _pesanan == null &&
                 _keadaan != KeadaanMuat.memuat) {
-              _muatRincianPesanan();
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted &&
+                    StatePengguna.isLoggedInNotifier.value &&
+                    _keadaan != KeadaanMuat.memuat) {
+                  _muatRincianPesanan();
+                }
+              });
             }
-          });
-        }
 
-        return Scaffold(
-          backgroundColor: TemaAplikasi.surfaceWhite,
-          appBar: AppBar(
-            backgroundColor: TemaAplikasi.surfaceWhite,
-            foregroundColor: TemaAplikasi.primary,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            title: const Text(
-              'RINCIAN PESANAN',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 2.0,
+            return AppScaffold(
+              bodyPadding: EdgeInsets.zero,
+              header: HeaderNavigasi(
+                judul: 'Rincian pesanan',
+                onKembali: () => Navigator.pop(context),
+                aksiKanan: _keadaan == KeadaanMuat.berhasil
+                    ? CircleIconButton(
+                        ikon: Icons.refresh_rounded,
+                        tooltip: 'Muat ulang',
+                        onTap: _muatRincianPesanan,
+                      )
+                    : null,
               ),
-            ),
-          ),
-          body: _bangunKonten(),
+              body: _bangunKonten(),
+            );
+          },
         );
       },
-    );
-  },
     );
   }
 
   Widget _bangunKonten() {
     switch (_keadaan) {
       case KeadaanMuat.memuat:
-        return const WidgetMemuat();
+        return ListView(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+          children: [
+            const SizedBox(height: AppSpace.s16),
+            AppSkeleton.kotak(height: 90, radius: AppRadius.cardAll),
+            const SizedBox(height: AppSpace.s16),
+            AppSkeleton.kotak(height: 160, radius: AppRadius.cardAll),
+            const SizedBox(height: AppSpace.s16),
+            AppSkeleton.kotak(height: 120, radius: AppRadius.cardAll),
+          ],
+        );
       case KeadaanMuat.kosong:
         final belumLogin = !StatePengguna.isLoggedInNotifier.value;
-        return WidgetKosong(
-          ikon: belumLogin
-              ? Icons.lock_outline_rounded
-              : Icons.receipt_long_outlined,
-          pesan: belumLogin
-              ? 'Silakan masuk untuk melihat detail pesanan dan pelacakan.'
-              : 'Data pesanan tidak ditemukan.',
-          saranAksi: belumLogin ? 'MASUK' : 'Kembali',
-          onAksi: belumLogin
-              ? () async {
+        return belumLogin
+            ? AppEmptyState(
+                ikon: Icons.lock_outline_rounded,
+                judul: 'Masuk diperlukan',
+                pesan:
+                    'Silakan masuk untuk melihat detail pesanan dan pelacakan.',
+                labelAksi: 'Masuk sekarang',
+                onAksi: () async {
                   final berhasil = await Navigator.push<bool>(
                     context,
                     MaterialPageRoute(builder: (_) => const HalamanLogin()),
                   );
                   if (berhasil == true && mounted) {
-                    if (!mounted) return;
                     Navigator.pushReplacement(
                       context,
                       MaterialPageRoute(
@@ -602,59 +590,67 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                       ),
                     );
                   }
-                }
-              : () => Navigator.pop(context),
-        );
+                },
+              )
+            : AppEmptyState(
+                ikon: Icons.receipt_long_outlined,
+                judul: 'Pesanan tidak ditemukan',
+                labelAksi: 'Kembali',
+                onAksi: () => Navigator.pop(context),
+              );
       case KeadaanMuat.galat:
-        return WidgetGalat(
-          jenisGalat: _jenisGalat,
-          pesan: _pesanGalat,
+        return AppErrorState(
+          pesan: _pesanGalat.isNotEmpty
+              ? _pesanGalat
+              : 'Gagal memuat pesanan.',
           onCobaLagi: _muatRincianPesanan,
         );
       case KeadaanMuat.berhasil:
         final pesanan = _pesanan!;
         final warna = _warnaStatus(pesanan.status);
+        final masuk = _animasiMasuk;
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Status Pesanan
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: TemaAplikasi.surfaceBright,
-                  border: Border.all(color: TemaAplikasi.borderGray),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'STATUS',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.5,
-                            color: TemaAplikasi.secondary,
+        return ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            // Kartu status pesanan
+            FadeSlideIn(
+              aktif: masuk,
+              dari: const Offset(0, 16),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+                child: SoftCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Status', style: AppText.label),
+                                const SizedBox(height: AppSpace.s8),
+                                Text(
+                                  pesanan.nomorPesanan,
+                                  style: AppText.title.copyWith(fontSize: 15),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        Flexible(
-                          child: Container(
+                          const SizedBox(width: AppSpace.s12),
+                          Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                              horizontal: AppSpace.s12,
+                              vertical: AppSpace.s6,
                             ),
                             decoration: BoxDecoration(
                               color: warna.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(2),
+                              borderRadius: AppRadius.pillAll,
                               border: Border.all(
-                                color: warna.withValues(alpha: 0.3),
+                                color: warna.withValues(alpha: 0.35),
                               ),
                             ),
                             child: Text(
@@ -663,453 +659,373 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: warna,
-                                fontSize: 12,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
                               ),
                             ),
                           ),
+                        ],
+                      ),
+                      if (pesanan.createdAt != null) ...[
+                        const SizedBox(height: AppSpace.s6),
+                        Text(
+                          'Waktu: ${pesanan.createdAt}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.caption,
                         ),
                       ],
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      pesanan.nomorPesanan,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
-                    if (pesanan.createdAt != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        'Waktu: ${pesanan.createdAt}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: TemaAplikasi.mutedGray,
-                        ),
-                      ),
                     ],
-                  ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 24),
+            ),
+            const SizedBox(height: AppSpace.s16),
 
-              // Alamat & Info Pengiriman
-              const Text(
-                'INFORMASI PENGIRIMAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  border: Border.all(color: TemaAplikasi.borderGray),
-                  borderRadius: BorderRadius.circular(2),
-                ),
+            // Info pengiriman
+            FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerJudul,
+              dari: const Offset(0, 20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      pesanan.namaPenerima,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
-                    if ((pesanan.teleponPenerima ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        pesanan.teleponPenerima!,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: TemaAplikasi.secondary,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 4),
-                    Text(
-                      pesanan.alamat,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: TemaAplikasi.secondary,
-                        height: 1.4,
-                      ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      child: Divider(color: TemaAplikasi.borderGray),
-                    ),
-                    Text(
-                      'Kurir: ${pesanan.namaKurir}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: TemaAplikasi.secondary,
-                      ),
-                    ),
-                    if (pesanan.nomorResi != null &&
-                        pesanan.nomorResi!.isNotEmpty)
-                      _bangunInfoResi(pesanan),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Metode: ${pesanan.metodePembayaran}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: TemaAplikasi.secondary,
-                      ),
-                    ),
-                    if (pesanan.metodePembayaran != null &&
-                        (pesanan.metodePembayaran!.toLowerCase().contains('cod') ||
-                            pesanan.metodePembayaran!.toLowerCase().contains('tunai'))) ...[
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF9F7F5),
-                          borderRadius: BorderRadius.circular(2),
-                          border: Border.all(color: const Color(0xFFE2DDD8)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.info_outline, size: 16, color: TemaAplikasi.primary),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Siapkan uang pas ${formatRupiah(pesanan.total)} saat kurir tiba.',
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: TemaAplikasi.primary),
-                              ),
+                    Text('Informasi pengiriman', style: AppText.title),
+                    const SizedBox(height: AppSpace.s12),
+                    SoftCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            pesanan.namaPenerima,
+                            style: AppText.title.copyWith(fontSize: 14),
+                          ),
+                          if ((pesanan.teleponPenerima ?? '').isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              pesanan.teleponPenerima!,
+                              style: AppText.caption,
                             ),
                           ],
-                        ),
-                      ),
-                    ] else if (pesanan.status == 'menunggu_pembayaran') ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: TemaAplikasi.surfaceBright,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: TemaAplikasi.borderGray),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            ElevatedButton.icon(
-                              onPressed: () => _bukaPembayaranMidtrans(pesanan),
-                              icon: const Icon(Icons.payment, size: 16),
-                              label: const Text(
-                                'BAYAR SEKARANG (MIDTRANS)',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 1.0,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: TemaAplikasi.primary,
-                                foregroundColor: TemaAplikasi.onPrimary,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
-                              ),
+                          const SizedBox(height: AppSpace.s4),
+                          Text(
+                            pesanan.alamat,
+                            style: AppText.body.copyWith(
+                              color: AppColors.onSurfaceMuted,
+                              height: 1.4,
                             ),
-                            if (pesanan.total <= 2500000) ...[
-                              const SizedBox(height: 8),
-                              OutlinedButton.icon(
-                                onPressed: () => _tampilkanDialogUbahMetode(pesanan),
-                                icon: const Icon(Icons.local_shipping_outlined, size: 15),
-                                label: const Text(
-                                  'GANTI KE BAYAR DI TEMPAT (COD)',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: TemaAplikasi.primary,
-                                  side: const BorderSide(color: TemaAplikasi.borderGray),
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Daftar Item yang Dibeli
-              const Text(
-                'ITEM PESANAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              if (pesanan.detail != null && pesanan.detail!.isNotEmpty)
-                ...pesanan.detail!.map((item) {
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: TemaAplikasi.borderGray),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 50,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            color: TemaAplikasi.surfaceContainer,
-                            borderRadius: BorderRadius.circular(2),
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          child: FotoDummy.bangunGambar(
-                            url: item.gambar != null && item.gambar!.isNotEmpty
-                                ? '${Konstan.storageUrl}/${item.gambar}'
-                                : '${Konstan.storageUrl}/${item.id}.jpg',
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.namaProduk,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: TemaAplikasi.primary,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Size: ${item.ukuran}  |  ${item.warna}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: TemaAplikasi.mutedGray,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                '${item.jumlah} × ${formatRupiah(item.hargaSatuan)}',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: TemaAplikasi.secondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Flexible(
-                          child: Text(
-                            formatRupiah(item.subtotal),
-                            textAlign: TextAlign.right,
+                          const SizedBox(height: AppSpace.s12),
+                          Text(
+                            'Kurir: ${pesanan.namaKurir}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: TemaAplikasi.primary,
+                            style: AppText.caption,
+                          ),
+                          if (pesanan.nomorResi != null &&
+                              pesanan.nomorResi!.isNotEmpty)
+                            _bangunInfoResi(pesanan),
+                          const SizedBox(height: AppSpace.s4),
+                          Text(
+                            'Metode: ${pesanan.metodePembayaran}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.caption,
+                          ),
+                          if (pesanan.metodePembayaran != null &&
+                              (pesanan.metodePembayaran!
+                                      .toLowerCase()
+                                      .contains('cod') ||
+                                  pesanan.metodePembayaran!
+                                      .toLowerCase()
+                                      .contains('tunai'))) ...[
+                            const SizedBox(height: AppSpace.s12),
+                            Container(
+                              padding: const EdgeInsets.all(AppSpace.s12),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceMuted,
+                                borderRadius: AppRadius.cardAll,
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.info_outline_rounded,
+                                    size: 16,
+                                    color: AppColors.onSurface,
+                                  ),
+                                  const SizedBox(width: AppSpace.s8),
+                                  Expanded(
+                                    child: Text(
+                                      'Siapkan uang pas ${formatRupiah(pesanan.total)} saat kurir tiba.',
+                                      style: AppText.caption.copyWith(
+                                        color: AppColors.onSurface,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                })
-              else
-                const Text(
-                  'Item pesanan tidak dimuat.',
-                  style: TextStyle(color: TemaAplikasi.mutedGray, fontSize: 13),
-                ),
-              const SizedBox(height: 24),
-
-              // Rincian Pembayaran
-              const Text(
-                'RINCIAN PEMBAYARAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: TemaAplikasi.surfaceBright,
-                  border: Border.all(color: TemaAplikasi.borderGray),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Subtotal Produk',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: TemaAplikasi.secondary,
-                          ),
-                        ),
-                        Text(
-                          formatRupiah(pesanan.subtotal),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Ongkos Kirim',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: TemaAplikasi.secondary,
-                          ),
-                        ),
-                        Text(
-                          formatRupiah(pesanan.ongkir),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      child: Divider(color: TemaAplikasi.borderGray),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'TOTAL PEMBAYARAN',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.0,
-                            color: TemaAplikasi.primary,
-                          ),
-                        ),
-                        Text(
-                          formatRupiah(pesanan.total),
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: TemaAplikasi.primary,
-                          ),
-                        ),
-                      ],
+                          ] else if (pesanan.status == 'menunggu_pembayaran') ...[
+                            const SizedBox(height: AppSpace.s16),
+                            PrimaryPillButton(
+                              label: 'Bayar sekarang',
+                              ikonAkhir: Icons.payment_rounded,
+                              onPressed: () => _bukaPembayaranMidtrans(pesanan),
+                            ),
+                            if (pesanan.total <= 2500000) ...[
+                              const SizedBox(height: AppSpace.s8),
+                              SecondaryPillButton(
+                                label: 'Ganti ke COD',
+                                ikon: Icons.swap_horiz_rounded,
+                                onPressed: () => _tampilkanDialogUbahMetode(pesanan),
+                              ),
+                            ],
+                          ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
+            ),
+            const SizedBox(height: AppSpace.s16),
 
-              // Tombol Tindakan Berdasarkan Status
-              _bangunAksiStatus(pesanan),
-              const SizedBox(height: 20),
-            ],
-          ),
+            // Item pesanan
+            FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerJudul * 2,
+              dari: const Offset(0, 20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Item pesanan', style: AppText.title),
+                    const SizedBox(height: AppSpace.s12),
+                    if (pesanan.detail != null && pesanan.detail!.isNotEmpty)
+                      ...pesanan.detail!.map(
+                        (item) => Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpace.s12),
+                          child: SoftCard(
+                            padding: const EdgeInsets.all(AppSpace.s14),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ClipRRect(
+                                  borderRadius: AppRadius.thumbAll,
+                                  child: SizedBox(
+                                    width: 52,
+                                    height: 64,
+                                    child: FotoDummy.bangunGambar(
+                                      url:
+                                          item.gambar != null &&
+                                              item.gambar!.isNotEmpty
+                                          ? '${Konstan.storageUrl}/${item.gambar}'
+                                          : '${Konstan.storageUrl}/${item.id}.jpg',
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpace.s14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        item.namaProduk,
+                                        style: AppText.title.copyWith(fontSize: 13),
+                                      ),
+                                      const SizedBox(height: AppSpace.s4),
+                                      Text(
+                                        'Ukuran: ${item.ukuran} · ${item.warna}',
+                                        style: AppText.caption,
+                                      ),
+                                      const SizedBox(height: AppSpace.s4),
+                                      Text(
+                                        '${item.jumlah} × ${formatRupiah(item.hargaSatuan)}',
+                                        style: AppText.caption.copyWith(
+                                          color: AppColors.onSurfaceMuted,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpace.s8),
+                                Flexible(
+                                  child: Text(
+                                    formatRupiah(item.subtotal),
+                                    textAlign: TextAlign.right,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppText.title.copyWith(fontSize: 13),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Text(
+                        'Item pesanan tidak dimuat.',
+                        style: AppText.caption,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s16),
+
+            // Rincian pembayaran
+            FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerJudul * 3,
+              dari: const Offset(0, 20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Rincian pembayaran', style: AppText.title),
+                    const SizedBox(height: AppSpace.s12),
+                    SoftCard(
+                      child: Column(
+                        children: [
+                          _barisRincian(
+                            'Subtotal produk',
+                            formatRupiah(pesanan.subtotal),
+                          ),
+                          const SizedBox(height: AppSpace.s8),
+                          _barisRincian(
+                            'Ongkos kirim',
+                            formatRupiah(pesanan.ongkir),
+                          ),
+                          const SizedBox(height: AppSpace.s12),
+                          Container(
+                            padding: const EdgeInsets.all(AppSpace.s12),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceMuted,
+                              borderRadius: AppRadius.cardAll,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Total pembayaran',
+                                  style: AppText.label.copyWith(
+                                    color: AppColors.onSurface,
+                                  ),
+                                ),
+                                Text(
+                                  formatRupiah(pesanan.total),
+                                  style: AppText.priceSmall.copyWith(fontSize: 17),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s16),
+
+            // Aksi status
+            FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerJudul * 4,
+              dari: const Offset(0, 20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (_sedangMemperbaruiStatus)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(AppSpace.s24),
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        ),
+                      )
+                    else
+                      _bangunAksiStatus(pesanan),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s40),
+          ],
         );
     }
   }
 
-  /// Kotak nomor resi: salin ke clipboard & buka halaman lacak di browser.
+  Widget _barisRincian(String label, String nilai) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: AppText.caption),
+        Text(
+          nilai,
+          style: AppText.body.copyWith(
+            color: AppColors.onSurface,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Kotak nomor resi: salin ke clipboard & buka halaman lacak.
   Widget _bangunInfoResi(Pesanan pesanan) {
     final resi = pesanan.nomorResi!;
     final urlLacak = pesanan.urlLacak;
 
-    return Container(
-      key: const Key('info_resi'),
-      margin: const EdgeInsets.only(top: 10, bottom: 6),
-      padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceBright,
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(color: TemaAplikasi.borderGray),
-      ),
-      child: Row(
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpace.s12),
+      child: SoftCard(
+        key: const Key('info_resi'),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.s16,
+          AppSpace.s12,
+          AppSpace.s4,
+          AppSpace.s12,
+        ),
+        child: Row(
         children: [
-          const Icon(Icons.local_shipping_outlined,
-              size: 18, color: TemaAplikasi.primary),
-          const SizedBox(width: 10),
+          const Icon(
+            Icons.local_shipping_outlined,
+            size: 18,
+            color: AppColors.onSurface,
+          ),
+          const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'NOMOR RESI',
-                  style: TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 1.2,
-                    fontWeight: FontWeight.w700,
-                    color: TemaAplikasi.secondary,
-                  ),
-                ),
+                Text('Nomor resi', style: AppText.label.copyWith(fontSize: 10)),
                 const SizedBox(height: 2),
                 SelectableText(
                   resi,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                    color: TemaAplikasi.primary,
-                  ),
+                  style: AppText.title.copyWith(fontSize: 14),
                 ),
               ],
             ),
           ),
-          IconButton(
+          CircleIconButton(
+            ikon: Icons.copy_rounded,
             tooltip: 'Salin nomor resi',
-            icon: const Icon(Icons.copy_rounded, size: 18),
-            color: TemaAplikasi.primary,
-            onPressed: () async {
+            onTap: () async {
               await Clipboard.setData(ClipboardData(text: resi));
               if (!mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Nomor resi disalin.'),
-                  behavior: SnackBarBehavior.floating,
-                ),
+              AppToast.tampilkan(
+                context,
+                pesan: 'Nomor resi disalin.',
+                ikon: Icons.copy_rounded,
               );
             },
           ),
@@ -1117,7 +1033,8 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               pesanan.status == 'diproses' ||
               pesanan.status == 'dikirim' ||
               pesanan.status == 'selesai')
-            TextButton(
+            SecondaryPillButton(
+              label: 'Lacak',
               onPressed: () {
                 Navigator.push(
                   context,
@@ -1126,84 +1043,35 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                   ),
                 );
               },
-              child: const Text(
-                'LACAK',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
             ),
         ],
+        ),
       ),
     );
   }
 
   Widget _bangunAksiStatus(Pesanan pesanan) {
-    if (_sedangMemperbaruiStatus) {
-      return const Center(
-        child: CircularProgressIndicator(color: TemaAplikasi.primary),
-      );
-    }
-
     final status = pesanan.status.toLowerCase();
 
     // Pesanan menunggu pembayaran online — tombol trigger Midtrans & batalkan
     if (status == 'menunggu_pembayaran') {
       return Column(
         children: [
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton.icon(
-              onPressed: () => _bukaPembayaranMidtrans(pesanan),
-              icon: const Icon(Icons.payment, size: 18),
-              label: const Text(
-                'BAYAR SEKARANG (MIDTRANS)',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: TemaAplikasi.primary,
-                foregroundColor: TemaAplikasi.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                elevation: 0,
-              ),
-            ),
+          PrimaryPillButton(
+            label: 'Bayar sekarang',
+            ikonAkhir: Icons.payment_rounded,
+            onPressed: () => _bukaPembayaranMidtrans(pesanan),
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            height: 46,
-            child: OutlinedButton.icon(
-              onPressed: () => _ubahStatus(
-                'dibatalkan',
-                dialogPesan:
-                    'Apakah Anda yakin ingin membatalkan pesanan ini? Stok varian akan otomatis dikembalikan ke katalog.',
-              ),
-              icon: const Icon(Icons.cancel_outlined, size: 16),
-              label: const Text(
-                'BATALKAN PESANAN',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: TemaAplikasi.errorColor,
-                side: const BorderSide(color: TemaAplikasi.errorColor),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+          const SizedBox(height: AppSpace.s8),
+          SecondaryPillButton(
+            label: 'Batalkan pesanan',
+            ikon: Icons.cancel_outlined,
+            teksWarna: AppColors.danger,
+            borderWarna: AppColors.danger,
+            onPressed: () => _ubahStatus(
+              'dibatalkan',
+              dialogPesan:
+                  'Apakah Anda yakin ingin membatalkan pesanan ini? Stok varian akan otomatis dikembalikan ke katalog.',
             ),
           ),
         ],
@@ -1213,77 +1081,23 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
     // Pesanan COD menunggu verifikasi admin — bisa batalkan sebelum diproses
     if (status == 'menunggu_verifikasi') {
       return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF8F0),
-              border: Border.all(color: const Color(0xFFE2DDD8)),
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.hourglass_top,
-                  size: 22,
-                  color: Color(0xFFB5651D),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text(
-                        'MENUNGGU VERIFIKASI ADMIN (COD)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
-                          color: Color(0xFFB5651D),
-                        ),
-                      ),
-                      SizedBox(height: 3),
-                      Text(
-                        'Pesanan COD Anda sedang ditinjau oleh admin. Anda masih bisa membatalkan sebelum pesanan diproses.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: TemaAplikasi.secondary,
-                          height: 1.4,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          _kotakInfoStatus(
+            ikon: Icons.hourglass_top_rounded,
+            judul: 'Menunggu verifikasi admin (COD)',
+            pesan:
+                'Pesanan COD Anda sedang ditinjau oleh admin. Anda masih bisa membatalkan sebelum pesanan diproses.',
+            warna: const Color(0xFFB5651D),
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: OutlinedButton(
-              onPressed: () => _ubahStatus(
-                'dibatalkan',
-                dialogPesan:
-                    'Apakah Anda yakin ingin membatalkan pesanan COD ini? Stok varian akan otomatis dikembalikan ke katalog.',
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: TemaAplikasi.errorColor,
-                side: const BorderSide(color: TemaAplikasi.errorColor),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              child: const Text(
-                'BATALKAN PESANAN COD',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2.0,
-                ),
-              ),
+          const SizedBox(height: AppSpace.s12),
+          SecondaryPillButton(
+            label: 'Batalkan pesanan COD',
+            teksWarna: AppColors.danger,
+            borderWarna: AppColors.danger,
+            onPressed: () => _ubahStatus(
+              'dibatalkan',
+              dialogPesan:
+                  'Apakah Anda yakin ingin membatalkan pesanan COD ini? Stok varian akan otomatis dikembalikan ke katalog.',
             ),
           ),
         ],
@@ -1291,140 +1105,29 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
     }
 
     if (status == 'menunggu_konfirmasi') {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: TemaAplikasi.surfaceLight,
-          border: Border.all(color: TemaAplikasi.borderGray),
-        ),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.schedule,
-              size: 22,
-              color: TemaAplikasi.primary,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    'MENUNGGU KONFIRMASI PEMBAYARAN',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                      color: TemaAplikasi.primary,
-                    ),
-                  ),
-                  SizedBox(height: 3),
-                  Text(
-                    'Pembayaran Anda sedang dalam proses verifikasi sistem/admin Filament.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: TemaAplikasi.secondary,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      return _kotakInfoStatus(
+        ikon: Icons.schedule_rounded,
+        judul: 'Menunggu konfirmasi pembayaran',
+        pesan:
+            'Pembayaran Anda sedang dalam proses verifikasi sistem/admin.',
       );
     }
 
     if (status == 'dibayar') {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: TemaAplikasi.surfaceLight,
-          border: Border.all(color: TemaAplikasi.borderGray),
-        ),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.inventory_2_outlined,
-              size: 22,
-              color: TemaAplikasi.primary,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    'PEMBAYARAN DITERIMA',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                      color: TemaAplikasi.primary,
-                    ),
-                  ),
-                  SizedBox(height: 3),
-                  Text(
-                    'Pesanan Anda sedang menunggu giliran pengemasan eksklusif oleh kurator Atelier ME.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: TemaAplikasi.secondary,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      return _kotakInfoStatus(
+        ikon: Icons.inventory_2_outlined,
+        judul: 'Pembayaran diterima',
+        pesan:
+            'Pesanan Anda sedang menunggu giliran pengemasan oleh atelier.',
       );
     }
 
     if (status == 'diproses') {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: TemaAplikasi.surfaceLight,
-          border: Border.all(color: TemaAplikasi.borderGray),
-        ),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.archive_outlined,
-              size: 22,
-              color: TemaAplikasi.primary,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  Text(
-                    'PESANAN SEDANG DIKEMAS',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
-                      color: TemaAplikasi.primary,
-                    ),
-                  ),
-                  SizedBox(height: 3),
-                  Text(
-                    'Tim atelier sedang mengemas pesanan dengan segel monogram dan segera menyerahkannya ke kurir pengiriman.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: TemaAplikasi.secondary,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      return _kotakInfoStatus(
+        ikon: Icons.archive_outlined,
+        judul: 'Pesanan sedang dikemas',
+        pesan:
+            'Tim atelier sedang mengemas pesanan dengan segel monogram dan segera menyerahkannya ke kurir.',
       );
     }
 
@@ -1432,63 +1135,25 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'KONFIRMASI PENERIMAAN:',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.5,
-              color: TemaAplikasi.secondary,
-            ),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: () => _ubahStatus('selesai'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: TemaAplikasi.primary,
-                foregroundColor: TemaAplikasi.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-                elevation: 0,
-              ),
-              child: const Text(
-                'PESANAN DITERIMA (SELESAI)',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                ),
-              ),
-            ),
+          Text('Konfirmasi penerimaan:', style: AppText.label),
+          const SizedBox(height: AppSpace.s10),
+          PrimaryPillButton(
+            label: 'Pesanan diterima (selesai)',
+            ikonAkhir: Icons.check_rounded,
+            onPressed: () => _ubahStatus('selesai'),
           ),
         ],
       );
     }
 
-    final kotakStatus = Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceBright,
-        border: Border.all(color: TemaAplikasi.borderGray),
-        borderRadius: BorderRadius.circular(2),
-      ),
-      child: Center(
-        child: Text(
-          status == 'selesai'
-              ? 'Pesanan telah selesai. Terima kasih telah berbelanja di ME!'
-              : 'Pesanan telah dibatalkan.',
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: TemaAplikasi.secondary,
-          ),
-        ),
-      ),
+    final kotakStatus = _kotakInfoStatus(
+      ikon: status == 'selesai'
+          ? Icons.check_circle_outline_rounded
+          : Icons.cancel_outlined,
+      judul: status == 'selesai' ? 'Pesanan selesai' : 'Pesanan dibatalkan',
+      pesan: status == 'selesai'
+          ? 'Pesanan telah selesai. Terima kasih telah berbelanja di ME!'
+          : 'Pesanan ini telah dibatalkan.',
     );
 
     if (status != 'selesai') return kotakStatus;
@@ -1498,44 +1163,61 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       children: [
         kotakStatus,
         if (pesanan.retur != null) ...[
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.s12),
           _bangunInfoRetur(pesanan.retur!),
         ] else if (pesanan.returTersedia) ...[
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 46,
-            child: OutlinedButton.icon(
-              key: const Key('tombol_ajukan_retur'),
-              onPressed: () => _bukaFormRetur(pesanan),
-              icon: const Icon(Icons.assignment_return_outlined, size: 16),
-              label: const Text(
-                'AJUKAN RETUR / REFUND',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: TemaAplikasi.primary,
-                side: const BorderSide(color: TemaAplikasi.primary),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
+          const SizedBox(height: AppSpace.s12),
+          SecondaryPillButton(
+            key: const Key('tombol_ajukan_retur'),
+            label: 'Ajukan retur / refund',
+            ikon: Icons.assignment_return_outlined,
+            onPressed: () => _bukaFormRetur(pesanan),
           ),
           if (pesanan.batasRetur != null)
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(top: AppSpace.s8),
               child: Text(
                 'Retur dapat diajukan hingga ${pesanan.batasRetur!.substring(0, 10)}.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
+                style: AppText.caption,
               ),
             ),
         ],
       ],
+    );
+  }
+
+  Widget _kotakInfoStatus({
+    required IconData ikon,
+    required String judul,
+    required String pesan,
+    Color warna = AppColors.onSurface,
+  }) {
+    return SoftCard(
+      padding: const EdgeInsets.all(AppSpace.s14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(ikon, size: 22, color: warna),
+          const SizedBox(width: AppSpace.s12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  judul,
+                  style: AppText.title.copyWith(fontSize: 13),
+                ),
+                const SizedBox(height: AppSpace.s4),
+                Text(
+                  pesan,
+                  style: AppText.caption.copyWith(height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1550,65 +1232,60 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
   /// Status retur & refund beserta catatan dari toko.
   Widget _bangunInfoRetur(ReturPesanan retur) {
     final warna = switch (retur.status) {
-      'ditolak' => TemaAplikasi.errorColor,
+      'ditolak' => AppColors.danger,
       'dana_dikembalikan' => const Color(0xFF2E7D32),
-      _ => TemaAplikasi.primary,
+      _ => AppColors.onSurface,
     };
 
-    return Container(
+    return SoftCard(
       key: const Key('info_retur'),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        border: Border.all(color: TemaAplikasi.borderGray),
-        borderRadius: BorderRadius.circular(2),
-      ),
+      padding: const EdgeInsets.all(AppSpace.s14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.assignment_return_outlined, size: 18, color: TemaAplikasi.primary),
-              const SizedBox(width: 8),
+              const Icon(
+                Icons.assignment_return_outlined,
+                size: 18,
+                color: AppColors.onSurface,
+              ),
+              const SizedBox(width: AppSpace.s8),
               const Expanded(
-                child: Text(
-                  'RETUR & REFUND',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.2,
-                    color: TemaAplikasi.secondary,
-                  ),
-                ),
+                child: Text('Retur & refund', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.onSurface)),
               ),
               Text(
                 retur.statusLabel,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: warna),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: warna,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpace.s10),
           Text(
             '${retur.alasanLabel} — ${retur.keterangan}',
-            style: const TextStyle(fontSize: 12, height: 1.4, color: TemaAplikasi.primary),
+            style: AppText.caption.copyWith(height: 1.4),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpace.s4),
           Text(
             'Refund ke ${retur.namaBank} ${retur.nomorRekening} a.n. ${retur.namaPemilikRekening}',
-            style: const TextStyle(fontSize: 12, color: TemaAplikasi.secondary),
+            style: AppText.caption,
           ),
           if (retur.jumlahRefund != null) ...[
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.s6),
             Text(
               'Dana dikembalikan: ${formatRupiah(retur.jumlahRefund!)}',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: TemaAplikasi.primary),
+              style: AppText.title.copyWith(fontSize: 14),
             ),
           ],
           if (retur.catatanAdmin != null && retur.catatanAdmin!.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.s8),
             Text(
               'Catatan toko: ${retur.catatanAdmin}',
-              style: const TextStyle(fontSize: 12, height: 1.4, color: TemaAplikasi.secondary),
+              style: AppText.caption.copyWith(height: 1.4),
             ),
           ],
         ],

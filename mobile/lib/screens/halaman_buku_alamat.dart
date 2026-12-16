@@ -1,10 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/alamat.dart';
+import '../motion/fade_slide_in.dart';
+import '../motion/motion_tokens.dart';
 import '../services/pengendali_tampilan.dart';
 import '../services/state_alamat.dart';
 import '../services/state_pengguna.dart';
-import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
+import '../widgets/app_scaffold.dart';
+import '../widgets/app_skeleton.dart';
+import '../widgets/app_states.dart';
+import '../widgets/app_toast.dart';
+import '../widgets/dialog_konfirmasi.dart';
+import '../widgets/pill_buttons.dart';
+import '../widgets/soft_card.dart';
 import 'halaman_login.dart';
 import 'halaman_tambah_alamat.dart';
 
@@ -19,6 +30,8 @@ class HalamanBukuAlamat extends StatefulWidget {
 
 class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
   final PengendaliTampilan _tampilan = PengendaliTampilan();
+  String _filter = 'Semua';
+  bool _animasiMasuk = true;
 
   List<Alamat> get _daftarAlamat => StateAlamat.daftar;
 
@@ -26,16 +39,18 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
   void initState() {
     super.initState();
     StateAlamat.muat();
+    Future.delayed(MotionDur.reveal, () {
+      if (mounted) _animasiMasuk = false;
+    });
   }
 
   void _tampilkanPesan(String pesan, {bool galat = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(pesan),
-        backgroundColor: galat ? TemaAplikasi.errorColor : TemaAplikasi.primary,
-        behavior: SnackBarBehavior.floating,
-      ),
+    AppToast.tampilkan(
+      context,
+      pesan: pesan,
+      ikon: galat ? Icons.error_outline_rounded : Icons.check_circle_rounded,
+      warnaIkon: galat ? AppColors.danger : AppColors.onSurface,
     );
   }
 
@@ -83,27 +98,30 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
       return;
     }
 
-    final yakin = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Hapus alamat?'),
-        content: Text('Alamat "${alamat.label}" akan dihapus dari buku alamat.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('BATAL'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('HAPUS'),
-          ),
-        ],
-      ),
+    final yakin = await tampilkanDialogKonfirmasi(
+      context,
+      judul: 'Hapus alamat?',
+      pesan: 'Alamat "${alamat.label}" akan dihapus dari buku alamat.',
+      tekstKonfirmasi: 'HAPUS',
+      aksiMerah: true,
     );
-    if (yakin != true) return;
+    if (!yakin) return;
 
     final galat = await StateAlamat.hapus(alamat);
     if (galat != null) _tampilkanPesan(galat, galat: true);
+  }
+
+  List<Alamat> get _daftarTerfilter {
+    switch (_filter) {
+      case 'Utama':
+        return _daftarAlamat.where((a) => a.utama).toList();
+      case 'Rumah':
+      case 'Apartemen':
+      case 'Kantor':
+        return _daftarAlamat.where((a) => a.label == _filter).toList();
+      default:
+        return _daftarAlamat;
+    }
   }
 
   @override
@@ -115,478 +133,287 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
         StateAlamat.memuatNotifier,
       ]),
       builder: (context, _) {
-    return Scaffold(
-      backgroundColor: TemaAplikasi.surfaceBright,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: TemaAplikasi.surfaceWhite,
-        foregroundColor: TemaAplikasi.primary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text(
-          'BUKU ALAMAT',
-          style: TextStyle(
-            fontSize: 15,
-            letterSpacing: 1.8,
-            fontWeight: FontWeight.w700,
-            color: TemaAplikasi.primary,
+        return AppScaffold(
+          bodyPadding: EdgeInsets.zero,
+          header: HeaderNavigasi(
+            judul: 'Buku alamat',
+            onKembali: () => Navigator.maybePop(context),
+          ),
+          body: _bangunKonten(),
+          bottomPanel: PrimaryPillButton(
+            label: 'Tambah alamat baru',
+            ikonAkhir: Icons.add_location_alt_rounded,
+            onPressed: _bukaTambahAlamat,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _bangunKonten() {
+    final masuk = _animasiMasuk;
+    final isLoggedIn = StatePengguna.isLoggedInNotifier.value;
+    final memuat = StateAlamat.memuatNotifier.value;
+
+    if (memuat && _daftarAlamat.isEmpty) {
+      return ListView(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+        children: [
+          const SizedBox(height: AppSpace.s16),
+          for (var i = 0; i < 3; i++) ...[
+            AppSkeleton.kotak(height: 150, radius: AppRadius.cardAll),
+            const SizedBox(height: AppSpace.s12),
+          ],
+        ],
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+      children: [
+        FadeSlideIn(
+          aktif: masuk,
+          dari: const Offset(0, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Alamat pengiriman', style: AppText.h2.copyWith(fontSize: 24)),
+              const SizedBox(height: AppSpace.s8),
+              Text(
+                'Kelola destinasi pengirimanmu untuk checkout lebih cepat.',
+                style: AppText.body,
+              ),
+            ],
           ),
         ),
-        leading: IconButton(
-          onPressed: () => Navigator.maybePop(context),
-          tooltip: 'Kembali',
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 20, 16, 12),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: const [
-                                Text(
-                                  'PENGATURAN AKUN',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    letterSpacing: 1.8,
-                                    fontWeight: FontWeight.w700,
-                                    color: TemaAplikasi.secondary,
-                                  ),
-                                ),
-                                SizedBox(height: 8),
-                                Text(
-                                  'Buku Alamat',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w600,
-                                    color: TemaAplikasi.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          TextButton.icon(
-                            onPressed: _bukaTambahAlamat,
-                            style: TextButton.styleFrom(
-                              foregroundColor: TemaAplikasi.primary,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 8,
-                              ),
-                            ),
-                            icon: const Icon(Icons.add_rounded, size: 18),
-                            label: const Text(
-                              'Tambah',
-                              style: TextStyle(
-                                fontSize: 12,
-                                letterSpacing: 1.2,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
+        const SizedBox(height: AppSpace.s20),
+
+        // Filter chip
+        FadeSlideIn(
+          aktif: masuk,
+          delay: MotionDur.staggerJudul,
+          dari: const Offset(0, 12),
+          child: SizedBox(
+            height: AppSize.chip,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              children: ['Semua', 'Utama', 'Rumah', 'Apartemen', 'Kantor']
+                  .map(
+                    (label) => Padding(
+                      padding: const EdgeInsets.only(right: AppSpace.s8),
+                      child: _FilterChip(
+                        label: label == 'Semua'
+                            ? 'Semua (${_daftarAlamat.length})'
+                            : label,
+                        aktif: _filter == label,
+                        onTap: () =>
+                            _tampilan.perbarui(() => _filter = label),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: Text(
-                        'Kelola destinasi pengiriman atelier & kurir concierge prioritas dengan standar pengemasan eksklusif ME.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: TemaAplikasi.secondary,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                      decoration: BoxDecoration(
-                        color: TemaAplikasi.surfaceContainerLow,
-                        border: Border.all(color: TemaAplikasi.borderGray),
-                      ),
-                      child: Row(
-                        children: const [
-                          Icon(
-                            Icons.local_shipping_outlined,
-                            size: 18,
-                            color: TemaAplikasi.primary,
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'ME Concierge Express Jabodetabek Aktif',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: TemaAplikasi.primary,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'TERSINKRON',
-                            style: TextStyle(
-                              fontSize: 12,
-                              letterSpacing: 1.2,
-                              color: TemaAplikasi.secondary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: TemaAplikasi.surfaceContainerLow,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Row(
-                          children: const [
-                            Icon(
-                              Icons.search_rounded,
-                              size: 18,
-                              color: TemaAplikasi.mutedGray,
-                            ),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                'Cari nama penerima atau alamat...',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: TemaAplikasi.mutedGray,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    SizedBox(
-                      height: 38,
-                      child: ListView(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        scrollDirection: Axis.horizontal,
-                        children: [
-                          _FilterChip(label: 'Semua (${_daftarAlamat.length})'),
-                          const _FilterChip(label: 'Utama'),
-                          const _FilterChip(label: 'Rumah'),
-                          const _FilterChip(label: 'Kantor / Studio'),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: !StatePengguna.isLoggedInNotifier.value
-                          ? Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: TemaAplikasi.surfaceWhite,
-                                border: Border.all(color: TemaAplikasi.borderGray),
-                              ),
-                              child: Column(
-                                children: [
-                                  const Icon(
-                                    Icons.lock_outline_rounded,
-                                    size: 32,
-                                    color: TemaAplikasi.secondary,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  const Text(
-                                    'Masuk ke akun Anda untuk melihat dan menyimpan alamat pengiriman.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: TemaAplikasi.secondary,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 14),
-                                  OutlinedButton(
-                                    onPressed: _bukaTambahAlamat,
-                                    child: const Text('MASUK SEKARANG'),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : _daftarAlamat.isEmpty
-                              ? Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(20),
-                                  decoration: BoxDecoration(
-                                    color: TemaAplikasi.surfaceWhite,
-                                    border: Border.all(
-                                      color: TemaAplikasi.borderGray,
-                                    ),
-                                  ),
-                                  child: const Text(
-                                    'Belum ada alamat tersimpan untuk akun ini. Ketuk "TAMBAH ALAMAT BARU" untuk menambahkan.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: TemaAplikasi.secondary,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                )
-                              : Column(
-                                  children: _daftarAlamat
-                                      .map(_bangunKartuAlamat)
-                                      .toList(),
-                                ),
-                    ),
-                  ],
-                ),
-              ),
+                  )
+                  .toList(),
             ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-              decoration: const BoxDecoration(
-                color: TemaAplikasi.surfaceWhite,
-                border: Border(
-                  top: BorderSide(color: TemaAplikasi.borderGray, width: 1),
-                ),
-              ),
-              child: Column(
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: _bukaTambahAlamat,
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        backgroundColor: TemaAplikasi.primary,
-                        foregroundColor: TemaAplikasi.onPrimary,
-                      ),
-                      icon: const Icon(Icons.add_location_alt_rounded, size: 18),
-                      label: const Text(
-                        'TAMBAH ALAMAT BARU',
-                        style: TextStyle(
-                          fontSize: 12,
-                          letterSpacing: 1.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Data alamat dienkripsi sesuai protokol privasi ME',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.2,
-                      color: TemaAplikasi.secondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
-    );
-  },
+        const SizedBox(height: AppSpace.s16),
+
+        if (!isLoggedIn)
+          FadeSlideIn(
+            aktif: masuk,
+            dari: const Offset(0, 20),
+            child: AppEmptyState(
+              ikon: Icons.lock_outline_rounded,
+              judul: 'Masuk diperlukan',
+              pesan:
+                  'Masuk ke akun Anda untuk melihat dan menyimpan alamat pengiriman.',
+              labelAksi: 'Masuk sekarang',
+              onAksi: _bukaTambahAlamat,
+            ),
+          )
+        else if (_daftarAlamat.isEmpty)
+          FadeSlideIn(
+            aktif: masuk,
+            dari: const Offset(0, 20),
+            child: AppEmptyState(
+              ikon: Icons.location_off_outlined,
+              judul: 'Belum ada alamat',
+              pesan:
+                  'Tambahkan alamat pengiriman pertamamu untuk checkout lebih cepat.',
+              labelAksi: 'Tambah alamat',
+              onAksi: _bukaTambahAlamat,
+            ),
+          )
+        else
+          ..._daftarTerfilter.asMap().entries.map((entry) {
+            final index = entry.key;
+            final alamat = entry.value;
+            return FadeSlideIn(
+              aktif: masuk,
+              delay: MotionDur.staggerKartu * (index + 1),
+              dari: const Offset(0, 20),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: AppSpace.s12),
+                child: _bangunKartuAlamat(alamat),
+              ),
+            );
+          }),
+
+        if (isLoggedIn && _daftarTerfilter.isEmpty && _daftarAlamat.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s24),
+            child: AppEmptyState(
+              ikon: Icons.filter_alt_off_outlined,
+              judul: 'Tidak ada alamat di filter ini',
+              pesan: 'Coba pilih filter lain.',
+            ),
+          ),
+
+        const SizedBox(height: AppSpace.s24),
+        Center(
+          child: Text(
+            'Alamat tersimpan aman di akunmu',
+            style: AppText.caption,
+          ),
+        ),
+        const SizedBox(height: AppSpace.s24),
+      ],
     );
   }
 
   Widget _bangunKartuAlamat(Alamat alamat) {
-    final labelChipColor = alamat.utama
-        ? TemaAplikasi.primary
-        : TemaAplikasi.surfaceContainerHigh;
-
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceWhite,
-        border: Border.all(color: TemaAplikasi.borderGray),
-      ),
+    return SoftCard(
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (alamat.utama)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+          // Header kartu: badge + aksi utama
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.s16,
+              AppSpace.s16,
+              AppSpace.s8,
+              0,
+            ),
+            child: Row(
+              children: [
+                _BadgeAlamat(label: alamat.label, utama: alamat.utama),
+                const Spacer(),
+                if (!alamat.utama)
+                  TextButton(
+                    onPressed: () => _jadikanUtama(alamat),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.onSurface,
+                      minimumSize: const Size(0, 32),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.s8,
+                      ),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: Text('Jadikan utama', style: AppText.caption.copyWith(
+                      color: AppColors.onSurface,
+                      fontWeight: FontWeight.w700,
+                    )),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.s16,
+              AppSpace.s12,
+              AppSpace.s16,
+              AppSpace.s16,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(alamat.nama, style: AppText.title.copyWith(fontSize: 16)),
+                const SizedBox(height: AppSpace.s2),
+                Text(alamat.telepon, style: AppText.caption),
+                const SizedBox(height: AppSpace.s8),
+                Text(
+                  alamat.alamat,
+                  style: AppText.body.copyWith(
+                    color: AppColors.onSurface,
+                    height: 1.5,
+                  ),
+                ),
+                if (alamat.catatan.isNotEmpty) ...[
+                  const SizedBox(height: AppSpace.s10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(AppSpace.s10),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: AppRadius.cardAll,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.sticky_note_2_outlined,
+                          size: 16,
+                          color: AppColors.onSurfaceMuted,
                         ),
-                        color: TemaAplikasi.primary,
-                        child: const Text(
-                          'ALAMAT UTAMA',
-                          style: TextStyle(
-                            fontSize: 11,
-                            letterSpacing: 1.3,
-                            color: TemaAplikasi.onPrimary,
-                            fontWeight: FontWeight.w700,
+                        const SizedBox(width: AppSpace.s8),
+                        Expanded(
+                          child: Text(
+                            '"${alamat.catatan}"',
+                            style: AppText.caption.copyWith(height: 1.5),
                           ),
                         ),
-                      ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      color: labelChipColor,
-                      child: Text(
-                        alamat.label.toUpperCase(),
-                        style: TextStyle(
-                          fontSize: 11,
-                          letterSpacing: 1.3,
-                          color: alamat.utama
-                              ? TemaAplikasi.onPrimary
-                              : TemaAplikasi.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (!alamat.utama)
-                TextButton(
-                  onPressed: () => _jadikanUtama(alamat),
-                  style: TextButton.styleFrom(
-                    foregroundColor: TemaAplikasi.primary,
-                    minimumSize: const Size(0, 0),
-                    padding: EdgeInsets.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  child: const Text(
-                    'Jadikan Utama',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            alamat.nama,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: TemaAplikasi.primary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            alamat.telepon,
-            style: const TextStyle(
-              fontSize: 12,
-              color: TemaAplikasi.secondary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            alamat.alamat,
-            style: const TextStyle(
-              fontSize: 13,
-              height: 1.5,
-              color: TemaAplikasi.primary,
-            ),
-          ),
-          if (alamat.catatan.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(10),
-              color: TemaAplikasi.surfaceContainerLow,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.sticky_note_2_outlined,
-                    size: 16,
-                    color: TemaAplikasi.secondary,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      '"${alamat.catatan}"',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: TemaAplikasi.primary,
-                        height: 1.5,
-                      ),
+                      ],
                     ),
                   ),
                 ],
+              ],
+            ),
+          ),
+          // Aksi bawah
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.s8,
+              vertical: AppSpace.s4,
+            ),
+            decoration: const BoxDecoration(
+              border: Border(
+                top: BorderSide(color: AppColors.divider, width: 0.5),
               ),
             ),
-          ],
-          const SizedBox(height: 14),
-          Divider(color: TemaAplikasi.borderGray),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: TextButton.icon(
-                  onPressed: () => _ubahAlamat(alamat),
-                  style: TextButton.styleFrom(
-                    foregroundColor: TemaAplikasi.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                  ),
-                  icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text(
-                    'Ubah',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: () => _ubahAlamat(alamat),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.onSurface,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpace.s8,
+                      ),
                     ),
+                    icon: const Icon(Icons.edit_outlined, size: 16),
+                    label: Text('Ubah', style: AppText.title.copyWith(fontSize: 13)),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextButton.icon(
-                  onPressed: () => _hapusAlamat(alamat),
-                  style: TextButton.styleFrom(
-                    foregroundColor: TemaAplikasi.secondary,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                  ),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                  label: const Text(
-                    'Hapus',
-                    style: TextStyle(
-                      fontSize: 12,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: () => _hapusAlamat(alamat),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpace.s8,
+                      ),
                     ),
+                    icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                    label: Text('Hapus', style: AppText.title.copyWith(
+                      fontSize: 13,
+                      color: AppColors.danger,
+                    )),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -600,27 +427,91 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
   }
 }
 
-class _FilterChip extends StatelessWidget {
+class _BadgeAlamat extends StatelessWidget {
   final String label;
+  final bool utama;
 
-  const _FilterChip({required this.label});
+  const _BadgeAlamat({required this.label, required this.utama});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(right: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceContainerLow,
-        border: Border.all(color: TemaAplikasi.borderGray),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          fontSize: 12,
-          letterSpacing: 1.2,
-          fontWeight: FontWeight.w700,
-          color: TemaAplikasi.primary,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (utama) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.s8,
+              vertical: AppSpace.s4,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: AppRadius.pillAll,
+            ),
+            child: Text(
+              'UTAMA',
+              style: AppText.label.copyWith(
+                color: AppColors.onPrimary,
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpace.s6),
+        ],
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.s8,
+            vertical: AppSpace.s4,
+          ),
+          decoration: BoxDecoration(
+            color: utama ? AppColors.primary : AppColors.surfaceMuted,
+            borderRadius: AppRadius.pillAll,
+          ),
+          child: Text(
+            label.toUpperCase(),
+            style: AppText.label.copyWith(
+              color: utama ? AppColors.onPrimary : AppColors.onSurface,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  final String label;
+  final bool aktif;
+  final VoidCallback onTap;
+
+  const _FilterChip({
+    required this.label,
+    required this.aktif,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: MotionDur.quick,
+        height: AppSize.chip,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s16),
+        decoration: BoxDecoration(
+          color: aktif ? AppColors.primary : AppColors.surfaceMuted,
+          borderRadius: AppRadius.pillAll,
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: AppText.title.copyWith(
+            fontSize: 13,
+            color: aktif ? AppColors.onPrimary : AppColors.onSurface,
+          ),
         ),
       ),
     );

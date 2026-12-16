@@ -10,20 +10,22 @@ import 'package:webview_windows/webview_windows.dart' as ww;
 import '../constants.dart';
 import '../models/pesanan.dart';
 import '../services/layanan_api.dart';
-import '../theme.dart';
+import '../services/pengendali_tampilan.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
+import '../widgets/app_scaffold.dart';
+import '../widgets/app_toast.dart';
+import '../widgets/circle_icon_button.dart';
 import '../widgets/format_rupiah.dart';
+import '../widgets/pill_buttons.dart';
+import '../widgets/soft_card.dart';
 import 'halaman_konfirmasi_cod.dart';
 import 'halaman_pembayaran_berhasil.dart';
 import 'midtrans_web_helper.dart';
-import '../services/pengendali_tampilan.dart';
 
-/// Halaman Pembayaran Utama
-///
-/// Arsitektur:
-/// - Header (Native): Navigasi, Nomor Pesanan, Total Tagihan, Menu Batalkan & Salin Link.
-/// - Body (Tengah): Frame Browser / WebView resmi Midtrans Snap
-///   (GoPay/QRIS asli, Virtual Account BCA/Mandiri/BNI/BRI asli, Kartu Kredit).
-/// - Footer (Native): Tombol Cek Status, Ubah ke COD (dengan alasan), dan Simulasi Lunas.
+/// Halaman Pembayaran (design_mobile.md): header Navigasi, frame browser
+/// Midtrans Snap di tengah, footer aksi dengan cek status + opsi COD.
 class HalamanPembayaran extends StatefulWidget {
   final int pesananId;
   final String snapToken;
@@ -56,7 +58,6 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
   // Windows Controller (Windows Desktop)
   ww.WebviewController? _windowsController;
   bool _windowsInisialisasiSukses = false;
-  bool _windowsGagalInisialisasi = false;
 
   bool _sedangMemuat = true;
   bool _sedangMemeriksa = false;
@@ -178,7 +179,6 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
         _tampilan.perbarui(() {
           _windowsController = controller;
           _windowsInisialisasiSukses = true;
-          _windowsGagalInisialisasi = false;
           _sedangMemuat = false;
         });
       }
@@ -187,7 +187,6 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       if (mounted) {
         _tampilan.perbarui(() {
           _windowsInisialisasiSukses = false;
-          _windowsGagalInisialisasi = true;
           _sedangMemuat = false;
         });
       }
@@ -198,7 +197,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
     try {
       final controller = wf.WebViewController()
         ..setJavaScriptMode(wf.JavaScriptMode.unrestricted)
-        ..setBackgroundColor(Colors.white)
+        ..setBackgroundColor(AppColors.surface)
         ..setNavigationDelegate(
           wf.NavigationDelegate(
             onPageStarted: (String url) {
@@ -303,20 +302,28 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
           _handlePaymentComplete();
           return;
         } else {
-          _tampilkanSnackBar(
-            'Status: ${statusPesanan.toUpperCase()} — Belum ada pembayaran terkonfirmasi dari Midtrans.',
-            TemaAplikasi.primary,
+          AppToast.tampilkan(
+            context,
+            pesan:
+                'Status: ${statusPesanan.toUpperCase()} — belum ada konfirmasi pembayaran.',
+            ikon: Icons.hourglass_empty_rounded,
           );
         }
       } else {
-        _tampilkanSnackBar(
-          'Belum ada notifikasi pembayaran dari Midtrans.',
-          TemaAplikasi.primary,
+        AppToast.tampilkan(
+          context,
+          pesan: 'Belum ada notifikasi pembayaran dari Midtrans.',
+          ikon: Icons.hourglass_empty_rounded,
         );
       }
     } catch (e) {
       if (mounted) {
-        _tampilkanSnackBar('Gagal mengecek status: $e', TemaAplikasi.errorColor);
+        AppToast.tampilkan(
+          context,
+          pesan: 'Gagal mengecek status: $e',
+          ikon: Icons.error_outline_rounded,
+          warnaIkon: AppColors.danger,
+        );
       }
     } finally {
       if (mounted) _tampilan.perbarui(() => _sedangMemeriksa = false);
@@ -352,16 +359,22 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       );
       if (mounted) {
         if (respon.berhasil) {
-          _tampilkanSnackBar(
-            'Simulasi Midtrans berhasil! Status pesanan kini LUNAS (Dibayar).',
-            TemaAplikasi.successColor,
+          AppToast.tampilkan(
+            context,
+            pesan: 'Simulasi berhasil! Status pesanan kini LUNAS.',
+            ikon: Icons.check_circle_rounded,
           );
         }
         await _handlePaymentComplete();
       }
     } catch (e) {
       if (mounted) {
-        _tampilkanSnackBar('Gagal simulasi: $e', TemaAplikasi.errorColor);
+        AppToast.tampilkan(
+          context,
+          pesan: 'Gagal simulasi: $e',
+          ikon: Icons.error_outline_rounded,
+          warnaIkon: AppColors.danger,
+        );
       }
     } finally {
       if (mounted) _tampilan.perbarui(() => _sedangMemeriksa = false);
@@ -375,9 +388,11 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
   Future<void> _tampilkanDialogUbahMetode() async {
     final total = _nominalTotal;
     if (total > 2500000) {
-      _tampilkanSnackBar(
-        'COD hanya tersedia untuk pesanan maksimal ${formatRupiah(2500000)}.',
-        TemaAplikasi.errorColor,
+      AppToast.tampilkan(
+        context,
+        pesan:
+            'COD hanya tersedia untuk pesanan maksimal ${formatRupiah(2500000)}.',
+        ikon: Icons.info_outline_rounded,
       );
       return;
     }
@@ -396,131 +411,122 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
     final hasil = await showModalBottomSheet<Map<String, String>>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(8)),
-      ),
+      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return StatefulBuilder(
           builder: (context, setModalState) {
-            return Padding(
+            return Container(
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(AppRadius.panel),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 24,
+                    offset: Offset(0, -8),
+                  ),
+                ],
+              ),
               padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 24,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+                left: AppSpace.s20,
+                right: AppSpace.s20,
+                top: AppSpace.s20,
+                bottom: MediaQuery.of(context).viewInsets.bottom + AppSpace.s24,
               ),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Handle
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: AppSpace.s16),
+                        decoration: const BoxDecoration(
+                          color: AppColors.surfaceMuted,
+                          borderRadius: AppRadius.pillAll,
+                        ),
+                      ),
+                    ),
                     Row(
                       children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: TemaAplikasi.surfaceContainer,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: const Icon(
-                            Icons.swap_horiz,
-                            color: TemaAplikasi.primary,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'UBAH KE BAYAR DI TEMPAT (COD)',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.0,
-                                  color: TemaAplikasi.primary,
-                                ),
+                                'Ubah ke bayar di tempat',
+                                style: AppText.h2.copyWith(fontSize: 18),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: AppSpace.s2),
                               Text(
                                 'Pembayaran tunai kepada kurir',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: TemaAplikasi.secondary,
-                                ),
+                                style: AppText.caption,
                               ),
                             ],
                           ),
                         ),
-                        IconButton(
-                          onPressed: () => Navigator.pop(ctx),
-                          icon: const Icon(Icons.close, size: 20),
-                          color: TemaAplikasi.secondary,
+                        CircleIconButton(
+                          ikon: Icons.close_rounded,
+                          tooltip: 'Tutup',
+                          onTap: () => Navigator.pop(ctx),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpace.s16),
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(AppSpace.s12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF9F7F5),
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: const Color(0xFFE2DDD8)),
+                        color: AppColors.surfaceMuted,
+                        borderRadius: AppRadius.cardAll,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.info_outline,
-                              size: 16, color: TemaAplikasi.primary),
-                          const SizedBox(width: 8),
+                          const Icon(
+                            Icons.info_outline_rounded,
+                            size: 16,
+                            color: AppColors.onSurface,
+                          ),
+                          const SizedBox(width: AppSpace.s8),
                           Expanded(
                             child: Text(
-                              'Anda akan membayar sebesar ${formatRupiah(total)} langsung kepada kurir saat barang tiba.',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: TemaAplikasi.secondary,
-                                height: 1.4,
-                              ),
+                              'Anda akan membayar ${formatRupiah(total)} langsung kepada kurir saat barang tiba.',
+                              style: AppText.caption.copyWith(height: 1.4),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'PILIH ALASAN PENGALIHAN',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.5,
-                        color: TemaAplikasi.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpace.s16),
+                    Text('Pilih alasan pengalihan', style: AppText.title),
+                    const SizedBox(height: AppSpace.s8),
                     ...daftarAlasan.map((alasan) {
                       final terpilih = alasanTerpilih == alasan;
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: InkWell(
+                        padding: const EdgeInsets.only(bottom: AppSpace.s8),
+                        child: GestureDetector(
                           onTap: () {
                             setModalState(() => alasanTerpilih = alasan);
                           },
-                          borderRadius: BorderRadius.circular(4),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                              horizontal: AppSpace.s16,
+                              vertical: AppSpace.s12,
+                            ),
                             decoration: BoxDecoration(
                               color: terpilih
-                                  ? TemaAplikasi.primary.withValues(alpha: 0.05)
-                                  : Colors.white,
-                              borderRadius: BorderRadius.circular(4),
+                                  ? AppColors.primary.withValues(alpha: 0.06)
+                                  : AppColors.surface,
+                              borderRadius: AppRadius.cardAll,
                               border: Border.all(
                                 color: terpilih
-                                    ? TemaAplikasi.primary
-                                    : TemaAplikasi.borderGray,
+                                    ? AppColors.primary
+                                    : AppColors.divider,
                               ),
                             ),
                             child: Row(
@@ -531,21 +537,20 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                                       : Icons.radio_button_off,
                                   size: 18,
                                   color: terpilih
-                                      ? TemaAplikasi.primary
-                                      : TemaAplikasi.secondary,
+                                      ? AppColors.primary
+                                      : AppColors.onSurfaceMuted,
                                 ),
-                                const SizedBox(width: 10),
+                                const SizedBox(width: AppSpace.s12),
                                 Expanded(
                                   child: Text(
                                     alasan,
-                                    style: TextStyle(
-                                      fontSize: 12,
+                                    style: AppText.body.copyWith(
+                                      color: terpilih
+                                          ? AppColors.onSurface
+                                          : AppColors.onSurfaceMuted,
                                       fontWeight: terpilih
                                           ? FontWeight.w600
                                           : FontWeight.w400,
-                                      color: terpilih
-                                          ? TemaAplikasi.primary
-                                          : TemaAplikasi.secondary,
                                     ),
                                   ),
                                 ),
@@ -557,59 +562,45 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                     }),
                     if (alasanTerpilih != null &&
                         alasanTerpilih!.contains('lainnya')) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpace.s8),
                       TextField(
                         controller: alasanController,
                         maxLines: 2,
                         decoration: InputDecoration(
-                          hintText: 'Tulis alasan Anda...',
-                          hintStyle: const TextStyle(
-                            fontSize: 12,
-                            color: TemaAplikasi.mutedGray,
-                          ),
+                          hintText: 'Tulis alasan Anda…',
+                          hintStyle: AppText.caption,
+                          filled: true,
+                          fillColor: AppColors.surfaceMuted,
+                          contentPadding: const EdgeInsets.all(AppSpace.s12),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(4),
-                            borderSide:
-                                const BorderSide(color: TemaAplikasi.borderGray),
+                            borderRadius: AppRadius.cardAll,
+                            borderSide: BorderSide.none,
                           ),
-                          contentPadding: const EdgeInsets.all(12),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: AppRadius.cardAll,
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: AppRadius.cardAll,
+                            borderSide: const BorderSide(color: AppColors.primary),
+                          ),
                         ),
-                        style: const TextStyle(fontSize: 12),
+                        style: AppText.body,
                       ),
                     ],
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: alasanTerpilih == null
-                            ? null
-                            : () {
-                                final alasanFinal =
-                                    alasanTerpilih!.contains('lainnya') &&
-                                            alasanController.text.isNotEmpty
-                                        ? alasanController.text
-                                        : alasanTerpilih!;
-                                Navigator.pop(ctx, {'alasan': alasanFinal});
-                              },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: TemaAplikasi.primary,
-                          foregroundColor: TemaAplikasi.onPrimary,
-                          disabledBackgroundColor: TemaAplikasi.borderGray,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                        child: const Text(
-                          'KONFIRMASI GANTI KE COD',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.0,
-                          ),
-                        ),
-                      ),
+                    const SizedBox(height: AppSpace.s20),
+                    PrimaryPillButton(
+                      label: 'Konfirmasi ganti ke COD',
+                      onPressed: alasanTerpilih == null
+                          ? null
+                          : () {
+                              final alasanFinal =
+                                  alasanTerpilih!.contains('lainnya') &&
+                                          alasanController.text.isNotEmpty
+                                      ? alasanController.text
+                                      : alasanTerpilih!;
+                              Navigator.pop(ctx, {'alasan': alasanFinal});
+                            },
                     ),
                   ],
                 ),
@@ -645,12 +636,22 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
           ),
         );
       } else {
-        _tampilkanSnackBar(respon.message, TemaAplikasi.errorColor);
+        AppToast.tampilkan(
+          context,
+          pesan: respon.message,
+          ikon: Icons.error_outline_rounded,
+          warnaIkon: AppColors.danger,
+        );
       }
     } catch (e) {
       if (mounted) {
         _tampilan.perbarui(() => _sedangMemprosesAksi = false);
-        _tampilkanSnackBar('Gagal mengganti ke COD: $e', TemaAplikasi.errorColor);
+        AppToast.tampilkan(
+          context,
+          pesan: 'Gagal mengganti ke COD: $e',
+          ikon: Icons.error_outline_rounded,
+          warnaIkon: AppColors.danger,
+        );
       }
     }
   }
@@ -662,94 +663,86 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
   Future<void> _tampilkanDialogBatalkan() async {
     final konfirmasi = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        title: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: TemaAplikasi.errorColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: const Icon(Icons.warning_amber_rounded,
-                  color: TemaAplikasi.errorColor, size: 20),
-            ),
-            const SizedBox(width: 10),
-            const Text(
-              'Batalkan Pesanan?',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: TemaAplikasi.primary,
-              ),
-            ),
-          ],
+      builder: (ctx) => Dialog(
+        backgroundColor: AppColors.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppRadius.panelAll,
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Pesanan Anda akan dibatalkan dan seluruh stok produk pesanan akan dikembalikan ke katalog toko.',
-              style: TextStyle(
-                fontSize: 13,
-                color: TemaAplikasi.secondary,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: TemaAplikasi.errorColor.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(
-                    color: TemaAplikasi.errorColor.withValues(alpha: 0.2)),
-              ),
-              child: Row(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 children: [
-                  const Icon(Icons.info_outline,
-                      size: 14, color: TemaAplikasi.errorColor),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Nomor: ${widget.nomorPesanan}',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: TemaAplikasi.errorColor,
-                      ),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.danger.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
                     ),
+                    child: const Icon(
+                      Icons.warning_amber_rounded,
+                      color: AppColors.danger,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.s12),
+                  Expanded(
+                    child: Text('Batalkan pesanan?', style: AppText.h2.copyWith(fontSize: 17)),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('KEMBALI',
-                style: TextStyle(
-                    color: TemaAplikasi.secondary, fontWeight: FontWeight.w600)),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: TemaAplikasi.errorColor,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(2),
+              const SizedBox(height: AppSpace.s16),
+              Text(
+                'Pesanan Anda akan dibatalkan dan seluruh stok produk dikembalikan ke katalog toko.',
+                style: AppText.body.copyWith(height: 1.5),
               ),
-            ),
-            child: const Text('YA, BATALKAN',
-                style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: AppSpace.s12),
+              Container(
+                padding: const EdgeInsets.all(AppSpace.s12),
+                decoration: BoxDecoration(
+                  color: AppColors.danger.withValues(alpha: 0.06),
+                  borderRadius: AppRadius.cardAll,
+                  border: Border.all(
+                    color: AppColors.danger.withValues(alpha: 0.25),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 14,
+                      color: AppColors.danger,
+                    ),
+                    const SizedBox(width: AppSpace.s8),
+                    Expanded(
+                      child: Text(
+                        'Nomor: ${widget.nomorPesanan}',
+                        style: AppText.caption.copyWith(
+                          color: AppColors.danger,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpace.s24),
+              SecondaryPillButton(
+                label: 'Kembali',
+                onPressed: () => Navigator.pop(ctx, false),
+              ),
+              const SizedBox(height: AppSpace.s8),
+              _TombolBahaya(
+                label: 'Ya, batalkan',
+                onPressed: () => Navigator.pop(ctx, true),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
 
@@ -768,21 +761,29 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       _tampilan.perbarui(() => _sedangMemprosesAksi = false);
 
       if (respon.berhasil) {
-        _tampilkanSnackBar(
-          'Pesanan ${widget.nomorPesanan} berhasil dibatalkan.',
-          TemaAplikasi.successColor,
+        AppToast.tampilkan(
+          context,
+          pesan: 'Pesanan ${widget.nomorPesanan} berhasil dibatalkan.',
+          ikon: Icons.check_circle_rounded,
         );
         await Future.delayed(const Duration(milliseconds: 500));
         if (mounted) Navigator.pop(context);
       } else {
-        _tampilkanSnackBar(respon.message, TemaAplikasi.errorColor);
+        AppToast.tampilkan(
+          context,
+          pesan: respon.message,
+          ikon: Icons.error_outline_rounded,
+          warnaIkon: AppColors.danger,
+        );
       }
     } catch (e) {
       if (mounted) {
         _tampilan.perbarui(() => _sedangMemprosesAksi = false);
-        _tampilkanSnackBar(
-          'Gagal membatalkan pesanan: $e',
-          TemaAplikasi.errorColor,
+        AppToast.tampilkan(
+          context,
+          pesan: 'Gagal membatalkan pesanan: $e',
+          ikon: Icons.error_outline_rounded,
+          warnaIkon: AppColors.danger,
         );
       }
     }
@@ -791,61 +792,39 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
   void _konfirmasiTutup() {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
-        title: const Text(
-          'Tinggalkan Pembayaran?',
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: TemaAplikasi.primary,
+      builder: (ctx) => Dialog(
+        backgroundColor: AppColors.surface,
+        shape: const RoundedRectangleBorder(
+          borderRadius: AppRadius.panelAll,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.s24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Tinggalkan pembayaran?', style: AppText.h2.copyWith(fontSize: 17)),
+              const SizedBox(height: AppSpace.s12),
+              Text(
+                'Pesanan Anda tetap tersimpan. Anda dapat menyelesaikan pembayaran kapan saja dari menu Pesanan Saya.',
+                style: AppText.body.copyWith(height: 1.5),
+              ),
+              const SizedBox(height: AppSpace.s24),
+              PrimaryPillButton(
+                label: 'Lanjutkan bayar',
+                onPressed: () => Navigator.pop(ctx),
+              ),
+              const SizedBox(height: AppSpace.s8),
+              SecondaryPillButton(
+                label: 'Keluar',
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.pop(context);
+                },
+              ),
+            ],
           ),
         ),
-        content: const Text(
-          'Pesanan Anda tetap tersimpan. Anda dapat menyelesaikan pembayaran kapan saja dari menu Pesanan Saya.',
-          style: TextStyle(
-            fontSize: 13,
-            color: TemaAplikasi.secondary,
-            height: 1.5,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'LANJUTKAN BAYAR',
-              style: TextStyle(
-                color: TemaAplikasi.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pop(context);
-            },
-            child: const Text(
-              'KELUAR',
-              style: TextStyle(
-                color: TemaAplikasi.errorColor,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _tampilkanSnackBar(String pesan, Color warna) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(pesan),
-        backgroundColor: warna,
-        behavior: SnackBarBehavior.floating,
       ),
     );
   }
@@ -854,7 +833,11 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
     final url = _urlPembayaran;
     if (url.isNotEmpty) {
       Clipboard.setData(ClipboardData(text: url));
-      _tampilkanSnackBar('Link Midtrans disalin!', TemaAplikasi.primary);
+      AppToast.tampilkan(
+        context,
+        pesan: 'Link Midtrans disalin.',
+        ikon: Icons.copy_rounded,
+      );
     }
   }
 
@@ -871,7 +854,11 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
           Process.run('xdg-open', [url]);
         }
       }
-      _tampilkanSnackBar('Membuka Midtrans di browser...', TemaAplikasi.primary);
+      AppToast.tampilkan(
+        context,
+        pesan: 'Membuka Midtrans di browser…',
+        ikon: Icons.open_in_browser_rounded,
+      );
     } catch (_) {}
   }
 
@@ -884,197 +871,83 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
     return ListenableBuilder(
       listenable: _tampilan,
       builder: (context, _) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F6),
-      // 1. HEADER NATIVE
-      appBar: _bangunHeaderNative(),
-      // 2. FRAME TENGAH (BROWSER / WEBVIEW GATEWAY MIDTRANS)
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: Container(
-            color: Colors.white,
-            child: Stack(
+        return AppScaffold(
+          bodyPadding: EdgeInsets.zero,
+          tint: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [AppColors.background, AppColors.surface],
+          ),
+          header: HeaderNavigasi(
+            judul: 'Pembayaran Midtrans',
+            onKembali: _konfirmasiTutup,
+            aksiKanan: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                _bangunFrameBrowserTengah(),
-
-                // Loading Indicator awal
-                if (_sedangMemuat && !_windowsGagalInisialisasi)
-                  Container(
-                    color: Colors.white,
-                    child: const Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Color(0xFF111827),
-                          ),
-                          SizedBox(height: 16),
-                          Text(
-                            'Memuat Gateway Midtrans...',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF6B7280),
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ],
+                CircleIconButton(
+                  ikon: _sedangMemeriksa
+                      ? Icons.hourglass_empty_rounded
+                      : Icons.refresh_rounded,
+                  tooltip: 'Cek status pembayaran',
+                  onTap: _sedangMemeriksa ? null : _periksaStatusManual,
+                ),
+                PopupMenuButton<String>(
+                  icon: const Icon(
+                    Icons.more_vert_rounded,
+                    color: AppColors.onSurface,
+                    size: 22,
+                  ),
+                  tooltip: 'Opsi pembayaran',
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.cardAll,
+                  ),
+                  onSelected: (val) {
+                    if (val == 'overlay') _bukaOverlaySnapWeb();
+                    if (val == 'browser') _bukaDiBrowserDefault();
+                    if (val == 'salin') _salinLink();
+                    if (val == 'cod') _tampilkanDialogUbahMetode();
+                    if (val == 'batal') _tampilkanDialogBatalkan();
+                  },
+                  itemBuilder: (ctx) => [
+                    if (kIsWeb)
+                      const PopupMenuItem(
+                        value: 'overlay',
+                        child: Text('Buka overlay Midtrans'),
+                      ),
+                    const PopupMenuItem(
+                      value: 'browser',
+                      child: Text('Buka di browser luar'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'salin',
+                      child: Text('Salin tautan Midtrans'),
+                    ),
+                    const PopupMenuDivider(),
+                    const PopupMenuItem(
+                      value: 'cod',
+                      child: Text('Ubah ke COD'),
+                    ),
+                    const PopupMenuItem(
+                      value: 'batal',
+                      child: Text(
+                        'Batalkan pesanan',
+                        style: TextStyle(color: AppColors.danger),
                       ),
                     ),
-                  ),
-
-                // Loading overlay untuk aksi modal
-                if (_sedangMemprosesAksi)
-                  Container(
-                    color: Colors.white.withValues(alpha: 0.8),
-                    child: const Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Color(0xFF111827),
-                      ),
-                    ),
-                  ),
+                  ],
+                ),
               ],
             ),
           ),
-        ),
-      ),
-      // 3. FOOTER NATIVE (TOMBOL KONTROL)
-      bottomNavigationBar: _bangunFooterNative(),
-    );
-  },
+          body: _bangunFrameBrowserTengah(),
+          bottomPanel: _bangunPanelBawah(),
+        );
+      },
     );
   }
 
   // =========================================================================
-  //  1. HEADER NATIVE FLUTTER
-  // =========================================================================
-
-  PreferredSizeWidget _bangunHeaderNative() {
-    return AppBar(
-      backgroundColor: Colors.white,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      centerTitle: true,
-      leading: IconButton(
-        icon: const Icon(Icons.close, color: Color(0xFF111827)),
-        tooltip: 'Tutup Pembayaran',
-        onPressed: _konfirmasiTutup,
-      ),
-      title: Column(
-        children: [
-          const Text(
-            'PEMBAYARAN MIDTRANS',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF111827),
-              letterSpacing: 1.5,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${widget.nomorPesanan} • ${formatRupiah(_nominalTotal)}',
-            style: const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF6B7280),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        IconButton(
-          icon: _sedangMemeriksa
-              ? const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Color(0xFF111827),
-                  ),
-                )
-              : const Icon(Icons.refresh, color: Color(0xFF111827)),
-          tooltip: 'Cek Status Pembayaran',
-          onPressed: _sedangMemeriksa ? null : _periksaStatusManual,
-        ),
-        PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert, color: Color(0xFF111827)),
-          color: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-          onSelected: (val) {
-            if (val == 'overlay') _bukaOverlaySnapWeb();
-            if (val == 'browser') _bukaDiBrowserDefault();
-            if (val == 'salin') _salinLink();
-            if (val == 'cod') _tampilkanDialogUbahMetode();
-            if (val == 'batal') _tampilkanDialogBatalkan();
-          },
-          itemBuilder: (ctx) => [
-            if (kIsWeb)
-              const PopupMenuItem(
-                value: 'overlay',
-                child: Row(
-                  children: [
-                    Icon(Icons.layers_outlined,
-                        size: 18, color: TemaAplikasi.primary),
-                    SizedBox(width: 8),
-                    Text('Buka Overlay Midtrans',
-                        style: TextStyle(fontSize: 13)),
-                  ],
-                ),
-              ),
-            const PopupMenuItem(
-              value: 'browser',
-              child: Row(
-                children: [
-                  Icon(Icons.open_in_browser, size: 18, color: TemaAplikasi.primary),
-                  SizedBox(width: 8),
-                  Text('Buka di Browser Luar', style: TextStyle(fontSize: 13)),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'salin',
-              child: Row(
-                children: [
-                  Icon(Icons.copy, size: 18, color: TemaAplikasi.primary),
-                  SizedBox(width: 8),
-                  Text('Salin Tautan Midtrans', style: TextStyle(fontSize: 13)),
-                ],
-              ),
-            ),
-            const PopupMenuDivider(),
-            const PopupMenuItem(
-              value: 'cod',
-              child: Row(
-                children: [
-                  Icon(Icons.swap_horiz, size: 18, color: TemaAplikasi.primary),
-                  SizedBox(width: 8),
-                  Text('Ubah ke COD', style: TextStyle(fontSize: 13)),
-                ],
-              ),
-            ),
-            const PopupMenuItem(
-              value: 'batal',
-              child: Row(
-                children: [
-                  Icon(Icons.cancel_outlined,
-                      size: 18, color: TemaAplikasi.errorColor),
-                  SizedBox(width: 8),
-                  Text('Batalkan Pesanan',
-                      style: TextStyle(fontSize: 13, color: TemaAplikasi.errorColor)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // =========================================================================
-  //  2. FRAME TENGAH: BROWSER / WEBVIEW RESMI MIDTRANS SNAP
+  //  FRAME TENGAH: BROWSER / WEBVIEW RESMI MIDTRANS SNAP
   // =========================================================================
 
   Widget _bangunFrameBrowserTengah() {
@@ -1090,320 +963,307 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                 if (mounted) _tampilan.perbarui(() => _sedangMemuat = false);
               },
             ),
-            // Tombol buka ulang overlay popup Midtrans resmi
-            Positioned(
-              top: 10,
-              right: 10,
-              child: ElevatedButton.icon(
-                onPressed: _bukaOverlaySnapWeb,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF111827),
-                  foregroundColor: Colors.white,
-                  elevation: 4,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                ),
-                icon: const Icon(Icons.layers_outlined, size: 14),
-                label: const Text(
-                  'BUKA OVERLAY MIDTRANS',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
+            if (_sedangMemuat)
+              Container(
+                color: AppColors.surface,
+                child: const Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      ),
+                      SizedBox(height: AppSpace.s16),
+                      Text(
+                        'Memuat gateway Midtrans…',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.onSurfaceMuted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
           ],
         );
       }
-      return _bangunTampilanEmbeddedFallbackWindows();
+      return _bangunFallbackGateway();
     }
 
     // B. Windows Desktop dengan WebView2 aktif
     if (_isWindowsDesktop) {
       if (_windowsController != null && _windowsInisialisasiSukses) {
-        return ww.Webview(
-          _windowsController!,
-          permissionRequested: (url, permissionKind, isUserInitiated) =>
-              Future.value(ww.WebviewPermissionDecision.allow),
+        return Stack(
+          children: [
+            ww.Webview(
+              _windowsController!,
+              permissionRequested: (url, permissionKind, isUserInitiated) =>
+                  Future.value(ww.WebviewPermissionDecision.allow),
+            ),
+            if (_sedangMemuat)
+              Container(
+                color: AppColors.surface,
+                child: const Center(
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+              ),
+          ],
         );
       }
-      // Jika WebView2 Windows belum terkompilasi / runtime tidak siap:
-      // Tampilkan Embedded Browser Card agar Midtrans Simulator tetap dapat diuji
-      return _bangunTampilanEmbeddedFallbackWindows();
+      return _bangunFallbackGateway();
     }
 
     // C. Mobile (Android & iOS)
     if (_isMobile) {
       if (_mobileController != null) {
-        return wf.WebViewWidget(controller: _mobileController!);
+        return Stack(
+          children: [
+            wf.WebViewWidget(controller: _mobileController!),
+            if (_sedangMemuat)
+              Container(
+                color: AppColors.surface,
+                child: const Center(
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+              ),
+          ],
+        );
       }
-      return const Center(child: CircularProgressIndicator(color: Color(0xFF111827)));
+      return const Center(
+        child: CircularProgressIndicator(strokeWidth: 2.5),
+      );
     }
 
     // Fallback umum
-    return _bangunTampilanEmbeddedFallbackWindows();
+    return _bangunFallbackGateway();
   }
 
-  /// Tampilan Fallback jika WebView2 native Windows belum siap di runtime
-  Widget _bangunTampilanEmbeddedFallbackWindows() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+  /// Fallback jika WebView native belum siap: kartu gateway + buka browser.
+  Widget _bangunFallbackGateway() {
+    return ListView(
+      padding: const EdgeInsets.all(AppSpace.layar),
+      children: [
+        SoftCard(
+          padding: const EdgeInsets.all(AppSpace.s24),
+          child: Column(
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: const BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  shape: BoxShape.circle,
                 ),
-              ],
-            ),
-            child: Column(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFF3F4F6),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.payment,
-                      color: Color(0xFF111827), size: 26),
+                child: const Icon(
+                  Icons.payment_rounded,
+                  color: AppColors.onSurface,
+                  size: 30,
                 ),
-                const SizedBox(height: 14),
-                const Text(
-                  'MIDTRANS PAYMENT GATEWAY',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 1.2,
-                    color: Color(0xFF111827),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Buka antarmuka resmi Midtrans Snap untuk memilih QRIS, BCA/Mandiri/BNI/BRI VA, atau Kartu Kredit agar langsung terdaftar di Midtrans Simulator.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12, color: Color(0xFF6B7280), height: 1.4),
-                ),
-                const SizedBox(height: 20),
-
-                // Tombol Buka Browser Resmi Midtrans
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton.icon(
-                    onPressed: _bukaDiBrowserDefault,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF111827),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    icon: const Icon(Icons.open_in_browser, size: 18),
-                    label: const Text(
-                      'BUKA GATEWAY MIDTRANS DI BROWSER',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // Salin Link
-                SizedBox(
-                  width: double.infinity,
-                  height: 42,
-                  child: OutlinedButton.icon(
-                    onPressed: _salinLink,
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF111827),
-                      side: const BorderSide(color: Color(0xFFD1D5DB)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    icon: const Icon(Icons.copy, size: 15),
-                    label: const Text(
-                      'SALIN TAUTAN MIDTRANS',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: AppSpace.s16),
+              Text(
+                'Gateway Midtrans',
+                style: AppText.h2.copyWith(fontSize: 18),
+              ),
+              const SizedBox(height: AppSpace.s8),
+              Text(
+                'Buka antarmuka resmi Midtrans Snap untuk memilih QRIS, Virtual Account, atau Kartu Kredit.',
+                textAlign: TextAlign.center,
+                style: AppText.body,
+              ),
+              const SizedBox(height: AppSpace.s20),
+              PrimaryPillButton(
+                label: 'Buka di browser',
+                ikonAkhir: Icons.open_in_browser_rounded,
+                onPressed: _bukaDiBrowserDefault,
+              ),
+              const SizedBox(height: AppSpace.s8),
+              SecondaryPillButton(
+                label: 'Salin tautan',
+                ikon: Icons.copy_rounded,
+                onPressed: _salinLink,
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-
-          // Petunjuk Simulator
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFFE5E7EB)),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.tips_and_updates_outlined,
-                        size: 16, color: Color(0xFF111827)),
-                    SizedBox(width: 8),
-                    Text(
-                      'CARA PENGUJIAN DI SIMULATOR:',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.0,
-                        color: Color(0xFF111827),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8),
-                Text('1. Klik tombol "BUKA GATEWAY MIDTRANS DI BROWSER" di atas.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
-                Text('2. Pilih saluran pembayaran (misal: Virtual Account BCA atau GoPay QRIS).',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
-                Text('3. Salin nomor VA yang diberikan Midtrans.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
-                Text('4. Buka https://simulator.sandbox.midtrans.com/ lalu tempel nomor VA dan bayar.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
-                Text('5. Aplikasi ME Atelier akan otomatis mendeteksi status LUNAS tanpa perlu reload.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
-              ],
-            ),
+        ),
+        const SizedBox(height: AppSpace.s16),
+        SoftCard(
+          padding: const EdgeInsets.all(AppSpace.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.tips_and_updates_outlined,
+                    size: 18,
+                    color: AppColors.onSurface,
+                  ),
+                  const SizedBox(width: AppSpace.s8),
+                  Text(
+                    'Cara uji di simulator',
+                    style: AppText.title.copyWith(fontSize: 14),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpace.s12),
+              Text(
+                '1. Buka gateway Midtrans di browser.\n'
+                '2. Pilih saluran (misal Virtual Account BCA atau QRIS).\n'
+                '3. Salin nomor VA yang diberikan.\n'
+                '4. Bayar lewat simulator.sandbox.midtrans.com.\n'
+                '5. Aplikasi otomatis mendeteksi status LUNAS.',
+                style: AppText.caption.copyWith(height: 1.6),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   // =========================================================================
-  //  3. FOOTER NATIVE: TOMBOL KONTROL
+  //  FOOTER: TOMBOL KONTROL
   // =========================================================================
 
-  Widget _bangunFooterNative() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          children: [
-            // Cek Status (Otomatis & Manual)
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: _sedangMemeriksa ? null : _periksaStatusManual,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: const Color(0xFF111827),
-                  side: const BorderSide(color: Color(0xFFD1D5DB)),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4)),
-                ),
-                icon: _sedangMemeriksa
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Color(0xFF111827),
-                        ),
-                      )
-                    : const Icon(Icons.verified_outlined, size: 16),
-                label: const Text(
-                  'CEK STATUS',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
+  Widget _bangunPanelBawah() {
+    return SoftCard(
+      padding: const EdgeInsets.all(AppSpace.s16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(widget.nomorPesanan, style: AppText.label),
+                  const SizedBox(height: 2),
+                  Text(
+                    formatRupiah(_nominalTotal),
+                    style: AppText.priceSmall,
                   ),
+                ],
+              ),
+              Flexible(
+                child: Text(
+                  _sedangMemeriksa
+                      ? 'Memeriksa status…'
+                      : 'Cek status otomatis tiap 4 detik',
+                  textAlign: TextAlign.right,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.caption,
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-
-            // Opsi Ubah ke COD
-            if (_nominalTotal <= 2500000) ...[
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed:
-                      _sedangMemprosesAksi ? null : _tampilkanDialogUbahMetode,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: TemaAplikasi.primary,
-                    side: const BorderSide(color: TemaAplikasi.primary),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4)),
-                  ),
-                  icon: const Icon(Icons.swap_horiz, size: 16),
-                  label: const Text(
-                    'UBAH KE COD',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
             ],
-
-            // Simulasi Lunas Dev (Satu Sentuhan) — hanya di build debug;
-            // backend juga menolaknya kecuali IZINKAN_SIMULASI_BAYAR=true.
-            if (kDebugMode || Konstan.modeUts)
-            Expanded(
-              child: ElevatedButton.icon(
-                onPressed: _sedangMemeriksa ? null : _simulasiBayarDev,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF111827),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(4)),
-                ),
-                icon: const Icon(Icons.bolt, size: 16),
-                label: const Text(
-                  'SIMULASI',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.8,
+          ),
+          const SizedBox(height: AppSpace.s16),
+          PrimaryPillButton(
+            label: _sedangMemeriksa ? 'Memeriksa…' : 'Cek status pembayaran',
+            loading: _sedangMemeriksa,
+            ikonAkhir: Icons.verified_rounded,
+            onPressed: _sedangMemeriksa ? null : _periksaStatusManual,
+          ),
+          if (_nominalTotal <= 2500000 || kDebugMode || Konstan.modeUts) ...[
+            const SizedBox(height: AppSpace.s8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_nominalTotal <= 2500000)
+                  _AksiTeksPanel(
+                    label: 'Ubah ke COD',
+                    onTap: _sedangMemprosesAksi
+                        ? null
+                        : _tampilkanDialogUbahMetode,
                   ),
-                ),
-              ),
+                if (_nominalTotal <= 2500000 &&
+                    (kDebugMode || Konstan.modeUts))
+                  _titikPemisah(),
+                if (kDebugMode || Konstan.modeUts)
+                  _AksiTeksPanel(
+                    label: 'Simulasi dev',
+                    onTap:
+                        _sedangMemeriksa ? null : _simulasiBayarDev,
+                  ),
+              ],
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Tombol teks kecil untuk aksi sekunder di panel bawah pembayaran.
+class _AksiTeksPanel extends StatelessWidget {
+  final String label;
+  final VoidCallback? onTap;
+
+  const _AksiTeksPanel({required this.label, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final aktif = onTap != null;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s12,
+          vertical: AppSpace.s8,
+        ),
+        child: Text(
+          label,
+          style: AppText.caption.copyWith(
+            color: aktif ? AppColors.onSurface : AppColors.onSurfaceMuted,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _titikPemisah() {
+  return Container(
+    width: 1,
+    height: 12,
+    margin: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
+    color: AppColors.divider,
+  );
+}
+
+/// Tombol pill latar danger untuk aksi destruktif.
+class _TombolBahaya extends StatelessWidget {
+  final String label;
+  final VoidCallback? onPressed;
+
+  const _TombolBahaya({required this.label, required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: AppSize.cta,
+      decoration: BoxDecoration(
+        color: AppColors.danger,
+        borderRadius: AppRadius.pillAll,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: AppRadius.pillAll,
+          onTap: onPressed,
+          child: Center(
+            child: Text(
+              label,
+              style: AppText.title.copyWith(color: AppColors.onPrimary),
+            ),
+          ),
         ),
       ),
     );

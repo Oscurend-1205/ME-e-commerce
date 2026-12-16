@@ -7,6 +7,10 @@ import '../screens/halaman_keranjang.dart';
 import '../services/state_chat.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_dimens.dart';
+import '../theme/app_text_styles.dart';
+import 'circle_icon_button.dart';
 import 'foto_dummy.dart';
 
 /// Helper Routing Universal untuk seluruh Header di aplikasi ME Atelier
@@ -235,44 +239,32 @@ class TombolTasHeader extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: StatePengguna.jumlahKeranjangNotifier,
       builder: (context, totalItem, _) {
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            IconButton(
-              icon: Icon(
-                Icons.shopping_bag_outlined,
-                size: 22,
-                color: ikonColor ?? TemaAplikasi.primary,
-              ),
-              tooltip: 'Tas Belanja',
-              onPressed: onTap ?? () => NavigasiUniversal.keKeranjang(context),
-            ),
-            if (totalItem > 0)
-              Positioned(
-                right: 7,
-                top: 7,
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: const BoxDecoration(
-                    color: TemaAplikasi.primary,
-                    shape: BoxShape.circle,
-                  ),
+        return CircleIconButton(
+          ikon: Icons.shopping_bag_outlined,
+          tooltip: 'Tas Belanja',
+          onTap: onTap ?? () => NavigasiUniversal.keKeranjang(context),
+          badge: totalItem > 0
+              ? Container(
                   constraints: const BoxConstraints(
-                    minWidth: 16,
-                    minHeight: 16,
+                    minWidth: 18,
+                    minHeight: 18,
                   ),
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  decoration: const BoxDecoration(
+                    color: AppColors.info,
+                    borderRadius: AppRadius.pillAll,
+                  ),
+                  alignment: Alignment.center,
                   child: Text(
                     totalItem > 99 ? '99+' : '$totalItem',
-                    style: const TextStyle(
-                      color: TemaAplikasi.onPrimary,
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
+                    style: AppText.label.copyWith(
+                      color: AppColors.onPrimary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                ),
-              ),
-          ],
+                )
+              : null,
         );
       },
     );
@@ -294,14 +286,10 @@ class LogoBrandHeader extends StatelessWidget {
       onTap: onTap ?? () => NavigasiUniversal.keBeranda(context),
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
-      child: const Text(
-        'ME',
-        style: TextStyle(
-          fontWeight: FontWeight.w500,
-          letterSpacing: 1.5,
-          fontSize: 22,
-          color: TemaAplikasi.primary,
-        ),
+      child: Image.asset(
+        'assets/images/logo.png',
+        height: 28,
+        fit: BoxFit.contain,
       ),
     );
   }

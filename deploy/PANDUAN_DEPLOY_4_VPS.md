@@ -351,3 +351,40 @@ docker exec -it me_app php artisan optimize
 # migrasi baru: jalankan di SATU server saja
 # docker exec -it me_app php artisan migrate --force
 ```
+
+---
+
+## TAHAP 7 — Catatan Update Aplikasi Terbaru (16 Des 2026)
+
+### Ringkasan Perubahan
+- **Portal Operasional Toko & Kurir:** Halaman `/login` (tema cerah), `/portal`, `/toko`, `/toko/produk` (multi-foto baju), dan `/kurir` dengan logo `backend/public/assets/logo.png` serta domain kustom `seller-me-commerce.duckdns.org` di `deploy/nginx-loadbalancer.conf`.
+- **Rute Pengiriman Gemini AI & Peta Lacak:** Migrasi `rute_pemberhentian` & `indeks_pemberhentian` pada tabel `pesanan` (`GeminiRuteService`), terhubung ke tombol **Lanjutkan Perjalanan** di `/kurir` dan halaman **Lacak Pengiriman** (`HalamanLacakPengiriman`) di APK.
+- **Perbaikan Pembayaran & Ongkir:** Perbaikan `TypeError` sinkronisasi status Midtrans di `MidtransService::getTransactionDetail()` + auto-sync riwayat pesanan, serta kalkulasi ongkir berbasis jarak Haversine & berat di `RajaOngkirService` & `OngkirController`.
+- **Upgrade Modul Chat:** Polling cepat (1,2 detik), gelembung adaptif, latar fancy, lampiran foto/dokumen/link, dan bagikan produk katalog (migrasi `pesan_chat`).
+- **WebSocket Laravel Reverb (Opsional):** Service ringan `deploy/docker-compose.reverb.yml` (`mem_limit: 128m`, `cpus: "0.25"`) + proxy `/app` di `deploy/nginx-loadbalancer.conf`.
+- **APK Release:** `mobile/build/app/outputs/flutter-apk/app-release.apk` (`59.4 MB`), mengarah ke `http://203.194.114.29/api`.
+
+### Langkah Konfigurasi di VPS
+1. **Load Balancer (`server1` — `203.194.114.29`):**
+   ```bash
+   cd /opt/me-app && git pull origin fitur/siap-clone-dan-peta
+   cp deploy/nginx-loadbalancer.conf /etc/nginx/sites-available/loadbalancer
+   nginx -t && systemctl reload nginx
+   ```
+2. **App Server 1 (`server2` — `202.10.42.88`):**
+   ```bash
+   cd /opt/me-app && git pull origin fitur/siap-clone-dan-peta
+   grep -q "GEMINI_API_KEY=" deploy/app.env || echo "GEMINI_API_KEY=<ISI_API_KEY_GEMINI_ANDA>" >> deploy/app.env
+   docker compose -f deploy/docker-compose.app.yml up -d --build
+   docker exec -it me_app php artisan migrate --force
+   docker exec -it me_app php artisan optimize:clear
+   # Opsional Reverb:
+   docker compose -f deploy/docker-compose.reverb.yml up -d --build
+   ```
+3. **App Server 2 (`server3` — `103.247.11.174`):**
+   ```bash
+   cd /opt/me-app && git pull origin fitur/siap-clone-dan-peta
+   grep -q "GEMINI_API_KEY=" deploy/app.env || echo "GEMINI_API_KEY=<ISI_API_KEY_GEMINI_ANDA>" >> deploy/app.env
+   docker compose -f deploy/docker-compose.app.yml up -d --build
+   docker exec -it me_app php artisan optimize:clear
+   ```
