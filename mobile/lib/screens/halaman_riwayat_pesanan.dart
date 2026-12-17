@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
@@ -7,6 +9,7 @@ import '../models/pesanan.dart';
 import '../motion/fade_slide_in.dart';
 import '../motion/motion_tokens.dart';
 import '../services/layanan_api.dart';
+import '../services/layanan_fcm.dart';
 import '../services/pengendali_tampilan.dart';
 import '../services/state_pengguna.dart';
 import '../theme/app_colors.dart';
@@ -16,9 +19,9 @@ import '../widgets/app_scaffold.dart';
 import '../widgets/app_skeleton.dart';
 import '../widgets/app_states.dart';
 import '../widgets/app_toast.dart';
-import '../widgets/circle_icon_button.dart';
 import '../widgets/format_rupiah.dart';
 import '../widgets/foto_dummy.dart';
+import '../widgets/komponen_header.dart';
 import '../widgets/pill_buttons.dart';
 import '../widgets/soft_card.dart';
 import '../widgets/transisi_geser.dart';
@@ -70,7 +73,19 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     Future.delayed(MotionDur.reveal, () {
       if (mounted) _animasiMasuk = false;
     });
+    _timerOtomatis = Timer.periodic(const Duration(seconds: 15), (_) {
+      _saatSinyal();
+    });
+    LayananFcm.sinyalPesanan.addListener(_saatSinyal);
   }
+
+  void _saatSinyal() {
+    if (mounted && _keadaan == KeadaanMuat.berhasil) {
+      _muatPesanan(senyap: true);
+    }
+  }
+
+  Timer? _timerOtomatis;
 
   void _onAuthStatusBerubah() {
     if (!mounted) return;
@@ -86,6 +101,8 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
 
   @override
   void dispose() {
+    _timerOtomatis?.cancel();
+    LayananFcm.sinyalPesanan.removeListener(_saatSinyal);
     _tampilan.dispose();
     StatePengguna.isLoggedInNotifier.removeListener(_onAuthStatusBerubah);
     StatePengguna.tokenNotifier.removeListener(_onAuthStatusBerubah);
@@ -93,7 +110,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
     super.dispose();
   }
 
-  Future<void> _muatPesanan() async {
+  Future<void> _muatPesanan({bool senyap = false}) async {
     if (!StatePengguna.isLoggedInNotifier.value) {
       _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.kosong;
@@ -101,14 +118,35 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
       return;
     }
 
-    _tampilan.perbarui(() {
-      _keadaan = KeadaanMuat.memuat;
-      _sudahMemuatPertama = true;
-    });
+    if (!senyap) {
+      _tampilan.perbarui(() {
+        _keadaan = KeadaanMuat.memuat;
+        _sudahMemuatPertama = true;
+      });
+    }
 
     final respon = await LayananApi.ambilRiwayatPesanan();
 
     if (!mounted) return;
+
+    if (senyap) {
+      if (respon.berhasil && respon.data is List) {
+        final daftar = (respon.data as List)
+            .map((p) => Pesanan.fromJson(p as Map<String, dynamic>))
+            .toList();
+        final lama = {for (final p in _daftarSemuaPesanan) p.id: p.status};
+        final sama =
+            lama.length == daftar.length &&
+            daftar.every((p) => lama[p.id] == p.status);
+        if (!sama) {
+          _tampilan.perbarui(() {
+            _daftarSemuaPesanan = daftar;
+            _keadaan = KeadaanMuat.berhasil;
+          });
+        }
+      }
+      return;
+    }
 
     if (respon.berhasil && respon.data is List) {
       final daftar = (respon.data as List)
@@ -401,13 +439,13 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
         const Expanded(
           child: Text('Pesanan Saya', style: AppText.h2),
         ),
-        CircleIconButton(
+        TombolIkonHeader(
           ikon: Icons.refresh_rounded,
           tooltip: 'Segarkan Pesanan',
           onTap: _keadaan == KeadaanMuat.memuat ? null : _muatPesanan,
         ),
         const SizedBox(width: AppSpace.s8),
-        CircleIconButton(
+        TombolIkonHeader(
           ikon: _modeCari ? Icons.close_rounded : Icons.search_rounded,
           tooltip: 'Cari Pesanan',
           onTap: () {
@@ -423,7 +461,7 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
         const SizedBox(width: AppSpace.s8),
         ValueListenableBuilder<int>(
           valueListenable: StatePengguna.jumlahKeranjangNotifier,
-          builder: (context, jumlah, _) => CircleIconButton(
+          builder: (context, jumlah, _) => TombolIkonHeader(
             ikon: Icons.shopping_bag_outlined,
             tooltip: 'Tas Belanja',
             onTap: () {

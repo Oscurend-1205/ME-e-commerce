@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -7,6 +9,7 @@ import '../models/pesanan.dart';
 import '../motion/fade_slide_in.dart';
 import '../motion/motion_tokens.dart';
 import '../services/layanan_api.dart';
+import '../services/layanan_fcm.dart';
 import '../services/state_pengguna.dart';
 import '../services/pengendali_tampilan.dart';
 import '../theme/app_colors.dart';
@@ -61,7 +64,19 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
     Future.delayed(MotionDur.reveal * 2, () {
       if (mounted) _animasiMasuk = false;
     });
+    _timerOtomatis = Timer.periodic(const Duration(seconds: 15), (_) {
+      _saatSinyal();
+    });
+    LayananFcm.sinyalPesanan.addListener(_saatSinyal);
   }
+
+  void _saatSinyal() {
+    if (mounted && _keadaan == KeadaanMuat.berhasil) {
+      _muatRincianPesanan(senyap: true);
+    }
+  }
+
+  Timer? _timerOtomatis;
 
   void _onAuthBerubah() {
     if (!mounted) return;
@@ -77,12 +92,14 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
 
   @override
   void dispose() {
+    _timerOtomatis?.cancel();
+    LayananFcm.sinyalPesanan.removeListener(_saatSinyal);
     _tampilan.dispose();
     StatePengguna.isLoggedInNotifier.removeListener(_onAuthBerubah);
     super.dispose();
   }
 
-  Future<void> _muatRincianPesanan() async {
+  Future<void> _muatRincianPesanan({bool senyap = false}) async {
     if (!StatePengguna.isLoggedInNotifier.value) {
       _tampilan.perbarui(() {
         _keadaan = KeadaanMuat.kosong;
@@ -90,13 +107,37 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       return;
     }
 
-    _tampilan.perbarui(() {
-      _keadaan = KeadaanMuat.memuat;
-    });
+    if (!senyap) {
+      _tampilan.perbarui(() {
+        _keadaan = KeadaanMuat.memuat;
+      });
+    }
 
     final respon = await LayananApi.ambilRincianPesanan(widget.pesananId);
 
     if (!mounted) return;
+
+    if (senyap) {
+      // Polling latar: hanya terapkan bila berhasil dan tidak sedang aksi lain.
+      if (!respon.berhasil ||
+          respon.data is! Map<String, dynamic> ||
+          _sedangMemperbaruiStatus) {
+        return;
+      }
+      final baru = Pesanan.fromJson(respon.data as Map<String, dynamic>);
+      final lama = _pesanan;
+      if (lama != null &&
+          lama.status == baru.status &&
+          lama.nomorResi == baru.nomorResi &&
+          lama.indeksPemberhentian == baru.indeksPemberhentian) {
+        return;
+      }
+      _tampilan.perbarui(() {
+        _pesanan = baru;
+        _keadaan = KeadaanMuat.berhasil;
+      });
+      return;
+    }
 
     if (respon.berhasil && respon.data != null) {
       final p = Pesanan.fromJson(respon.data as Map<String, dynamic>);

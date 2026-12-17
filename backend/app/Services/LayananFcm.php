@@ -80,7 +80,7 @@ class LayananFcm
      * @param  int[]  $pelangganIds
      * @param  array<string,string>  $data  nilai harus string (aturan FCM)
      */
-    public static function kirimKePelanggan(array $pelangganIds, string $judul, string $isi, array $data = []): void
+    public static function kirimKePelanggan(array $pelangganIds, ?string $judul, ?string $isi, array $data = [], string $kanal = 'chat_me'): void
     {
         if (!$pelangganIds || !($kred = self::kredensial())) {
             return;
@@ -97,15 +97,16 @@ class LayananFcm
 
             $url = "https://fcm.googleapis.com/v1/projects/{$kred['project_id']}/messages:send";
             foreach (PerangkatFcm::whereIn('pelanggan_id', $pelangganIds)->get() as $perangkat) {
-                $respon = Http::withToken($akses)->timeout(5)->post($url, ['message' => [
+                $pesan = [
                     'token' => $perangkat->token,
-                    'notification' => ['title' => $judul, 'body' => $isi],
                     'data' => array_map('strval', $data),
-                    'android' => [
-                        'priority' => 'HIGH',
-                        'notification' => ['channel_id' => 'chat_me'],
-                    ],
-                ]]);
+                    'android' => ['priority' => 'HIGH'],
+                ];
+                if ($judul !== null) { // null = push senyap (hanya data) untuk menyegarkan layar
+                    $pesan['notification'] = ['title' => $judul, 'body' => (string) $isi];
+                    $pesan['android']['notification'] = ['channel_id' => $kanal];
+                }
+                $respon = Http::withToken($akses)->timeout(5)->post($url, ['message' => $pesan]);
 
                 if ($respon->status() === 404 || str_contains((string) $respon->body(), 'UNREGISTERED')) {
                     $perangkat->delete(); // token sudah tidak berlaku (aplikasi dihapus)
@@ -122,11 +123,11 @@ class LayananFcm
     }
 
     /** Jalankan setelah respons API dikirim agar tidak memperlambat pengirim. */
-    public static function kirimSetelahRespons(array $pelangganIds, string $judul, string $isi, array $data = []): void
+    public static function kirimSetelahRespons(array $pelangganIds, ?string $judul, ?string $isi, array $data = [], string $kanal = 'chat_me'): void
     {
         if (!self::aktif()) {
             return;
         }
-        dispatch(fn () => self::kirimKePelanggan($pelangganIds, $judul, $isi, $data))->afterResponse();
+        dispatch(fn () => self::kirimKePelanggan($pelangganIds, $judul, $isi, $data, $kanal))->afterResponse();
     }
 }

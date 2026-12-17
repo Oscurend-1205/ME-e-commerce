@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +8,7 @@ import '../models/pesanan.dart';
 import '../motion/fade_slide_in.dart';
 import '../motion/motion_tokens.dart';
 import '../services/layanan_api.dart';
+import '../services/layanan_fcm.dart';
 import '../services/pengendali_tampilan.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
@@ -40,19 +43,40 @@ class _HalamanLacakPengirimanState extends State<HalamanLacakPengiriman> {
     super.initState();
     _pesananAktif = widget.pesanan;
     _muatUlangPesanan();
+    // Perbarui otomatis tanpa perlu refresh manual.
+    // Push FCM = seketika; polling lambat hanya cadangan.
+    _timerOtomatis = Timer.periodic(const Duration(seconds: 15), (_) {
+      _muatUlangPesanan(senyap: true);
+    });
+    LayananFcm.sinyalPesanan.addListener(_saatSinyal);
   }
 
-  Future<void> _muatUlangPesanan() async {
+  void _saatSinyal() => _muatUlangPesanan(senyap: true);
+
+  Timer? _timerOtomatis;
+
+  Future<void> _muatUlangPesanan({bool senyap = false}) async {
     if (_sedangMuatUlang) return;
-    _tampilan.perbarui(() => _sedangMuatUlang = true);
+    _sedangMuatUlang = true;
+    if (!senyap) _tampilan.perbarui(() {});
     final respon = await LayananApi.ambilRincianPesanan(_pesananAktif.id);
     if (!mounted) return;
-    _tampilan.perbarui(() {
-      _sedangMuatUlang = false;
-      if (respon.berhasil && respon.data is Map<String, dynamic>) {
-        _pesananAktif = Pesanan.fromJson(respon.data as Map<String, dynamic>);
+    _sedangMuatUlang = false;
+    if (respon.berhasil && respon.data is Map<String, dynamic>) {
+      final baru = Pesanan.fromJson(respon.data as Map<String, dynamic>);
+      final berubah =
+          baru.status != _pesananAktif.status ||
+          baru.indeksPemberhentian != _pesananAktif.indeksPemberhentian ||
+          baru.rutePemberhentian.length !=
+              _pesananAktif.rutePemberhentian.length ||
+          baru.nomorResi != _pesananAktif.nomorResi ||
+          baru.namaKurir != _pesananAktif.namaKurir;
+      if (berubah || !senyap) {
+        _tampilan.perbarui(() => _pesananAktif = baru);
+        return;
       }
-    });
+    }
+    if (!senyap) _tampilan.perbarui(() {});
   }
 
   /// Lookup koordinat kota utama Indonesia dari teks alamat pengiriman.
@@ -222,6 +246,8 @@ class _HalamanLacakPengirimanState extends State<HalamanLacakPengiriman> {
 
   @override
   void dispose() {
+    _timerOtomatis?.cancel();
+    LayananFcm.sinyalPesanan.removeListener(_saatSinyal);
     _tampilan.dispose();
     super.dispose();
   }

@@ -17,6 +17,9 @@ class LayananFcm {
 
   static bool get siap => _siap;
 
+  /// Bertambah setiap ada push perubahan pesanan; halaman pesanan mendengarkan ini.
+  static final ValueNotifier<int> sinyalPesanan = ValueNotifier<int>(0);
+
   static Future<void> inisialisasi() async {
     try {
       await Firebase.initializeApp();
@@ -33,6 +36,13 @@ class LayananFcm {
       // Notifikasi di foreground sudah ditangani polling + notifikasi lokal.
       // Di sini hanya menangani ketukan notifikasi push.
       FirebaseMessaging.onMessageOpenedApp.listen(_saatDiketuk);
+      // Push saat aplikasi terbuka: segarkan layar pesanan seketika.
+      FirebaseMessaging.onMessage.listen((pesan) {
+        if (pesan.data['tipe'] == 'pesanan') {
+          sinyalPesanan.value++;
+          LayananNotifikasi.periksaSekarang();
+        }
+      });
       final awal = await pesan.getInitialMessage();
       if (awal != null) _saatDiketuk(awal);
 
@@ -52,6 +62,8 @@ class LayananFcm {
     final tipe = pesan.data['tipe'];
     if (tipe == 'chat' || tipe == 'teman') {
       LayananNotifikasi.peristiwaKetukan.value = 'chat';
+    } else if (tipe == 'pesanan') {
+      LayananNotifikasi.peristiwaKetukan.value = 'pesanan';
     }
   }
 

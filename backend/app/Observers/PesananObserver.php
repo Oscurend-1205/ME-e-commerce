@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Pesanan;
+use App\Services\LayananFcm;
 use App\Support\NotifikasiPelanggan;
 
 /**
@@ -39,8 +40,26 @@ class PesananObserver
 
     public function updated(Pesanan $pesanan): void
     {
-        if ($pesanan->wasChanged('status') && in_array($pesanan->status, self::STATUS_DIBERITAHUKAN, true)) {
+        $statusBerubah = $pesanan->wasChanged('status');
+        if ($statusBerubah && in_array($pesanan->status, self::STATUS_DIBERITAHUKAN, true)) {
             NotifikasiPelanggan::kirim($pesanan, $pesanan->status);
+        }
+
+        // Push seketika ke aplikasi: status berubah (dengan notifikasi) atau posisi kurir bergeser (senyap).
+        if ($pesanan->pelanggan_id && ($statusBerubah || $pesanan->wasChanged('indeks_pemberhentian'))) {
+            $label = str_replace('_', ' ', (string) $pesanan->status);
+            LayananFcm::kirimSetelahRespons(
+                [$pesanan->pelanggan_id],
+                $statusBerubah ? 'Pesanan #' . $pesanan->nomor_pesanan : null,
+                $statusBerubah ? 'Status terbaru: ' . $label : null,
+                [
+                    'tipe' => 'pesanan',
+                    'pesanan_id' => (string) $pesanan->id,
+                    'nomor_pesanan' => (string) $pesanan->nomor_pesanan,
+                    'status' => (string) $pesanan->status,
+                ],
+                'status_pesanan_me',
+            );
         }
     }
 }
