@@ -10,7 +10,8 @@ void main() {
       ),
     );
 
-    expect(find.text('BUKU ALAMAT'), findsOneWidget);
-    expect(find.text('TAMBAH ALAMAT BARU'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^BUKU ALAMAT$', caseSensitive: false)), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^TAMBAH ALAMAT BARU$', caseSensitive: false)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
   });
 }

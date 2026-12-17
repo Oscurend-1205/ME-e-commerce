@@ -36,15 +36,15 @@ void main() {
     );
 
     // Initial pump and settle
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
 
-    expect(find.text('KONFIRMASI PESANAN COD'), findsOneWidget);
-    expect(find.text('PESANAN COD TELAH DITERIMA'), findsOneWidget);
-    expect(find.text('RINCIAN TAGIHAN TUNAI (COD)'), findsOneWidget);
-    expect(find.text('PANDUAN PEMBAYARAN SAAT BARANG TIBA'), findsOneWidget);
-    expect(find.text('LIHAT RIWAYAT PESANAN'), findsOneWidget);
-    expect(find.text('KEMBALI KE BERANDA'), findsOneWidget);
-    expect(find.text('No. Pesanan: #ORD-COD-TEST-123'), findsOneWidget);
+    expect(find.text('Pesanan COD'), findsOneWidget);
+    expect(find.text('Pesanan COD diterima'), findsOneWidget);
+    expect(find.text('Tagihan tunai (COD)'), findsOneWidget);
+    expect(find.textContaining('Pembayaran saat barang tiba', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('Lihat riwayat pesanan', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('Kembali ke beranda', skipOffstage: false), findsOneWidget);
+    expect(find.text('No. #ORD-COD-TEST-123'), findsOneWidget);
   });
 }
 

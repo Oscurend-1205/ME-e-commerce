@@ -87,7 +87,7 @@ Perlakukan fitur-fitur itu sebagai "kode ada, kebenaran belum terbukti". Terutam
 4. Perbarui bagian "Status migrasi" di `ARSITEKTUR.md`: baru mencatat sampai `metode_pembayaran`; belum memuat `beranda`, `lookbook`, `produk_admin`, `chat`, `katalog`, `rincian_produk`, `pembayaran`, `akun`, `notifikasi`, `lacak_pengiriman`.
 5. Belum ada pengujian di perangkat/emulator sama sekali: login (email & Google), tas → checkout → bayar (Midtrans sandbox & COD), riwayat/rincian/lacak, alamat + GPS/peta, chat, mode offline.
 6. Sisa `PengendaliTampilan` di `main.dart` dan widget bersama (§4) bila ingin benar-benar bersih.
-7. Git: commit lokal `7d33523` memuat `.env`, sehingga `git push` akan terblokir (pemilik belum memilih solusi). Semua pekerjaan setelah `6aaef87` belum di-commit.
+7. Git: commit lokal `7d33523` memuat `.env`, sehingga `git push` akan terblokir (pemilik belum memilih solusi). Semua pekerjaan setelah `6aaef87` belflutter build apk --releaseum di-commit.
 8. Deploy R2 di server produksi belum dilakukan: `composer install`, isi `.env`, `php artisan config:clear`, jalankan `media:pindah-ke-r2`. Opsi `--ubah-db` untuk `pelanggan.foto` belum dijalankan.
 9. DNS: record A `@` untuk `seller-me-commerce.web.id` harus diarahkan ke 203.194.114.29 dan HTTPS (certbot) disiapkan — tugas pemilik. Opsional: ganti base URL API aplikasi ke domain.
 

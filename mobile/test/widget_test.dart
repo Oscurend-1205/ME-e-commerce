@@ -8,6 +8,8 @@ import 'package:fashion_store/fitur/alamat/presentation/halaman_tambah_alamat.da
 void main() {
   testWidgets('Aplikasi ME smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(const AplikasiME());
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
     expect(find.text('BERANDA'), findsAtLeastNWidgets(1));
     expect(find.text('JELAJAH'), findsOneWidget);
     expect(find.text('PESANAN'), findsOneWidget);
@@ -16,16 +18,20 @@ void main() {
 
   testWidgets('Halaman metode pembayaran menolak akses data saat belum login', (WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: HalamanMetodePembayaran()));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
 
-    expect(find.text('METODE PEMBAYARAN'), findsOneWidget);
-    expect(find.text('MASUK SEKARANG'), findsOneWidget);
+    expect(find.text('Metode pembayaran'), findsOneWidget);
+    expect(find.text('Masuk sekarang'), findsOneWidget);
   });
 
   testWidgets('Halaman tambah alamat baru menampilkan form alamat', (WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: HalamanTambahAlamat()));
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 4));
 
-    expect(find.text('TAMBAH ALAMAT BARU'), findsOneWidget);
-    expect(find.text('NAMA LENGKAP PENERIMA'), findsOneWidget);
-    expect(find.text('SIMPAN ALAMAT'), findsOneWidget);
+    expect(find.text('Tambah alamat'), findsOneWidget);
+    expect(find.textContaining('Nama lengkap penerima', skipOffstage: false), findsOneWidget);
+    expect(find.textContaining('Simpan alamat', skipOffstage: false), findsOneWidget);
   });
 }

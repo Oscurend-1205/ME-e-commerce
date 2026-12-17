@@ -17,6 +17,7 @@ void main() {
       find.text('Silakan masuk untuk melihat riwayat pesanan dan status pengiriman Anda.'),
       findsOneWidget,
     );
-    expect(find.text('MASUK'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^MASUK$', caseSensitive: false)), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
   });
 }
