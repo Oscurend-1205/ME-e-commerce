@@ -47,3 +47,5 @@ backend/database/*.sqlite-journal
 *-firebase-adminsdk-*.json
 **/fcm*.json
 !mobile/android/app/google-services.json
+
+password.txt

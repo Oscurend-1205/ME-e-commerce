@@ -1,6 +1,7 @@
 *.log
 .DS_Store
-# .env sengaja di-track agar konfigurasi lokal (DB, Midtrans, API key) identik di semua laptop tim
+# .env tidak lagi di-track (berisi rahasia); salin dari .env.example
+.env
 .env.backup
 .env.production
 .phpactor.json
