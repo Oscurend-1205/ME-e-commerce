@@ -99,6 +99,11 @@ Route::middleware('auth.pelanggan')->prefix('chat')->group(function () {
     Route::post('/percakapan/{id}/pesan', [ChatController::class, 'kirim']);
     Route::post('/percakapan/{id}/anggota', [ChatController::class, 'tambahAnggota']);
     Route::post('/percakapan/{id}/keluar', [ChatController::class, 'keluar']);
+    Route::get('/percakapan/{id}/status', [ChatController::class, 'status']);
+    Route::post('/percakapan/{id}/mengetik', [ChatController::class, 'mengetik']);
+    Route::delete('/percakapan/{id}/pesan/{pesanId}', [ChatController::class, 'hapusPesan']);
+    Route::post('/percakapan/{id}/admin', [ChatController::class, 'jadikanAdmin']);
+    Route::post('/percakapan/{id}/profil', [ChatController::class, 'ubahProfilGrup']);
 });
 
 // 3. Endpoint Kurir & Metode Pembayaran — dapat diakses guest
@@ -144,6 +149,10 @@ Route::get('/chat/lampiran/{filename}', function ($filename) {
     $cleanName = basename($filename);
     $path = storage_path('app/public/chat/' . $cleanName);
     if (!file_exists($path)) {
+        // Berkas lama sudah dipindah ke R2: arahkan ke CDN.
+        if (\App\Support\Media::pakaiR2()) {
+            return redirect()->away(\App\Support\Media::urlCdn('chat', $cleanName), 302, ['Cache-Control' => 'public, max-age=86400']);
+        }
         abort(404, 'Lampiran tidak ditemukan.');
     }
     $mime = mime_content_type($path) ?: 'application/octet-stream';
@@ -160,6 +169,10 @@ Route::get('/gambar/{filename}', function ($filename) {
     $path = storage_path('app/public/produk/' . $cleanName);
     if (!file_exists($path)) {
         $path = storage_path('app/public/' . $filename);
+    }
+    if (!file_exists($path) && \App\Support\Media::pakaiR2() && $cleanName !== '') {
+        // Berkas sudah ada di R2: arahkan ke CDN agar tidak lewat PHP.
+        return redirect()->away(\App\Support\Media::urlCdn('produk', $cleanName), 302, ['Cache-Control' => 'public, max-age=86400']);
     }
     if (!file_exists($path)) {
         $fallback = storage_path('app/public/produk/1.jpg');

@@ -4,6 +4,8 @@ class Produk {
   final int id;
   final String nama;
   final int harga;
+  final int? hargaCoret;
+  final List<String> label;
   final String kategori;
   final int stok;
   final bool tersedia;
@@ -19,6 +21,8 @@ class Produk {
     required this.id,
     required this.nama,
     required this.harga,
+    this.hargaCoret,
+    this.label = const [],
     required this.kategori,
     required this.stok,
     required this.tersedia,
@@ -58,11 +62,28 @@ class Produk {
     return [fotoUrl];
   }
 
+  /// Harga coret hanya dipakai bila lebih besar dari harga jual.
+  int? get hargaCoretValid =>
+      hargaCoret != null && hargaCoret! > harga ? hargaCoret : null;
+
+  /// Label yang ditampilkan di kartu: hanya yang dikenal, maksimal 2.
+  List<String> get labelTampil => label
+      .where((l) => const {'eksklusif', 'populer', 'flash_sale'}.contains(l))
+      .toSet()
+      .take(2)
+      .toList();
+
   factory Produk.fromJson(Map<String, dynamic> json) {
     return Produk(
       id: json['id'] ?? 0,
       nama: json['nama'] ?? '',
       harga: json['harga'] ?? 0,
+      hargaCoret: json['harga_coret'] is num
+          ? (json['harga_coret'] as num).toInt()
+          : null,
+      label: json['label'] is List
+          ? (json['label'] as List).map((e) => e.toString()).toList()
+          : const [],
       kategori: json['kategori'] ?? '',
       stok: json['stok'] ?? 0,
       tersedia: json['tersedia'] ?? false,
@@ -89,6 +110,8 @@ class Produk {
       'id': id,
       'nama': nama,
       'harga': harga,
+      'harga_coret': hargaCoret,
+      'label': label,
       'kategori': kategori,
       'stok': stok,
       'tersedia': tersedia,

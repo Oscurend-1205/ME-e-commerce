@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Models\Pelanggan;
 use App\Models\ResetPasswordPelanggan;
@@ -204,8 +205,8 @@ class AuthController extends Controller
             return $this->gagal('Validasi foto gagal.', 422, $validator->errors());
         }
 
-        $path = $request->file('foto')->store('profil', 'public');
-        $pelanggan->update(['foto' => '/storage/' . $path]);
+        $path = $request->file('foto')->store('profil', Media::disk());
+        $pelanggan->update(['foto' => Media::fotoProfil($path)]);
 
         return $this->sukses(
             $this->formatPelanggan($pelanggan->fresh()),

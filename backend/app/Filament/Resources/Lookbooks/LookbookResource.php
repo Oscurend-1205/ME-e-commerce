@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Lookbooks;
 
+use App\Support\Media;
 use App\Filament\Resources\Lookbooks\Pages\CreateLookbook;
 use App\Filament\Resources\Lookbooks\Pages\EditLookbook;
 use App\Filament\Resources\Lookbooks\Pages\ListLookbooks;
@@ -65,7 +66,7 @@ class LookbookResource extends Resource
                 FileUpload::make('gambar_utama')
                     ->label('Foto Sampul Utama')
                     ->image()
-                    ->disk('public')
+                    ->disk(Media::disk())
                     ->directory('produk')
                     ->visibility('public'),
                 FileUpload::make('galeri')
@@ -73,7 +74,7 @@ class LookbookResource extends Resource
                     ->image()
                     ->multiple()
                     ->reorderable()
-                    ->disk('public')
+                    ->disk(Media::disk())
                     ->directory('produk')
                     ->visibility('public'),
                 TextInput::make('urutan')
@@ -93,7 +94,7 @@ class LookbookResource extends Resource
             ->columns([
                 ImageColumn::make('gambar_utama')
                     ->label('Sampul')
-                    ->disk('public')
+                    ->disk(Media::disk())
                     ->square(),
                 TextColumn::make('edisi')
                     ->label('Edisi')

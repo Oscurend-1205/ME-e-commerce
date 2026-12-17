@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use App\Exceptions\ProdukTerpakaiException;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,12 +11,23 @@ class Produk extends Model
 {
     use HasFactory;
 
+    /** Label/tag yang boleh dipilih admin (maks. 2 per produk). */
+    public const LABEL_TERSEDIA = [
+        'eksklusif' => 'Eksklusif',
+        'populer' => 'Populer',
+        'flash_sale' => 'Flash Sale',
+    ];
+
+    public const LABEL_MAKS = 2;
+
     protected $table = 'produk';
 
     protected $fillable = [
         'kategori_id',
         'nama',
         'harga',
+        'harga_coret',
+        'label',
         'tersedia',
         'deskripsi',
         'bahan',
@@ -25,6 +37,8 @@ class Produk extends Model
 
     protected $casts = [
         'harga' => 'integer',
+        'harga_coret' => 'integer',
+        'label' => 'array',
         'tersedia' => 'boolean',
     ];
 
@@ -39,6 +53,25 @@ class Produk extends Model
                 );
             }
         });
+    }
+
+    /** Label valid saja, tanpa duplikat, maksimal LABEL_MAKS. */
+    public function labelBersih(): array
+    {
+        $label = array_values(array_unique(array_filter(
+            (array) $this->label,
+            fn ($l) => is_string($l) && array_key_exists($l, self::LABEL_TERSEDIA)
+        )));
+
+        return array_slice($label, 0, self::LABEL_MAKS);
+    }
+
+    /** Harga coret hanya berlaku bila lebih besar dari harga jual. */
+    public function hargaCoretEfektif(): ?int
+    {
+        return $this->harga_coret !== null && $this->harga_coret > $this->harga
+            ? (int) $this->harga_coret
+            : null;
     }
 
     public function terpakaiPesananAktif(): bool
@@ -79,7 +112,7 @@ class Produk extends Model
         if (str_starts_with($this->gambar, 'http://') || str_starts_with($this->gambar, 'https://')) {
             return $this->gambar;
         }
-        return url('/api/gambar/' . basename($this->gambar));
+        return Media::gambar($this->gambar);
     }
 
     /**
@@ -111,6 +144,8 @@ class Produk extends Model
             'id' => $this->id,
             'nama' => $this->nama,
             'harga' => (int) $this->harga,
+            'harga_coret' => $this->hargaCoretEfektif(),
+            'label' => $this->labelBersih(),
             'kategori' => $this->kategori ? $this->kategori->nama : '',
             'stok' => (int) ($this->varian ? $this->varian->sum('stok') : 0),
             'tersedia' => (bool) $this->tersedia,

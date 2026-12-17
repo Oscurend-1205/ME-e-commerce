@@ -272,7 +272,7 @@ ufw --force enable
 
 cat <<'EOF' > /etc/nginx/sites-available/loadbalancer
 upstream me_backend_apps {
-    least_conn;
+    # round-robin (default Nginx)
     server 202.10.42.88:80 max_fails=2 fail_timeout=10s;
     server 103.247.11.174:80 max_fails=2 fail_timeout=10s;
 }
@@ -357,7 +357,7 @@ docker exec -it me_app php artisan optimize
 ## TAHAP 7 — Catatan Update Aplikasi Terbaru (16 Des 2026)
 
 ### Ringkasan Perubahan
-- **Portal Operasional Toko & Kurir:** Halaman `/login` (tema cerah), `/portal`, `/toko`, `/toko/produk` (multi-foto baju), dan `/kurir` dengan logo `backend/public/assets/logo.png` serta domain kustom `seller-me-commerce.duckdns.org` di `deploy/nginx-loadbalancer.conf`.
+- **Portal Operasional Toko & Kurir:** Halaman `/login` (tema cerah), `/portal`, `/toko`, `/toko/produk` (multi-foto baju), dan `/kurir` dengan logo `backend/public/assets/logo.png` serta domain kustom `seller-me-commerce.web.id` di `deploy/nginx-loadbalancer.conf`.
 - **Rute Pengiriman Gemini AI & Peta Lacak:** Migrasi `rute_pemberhentian` & `indeks_pemberhentian` pada tabel `pesanan` (`GeminiRuteService`), terhubung ke tombol **Lanjutkan Perjalanan** di `/kurir` dan halaman **Lacak Pengiriman** (`HalamanLacakPengiriman`) di APK.
 - **Perbaikan Pembayaran & Ongkir:** Perbaikan `TypeError` sinkronisasi status Midtrans di `MidtransService::getTransactionDetail()` + auto-sync riwayat pesanan, serta kalkulasi ongkir berbasis jarak Haversine & berat di `RajaOngkirService` & `OngkirController`.
 - **Upgrade Modul Chat:** Polling cepat (1,2 detik), gelembung adaptif, latar fancy, lampiran foto/dokumen/link, dan bagikan produk katalog (migrasi `pesan_chat`).

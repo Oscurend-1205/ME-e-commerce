@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../constants.dart';
 import '../models/produk.dart';
+import '../services/cache_foto.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
 
@@ -86,6 +87,7 @@ class FotoDummy {
     Widget? fallbackWidget,
   }) {
     return CachedNetworkImage(
+      cacheManager: CacheFoto.manager,
       // Foto unggahan disimpan backend sebagai path relatif (/storage/...)
       imageUrl: Konstan.urlAbsolut(url),
       width: width,

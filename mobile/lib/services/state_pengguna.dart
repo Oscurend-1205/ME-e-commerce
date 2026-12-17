@@ -130,6 +130,10 @@ class StatePengguna {
   /// Sinyal penyegaran katalog global (kapan pun ada perubahan keranjang / pesanan / stok)
   static final ValueNotifier<int> versiKatalogNotifier = ValueNotifier<int>(0);
 
+  /// Naik setiap kali isi tas berubah dari luar halaman tas (mis. antrean offline
+  /// selesai disinkronkan), supaya halaman tas memuat ulang secara senyap.
+  static final ValueNotifier<int> versiKeranjangNotifier = ValueNotifier<int>(0);
+
   /// Memicu seluruh layar katalog untuk menyegarkan data produk dan stok dari server
   static void triggerRefreshKatalog() {
     versiKatalogNotifier.value++;

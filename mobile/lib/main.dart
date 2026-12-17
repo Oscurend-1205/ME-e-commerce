@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'constants.dart';
-import 'screens/halaman_akun.dart';
-import 'screens/halaman_beranda.dart';
-import 'screens/halaman_chat.dart';
-import 'screens/halaman_katalog.dart';
-import 'screens/halaman_riwayat_pesanan.dart';
+import 'fitur/akun/presentation/halaman_akun.dart';
+import 'fitur/beranda/presentation/halaman_beranda.dart';
+import 'fitur/chat/presentation/halaman_chat.dart';
+import 'fitur/katalog/presentation/halaman_katalog.dart';
+import 'fitur/riwayat_pesanan/presentation/halaman_riwayat_pesanan.dart';
 import 'screens/halaman_splash_animasi.dart';
 import 'services/basis_data_lokal.dart';
 import 'services/layanan_fcm.dart';
@@ -16,6 +16,7 @@ import 'services/state_katalog.dart';
 import 'services/state_offline.dart';
 import 'services/state_pengguna.dart';
 import 'theme.dart';
+import 'widgets/navbar_bawah.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -72,16 +73,18 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
     LayananNotifikasi.peristiwaKetukan.addListener(_bukaPesananSaatNotifikasi);
     StatePengguna.sinkronkanKeranjang();
     // Aplikasi dibuka dari notifikasi push (cold start): tangani sekali.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _bukaPesananSaatNotifikasi());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _bukaPesananSaatNotifikasi(),
+    );
   }
 
   void _bukaPesananSaatNotifikasi() {
     if (!mounted) return;
     if (LayananNotifikasi.peristiwaKetukan.value == 'chat') {
       LayananNotifikasi.peristiwaKetukan.value = null;
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const HalamanChat()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const HalamanChat()));
       return;
     }
     if (LayananNotifikasi.peristiwaKetukan.value != 'pesanan') {
@@ -142,204 +145,108 @@ class _HalamanUtamaNavigasiState extends State<HalamanUtamaNavigasi>
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _tampilan,
-      builder: (context, _) => Scaffold(
-      body: Column(
-        children: [
-          // Penanda data dari cache SQLite saat server tidak terjangkau.
-          ValueListenableBuilder<bool>(
-            valueListenable: BasisDataLokal.dataDariCacheNotifier,
-            builder: (context, offline, _) => offline
-                ? Container(
-                    width: double.infinity,
-                    color: TemaAplikasi.primary,
-                    padding: EdgeInsets.only(
-                      top: MediaQuery.of(context).padding.top + 4,
-                      bottom: 4,
-                    ),
-                    child: const Text(
-                      'MODE OFFLINE — MENAMPILKAN DATA TERSIMPAN',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: TemaAplikasi.onPrimary,
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-          Expanded(
-            // Saat banner offline tampil, inset status bar sudah dipakai banner.
-            child: ValueListenableBuilder<bool>(
-              valueListenable: BasisDataLokal.dataDariCacheNotifier,
-              builder: (context, offline, child) => MediaQuery.removePadding(
-                context: context,
-                removeTop: offline,
-                child: child!,
-              ),
-              child: IndexedStack(
-                index: _indeksAktif,
-                children: List.generate(4, _bangunHalaman),
-              ),
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: TemaAplikasi.surfaceWhite,
-          border: Border(
-            top: BorderSide(color: TemaAplikasi.borderGray, width: 0.8),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0x0A000000),
-              blurRadius: 8,
-              offset: Offset(0, -1),
-            ),
-          ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 64,
-            child: Row(
-              children: [
-                _bangunItemTab(
-                  indeks: 0,
-                  ikonAktif: Icons.home,
-                  ikonTidakAktif: Icons.home_outlined,
-                  label: 'BERANDA',
-                ),
-                _bangunItemTab(
-                  indeks: 1,
-                  ikonAktif: Icons.explore,
-                  ikonTidakAktif: Icons.explore_outlined,
-                  label: 'JELAJAH',
-                ),
-                _bangunItemTab(
-                  indeks: 2,
-                  ikonAktif: Icons.receipt_long,
-                  ikonTidakAktif: Icons.receipt_long_outlined,
-                  label: 'PESANAN',
-                ),
-                _bangunItemTab(
-                  indeks: 3,
-                  ikonAktif: Icons.person,
-                  ikonTidakAktif: Icons.person_outline,
-                  label: 'AKUN',
-                  pakaiAvatar: true,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      ),
-    );
-  }
-
-  Widget _bangunItemTab({
-    required int indeks,
-    required IconData ikonAktif,
-    required IconData ikonTidakAktif,
-    required String label,
-    bool pakaiAvatar = false,
-  }) {
-    final isAktif = _indeksAktif == indeks;
-
-    return Expanded(
-      child: InkWell(
-        onTap: () {
-          _tampilan.perbarui(() {
-            _indeksAktif = indeks;
-            _tabSudahDibuka.add(indeks);
-          });
-        },
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        child: SizedBox(
-          height: 64,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-              // Ikon atau Micro Avatar (hanya tampilkan foto jika sudah login)
-              if (pakaiAvatar &&
-                  isAktif &&
-                  StatePengguna.isLoggedInNotifier.value)
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: TemaAplikasi.primary, width: 1.2),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: ValueListenableBuilder<String>(
-                    valueListenable: StatePengguna.fotoProfilNotifier,
-                    builder: (context, foto, _) {
-                      return Image.network(
-                        Konstan.urlAbsolut(foto),
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
-                          color: TemaAplikasi.primary,
-                          child: Center(
-                            child: Text(
-                              StatePengguna.namaUserNotifier.value.isNotEmpty
-                                  ? StatePengguna.namaUserNotifier.value[0].toUpperCase()
-                                  : 'M',
-                              style: const TextStyle(
-                                color: TemaAplikasi.onPrimary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                height: 1.0,
+      builder: (context, _) {
+        final papanKetikTerbuka = MediaQuery.viewInsetsOf(context).bottom > 0;
+        // Navbar menyembul keluar garis, jadi dipasang sebagai lapisan di atas isi
+        // halaman. Isi diberi padding bawah setinggi bar agar tak tertutup.
+        final jarakBawah = papanKetikTerbuka
+            ? 0.0
+            : NavbarBawah.tinggiBar + MediaQuery.paddingOf(context).bottom;
+        return Scaffold(
+          body: Stack(
+            children: [
+              Positioned.fill(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: jarakBawah),
+                  child: MediaQuery.removePadding(
+                    context: context,
+                    removeBottom: true,
+                    child: Column(
+                      children: [
+                        // Penanda data dari cache SQLite saat server tidak terjangkau.
+                        ListenableBuilder(
+                          listenable: Listenable.merge([
+                            BasisDataLokal.dataDariCacheNotifier,
+                            BasisDataLokal.jumlahAntreanNotifier,
+                          ]),
+                          builder: (context, _) {
+                            final offline =
+                                BasisDataLokal.dataDariCacheNotifier.value;
+                            final antrean =
+                                BasisDataLokal.jumlahAntreanNotifier.value;
+                            if (!offline && antrean == 0) {
+                              return const SizedBox.shrink();
+                            }
+                            final teks = offline
+                                ? (antrean > 0
+                                      ? 'MODE OFFLINE — $antrean PERUBAHAN TERTUNDA'
+                                      : 'MODE OFFLINE — MENAMPILKAN DATA TERSIMPAN')
+                                : 'MENYINKRONKAN $antrean PERUBAHAN…';
+                            return Container(
+                              width: double.infinity,
+                              color: TemaAplikasi.primary,
+                              padding: EdgeInsets.only(
+                                top: MediaQuery.of(context).padding.top + 4,
+                                bottom: 4,
                               ),
+                              child: Text(
+                                teks,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: TemaAplikasi.onPrimary,
+                                  fontSize: 12,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                        Expanded(
+                          // Saat banner offline tampil, inset status bar sudah dipakai banner.
+                          child: ListenableBuilder(
+                            listenable: Listenable.merge([
+                              BasisDataLokal.dataDariCacheNotifier,
+                              BasisDataLokal.jumlahAntreanNotifier,
+                            ]),
+                            builder: (context, child) =>
+                                MediaQuery.removePadding(
+                                  context: context,
+                                  removeTop:
+                                      BasisDataLokal
+                                          .dataDariCacheNotifier
+                                          .value ||
+                                      BasisDataLokal
+                                              .jumlahAntreanNotifier
+                                              .value >
+                                          0,
+                                  child: child!,
+                                ),
+                            child: IndexedStack(
+                              index: _indeksAktif,
+                              children: List.generate(4, _bangunHalaman),
                             ),
                           ),
                         ),
-                      );
-                    },
+                      ],
+                    ),
                   ),
-                )
-              else
-                Icon(
-                  isAktif ? ikonAktif : ikonTidakAktif,
-                  size: 22,
-                  color: isAktif
-                      ? TemaAplikasi.primary
-                      : TemaAplikasi.mutedGray,
-                ),
-              const SizedBox(height: 3),
-              // Label (font-label-sm uppercase tracking-widest)
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.5,
-                  fontWeight: isAktif ? FontWeight.w700 : FontWeight.w500,
-                  color: isAktif
-                      ? TemaAplikasi.primary
-                      : TemaAplikasi.mutedGray,
                 ),
               ),
-              const SizedBox(height: 2),
-              // Titik Indikator 2x6px Aktif (Sesuai State 2A di cek-navbar.html)
-              Container(
-                width: 6,
-                height: 2,
-                decoration: BoxDecoration(
-                  color: isAktif ? TemaAplikasi.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(1),
+              // Disembunyikan saat papan ketik terbuka (seperti bottomNavigationBar biasa).
+              if (!papanKetikTerbuka)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: NavbarBawah(
+                    indeksAktif: _indeksAktif,
+                    onPilih: _pindahKeTab,
+                  ),
                 ),
-              ),
             ],
           ),
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

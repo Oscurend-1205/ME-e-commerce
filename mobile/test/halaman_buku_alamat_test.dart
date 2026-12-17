@@ -1,4 +1,4 @@
-import 'package:fashion_store/screens/halaman_buku_alamat.dart';
+import 'package:fashion_store/fitur/alamat/presentation/halaman_buku_alamat.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 

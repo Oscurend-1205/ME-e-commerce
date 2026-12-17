@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class RajaOngkirService
 {
@@ -40,11 +41,26 @@ class RajaOngkirService
                 return $response->json();
             }
 
+            // Catat isi respons error agar penyebab kegagalan (key, origin, tujuan, kurir) terlihat di log.
+            Log::warning('RajaOngkir cekOngkir gagal', [
+                'status' => $response->status(),
+                'body' => mb_substr((string) $response->body(), 0, 500),
+                'origin' => $originId,
+                'destination' => $destinationId,
+                'weight' => $weight,
+                'courier' => $courierFormatted,
+            ]);
+
             return [
                 'status' => false,
                 'message' => 'Gagal menghubungi RajaOngkir: ' . $response->status(),
             ];
         } catch (\Exception $e) {
+            Log::error('RajaOngkir cekOngkir error: ' . $e->getMessage(), [
+                'origin' => $originId,
+                'destination' => $destinationId,
+            ]);
+
             return [
                 'status' => false,
                 'message' => 'Error: ' . $e->getMessage(),
@@ -222,6 +238,7 @@ class RajaOngkirService
                     'estimasi' => $layanan['etd'],
                     'tipe' => $layanan['tipe'],
                     'jarak_km' => $jarakEfektif,
+                    'sumber' => 'estimasi',
                 ];
             }
         }

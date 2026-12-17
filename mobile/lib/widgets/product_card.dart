@@ -10,6 +10,7 @@ import '../theme/app_dimens.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_text_styles.dart';
 import 'foto_dummy.dart';
+import 'lencana_label_produk.dart';
 import 'format_rupiah.dart';
 
 /// Kartu produk (design_mobile.md §6): kotak gambar `surfaceMuted` radius 20
@@ -34,7 +35,12 @@ class ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PressableScale(
+    // Tinggi kartu ditentukan induknya (rail/grid), jadi pembesaran font sistem
+    // dibatasi agar teks nama/harga tidak menggusur foto sampai meluap.
+    final skala = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: skala),
+      child: PressableScale(
       jenis: JenisTekan.kartu,
       onTap: onTap,
       semanticLabel: produk.nama,
@@ -123,6 +129,16 @@ class ProductCard extends StatelessWidget {
                       style: AppText.caption,
                     ),
                     const SizedBox(height: AppSpace.s4),
+                    if (produk.hargaCoretValid != null)
+                      Text(
+                        formatRupiah(produk.hargaCoretValid!),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.caption.copyWith(
+                          decoration: TextDecoration.lineThrough,
+                          decorationColor: AppColors.onSurfaceMuted,
+                        ),
+                      ),
                     Text(
                       formatRupiah(produk.harga),
                       maxLines: 1,
@@ -139,9 +155,24 @@ class ProductCard extends StatelessWidget {
                   ],
                 ),
               ),
+              // Logo label di kanan bawah kartu; lebar tetap kecil agar harga tetap muat.
+              if (produk.labelTampil.isNotEmpty) ...[
+                const SizedBox(width: AppSpace.s4),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < produk.labelTampil.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 4),
+                      LencanaLabelProduk(kode: produk.labelTampil[i]),
+                    ],
+                  ],
+                ),
+              ],
             ],
           ),
         ],
+      ),
       ),
       ),
     );

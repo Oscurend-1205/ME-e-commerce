@@ -170,6 +170,25 @@ class BasisDataLokal {
     }
   }
 
+  /// Ganti body item antrean (mis. jumlah item tas yang diubah saat masih offline).
+  /// Mengembalikan true bila baris ditemukan dan diperbarui.
+  static Future<bool> ubahBodyAntrean(int id, Object? body) async {
+    try {
+      final db = await _buka();
+      if (db == null) return false;
+      final n = await db.update(
+        _tabelAntrean,
+        {'body': body == null ? null : jsonEncode(body)},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      return n > 0;
+    } catch (e) {
+      debugPrint('Gagal mengubah antrean #$id: $e');
+      return false;
+    }
+  }
+
   /// Ambil seluruh item antrean sinkronisasi secara FIFO.
   static Future<List<Map<String, dynamic>>> ambilAntrean() async {
     try {

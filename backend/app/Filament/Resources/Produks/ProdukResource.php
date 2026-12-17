@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Produks;
 
+use App\Support\Media;
 use App\Filament\Resources\Produks\Pages\CreateProduk;
 use App\Filament\Resources\Produks\Pages\EditProduk;
 use App\Filament\Resources\Produks\Pages\ListProduks;
@@ -12,6 +13,7 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\BaseFileUpload;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -92,7 +94,31 @@ class ProdukResource extends Resource
                             ->required()
                             ->numeric()
                             ->prefix('Rp')
-                            ->minValue(0),
+                            ->minValue(0)
+                            ->live(onBlur: true),
+                        TextInput::make('harga_coret')
+                            ->label('Harga Coret / Harga Asli (opsional)')
+                            ->numeric()
+                            ->prefix('Rp')
+                            ->minValue(0)
+                            ->gt('harga')
+                            ->validationMessages([
+                                'gt' => 'Harga coret harus lebih besar dari harga jual.',
+                            ])
+                            ->helperText('Bila diisi dan lebih besar dari harga jual, ditampilkan sebagai harga coret di kartu produk.'),
+                        CheckboxList::make('label')
+                            ->label('Label / Tag Produk')
+                            ->options(Produk::LABEL_TERSEDIA)
+                            ->columns(3)
+                            ->live()
+                            ->maxItems(Produk::LABEL_MAKS)
+                            ->disableOptionWhen(fn (string $value, ?array $state): bool => count($state ?? []) >= Produk::LABEL_MAKS
+                                && ! in_array($value, $state ?? [], true))
+                            ->validationMessages([
+                                'max' => 'Maksimal '.Produk::LABEL_MAKS.' label per produk.',
+                            ])
+                            ->helperText('Pilih maksimal 2 label. Label ditampilkan di kanan bawah kartu produk.')
+                            ->columnSpanFull(),
                         Toggle::make('tersedia')
                             ->label('Tersedia untuk Dijual')
                             ->default(true),
@@ -143,11 +169,11 @@ class ProdukResource extends Resource
                         FileUpload::make('gambar')
                             ->label('Gambar Cover (Katalog)')
                             ->image()
-                            ->disk('public')
+                            ->disk(Media::disk())
                             ->directory('produk')
                             ->visibility('public')
                             ->imagePreviewHeight('200')
-                            ->helperText('Berkas disimpan di storage/app/public/produk dan disajikan melalui /api/gambar/{nama_berkas}.')
+                            ->helperText('Berkas disimpan di folder produk pada disk media (lokal atau Cloudflare R2).')
                             ->afterStateHydrated(function (FileUpload $component, ?string $state): void {
                                 $component->state(filled($state) ? 'produk/'.basename($state) : null);
                             })
@@ -156,7 +182,7 @@ class ProdukResource extends Resource
                                 $uploaded = $component->getUploadedFile($file, $storedFileNames);
 
                                 if ($uploaded !== null) {
-                                    $uploaded['url'] = url('/api/gambar/'.basename($file));
+                                    $uploaded['url'] = Media::gambar($file);
                                 }
 
                                 return $uploaded;
@@ -178,7 +204,7 @@ class ProdukResource extends Resource
                                 FileUpload::make('nama_file')
                                     ->label('Berkas Foto')
                                     ->image()
-                                    ->disk('public')
+                                    ->disk(Media::disk())
                                     ->directory('produk')
                                     ->visibility('public')
                                     ->imagePreviewHeight('140')
@@ -191,7 +217,7 @@ class ProdukResource extends Resource
                                         $uploaded = $component->getUploadedFile($file, $storedFileNames);
 
                                         if ($uploaded !== null) {
-                                            $uploaded['url'] = url('/api/gambar/'.basename($file));
+                                            $uploaded['url'] = Media::gambar($file);
                                         }
 
                                         return $uploaded;

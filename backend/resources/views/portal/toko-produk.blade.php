@@ -4,19 +4,7 @@
 
 @section('content')
 <div class="space-y-6">
-    {{-- Sub-navigasi Portal Toko --}}
-    <div class="flex items-center gap-2 border-b border-[#E7E2DA] pb-3 text-sm">
-        <a href="{{ route('portal.toko') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-white text-stone-600 border border-[#E7E2DA] hover:bg-stone-50 transition">
-            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-            <span>Pesanan Masuk</span>
-        </a>
-        <a href="{{ route('portal.toko.produk') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-stone-900 text-white">
-            <i data-lucide="shirt" class="w-4 h-4 text-amber-400"></i>
-            <span>Katalog &amp; Input Baju</span>
-        </a>
-    </div>
+    @include('portal._subnav-toko', ['aktif' => 'produk'])
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -43,15 +31,20 @@
         </form>
     </div>
 
-    {{-- Form Input Baju Baru --}}
-    <div class="bg-white border border-[#E7E2DA] rounded-2xl p-5 sm:p-6 shadow-xs">
-        <div class="flex items-center justify-between mb-4 pb-3 border-b border-stone-100">
+    {{-- Form Input Baju Baru (terbuka otomatis bila ada galat/isian sebelumnya) --}}
+    <details class="group bg-white border border-[#E7E2DA] rounded-2xl shadow-xs"
+             @if($errors->any() || old('nama')) open @endif>
+        <summary class="flex items-center justify-between gap-3 p-5 sm:px-6 cursor-pointer list-none select-none">
             <h2 class="font-semibold text-stone-900 flex items-center gap-2">
                 <i data-lucide="plus-circle" class="w-5 h-5 text-amber-600"></i>
                 <span>Input Baju Baru</span>
             </h2>
-            <span class="text-xs text-stone-500">Langsung tampil di aplikasi &amp; katalog</span>
-        </div>
+            <span class="flex items-center gap-2 text-xs text-stone-500">
+                <span class="hidden sm:inline">Langsung tampil di aplikasi &amp; katalog</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 transition group-open:rotate-180"></i>
+            </span>
+        </summary>
+        <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-4 border-t border-stone-100">
 
         <form method="POST" action="{{ route('portal.toko.produk.store') }}" enctype="multipart/form-data" class="space-y-5">
             @csrf
@@ -155,7 +148,8 @@
                 </button>
             </div>
         </form>
-    </div>
+        </div>
+    </details>
 
     {{-- Daftar Katalog Baju --}}
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -174,11 +168,11 @@
                                  class="w-full h-full object-cover slider-img transition duration-200">
                             @if(count($fotoList) > 1)
                                 <button type="button" onclick="geserFoto(this, -1)"
-                                        class="absolute left-0.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/85 text-stone-800 flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-xs">
+                                        class="absolute left-0.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/85 text-stone-800 flex items-center justify-center opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 focus:opacity-100 transition shadow-xs">
                                     <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                                 </button>
                                 <button type="button" onclick="geserFoto(this, 1)"
-                                        class="absolute right-0.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/85 text-stone-800 flex items-center justify-center opacity-0 group-hover:opacity-100 transition shadow-xs">
+                                        class="absolute right-0.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/85 text-stone-800 flex items-center justify-center opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 focus:opacity-100 transition shadow-xs">
                                     <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                                 </button>
                                 <span class="slider-badge absolute bottom-1 right-1 text-[10px] font-medium bg-stone-900/75 text-white px-1.5 py-0.5 rounded">

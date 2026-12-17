@@ -10,6 +10,9 @@ class ItemKeranjang {
   final int subtotalItem;
   final String? gambar;
 
+  /// true bila item ini masih menunggu dikirim ke server (ditambahkan/diubah saat offline).
+  final bool tertunda;
+
   ItemKeranjang({
     required this.id,
     required this.produkId,
@@ -21,7 +24,25 @@ class ItemKeranjang {
     required this.jumlah,
     required this.subtotalItem,
     this.gambar,
+    this.tertunda = false,
   });
+
+  /// Salinan item dengan jumlah baru (subtotal ikut dihitung ulang).
+  ItemKeranjang denganJumlah(int jumlahBaru) {
+    return ItemKeranjang(
+      id: id,
+      produkId: produkId,
+      varianId: varianId,
+      namaProduk: namaProduk,
+      ukuran: ukuran,
+      warna: warna,
+      hargaSatuan: hargaSatuan,
+      jumlah: jumlahBaru,
+      subtotalItem: hargaSatuan * jumlahBaru,
+      gambar: gambar,
+      tertunda: tertunda,
+    );
+  }
 
   factory ItemKeranjang.fromJson(Map<String, dynamic> json) {
     return ItemKeranjang(
@@ -35,6 +56,7 @@ class ItemKeranjang {
       jumlah: json['jumlah'] ?? 0,
       subtotalItem: json['subtotal_item'] ?? 0,
       gambar: json['gambar'],
+      tertunda: json['tertunda'] == true,
     );
   }
 }

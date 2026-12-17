@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Models\HeroBanner;
 use Illuminate\Http\JsonResponse;
@@ -38,7 +39,7 @@ class HeroBannerController extends Controller
             return $gambar->map(function (string $file) use ($banner) {
                 $gambarUrl = str_starts_with($file, 'http://') || str_starts_with($file, 'https://')
                     ? $file
-                    : url('/api/gambar/'.basename($file));
+                    : Media::gambar($file);
 
                 return [
                     'id' => $banner->id,

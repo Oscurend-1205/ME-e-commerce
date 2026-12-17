@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\AsetTampilans;
  
+use App\Support\Media;
 use App\Filament\Resources\AsetTampilans\Pages\EditAsetTampilan;
 use App\Filament\Resources\AsetTampilans\Pages\ListAsetTampilans;
 use App\Models\AsetTampilan;
@@ -72,7 +73,7 @@ class AsetTampilanResource extends Resource
                         FileUpload::make('gambar')
                             ->label('Gambar')
                             ->image()
-                            ->disk('public')
+                            ->disk(Media::disk())
                             ->directory('produk')
                             ->visibility('public')
                             ->imagePreviewHeight('250')
@@ -88,7 +89,7 @@ class AsetTampilanResource extends Resource
                                 $uploaded = $component->getUploadedFile($file, $storedFileNames);
 
                                 if ($uploaded !== null) {
-                                    $uploaded['url'] = url('storage/'.ltrim($file, '/'));
+                                    $uploaded['url'] = Media::gambar($file);
                                 }
 
                                 return $uploaded;

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fashion_store/models/pesanan.dart';
-import 'package:fashion_store/screens/halaman_lupa_password.dart';
+import 'package:fashion_store/fitur/auth/presentation/halaman_lupa_password.dart';
 
 Map<String, dynamic> _jsonPesanan({String? resi, String? urlLacak}) => {
       'id': 7,

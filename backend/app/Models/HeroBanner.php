@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Model;
 
 class HeroBanner extends Model
@@ -34,6 +35,6 @@ class HeroBanner extends Model
             return $this->gambar;
         }
 
-        return url('/api/gambar/'.basename($this->gambar));
+        return Media::gambar($this->gambar);
     }
 }

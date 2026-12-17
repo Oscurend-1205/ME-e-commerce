@@ -39,7 +39,7 @@ Dokumen ini merangkum seluruh spesifikasi, pembagian peran, keputusan teknis, ke
 
 ```mermaid
 flowchart TD
-    Client["Aplikasi Flutter (Android / Web / Desktop)"] --> LB["VPS 1: Load Balancer<br/>server1.me-commerce.id (203.194.114.29)<br/>Nginx (least_conn) + UFW"]
+    Client["Aplikasi Flutter (Android / Web / Desktop)"] --> LB["VPS 1: Load Balancer<br/>server1.me-commerce.id (203.194.114.29)<br/>Nginx (round-robin) + UFW"]
     LB -->|Port 80| App1["VPS 2: App Server 1<br/>server2.me-commerce.id (202.10.42.88)<br/>Docker: PHP-FPM 8.3 + Nginx"]
     LB -->|Port 80| App2["VPS 3: App Server 2<br/>server3.me-commerce.id (103.247.11.174)<br/>Docker: PHP-FPM 8.3 + Nginx"]
     App1 -->|Port 3306 & 6379| DB["VPS 4: Database & Cache<br/>serverdb.me-commerce.id (202.155.13.46)<br/>Docker: MySQL 8.0 + Redis 7"]
@@ -52,7 +52,7 @@ flowchart TD
 
 | Peran | Hostname | IP Public | OS | vCPU / RAM / Disk | Layanan Terpasang |
 |---|---|---|---|---|---|
-| **Load Balancer** | `server1.me-commerce.id` | `203.194.114.29` | Ubuntu 24.04 LTS | 1 vCPU / 1 GB / 20 GB | Nginx (`least_conn`), UFW |
+| **Load Balancer** | `server1.me-commerce.id` | `203.194.114.29` | Ubuntu 24.04 LTS | 1 vCPU / 1 GB / 20 GB | Nginx (round-robin), UFW |
 | **App Server 1** | `server2.me-commerce.id` | `202.10.42.88` | Ubuntu 24.04 LTS | 1 vCPU / 2.3 GB / 40 GB | Docker (PHP 8.3-FPM + Nginx) |
 | **App Server 2** | `server3.me-commerce.id` | `103.247.11.174` | Ubuntu 24.04 LTS | 1 vCPU / 2.3 GB / 40 GB | Docker (PHP 8.3-FPM + Nginx) |
 | **Database & Cache** | `serverdb.me-commerce.id` | `202.155.13.46` | Ubuntu 24.04 LTS | 1 vCPU / 2.3 GB / 40 GB | Docker (MySQL 8.0 + Redis 7) |
@@ -66,8 +66,8 @@ flowchart TD
    - App Server dan Database menggunakan **> 2 GB RAM** (+ Swap 2 GB di App Server) agar Laravel 11, Filament Admin, OPcache, MySQL 8, dan Redis berjalan stabil tanpa *Out of Memory (OOM)*.
 2. **Sistem Operasi Ubuntu 24.04 LTS (Tanpa cPanel):**
    - Pengelolaan dilakukan lewat SSH tanpa cPanel sehingga hemat 1–2 GB RAM dan lebih aman karena hanya port yang dibutuhkan saja yang dibuka.
-3. **Algoritma Load Balancer (`least_conn` + Failover):**
-   - Menggunakan **`least_conn`** di Nginx agar request diarahkan ke App Server dengan koneksi aktif paling sedikit (lebih adil dibanding *round-robin* saat ada request berat seperti checkout Midtrans atau panel admin).
+3. **Algoritma Load Balancer (Round-Robin + Failover):**
+   - Menggunakan **round-robin** (algoritma default Nginx) sehingga request dibagi bergiliran dan merata ke setiap App Server.
    - Dilengkapi `max_fails=2 fail_timeout=10s` dan `proxy_next_upstream` agar jika salah satu App Server mati/down, trafik otomatis dialihkan ke server yang masih hidup tanpa *downtime*.
    - Menambahkan header `X-Upstream-Addr` untuk membuktikan pembagian trafik saat demo.
 4. **Sinkronisasi Multi-Node via Redis:**

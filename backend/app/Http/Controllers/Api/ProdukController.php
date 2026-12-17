@@ -69,6 +69,9 @@ class ProdukController extends Controller
         $validator = Validator::make($request->all(), [
             'nama' => 'required|string|max:255',
             'harga' => 'required|integer|min:1',
+            'harga_coret' => 'nullable|integer|gt:harga',
+            'label' => 'nullable|array|max:2',
+            'label.*' => 'string|distinct|in:eksklusif,populer,flash_sale',
             'kategori' => 'required|string',
             'bahan' => 'required|string|max:255',
             'merek' => 'required|string|max:255',
@@ -105,6 +108,8 @@ class ProdukController extends Controller
                 'kategori_id' => $kategori->id,
                 'nama' => $request->input('nama'),
                 'harga' => (int) $request->input('harga'),
+                'harga_coret' => $request->filled('harga_coret') ? (int) $request->input('harga_coret') : null,
+                'label' => $request->input('label'),
                 'tersedia' => $request->boolean('tersedia', true),
                 'deskripsi' => $request->input('deskripsi'),
                 'bahan' => $request->input('bahan'),
@@ -141,6 +146,9 @@ class ProdukController extends Controller
         $validator = Validator::make($request->all(), [
             'nama' => 'sometimes|required|string|max:255',
             'harga' => 'sometimes|required|integer|min:1',
+            'harga_coret' => 'nullable|integer|gt:harga',
+            'label' => 'nullable|array|max:2',
+            'label.*' => 'string|distinct|in:eksklusif,populer,flash_sale',
             'kategori' => 'sometimes|required|string',
             'bahan' => 'sometimes|required|string|max:255',
             'merek' => 'sometimes|required|string|max:255',
@@ -168,6 +176,12 @@ class ProdukController extends Controller
 
             if ($request->has('nama')) {
                 $produk->nama = $request->input('nama');
+            }
+            if ($request->has('harga_coret')) {
+                $produk->harga_coret = $request->filled('harga_coret') ? (int) $request->input('harga_coret') : null;
+            }
+            if ($request->has('label')) {
+                $produk->label = $request->input('label');
             }
             if ($request->has('harga')) {
                 $produk->harga = (int) $request->input('harga');

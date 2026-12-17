@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:fashion_store/main.dart';
-import 'package:fashion_store/screens/halaman_metode_pembayaran.dart';
-import 'package:fashion_store/screens/halaman_tambah_alamat.dart';
+import 'package:fashion_store/fitur/metode_pembayaran/presentation/halaman_metode_pembayaran.dart';
+import 'package:fashion_store/fitur/alamat/presentation/halaman_tambah_alamat.dart';
 
 void main() {
   testWidgets('Aplikasi ME smoke test', (WidgetTester tester) async {

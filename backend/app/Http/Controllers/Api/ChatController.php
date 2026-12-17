@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Models\AnggotaPercakapan;
 use App\Models\Pelanggan;
@@ -14,7 +15,9 @@ use App\Services\LayananFcm;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -27,6 +30,9 @@ class ChatController extends Controller
     use ApiResponse;
 
     private const BATAS_ANGGOTA_GRUP = 50;
+
+    /** Detik indikator "sedang mengetik" dianggap masih berlaku. */
+    private const DETIK_MENGETIK = 6;
 
     private function saya(Request $request): Pelanggan
     {
@@ -62,14 +68,15 @@ class ChatController extends Controller
             'id' => $p->id,
             'tipe' => $p->tipe,
             'nama' => $p->tipe === Percakapan::GRUP ? $p->nama : ($lawan?->nama ?? 'Pengguna ME'),
-            'foto' => $lawan?->foto,
+            'foto' => $p->tipe === Percakapan::GRUP ? $p->foto_url : $lawan?->foto,
+            'latar_url' => $p->tipe === Percakapan::GRUP ? $p->latar_url : null,
             'lawan' => $lawan?->profilPublik(),
             'jumlah_anggota' => $p->anggota->count(),
             'peran_saya' => $keanggotaan?->peran,
             'belum_dibaca' => $keanggotaan ? $this->jumlahBelumDibaca($keanggotaan) : 0,
             'pesan_terakhir' => $terakhir ? [
                 'id' => $terakhir->id,
-                'isi' => $terakhir->isi,
+                'isi' => $terakhir->isiTampil(),
                 'jenis' => $terakhir->jenis,
                 'pengirim_nama' => $terakhir->pengirim?->nama,
                 'milik_saya' => $terakhir->pengirim_id === $sayaId,
@@ -144,11 +151,17 @@ class ChatController extends Controller
         $pesanTerbaru = null;
         foreach (AnggotaPercakapan::where('pelanggan_id', $sayaId)->get() as $anggota) {
             $belumDibaca += $this->jumlahBelumDibaca($anggota);
+            // Klien yang memeriksa ringkasan berarti pesan sudah sampai di perangkat ini.
+            $maksId = (int) PesanChat::where('percakapan_id', $anggota->percakapan_id)->max('id');
+            if ($maksId > $anggota->terakhir_diterima_id) {
+                $anggota->update(['terakhir_diterima_id' => $maksId]);
+            }
         }
         $pesanTerbaruModel = PesanChat::with('pengirim')
             ->whereIn('percakapan_id', AnggotaPercakapan::where('pelanggan_id', $sayaId)->select('percakapan_id'))
             ->where('pengirim_id', '!=', $sayaId)
             ->where('jenis', 'teks')
+            ->whereNull('dihapus_pada')
             ->latest('id')
             ->first();
         if ($pesanTerbaruModel) {
@@ -279,7 +292,7 @@ class ChatController extends Controller
             return $this->gagal('Percakapan tidak ditemukan.', 404);
         }
 
-        $query = PesanChat::with(['pengirim', 'produk.kategori'])->where('percakapan_id', $p->id);
+        $query = PesanChat::with(['pengirim', 'produk.kategori', 'balasan.pengirim'])->where('percakapan_id', $p->id);
         $setelah = (int) $request->query('setelah_id', 0);
         $sebelum = (int) $request->query('sebelum_id', 0);
 
@@ -298,6 +311,10 @@ class ChatController extends Controller
                 ->where('pelanggan_id', $sayaId)
                 ->where('terakhir_dibaca_id', '<', $maksId)
                 ->update(['terakhir_dibaca_id' => $maksId]);
+            AnggotaPercakapan::where('percakapan_id', $p->id)
+                ->where('pelanggan_id', $sayaId)
+                ->where('terakhir_diterima_id', '<', $maksId)
+                ->update(['terakhir_diterima_id' => $maksId]);
         }
 
         return $this->sukses(
@@ -342,7 +359,7 @@ class ChatController extends Controller
                 return $this->gagal($validator->errors()->first(), 422, $validator->errors());
             }
             $file = $request->file('file');
-            $path = $file->store('chat', 'public');
+            $path = $file->store('chat', Media::disk());
             $lampiran = basename($path);
             $namaLampiran = $file->getClientOriginalName();
             $ukuranLampiran = (int) $file->getSize();
@@ -357,7 +374,7 @@ class ChatController extends Controller
                 return $this->gagal($validator->errors()->first(), 422, $validator->errors());
             }
             $file = $request->file('file');
-            $path = $file->store('chat', 'public');
+            $path = $file->store('chat', Media::disk());
             $lampiran = basename($path);
             $namaLampiran = $file->getClientOriginalName();
             $ukuranLampiran = (int) $file->getSize();
@@ -375,6 +392,26 @@ class ChatController extends Controller
             }
         }
 
+        $balasId = null;
+        if ($request->filled('balas_id')) {
+            $balasId = (int) $request->input('balas_id');
+            if (!PesanChat::where('id', $balasId)->where('percakapan_id', $p->id)->exists()) {
+                return $this->gagal('Pesan yang dibalas tidak ditemukan.', 422);
+            }
+        }
+
+        // Tag (@): hanya anggota percakapan ini selain diri sendiri.
+        $tag = [];
+        $tagIds = array_values(array_unique(array_map('intval', (array) $request->input('tag_ids', []))));
+        if (!empty($tagIds)) {
+            $tag = Pelanggan::whereIn('id', $tagIds)
+                ->whereIn('id', $p->anggota()->where('pelanggan_id', '!=', $saya->id)->select('pelanggan_id'))
+                ->get(['id', 'nama'])
+                ->map(fn (Pelanggan $x) => ['id' => $x->id, 'nama' => $x->nama])
+                ->values()
+                ->all();
+        }
+
         if ($p->tipe === Percakapan::PRIBADI) {
             $lawanId = $p->anggota()->where('pelanggan_id', '!=', $saya->id)->value('pelanggan_id');
             if (!$lawanId || !Pertemanan::sudahBerteman($saya->id, (int) $lawanId)) {
@@ -382,7 +419,7 @@ class ChatController extends Controller
             }
         }
 
-        $pesan = DB::transaction(function () use ($p, $saya, $jenis, $isi, $lampiran, $namaLampiran, $ukuranLampiran, $produkId) {
+        $pesan = DB::transaction(function () use ($p, $saya, $jenis, $isi, $lampiran, $namaLampiran, $ukuranLampiran, $produkId, $balasId, $tag) {
             $pesan = PesanChat::create([
                 'percakapan_id' => $p->id,
                 'pengirim_id' => $saya->id,
@@ -392,6 +429,8 @@ class ChatController extends Controller
                 'nama_lampiran' => $namaLampiran,
                 'ukuran_lampiran' => $ukuranLampiran,
                 'produk_id' => $produkId,
+                'balas_id' => $balasId,
+                'tag' => $tag ?: null,
             ]);
             $p->update(['pesan_terakhir_pada' => $pesan->created_at]);
             AnggotaPercakapan::where('percakapan_id', $p->id)
@@ -406,14 +445,25 @@ class ChatController extends Controller
             ->pluck('pelanggan_id')
             ->all();
         $grup = $p->tipe === Percakapan::GRUP;
+        $idDitag = array_column($tag, 'id');
+        $dataFcm = ['tipe' => 'chat', 'percakapan_id' => (string) $p->id];
+        $ringkas = mb_strimwidth($isi, 0, 120, '…');
         LayananFcm::kirimSetelahRespons(
-            $penerima,
+            array_values(array_diff($penerima, $idDitag)),
             $grup ? ($p->nama ?: 'Grup') : $saya->nama,
-            ($grup ? $saya->nama . ': ' : '') . mb_strimwidth($isi, 0, 120, '…'),
-            ['tipe' => 'chat', 'percakapan_id' => (string) $p->id]
+            ($grup ? $saya->nama . ': ' : '') . $ringkas,
+            $dataFcm
         );
+        if (!empty($idDitag)) {
+            LayananFcm::kirimSetelahRespons(
+                $idDitag,
+                $grup ? ($p->nama ?: 'Grup') : $saya->nama,
+                "{$saya->nama} menyebut Anda: " . $ringkas,
+                $dataFcm
+            );
+        }
 
-        return $this->sukses($pesan->load(['pengirim', 'produk.kategori'])->format($saya->id), 'Pesan terkirim', 201);
+        return $this->sukses($pesan->load(['pengirim', 'produk.kategori', 'balasan.pengirim'])->format($saya->id), 'Pesan terkirim', 201);
     }
 
     /** POST /api/chat/percakapan/{id}/anggota {anggota_ids[]} — admin grup menambah teman. */
@@ -450,6 +500,186 @@ class ChatController extends Controller
         });
 
         return $this->sukses($this->formatPercakapan($p->fresh(), $saya->id, true), 'Anggota berhasil ditambahkan', 200);
+    }
+
+    /** POST /api/chat/percakapan/{id}/mengetik — tandai saya sedang mengetik (berlaku beberapa detik). */
+    public function mengetik(Request $request, int $id): JsonResponse
+    {
+        $saya = $this->saya($request);
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p) {
+            return $this->gagal('Percakapan tidak ditemukan.', 404);
+        }
+        Cache::put("chat:mengetik:{$p->id}:{$saya->id}", $saya->nama, now()->addSeconds(self::DETIK_MENGETIK));
+
+        return $this->sukses(null, 'OK', 200);
+    }
+
+    /**
+     * GET /api/chat/percakapan/{id}/status — yang sedang mengetik, status terkirim/dibaca
+     * anggota lain, dan pesan yang baru dihapus (untuk menyegarkan tampilan klien).
+     */
+    public function status(Request $request, int $id): JsonResponse
+    {
+        $sayaId = $this->saya($request)->id;
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p) {
+            return $this->gagal('Percakapan tidak ditemukan.', 404);
+        }
+
+        $lain = $p->anggota()->with('pelanggan:id,nama')->where('pelanggan_id', '!=', $sayaId)->get();
+
+        $mengetik = [];
+        foreach ($lain as $a) {
+            if (Cache::has("chat:mengetik:{$p->id}:{$a->pelanggan_id}")) {
+                $mengetik[] = ['id' => $a->pelanggan_id, 'nama' => $a->pelanggan?->nama ?? 'Pengguna ME'];
+            }
+        }
+
+        $dihapus = PesanChat::where('percakapan_id', $p->id)
+            ->whereNotNull('dihapus_pada')
+            ->orderByDesc('id')
+            ->limit(200)
+            ->pluck('id')
+            ->all();
+
+        return $this->sukses([
+            'mengetik' => $mengetik,
+            // Status gabungan: pesan terkirim ke SEMUA anggota lain / dibaca SEMUA anggota lain.
+            'diterima_semua_id' => $lain->isEmpty() ? 0 : (int) $lain->min('terakhir_diterima_id'),
+            'dibaca_semua_id' => $lain->isEmpty() ? 0 : (int) $lain->min('terakhir_dibaca_id'),
+            'anggota' => $lain->map(fn (AnggotaPercakapan $a) => [
+                'id' => $a->pelanggan_id,
+                'nama' => $a->pelanggan?->nama ?? 'Pengguna ME',
+                'diterima_id' => (int) $a->terakhir_diterima_id,
+                'dibaca_id' => (int) $a->terakhir_dibaca_id,
+            ])->values()->all(),
+            'dihapus_ids' => $dihapus,
+        ], 'Status percakapan', 200);
+    }
+
+    /** DELETE /api/chat/percakapan/{id}/pesan/{pesanId} — hapus untuk semua (pengirim, atau admin grup). */
+    public function hapusPesan(Request $request, int $id, int $pesanId): JsonResponse
+    {
+        $saya = $this->saya($request);
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p) {
+            return $this->gagal('Percakapan tidak ditemukan.', 404);
+        }
+        $pesan = PesanChat::where('percakapan_id', $p->id)->where('id', $pesanId)->first();
+        if (!$pesan || $pesan->jenis === 'sistem') {
+            return $this->gagal('Pesan tidak ditemukan.', 404);
+        }
+
+        $pemilik = $pesan->pengirim_id === $saya->id;
+        $adminGrup = $p->tipe === Percakapan::GRUP && $p->keanggotaan($saya->id)?->peran === 'admin';
+        if (!$pemilik && !$adminGrup) {
+            return $this->gagal('Anda hanya dapat menghapus pesan Anda sendiri.', 403);
+        }
+
+        if (!$pesan->dihapus()) {
+            if (filled($pesan->lampiran) && !str_starts_with($pesan->lampiran, 'http')) {
+                Storage::disk(Media::disk())->delete('chat/' . basename($pesan->lampiran));
+            }
+            $pesan->update(['dihapus_pada' => now()]);
+        }
+
+        return $this->sukses(['id' => $pesan->id], 'Pesan dihapus', 200);
+    }
+
+    /** POST /api/chat/percakapan/{id}/admin {anggota_id} — admin grup mengangkat anggota jadi admin. */
+    public function jadikanAdmin(Request $request, int $id): JsonResponse
+    {
+        $saya = $this->saya($request);
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p || $p->tipe !== Percakapan::GRUP) {
+            return $this->gagal('Grup tidak ditemukan.', 404);
+        }
+        if ($p->keanggotaan($saya->id)?->peran !== 'admin') {
+            return $this->gagal('Hanya admin grup yang dapat menambah admin.', 403);
+        }
+
+        $target = $p->keanggotaan((int) $request->input('anggota_id', 0));
+        if (!$target) {
+            return $this->gagal('Pengguna bukan anggota grup ini.', 422);
+        }
+        if ($target->peran === 'admin') {
+            return $this->gagal('Pengguna ini sudah menjadi admin.', 422);
+        }
+
+        DB::transaction(function () use ($p, $target, $saya) {
+            $target->update(['peran' => 'admin']);
+            $nama = Pelanggan::where('id', $target->pelanggan_id)->value('nama') ?? 'Anggota';
+            $this->kirimPesanSistem($p, "{$saya->nama} menjadikan {$nama} sebagai admin", $saya->id);
+        });
+
+        return $this->sukses($this->formatPercakapan($p->fresh(), $saya->id, true), 'Admin berhasil ditambahkan', 200);
+    }
+
+    /**
+     * POST /api/chat/percakapan/{id}/profil (multipart) — admin grup mengubah nama, foto, dan latar.
+     * Field: nama, foto (gambar), latar (gambar), hapus_foto, hapus_latar.
+     */
+    public function ubahProfilGrup(Request $request, int $id): JsonResponse
+    {
+        $saya = $this->saya($request);
+        $p = $this->percakapanSaya($request, $id);
+        if (!$p || $p->tipe !== Percakapan::GRUP) {
+            return $this->gagal('Grup tidak ditemukan.', 404);
+        }
+        if ($p->keanggotaan($saya->id)?->peran !== 'admin') {
+            return $this->gagal('Hanya admin grup yang dapat mengubah profil grup.', 403);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'nama' => 'nullable|string|max:100',
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'latar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:8192',
+        ]);
+        if ($validator->fails()) {
+            return $this->gagal($validator->errors()->first(), 422, $validator->errors());
+        }
+
+        $ubah = [];
+        $catatan = [];
+
+        $nama = trim((string) $request->input('nama', ''));
+        if ($request->has('nama') && $nama === '') {
+            return $this->gagal('Nama grup tidak boleh kosong.', 422);
+        }
+        if ($nama !== '' && $nama !== $p->nama) {
+            $ubah['nama'] = $nama;
+            $catatan[] = "{$saya->nama} mengubah nama grup menjadi \"{$nama}\"";
+        }
+
+        foreach (['foto', 'latar'] as $kolom) {
+            if ($request->hasFile($kolom)) {
+                $ubah[$kolom] = basename($request->file($kolom)->store('chat', Media::disk()));
+                $catatan[] = "{$saya->nama} mengubah {$kolom} grup";
+            } elseif ($request->boolean("hapus_{$kolom}") && filled($p->{$kolom})) {
+                $ubah[$kolom] = null;
+                $catatan[] = "{$saya->nama} menghapus {$kolom} grup";
+            }
+        }
+
+        if (empty($ubah)) {
+            return $this->gagal('Tidak ada perubahan untuk disimpan.', 422);
+        }
+
+        $lama = ['foto' => $p->foto, 'latar' => $p->latar];
+        DB::transaction(function () use ($p, $ubah, $catatan, $saya) {
+            $p->update($ubah);
+            foreach ($catatan as $teks) {
+                $this->kirimPesanSistem($p, $teks, $saya->id);
+            }
+        });
+        foreach ($lama as $kolom => $berkasLama) {
+            if (array_key_exists($kolom, $ubah) && filled($berkasLama)) {
+                Storage::disk(Media::disk())->delete('chat/' . basename($berkasLama));
+            }
+        }
+
+        return $this->sukses($this->formatPercakapan($p->fresh(), $saya->id, true), 'Profil grup diperbarui', 200);
     }
 
     /** POST /api/chat/percakapan/{id}/keluar — keluar dari grup. */

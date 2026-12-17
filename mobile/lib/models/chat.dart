@@ -84,6 +84,88 @@ class ProdukChat {
   );
 }
 
+/// Kutipan pesan yang dibalas.
+class BalasanChat {
+  final int id;
+  final String jenis;
+  final String isi;
+  final bool dihapus;
+  final String? pengirimNama;
+  final bool milikSaya;
+
+  const BalasanChat({
+    required this.id,
+    required this.jenis,
+    required this.isi,
+    this.dihapus = false,
+    this.pengirimNama,
+    this.milikSaya = false,
+  });
+
+  /// Teks ringkas untuk kutipan (jenis non-teks diberi label).
+  String get ringkas {
+    if (dihapus) return 'Pesan ini telah dihapus';
+    switch (jenis) {
+      case 'gambar':
+        return 'Foto';
+      case 'dokumen':
+        return 'Dokumen: $isi';
+      case 'produk':
+        return 'Produk: $isi';
+      default:
+        return isi;
+    }
+  }
+
+  factory BalasanChat.fromJson(Map<String, dynamic> json) => BalasanChat(
+    id: _int(json['id']),
+    jenis: (json['jenis'] ?? 'teks').toString(),
+    isi: (json['isi'] ?? '').toString(),
+    dihapus: json['dihapus'] == true,
+    pengirimNama: json['pengirim_nama']?.toString(),
+    milikSaya: json['milik_saya'] == true,
+  );
+}
+
+/// Pengguna yang di-tag (@) dalam sebuah pesan.
+class TagChat {
+  final int id;
+  final String nama;
+  const TagChat({required this.id, required this.nama});
+
+  factory TagChat.fromJson(Map<String, dynamic> json) =>
+      TagChat(id: _int(json['id']), nama: (json['nama'] ?? '').toString());
+}
+
+/// Status percakapan hasil polling: mengetik, terkirim/dibaca, pesan terhapus.
+class StatusChat {
+  final List<TagChat> mengetik;
+  final int diterimaSemuaId;
+  final int dibacaSemuaId;
+  final Set<int> dihapusIds;
+
+  const StatusChat({
+    this.mengetik = const [],
+    this.diterimaSemuaId = 0,
+    this.dibacaSemuaId = 0,
+    this.dihapusIds = const {},
+  });
+
+  factory StatusChat.fromJson(Map<String, dynamic> json) => StatusChat(
+    mengetik: (json['mengetik'] is List)
+        ? (json['mengetik'] as List)
+            .whereType<Map>()
+            .map((e) => TagChat.fromJson(Map<String, dynamic>.from(e)))
+            .toList()
+        : const [],
+    diterimaSemuaId: _int(json['diterima_semua_id']),
+    dibacaSemuaId: _int(json['dibaca_semua_id']),
+    dihapusIds: (json['dihapus_ids'] is List)
+        ? (json['dihapus_ids'] as List).map(_int).toSet()
+        : const {},
+  );
+}
+
 class PesanChat {
   final int id;
   final int percakapanId;
@@ -101,6 +183,12 @@ class PesanChat {
   /// true untuk pesan yang masih dikirim (tampil sementara di layar).
   final bool sedangDikirim;
 
+  /// Pesan yang sudah dihapus untuk semua orang.
+  final bool dihapus;
+  final int? balasId;
+  final BalasanChat? balasan;
+  final List<TagChat> tag;
+
   const PesanChat({
     required this.id,
     required this.percakapanId,
@@ -115,9 +203,25 @@ class PesanChat {
     this.pengirim,
     this.dibuatPada,
     this.sedangDikirim = false,
+    this.dihapus = false,
+    this.balasId,
+    this.balasan,
+    this.tag = const [],
   });
 
   bool get sistem => jenis == 'sistem';
+
+  /// Salinan pesan yang ditandai terhapus (lampiran & produk disembunyikan).
+  PesanChat tandaiDihapus() => PesanChat(
+    id: id,
+    percakapanId: percakapanId,
+    jenis: jenis,
+    isi: 'Pesan ini telah dihapus',
+    milikSaya: milikSaya,
+    pengirim: pengirim,
+    dibuatPada: dibuatPada,
+    dihapus: true,
+  );
 
   factory PesanChat.fromJson(Map<String, dynamic> json) => PesanChat(
     id: _int(json['id']),
@@ -136,6 +240,17 @@ class PesanChat {
         ? ProfilChat.fromJson(Map<String, dynamic>.from(json['pengirim'] as Map))
         : null,
     dibuatPada: _waktu(json['dibuat_pada']),
+    dihapus: json['dihapus'] == true,
+    balasId: json['balas_id'] == null ? null : _int(json['balas_id']),
+    balasan: json['balasan'] is Map
+        ? BalasanChat.fromJson(Map<String, dynamic>.from(json['balasan'] as Map))
+        : null,
+    tag: (json['tag'] is List)
+        ? (json['tag'] as List)
+            .whereType<Map>()
+            .map((e) => TagChat.fromJson(Map<String, dynamic>.from(e)))
+            .toList()
+        : const [],
   );
 }
 
@@ -144,6 +259,7 @@ class PercakapanChat {
   final String tipe;
   final String nama;
   final String? foto;
+  final String? latarUrl;
   final ProfilChat? lawan;
   final int jumlahAnggota;
   final String? peranSaya;
@@ -159,6 +275,7 @@ class PercakapanChat {
     required this.tipe,
     required this.nama,
     this.foto,
+    this.latarUrl,
     this.lawan,
     this.jumlahAnggota = 2,
     this.peranSaya,
@@ -184,6 +301,9 @@ class PercakapanChat {
       nama: (json['nama'] ?? 'Percakapan').toString(),
       foto: (json['foto']?.toString().isNotEmpty ?? false)
           ? json['foto'].toString()
+          : null,
+      latarUrl: (json['latar_url']?.toString().isNotEmpty ?? false)
+          ? json['latar_url'].toString()
           : null,
       lawan: json['lawan'] is Map
           ? ProfilChat.fromJson(Map<String, dynamic>.from(json['lawan'] as Map))

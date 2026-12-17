@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'layanan_api.dart';
 import 'state_chat.dart';
+import 'state_notifikasi.dart';
 import 'state_pengguna.dart';
 
 class LayananNotifikasi {
@@ -22,6 +23,13 @@ class LayananNotifikasi {
   static const String _channelChatId = 'chat_me';
   static const String _channelChatName = 'Chat & Teman';
 
+  /// Ikon kecil notifikasi: siluet putih "ME" di `res/drawable`.
+  static const String _ikonKecil = 'ic_stat_me';
+
+  /// Logo aplikasi ME yang tampil sebagai large icon notifikasi.
+  static const AndroidBitmap<Object> _ikonBesar =
+      DrawableResourceAndroidBitmap('logo_notifikasi');
+
   static final ValueNotifier<String?> peristiwaKetukan =
       ValueNotifier<String?>(null);
 
@@ -30,7 +38,7 @@ class LayananNotifikasi {
     _sudahInisialisasi = true;
 
     const settings = InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      android: AndroidInitializationSettings(_ikonKecil),
     );
     await _plugin.initialize(
       settings: settings,
@@ -72,15 +80,20 @@ class LayananNotifikasi {
     StatePengguna.isLoggedInNotifier.addListener(_sinkronkanListenerAuth);
     StatePengguna.tokenNotifier.addListener(_sinkronkanListenerAuth);
     _sinkronkanListenerAuth();
+    await StateNotifikasi.inisialisasi();
   }
 
   static void _sinkronkanListenerAuth() {
     if (StatePengguna.isLoggedInNotifier.value &&
         StatePengguna.tokenNotifier.value?.isNotEmpty == true) {
+      // Muat ulang riwayat notifikasi sesuai pelanggan yang sedang masuk, agar
+      // riwayat tetap tampil setelah login (bukan hanya saat cold start).
+      unawaited(StateNotifikasi.inisialisasi());
       _mulaiPolling();
       periksaSekarang();
     } else {
       berhenti();
+      StateNotifikasi.bersihkanSesuaiPengguna();
     }
   }
 
@@ -142,18 +155,31 @@ class LayananNotifikasi {
       id: notificationId,
       title: judul,
       body: pesan,
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
           _channelName,
           channelDescription: 'Notifikasi perubahan status pesanan ME',
           importance: Importance.high,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
+          icon: _ikonKecil,
+          largeIcon: _ikonBesar,
+          category: AndroidNotificationCategory.status,
+          styleInformation: BigTextStyleInformation(pesan),
         ),
       ),
       payload: 'pesanan',
     );
+
+    // Simpan juga ke riwayat pusat notifikasi (selain chat).
+    await StateNotifikasi.tambah(ItemNotifikasi(
+      id: 'pesanan-$nomorPesanan-$status-${DateTime.now().millisecondsSinceEpoch}',
+      judul: judul,
+      pesan: pesan,
+      tipe: TipeNotifikasi.pesanan,
+      waktu: DateTime.now(),
+      nomorPesanan: nomorPesanan,
+    ));
   }
 
   /// Notifikasi lokal untuk pesan chat / permintaan pertemanan.
@@ -167,14 +193,17 @@ class LayananNotifikasi {
       id: id & 0x7fffffff,
       title: judul,
       body: isi,
-      notificationDetails: const NotificationDetails(
+      notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           _channelChatId,
           _channelChatName,
           channelDescription: 'Pesan baru dan permintaan pertemanan di ME',
           importance: Importance.high,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
+          icon: _ikonKecil,
+          largeIcon: _ikonBesar,
+          category: AndroidNotificationCategory.message,
+          styleInformation: BigTextStyleInformation(isi),
         ),
       ),
       payload: 'chat',

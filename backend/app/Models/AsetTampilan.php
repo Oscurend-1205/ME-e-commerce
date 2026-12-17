@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Model;
 
 class AsetTampilan extends Model
@@ -24,6 +25,6 @@ class AsetTampilan extends Model
         if (str_starts_with($this->gambar, 'http://') || str_starts_with($this->gambar, 'https://')) {
             return $this->gambar;
         }
-        return url('/api/gambar/' . basename($this->gambar));
+        return Media::gambar($this->gambar);
     }
 }

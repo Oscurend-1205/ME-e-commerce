@@ -19,6 +19,13 @@ class ApiResponse<T> {
 
   bool get berhasil => status == 'sukses';
 
+  /// true bila perubahan hanya disimpan lokal dan menunggu koneksi kembali.
+  bool get tertunda => berhasil && code == '202';
+
+  /// Tambahkan catatan "tertunda" ke [pesan] bila respons ini tertunda.
+  String denganCatatanTertunda(String pesan) =>
+      tertunda ? '$pesan Tertunda, menunggu kembali online.' : pesan;
+
   factory ApiResponse.fromJson(
     Map<String, dynamic> json,
     T Function(dynamic)? fromJsonT,

@@ -1,4 +1,4 @@
-import 'package:fashion_store/screens/halaman_konfirmasi_cod.dart';
+import 'package:fashion_store/fitur/pembayaran/presentation/halaman_konfirmasi_cod.dart';
 import 'package:fashion_store/services/state_pengguna.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

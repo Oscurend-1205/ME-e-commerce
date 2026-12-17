@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use Illuminate\Database\Eloquent\Model;
 
 class Lookbook extends Model
@@ -35,7 +36,7 @@ class Lookbook extends Model
             return $file;
         }
 
-        return url('/api/gambar/' . basename($file));
+        return Media::gambar($file);
     }
 
     public function formatApi(): array

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Web;
 
+use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Models\FotoProduk;
 use App\Models\Kategori;
@@ -66,11 +67,11 @@ class PortalProdukController extends Controller
 
             if ($request->hasFile('fotos')) {
                 foreach ($request->file('fotos') as $file) {
-                    $path = $file->store('produk', 'public');
+                    $path = $file->store('produk', Media::disk());
                     $daftarFile[] = basename($path);
                 }
             } elseif ($request->hasFile('gambar')) {
-                $path = $request->file('gambar')->store('produk', 'public');
+                $path = $request->file('gambar')->store('produk', Media::disk());
                 $daftarFile[] = basename($path);
             }
 

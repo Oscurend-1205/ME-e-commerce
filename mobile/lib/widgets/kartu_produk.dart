@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../services/pengendali_tampilan.dart';
 import '../models/produk.dart';
 import '../theme.dart';
 import 'format_rupiah.dart';
@@ -35,8 +36,21 @@ class _KartuProdukState extends State<KartuProduk> {
 
   bool get _habis => produk.stok == 0 || !produk.tersedia;
 
+  final PengendaliTampilan _tampilan = PengendaliTampilan();
+
   @override
-  Widget build(BuildContext context) {
+  void dispose() {
+    _tampilan.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _tampilan,
+    builder: (context, _) => _bangun(context),
+  );
+
+  Widget _bangun(BuildContext context) {
     // Ambil daftar ukuran unik dari varian jika ada
     final ukuranList = produk.varian != null && produk.varian!.isNotEmpty
         ? produk.varian!.map((v) => v.ukuran).toSet().take(4).join(' ')
@@ -70,9 +84,8 @@ class _KartuProdukState extends State<KartuProduk> {
                   child: bisaSlide
                       ? PageView.builder(
                           itemCount: daftarFoto.length,
-                          onPageChanged: (idx) {
-                            if (mounted) setState(() => _indeksFoto = idx);
-                          },
+                          onPageChanged: (idx) =>
+                              _tampilan.perbarui(() => _indeksFoto = idx),
                           itemBuilder: (_, idx) => FotoDummy.bangunGambar(
                             url: daftarFoto[idx],
                             fit: BoxFit.cover,
@@ -117,12 +130,15 @@ class _KartuProdukState extends State<KartuProduk> {
                   top: 8,
                   left: 8,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 3,
+                    ),
                     color: _habis
                         ? TemaAplikasi.secondary
                         : (labelBadge == 'BESTSELLER'
-                            ? TemaAplikasi.secondary
-                            : TemaAplikasi.primary),
+                              ? TemaAplikasi.secondary
+                              : TemaAplikasi.primary),
                     child: Text(
                       labelBadge,
                       style: const TextStyle(
@@ -154,7 +170,9 @@ class _KartuProdukState extends State<KartuProduk> {
                         child: Icon(
                           isWishlist ? Icons.favorite : Icons.favorite_border,
                           size: 18,
-                          color: isWishlist ? TemaAplikasi.errorColor : TemaAplikasi.primary,
+                          color: isWishlist
+                              ? TemaAplikasi.errorColor
+                              : TemaAplikasi.primary,
                         ),
                       ),
                     ),
@@ -206,18 +224,26 @@ class _KartuProdukState extends State<KartuProduk> {
                     decoration: BoxDecoration(
                       color: TemaAplikasi.surfaceContainerHigh,
                       shape: BoxShape.circle,
-                      border: Border.all(color: TemaAplikasi.borderGray, width: 0.5),
+                      border: Border.all(
+                        color: TemaAplikasi.borderGray,
+                        width: 0.5,
+                      ),
                     ),
                   ),
                 ],
               ),
-              Text(
-                ukuranList,
-                style: const TextStyle(
-                  fontSize: 12,
-                  letterSpacing: 1.0,
-                  fontWeight: FontWeight.w500,
-                  color: TemaAplikasi.secondary,
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  ukuranList,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    letterSpacing: 1.0,
+                    fontWeight: FontWeight.w500,
+                    color: TemaAplikasi.secondary,
+                  ),
                 ),
               ),
             ],
@@ -251,10 +277,7 @@ class _KartuProdukState extends State<KartuProduk> {
             'Terjual ${(produk.id * 7 + 3) % 50 + 1}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11,
-              color: TemaAplikasi.mutedGray,
-            ),
+            style: const TextStyle(fontSize: 11, color: TemaAplikasi.mutedGray),
           ),
         ],
       ),

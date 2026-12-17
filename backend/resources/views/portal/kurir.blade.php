@@ -74,6 +74,11 @@
                             <i data-lucide="barcode" class="w-4 h-4 text-stone-400"></i>
                             <span>Resi:</span>
                             <span class="font-mono font-semibold text-stone-900">{{ $paket->nomor_resi }}</span>
+                            <button type="button" data-salin="{{ $paket->nomor_resi }}" title="Salin nomor resi"
+                                    class="ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-stone-600 hover:bg-stone-200/70 transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span data-salin-label>Salin</span>
+                            </button>
                         </div>
                     @endif
 
@@ -86,6 +91,12 @@
                             <i data-lucide="map-pin" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
                             <span>{{ $paket->alamat }}</span>
                         </div>
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($paket->alamat) }}"
+                           target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 hover:text-amber-800 pl-5">
+                            <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                            <span>Buka di Maps</span>
+                        </a>
                         @if($paket->catatan)
                             <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200/60 px-2.5 py-1.5 rounded-lg mt-1">
                                 Catatan: {{ $paket->catatan }}
@@ -134,7 +145,7 @@
 
                 <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2">
                     <a href="tel:{{ $paket->telepon_penerima }}"
-                       class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E7E2DA] text-xs font-medium text-stone-700 hover:bg-stone-50 transition">
+                       class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#E7E2DA] text-xs font-medium text-stone-700 hover:bg-stone-50 transition">
                         <i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-600"></i>
                         <span>{{ $paket->telepon_penerima }}</span>
                     </a>
@@ -145,7 +156,7 @@
                                 <form method="POST" action="{{ route('portal.kurir.lanjutkan', $paket) }}">
                                     @csrf
                                     <button type="submit"
-                                            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-medium transition shadow-xs">
+                                            class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-medium transition shadow-xs">
                                         <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
                                         <span>Lanjutkan: {{ \Illuminate\Support\Str::limit($titikBerikutnya ?? 'Pos Berikutnya', 20) }}</span>
                                     </button>
@@ -156,7 +167,7 @@
                                   onsubmit="return confirm('Pastikan paket {{ $paket->nomor_pesanan }} sudah diterima pelanggan. Lanjutkan?')">
                                 @csrf
                                 <button type="submit"
-                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-medium transition shadow-xs">
+                                        class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-medium transition shadow-xs">
                                     <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                                     <span>Tandai Selesai</span>
                                 </button>
@@ -178,3 +189,33 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('click', function (e) {
+        const tombol = e.target.closest('[data-salin]');
+        if (!tombol) return;
+        const label = tombol.querySelector('[data-salin-label]');
+        const selesai = function (teks) {
+            if (!label) return;
+            label.textContent = teks;
+            setTimeout(function () { label.textContent = 'Salin'; }, 1600);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(tombol.dataset.salin)
+                .then(function () { selesai('Tersalin'); })
+                .catch(function () { selesai('Gagal'); });
+        } else {
+            // Cadangan untuk HTTP biasa / browser lama
+            const t = document.createElement('textarea');
+            t.value = tombol.dataset.salin;
+            document.body.appendChild(t);
+            t.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (err) {}
+            t.remove();
+            selesai(ok ? 'Tersalin' : 'Gagal');
+        }
+    });
+</script>
+@endpush

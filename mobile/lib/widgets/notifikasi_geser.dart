@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../theme.dart';
+import '../theme/app_dimens.dart';
 
 /// Notifikasi kustom yang muncul dari atas layar dengan animasi bergeser ke
 /// bawah, lalu menghilang otomatis setelah durasi tertentu.
@@ -136,20 +137,38 @@ class _NotifikasiGeserWidgetState extends State<_NotifikasiGeserWidget>
         child: Material(
           color: Colors.transparent,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
             decoration: BoxDecoration(
               color: widget.warnaLatar,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.thumb),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+                  color: Colors.black.withValues(alpha: 0.22),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
                 ),
               ],
             ),
             child: Row(
               children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(7),
+                    child: Image.asset(
+                      'assets/images/logo_notifikasi.png',
+                      fit: BoxFit.contain,
+                      cacheWidth: 108,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s12),
                 Expanded(
                   child: Text(
                     widget.pesan,

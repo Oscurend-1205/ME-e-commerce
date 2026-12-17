@@ -1,15 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../screens/halaman_akun.dart';
-import '../screens/halaman_chat.dart';
-import '../screens/halaman_login.dart';
-import '../screens/halaman_keranjang.dart';
+import '../fitur/akun/presentation/halaman_akun.dart';
+import '../fitur/chat/presentation/halaman_chat.dart';
+import '../fitur/auth/presentation/halaman_login.dart';
+import '../fitur/keranjang/presentation/halaman_keranjang.dart';
+import '../fitur/notifikasi/presentation/halaman_notifikasi.dart';
 import '../services/state_chat.dart';
+import '../services/state_notifikasi.dart';
 import '../services/state_pengguna.dart';
 import '../theme.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_dimens.dart';
-import '../theme/app_text_styles.dart';
 import 'circle_icon_button.dart';
 import 'foto_dummy.dart';
 
@@ -53,7 +54,10 @@ class NavigasiUniversal {
   }
 
   /// Routing ke Fitur Pencarian
-  static void kePencarian(BuildContext context, {VoidCallback? onAktifkanPencarian}) {
+  static void kePencarian(
+    BuildContext context, {
+    VoidCallback? onAktifkanPencarian,
+  }) {
     if (onAktifkanPencarian != null) {
       onAktifkanPencarian();
     } else {
@@ -78,11 +82,7 @@ class AvatarHeaderUser extends StatelessWidget {
   final double size;
   final VoidCallback? onTap;
 
-  const AvatarHeaderUser({
-    super.key,
-    this.size = 30,
-    this.onTap,
-  });
+  const AvatarHeaderUser({super.key, this.size = 32, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -90,54 +90,57 @@ class AvatarHeaderUser extends StatelessWidget {
       valueListenable: StatePengguna.isLoggedInNotifier,
       builder: (context, isLoggedIn, _) {
         if (!isLoggedIn) {
-          return IconButton(
-            icon: const Icon(
-              Icons.person_outline_rounded,
-              size: 22,
-              color: TemaAplikasi.primary,
-            ),
+          return TombolIkonHeader(
+            ikon: Icons.person_outline_rounded,
             tooltip: 'Masuk / Akun',
-            onPressed: onTap ?? () => NavigasiUniversal.keProfil(context),
+            warnaIkon: TemaAplikasi.primary,
+            onTap: onTap ?? () => NavigasiUniversal.keProfil(context),
           );
         }
 
-        return Padding(
-          padding: const EdgeInsets.only(left: 4, right: 14),
-          child: InkWell(
-            onTap: onTap ?? () => NavigasiUniversal.keProfil(context),
-            borderRadius: BorderRadius.circular(size / 2),
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: TemaAplikasi.borderGray, width: 0.8),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: ValueListenableBuilder<String>(
-                valueListenable: StatePengguna.fotoProfilNotifier,
-                builder: (context, fotoUrl, _) {
-                  return FotoDummy.bangunGambar(
-                    url: fotoUrl,
-                    fit: BoxFit.cover,
-                    fallbackWidget: Container(
-                      color: TemaAplikasi.primary,
-                      child: Center(
-                        child: Text(
-                          StatePengguna.namaUserNotifier.value.isNotEmpty
-                              ? StatePengguna.namaUserNotifier.value[0]
-                                  .toUpperCase()
-                              : 'C',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: size * 0.4,
-                            fontWeight: FontWeight.bold,
+        return SizedBox(
+          width: AppSize.headerButton,
+          height: AppSize.headerButton,
+          child: Center(
+            child: InkWell(
+              onTap: onTap ?? () => NavigasiUniversal.keProfil(context),
+              borderRadius: BorderRadius.circular(size / 2),
+              child: Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: TemaAplikasi.borderGray,
+                    width: 0.8,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: ValueListenableBuilder<String>(
+                  valueListenable: StatePengguna.fotoProfilNotifier,
+                  builder: (context, fotoUrl, _) {
+                    return FotoDummy.bangunGambar(
+                      url: fotoUrl,
+                      fit: BoxFit.cover,
+                      fallbackWidget: Container(
+                        color: TemaAplikasi.primary,
+                        child: Center(
+                          child: Text(
+                            StatePengguna.namaUserNotifier.value.isNotEmpty
+                                ? StatePengguna.namaUserNotifier.value[0]
+                                      .toUpperCase()
+                                : 'C',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: size * 0.4,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -148,8 +151,9 @@ class AvatarHeaderUser extends StatelessWidget {
 }
 
 /// Widget Tombol Tas Belanja Reaktif di Header dengan Counter Badge
-/// Tombol Chat ME di header profil, dengan lencana permintaan teman +
-/// pesan belum dibaca. Tamu diarahkan ke halaman login lebih dulu.
+/// Tombol Chat ME di header profil, dengan lencana pesan chat belum dibaca.
+/// Notifikasi lain (pesanan & permintaan teman) tampil di lonceng Jelajah.
+/// Tamu diarahkan ke halaman login lebih dulu.
 class TombolChatHeader extends StatelessWidget {
   final Color? ikonColor;
   const TombolChatHeader({super.key, this.ikonColor});
@@ -162,64 +166,127 @@ class TombolChatHeader extends StatelessWidget {
       );
       if (masuk != true || !context.mounted) return;
     }
-    final tab = StateChat.permintaanMasukNotifier.value > 0 &&
-            StateChat.belumDibacaNotifier.value == 0
-        ? 2
-        : 0;
     await Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => HalamanChat(tabAwal: tab)),
+      MaterialPageRoute(builder: (_) => const HalamanChat()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        StateChat.permintaanMasukNotifier,
-        StateChat.belumDibacaNotifier,
-      ]),
+      listenable: StateChat.belumDibacaNotifier,
       builder: (context, _) {
-        final total = StateChat.totalBadge;
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            IconButton(
-              icon: Icon(
-                Icons.chat_bubble_outline_rounded,
-                size: 21,
-                color: ikonColor ?? TemaAplikasi.primary,
-              ),
-              tooltip: 'Chat ME',
-              onPressed: () => _buka(context),
-            ),
-            if (total > 0)
-              Positioned(
-                right: 6,
-                top: 6,
-                child: IgnorePointer(
-                  child: Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: const BoxDecoration(
-                      color: TemaAplikasi.errorColor,
-                      shape: BoxShape.circle,
-                    ),
-                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-                    child: Text(
-                      total > 99 ? '99+' : '$total',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        final total = StateChat.belumDibacaNotifier.value;
+        return TombolIkonHeader(
+          ikon: Icons.chat_bubble_outline_rounded,
+          tooltip: 'Chat ME',
+          warnaIkon: ikonColor ?? TemaAplikasi.primary,
+          onTap: () => _buka(context),
+          badge: total > 0 ? LencanaHeader(jumlah: total) : null,
         );
       },
+    );
+  }
+}
+
+/// Tombol ikon header tanpa latar lingkaran — gaya seragam header aplikasi
+/// (profil, pesanan saya, jelajah). [badge] tampil di pojok kanan atas.
+class TombolIkonHeader extends StatelessWidget {
+  final IconData ikon;
+  final VoidCallback? onTap;
+  final String tooltip;
+  final double ukuranIkon;
+  final Color? warnaIkon;
+  final Widget? badge;
+
+  const TombolIkonHeader({
+    super.key,
+    required this.ikon,
+    required this.onTap,
+    required this.tooltip,
+    this.ukuranIkon = AppSize.headerIkon,
+    this.warnaIkon,
+    this.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final tombol = IconButton(
+      constraints: const BoxConstraints.tightFor(
+        width: AppSize.headerButton,
+        height: AppSize.headerButton,
+      ),
+      style: IconButton.styleFrom(
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      padding: EdgeInsets.zero,
+      icon: Icon(
+        ikon,
+        size: ukuranIkon,
+        color: warnaIkon ?? AppColors.onSurface,
+      ),
+      tooltip: tooltip,
+      onPressed: onTap,
+    );
+
+    if (badge == null) return tombol;
+
+    return SizedBox(
+      width: AppSize.headerButton,
+      height: AppSize.headerButton,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          tombol,
+          Positioned(
+            right: LencanaHeader.jarak,
+            top: LencanaHeader.jarak,
+            child: IgnorePointer(child: badge!),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tombol lonceng notifikasi di header — membuka Pusat Notifikasi.
+/// Lencana menghitung notifikasi pesanan belum dibaca + permintaan teman.
+class TombolNotifikasiHeader extends StatelessWidget {
+  final double ukuranIkon;
+  final Color? warnaIkon;
+
+  const TombolNotifikasiHeader({
+    super.key,
+    this.ukuranIkon = AppSize.headerIkon,
+    this.warnaIkon,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TombolIkonHeader(
+      ikon: Icons.notifications_none_outlined,
+      tooltip: 'Notifikasi',
+      ukuranIkon: ukuranIkon,
+      warnaIkon: warnaIkon,
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const HalamanNotifikasi()),
+        );
+      },
+      badge: ListenableBuilder(
+        listenable: Listenable.merge([
+          StateNotifikasi.jumlahBelumDibacaNotifier,
+          StateChat.permintaanMasukNotifier,
+        ]),
+        builder: (context, _) {
+          final jumlah =
+              StateNotifikasi.jumlahBelumDibacaNotifier.value +
+              StateChat.permintaanMasukNotifier.value;
+          return LencanaHeader(jumlah: jumlah);
+        },
+      ),
     );
   }
 }
@@ -227,11 +294,15 @@ class TombolChatHeader extends StatelessWidget {
 class TombolTasHeader extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? ikonColor;
+  final bool tanpaLatarLingkaran;
+  final double ukuranIkon;
 
   const TombolTasHeader({
     super.key,
     this.onTap,
     this.ikonColor,
+    this.tanpaLatarLingkaran = false,
+    this.ukuranIkon = AppSize.headerIkon,
   });
 
   @override
@@ -239,32 +310,25 @@ class TombolTasHeader extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: StatePengguna.jumlahKeranjangNotifier,
       builder: (context, totalItem, _) {
+        final aksi = onTap ?? () => NavigasiUniversal.keKeranjang(context);
+        final badge = totalItem > 0 ? LencanaHeader(jumlah: totalItem) : null;
+
+        if (tanpaLatarLingkaran) {
+          return TombolIkonHeader(
+            ikon: Icons.shopping_bag_outlined,
+            tooltip: 'Tas Belanja',
+            onTap: aksi,
+            ukuranIkon: ukuranIkon,
+            warnaIkon: ikonColor,
+            badge: badge,
+          );
+        }
+
         return CircleIconButton(
           ikon: Icons.shopping_bag_outlined,
           tooltip: 'Tas Belanja',
-          onTap: onTap ?? () => NavigasiUniversal.keKeranjang(context),
-          badge: totalItem > 0
-              ? Container(
-                  constraints: const BoxConstraints(
-                    minWidth: 18,
-                    minHeight: 18,
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 5),
-                  decoration: const BoxDecoration(
-                    color: AppColors.info,
-                    borderRadius: AppRadius.pillAll,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    totalItem > 99 ? '99+' : '$totalItem',
-                    style: AppText.label.copyWith(
-                      color: AppColors.onPrimary,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                )
-              : null,
+          onTap: aksi,
+          badge: badge,
         );
       },
     );
@@ -275,10 +339,7 @@ class TombolTasHeader extends StatelessWidget {
 class LogoBrandHeader extends StatelessWidget {
   final VoidCallback? onTap;
 
-  const LogoBrandHeader({
-    super.key,
-    this.onTap,
-  });
+  const LogoBrandHeader({super.key, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -294,4 +355,3 @@ class LogoBrandHeader extends StatelessWidget {
     );
   }
 }
-

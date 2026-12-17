@@ -39,7 +39,7 @@ class CircleIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final ikonWidget = Icon(
       ikon,
-      size: 20,
+      size: AppSize.headerIkon,
       color: glass ? AppColors.onPhoto : AppColors.onSurface,
     );
 
@@ -75,7 +75,11 @@ class CircleIconButton extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           lingkaran,
-          Positioned(right: -2, top: -2, child: badge!),
+          Positioned(
+            right: LencanaHeader.jarak,
+            top: LencanaHeader.jarak,
+            child: IgnorePointer(child: badge!),
+          ),
         ],
       );
     }
@@ -87,6 +91,40 @@ class CircleIconButton extends StatelessWidget {
         onTap: onTap,
         semanticLabel: tooltip,
         child: lingkaran,
+      ),
+    );
+  }
+}
+
+/// Lencana angka seragam untuk semua tombol header (satu warna, satu bentuk).
+class LencanaHeader extends StatelessWidget {
+  final int jumlah;
+  const LencanaHeader({super.key, required this.jumlah});
+
+  /// Posisi lencana di dalam kotak tombol [AppSize.headerButton].
+  static const double jarak = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    if (jumlah <= 0) return const SizedBox.shrink();
+    return Container(
+      constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppColors.danger,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.surface, width: 1.5),
+      ),
+      child: Text(
+        jumlah > 99 ? '99+' : '$jumlah',
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          height: 1.1,
+        ),
       ),
     );
   }

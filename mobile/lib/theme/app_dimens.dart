@@ -49,5 +49,6 @@ class AppSize {
   static const double chip = 40;
   static const double headerButton = 44;
   static const double smallButton = 36;
+  static const double headerIkon = 22;
   static const double header = 56;
 }

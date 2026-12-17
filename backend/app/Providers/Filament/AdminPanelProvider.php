@@ -10,6 +10,8 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
 use Filament\Tables\Table;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -34,7 +36,17 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('assets/logo.png'))
             ->colors([
                 'primary' => Color::Amber,
+                'gray' => Color::Slate,
             ])
+            // Konten memenuhi lebar layar: header dan isi sejajar kiri-kanan.
+            ->maxContentWidth(Width::Full)
+            ->sidebarWidth('15rem')
+            ->unsavedChangesAlerts()
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => '<link rel="stylesheet" href="' . asset('css/admin-panel.css')
+                    . '?v=' . (@filemtime(public_path('css/admin-panel.css')) ?: 1) . '">',
+            )
             // Urutan grup menu: pekerjaan harian di atas, konfigurasi di bawah.
             ->navigationGroups([
                 'Transaksi',

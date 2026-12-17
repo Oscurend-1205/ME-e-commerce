@@ -13,6 +13,7 @@ use App\Models\MetodePembayaran;
 use App\Models\Pesanan;
 use App\Models\VarianProduk;
 use App\Services\MidtransService;
+use App\Services\PenghitungOngkir;
 use App\Traits\ApiResponse;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
@@ -94,6 +95,41 @@ class CheckoutController extends Controller
     }
 
     /**
+     * Ongkir yang dipakai server. Tarif kiriman aplikasi (ongkir_rajaongkir) hanya diterima
+     * bila sama dengan salah satu tarif yang dihitung server untuk kota tujuan alamat dan
+     * berat item; selain itu ditolak. Tanpa tarif kiriman, dipakai tarif tetap kurir.
+     *
+     * @throws KonflikCheckoutException
+     */
+    protected function tentukanOngkir(Request $request, Kurir $kurir, int $pelangganId, int $totalItem): int
+    {
+        $dikirim = $request->input('ongkir_rajaongkir');
+        if ($dikirim === null || $dikirim === '') {
+            return (int) $kurir->tarif;
+        }
+
+        $alamat = AlamatPelanggan::where('pelanggan_id', $pelangganId)->find((int) $request->input('alamat_id'));
+        if (!$alamat || !$alamat->kota_id) {
+            throw new KonflikCheckoutException('Pilih alamat yang memiliki kota tujuan agar ongkir dapat dihitung.');
+        }
+
+        $penghitung = app(PenghitungOngkir::class);
+        $opsi = $penghitung->opsi(
+            destinationId: (string) $alamat->kota_id,
+            weight: PenghitungOngkir::beratDariJumlah($totalItem),
+            latTujuan: $alamat->latitude,
+            lngTujuan: $alamat->longitude,
+            namaTujuan: trim(($alamat->kota_nama ?? '') . ', ' . ($alamat->provinsi_nama ?? ''), ', '),
+        );
+
+        if (!$penghitung->tarifValid((int) $dikirim, $opsi)) {
+            throw new KonflikCheckoutException('Tarif ongkir tidak sesuai atau sudah berubah. Pilih ulang kurir pengiriman.');
+        }
+
+        return (int) $dikirim;
+    }
+
+    /**
      * POST /api/checkout/estimasi — Hitung ringkasan checkout dari data server.
      */
     public function estimate(Request $request): JsonResponse
@@ -102,6 +138,7 @@ class CheckoutController extends Controller
             'kurir_id' => 'required|exists:kurir,id',
             'item_keranjang_ids' => 'required|array|min:1',
             'item_keranjang_ids.*' => 'required|integer|distinct',
+            'alamat_id' => 'nullable|integer',
             'ongkir_rajaongkir' => 'nullable|integer|min:0',
         ], [
             'kurir_id.required' => 'Kurir pengiriman wajib dipilih.',
@@ -138,9 +175,11 @@ class CheckoutController extends Controller
         $subtotal = $items->sum(
             fn (Keranjang $item): int => (int) ($item->produk?->harga ?? 0) * $item->jumlah
         );
-        $ongkir = $request->has('ongkir_rajaongkir') && $request->input('ongkir_rajaongkir') !== null
-            ? (int) $request->input('ongkir_rajaongkir')
-            : (int) $kurir->tarif;
+        try {
+            $ongkir = $this->tentukanOngkir($request, $kurir, $pelangganId, (int) $items->sum('jumlah'));
+        } catch (KonflikCheckoutException $e) {
+            return $this->gagal($e->getMessage(), 422);
+        }
 
         return $this->sukses([
             'subtotal' => $subtotal,
@@ -224,12 +263,25 @@ class CheckoutController extends Controller
             }
         }
 
+        // Tarif ongkir divalidasi SEBELUM transaksi (memanggil RajaOngkir; jangan menahan kunci stok).
+        try {
+            $totalItemOngkir = (int) Keranjang::where('pelanggan_id', $pelangganId)
+                ->when(
+                    $request->input('item_keranjang_ids') !== null,
+                    fn ($q) => $q->whereIn('id', $request->input('item_keranjang_ids'))
+                )
+                ->sum('jumlah');
+            $ongkirTervalidasi = $this->tentukanOngkir($request, $kurir, $pelangganId, $totalItemOngkir);
+        } catch (KonflikCheckoutException $e) {
+            return $this->gagal($e->getMessage(), 422);
+        }
+
         try {
             // 4. Satu DB Transaction: baca keranjang, kunci stok, simpan pesanan, kurangi
             //    stok, dan kosongkan keranjang — semuanya atomik. Kegagalan pada langkah
             //    mana pun akan me-rollback perubahan sehingga stok kembali ke keadaan semula.
             $itemKeranjangIds = $request->input('item_keranjang_ids');
-            $pesananBaru = DB::transaction(function () use ($request, $pelangganId, $kunciIdempoten, $kurir, $metode, $itemKeranjangIds, $penerima) {
+            $pesananBaru = DB::transaction(function () use ($request, $pelangganId, $kunciIdempoten, $kurir, $metode, $itemKeranjangIds, $penerima, $ongkirTervalidasi) {
                 // Keranjang dibaca DI DALAM transaksi dan dikunci, supaya dua checkout bersamaan
                 // dari pelanggan yang sama tidak membuat dua pesanan dari item yang sama.
                 $queryItemsKeranjang = Keranjang::with('produk')
@@ -299,9 +351,7 @@ class CheckoutController extends Controller
                 }
 
                 // 6. Hitung ongkir dan total di server (gunakan ongkir RajaOngkir jika dikirim)
-                $ongkir = $request->has('ongkir_rajaongkir') && $request->input('ongkir_rajaongkir') !== null
-                    ? (int) $request->input('ongkir_rajaongkir')
-                    : (int) $kurir->tarif;
+                $ongkir = $ongkirTervalidasi;
                 $total = $subtotal + $ongkir;
 
                 // Batas nominal transaksi Tunai di Tempat (COD)

@@ -9,9 +9,9 @@ class AnggotaPercakapan extends Model
 {
     protected $table = 'anggota_percakapan';
 
-    protected $fillable = ['percakapan_id', 'pelanggan_id', 'peran', 'terakhir_dibaca_id'];
+    protected $fillable = ['percakapan_id', 'pelanggan_id', 'peran', 'terakhir_dibaca_id', 'terakhir_diterima_id'];
 
-    protected $casts = ['terakhir_dibaca_id' => 'integer'];
+    protected $casts = ['terakhir_dibaca_id' => 'integer', 'terakhir_diterima_id' => 'integer'];
 
     public function percakapan(): BelongsTo
     {

@@ -12,6 +12,7 @@ class StateOffline extends ChangeNotifier {
   bool _isOnline = true;
   bool _sedangSinkron = false;
   StreamSubscription<List<ConnectivityResult>>? _langganan;
+  Timer? _pengulang;
 
   bool get isOnline => _isOnline;
   bool get sedangSinkron => _sedangSinkron;
@@ -35,6 +36,18 @@ class StateOffline extends ChangeNotifier {
     } catch (e) {
       debugPrint('Connectivity tidak tersedia: $e');
     }
+
+    // Buka basis data lebih dulu agar jumlah antrean terbaca, lalu kirim sisa
+    // antrean dari sesi sebelumnya bila sudah online.
+    await BasisDataLokal.ambilAntrean();
+    if (_isOnline && jumlahAntrean > 0) sinkronkanSekarang();
+
+    // Sinyal "online" dari OS belum menjamin server terjangkau (mis. Wi-Fi
+    // tanpa internet), jadi coba kirim ulang berkala selama masih ada antrean.
+    _pengulang?.cancel();
+    _pengulang = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (_isOnline && jumlahAntrean > 0) sinkronkanSekarang();
+    });
   }
 
   void _perbaruiStatus(
@@ -67,6 +80,7 @@ class StateOffline extends ChangeNotifier {
   @override
   void dispose() {
     _langganan?.cancel();
+    _pengulang?.cancel();
     BasisDataLokal.dataDariCacheNotifier.removeListener(notifyListeners);
     BasisDataLokal.jumlahAntreanNotifier.removeListener(notifyListeners);
     super.dispose();

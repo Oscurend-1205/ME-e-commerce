@@ -34,7 +34,8 @@ class AlamatController extends Controller
             'telepon' => "{$req}|string|max:30",
             'alamat' => "{$req}|string|max:1000",
             'catatan' => 'nullable|string|max:500',
-            'kota_id' => 'nullable|string|max:20',
+            // Wajib: ID destinasi RajaOngkir dipakai untuk menghitung ongkir sesuai alamat
+            'kota_id' => ($wajib ? 'required' : 'sometimes|required') . '|string|max:20',
             'kota_nama' => 'nullable|string|max:255',
             'provinsi_nama' => 'nullable|string|max:255',
             'kode_pos' => 'nullable|string|max:10',
@@ -48,6 +49,7 @@ class AlamatController extends Controller
         'nama_penerima.required' => 'Nama penerima wajib diisi.',
         'telepon.required' => 'Nomor telepon penerima wajib diisi.',
         'alamat.required' => 'Alamat lengkap wajib diisi.',
+        'kota_id.required' => 'Kota/kecamatan tujuan wajib dipilih agar ongkir dapat dihitung.',
     ];
 
     private function cariMilik(Request $request, int $id): ?AlamatPelanggan

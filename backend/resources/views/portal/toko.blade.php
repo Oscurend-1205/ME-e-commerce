@@ -4,19 +4,7 @@
 
 @section('content')
 <div class="space-y-6">
-    {{-- Sub-navigasi Portal Toko --}}
-    <div class="flex items-center gap-2 border-b border-[#E7E2DA] pb-3 text-sm">
-        <a href="{{ route('portal.toko') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-stone-900 text-white">
-            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
-            <span>Pesanan Masuk</span>
-        </a>
-        <a href="{{ route('portal.toko.produk') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-medium bg-white text-stone-600 border border-[#E7E2DA] hover:bg-stone-50 transition">
-            <i data-lucide="shirt" class="w-4 h-4 text-amber-600"></i>
-            <span>Katalog &amp; Input Baju</span>
-        </a>
-    </div>
+    @include('portal._subnav-toko', ['aktif' => 'pesanan'])
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

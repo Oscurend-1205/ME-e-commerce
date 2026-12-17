@@ -13,7 +13,7 @@ class Percakapan extends Model
     public const PRIBADI = 'pribadi';
     public const GRUP = 'grup';
 
-    protected $fillable = ['tipe', 'nama', 'kunci_pribadi', 'dibuat_oleh', 'pesan_terakhir_pada'];
+    protected $fillable = ['tipe', 'nama', 'kunci_pribadi', 'dibuat_oleh', 'pesan_terakhir_pada', 'foto', 'latar'];
 
     protected $casts = ['pesan_terakhir_pada' => 'datetime'];
 
@@ -32,6 +32,21 @@ class Percakapan extends Model
     public function pesan(): HasMany
     {
         return $this->hasMany(PesanChat::class, 'percakapan_id');
+    }
+
+    private static function urlLampiran(?string $nama): ?string
+    {
+        return blank($nama) ? null : url('/api/chat/lampiran/' . basename($nama));
+    }
+
+    public function getFotoUrlAttribute(): ?string
+    {
+        return self::urlLampiran($this->foto);
+    }
+
+    public function getLatarUrlAttribute(): ?string
+    {
+        return self::urlLampiran($this->latar);
     }
 
     public static function kunciPribadi(int $a, int $b): string

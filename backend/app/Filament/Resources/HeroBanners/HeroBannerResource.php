@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\HeroBanners;
 
+use App\Support\Media;
 use App\Filament\Resources\HeroBanners\Pages\CreateHeroBanner;
 use App\Filament\Resources\HeroBanners\Pages\EditHeroBanner;
 use App\Filament\Resources\HeroBanners\Pages\ListHeroBanners;
@@ -21,10 +22,14 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 
 class HeroBannerResource extends Resource
 {
+    /** Rasio hero di aplikasi mobile (AspectRatio 3/4). */
+    private const RASIO_HERO = '3:4';
+
     protected static ?string $model = HeroBanner::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
@@ -44,16 +49,24 @@ class HeroBannerResource extends Resource
         return $schema
             ->components([
                 Section::make('Foto Banner')
-                    ->description('Unggah foto untuk slider Hero Banner beranda aplikasi mobile.')
+                    ->description('Unggah dan atur foto untuk slider Hero Banner beranda aplikasi. Hero tampil dengan rasio 3:4 (potret); klik ikon pensil pada foto untuk memotong, memutar, atau membalik sesuai tampilan yang diinginkan.')
                     ->schema([
                         FileUpload::make('gambar')
                             ->label('Foto Utama')
                             ->image()
-                            ->disk('public')
+                            ->disk(Media::disk())
                             ->directory('produk')
                             ->visibility('public')
                             ->imagePreviewHeight('260')
-                            ->helperText('Disarankan foto beresolusi tinggi orientasi lanskap/portrait proporsional. Foto akan disajikan ke aplikasi melalui endpoint gambar.')
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(8192)
+                            ->imageEditor()
+                            ->imageEditorAspectRatioOptions([self::RASIO_HERO, '4:5', '1:1', null])
+                            ->imageCropAspectRatio(self::RASIO_HERO)
+                            ->imageResizeMode('cover')
+                            ->imageResizeTargetWidth('1080')
+                            ->imageResizeTargetHeight('1440')
+                            ->helperText('Format JPG/PNG/WebP, maks. 8 MB. Foto otomatis dipotong ke rasio 3:4 (1080×1440 px) agar pas di hero aplikasi; ubah area potong lewat ikon pensil.')
                             ->afterStateHydrated(function (FileUpload $component, ?string $state): void {
                                 $component->state(filled($state) ? 'produk/'.basename($state) : null);
                             })
@@ -62,7 +75,7 @@ class HeroBannerResource extends Resource
                                 $uploaded = $component->getUploadedFile($file, $storedFileNames);
 
                                 if ($uploaded !== null) {
-                                    $uploaded['url'] = url('/api/gambar/'.basename($file));
+                                    $uploaded['url'] = Media::gambar($file);
                                 }
 
                                 return $uploaded;
@@ -74,11 +87,20 @@ class HeroBannerResource extends Resource
                             ->multiple()
                             ->reorderable()
                             ->image()
-                            ->disk('public')
+                            ->disk(Media::disk())
                             ->directory('produk')
                             ->visibility('public')
                             ->imagePreviewHeight('180')
-                            ->helperText('Tambahkan satu atau beberapa foto. Semua foto banner akan bergeser horizontal otomatis di aplikasi.')
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(8192)
+                            ->maxFiles(8)
+                            ->imageEditor()
+                            ->imageEditorAspectRatioOptions([self::RASIO_HERO, '4:5', '1:1', null])
+                            ->imageCropAspectRatio(self::RASIO_HERO)
+                            ->imageResizeMode('cover')
+                            ->imageResizeTargetWidth('1080')
+                            ->imageResizeTargetHeight('1440')
+                            ->helperText('Maks. 8 foto tambahan. Semua foto banner bergeser horizontal otomatis di aplikasi; seret untuk mengubah urutan.')
                             ->afterStateHydrated(function (FileUpload $component, array|string|null $state): void {
                                 $files = is_array($state) ? $state : (filled($state) ? [$state] : []);
                                 $component->state(array_map(
@@ -94,7 +116,7 @@ class HeroBannerResource extends Resource
                                 $uploaded = $component->getUploadedFile($file, $storedFileNames);
 
                                 if ($uploaded !== null) {
-                                    $uploaded['url'] = url('/api/gambar/'.basename($file));
+                                    $uploaded['url'] = Media::gambar($file);
                                 }
 
                                 return $uploaded;
@@ -145,11 +167,12 @@ class HeroBannerResource extends Resource
         return $table
             ->recordTitleAttribute('judul')
             ->defaultSort('urutan')
+            ->reorderable('urutan')
             ->columns([
                 ImageColumn::make('gambar_url')
                     ->label('Pratinjau')
-                    ->height(60)
-                    ->width(90)
+                    ->height(80)
+                    ->width(60)
                     ->extraImgAttributes(['class' => 'object-cover rounded']),
                 TextColumn::make('judul')
                     ->label('Judul')
@@ -165,11 +188,15 @@ class HeroBannerResource extends Resource
                 TextColumn::make('urutan')
                     ->label('Urutan')
                     ->sortable(),
-                TextColumn::make('aktif')
-                    ->label('Status')
-                    ->formatStateUsing(fn (bool $state): string => $state ? 'Aktif' : 'Nonaktif')
-                    ->badge()
-                    ->color(fn (bool $state): string => $state ? 'success' : 'danger'),
+                TextColumn::make('jumlah_slide')
+                    ->label('Jumlah Foto')
+                    ->state(fn (HeroBanner $record): int => collect([$record->gambar, ...($record->gambar_tambahan ?? [])])
+                        ->filter(fn (?string $f): bool => filled($f))
+                        ->unique()
+                        ->count())
+                    ->suffix(' foto'),
+                ToggleColumn::make('aktif')
+                    ->label('Tampil di Beranda'),
                 TextColumn::make('updated_at')
                     ->label('Diperbarui')
                     ->dateTime()

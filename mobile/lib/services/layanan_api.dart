@@ -8,6 +8,8 @@ import '../constants.dart';
 import '../models/api_response.dart';
 import '../models/estimasi_checkout.dart';
 import 'basis_data_lokal.dart';
+import 'cache_foto.dart';
+import 'keranjang_offline.dart';
 import 'state_pengguna.dart';
 
 class LayananApi {
@@ -248,40 +250,125 @@ class LayananApi {
   // =====================================================================
 
   /// GET /api/hero-banners — Ambil daftar hero banner beranda
-  static Future<ApiResponse> ambilHeroBanner() {
-    return _getDenganCache(
+  static Future<ApiResponse> ambilHeroBanner() async {
+    final respon = await _getDenganCache(
       '${Konstan.baseUrl}/hero-banners',
       'publik:hero-banners',
     );
+    // Simpan semua slide ke cache foto, termasuk yang belum pernah tampil.
+    if (respon.berhasil) CacheFoto.unduhDariJson(respon.data);
+    return respon;
   }
 
   /// GET /api/lookbooks — Ambil edisi lookbook majalah
-  static Future<ApiResponse> ambilLookbook() {
-    return _getDenganCache(
+  static Future<ApiResponse> ambilLookbook() async {
+    final respon = await _getDenganCache(
       '${Konstan.baseUrl}/lookbooks',
       'publik:lookbooks',
     );
+    if (respon.berhasil) CacheFoto.unduhDariJson(respon.data);
+    return respon;
   }
 
   /// GET /api/produk — Ambil daftar produk (opsional: filter kategori, cari)
-  static Future<ApiResponse> ambilProduk({String? kategori, String? cari}) {
+  static Future<ApiResponse> ambilProduk({
+    String? kategori,
+    String? cari,
+  }) async {
     final params = <String, dynamic>{};
     if (kategori != null && kategori.isNotEmpty) params['kategori'] = kategori;
     if (cari != null && cari.isNotEmpty) params['cari'] = cari;
 
-    return _getDenganCache(
+    final respon = await _getDenganCache(
       '${Konstan.baseUrl}/produk',
       'publik:produk:${kategori ?? ''}|${(cari ?? '').toLowerCase()}',
       queryParameters: params.isNotEmpty ? params : null,
     );
+
+    if (respon.berhasil) {
+      if (!respon.dariCache && respon.data is List) {
+        // Simpan foto & rincian produk di latar belakang untuk mode offline.
+        CacheFoto.unduhDariDataProduk(respon.data);
+        if (params.isEmpty) unawaited(_praMuatRincian(respon.data as List));
+      }
+      return respon;
+    }
+
+    // Offline & kategori/pencarian ini belum pernah dibuka: saring dari daftar lengkap tersimpan.
+    final offline = respon.code == 'NO_CONNECTION' || respon.code == 'TIMEOUT';
+    if (offline && params.isNotEmpty) {
+      final semua = await BasisDataLokal.baca('publik:produk:|');
+      if (semua is List) {
+        final k = (kategori ?? '').trim().toLowerCase();
+        final q = (cari ?? '').trim().toLowerCase();
+        final hasil = semua.where((p) {
+          if (p is! Map) return false;
+          if (k.isNotEmpty && '${p['kategori'] ?? ''}'.toLowerCase() != k) {
+            return false;
+          }
+          if (q.isEmpty) return true;
+          final teks =
+              '${p['nama'] ?? ''} ${p['merek'] ?? ''} ${p['kategori'] ?? ''}'
+                  .toLowerCase();
+          return teks.contains(q);
+        }).toList();
+        BasisDataLokal.dataDariCacheNotifier.value = true;
+        return ApiResponse(
+          status: 'sukses',
+          code: '200',
+          message: 'Menampilkan data tersimpan (offline).',
+          data: hasil,
+          dariCache: true,
+        );
+      }
+    }
+    return respon;
+  }
+
+  /// ID produk yang rinciannya sudah dicoba disimpan pada sesi ini.
+  static final Set<int> _rincianSudahDipraMuat = <int>{};
+  static bool _sedangPraMuat = false;
+
+  /// Simpan rincian (varian, stok, foto) produk teratas ke cache supaya halaman
+  /// rincian & pemilihan varian tetap bisa dibuka saat offline.
+  static Future<void> _praMuatRincian(List daftar) async {
+    if (_sedangPraMuat) return;
+    _sedangPraMuat = true;
+    try {
+      var jumlah = 0;
+      for (final p in daftar) {
+        if (jumlah >= 40) break;
+        final id = p is Map ? p['id'] : null;
+        if (id is! int || !_rincianSudahDipraMuat.add(id)) continue;
+        final kunci = 'publik:produk_detail:$id';
+        if (await BasisDataLokal.baca(kunci) != null) continue;
+        jumlah++;
+        final respon = await _getBiasa('${Konstan.baseUrl}/produk/$id');
+        if (!respon.berhasil || respon.data == null) {
+          _rincianSudahDipraMuat.remove(id);
+          if (respon.code == 'NO_CONNECTION' || respon.code == 'TIMEOUT') break;
+          continue;
+        }
+        await BasisDataLokal.simpan(kunci, respon.data);
+        CacheFoto.unduhDariDataProduk(respon.data);
+      }
+    } catch (_) {
+      // Pra-muat hanya pelengkap; kegagalan tidak boleh mengganggu aplikasi.
+    } finally {
+      _sedangPraMuat = false;
+    }
   }
 
   /// GET /api/produk/{id} — Ambil rincian produk (cache offline)
-  static Future<ApiResponse> ambilRincianProduk(int id) {
-    return _getDenganCache(
+  static Future<ApiResponse> ambilRincianProduk(int id) async {
+    final respon = await _getDenganCache(
       '${Konstan.baseUrl}/produk/$id',
       'publik:produk_detail:$id',
     );
+    if (respon.berhasil && !respon.dariCache) {
+      CacheFoto.unduhDariDataProduk(respon.data);
+    }
+    return respon;
   }
 
   /// POST /api/produk — Tambah produk baru
@@ -329,29 +416,64 @@ class LayananApi {
   //  KERANJANG (OFFLINE-FIRST: CACHE BACA + ANTREAN MUTASI)
   // =====================================================================
 
-  /// GET /api/keranjang — Ambil isi keranjang
-  static Future<ApiResponse> ambilKeranjang() {
-    return _getDenganCache(
+  /// GET /api/keranjang — Ambil isi keranjang.
+  /// Item yang masih menunggu dikirim (dibuat saat offline) ikut ditampilkan
+  /// dengan penanda `tertunda`.
+  static Future<ApiResponse> ambilKeranjang() async {
+    final respon = await _getDenganCache(
       '${Konstan.baseUrl}/keranjang',
       _kunciPribadi('keranjang'),
     );
+    if (!respon.berhasil || respon.data is! Map) return respon;
+
+    final gabungan = await KeranjangOffline.gabungkan(
+      Map<String, dynamic>.from(respon.data as Map),
+    );
+    return ApiResponse(
+      status: respon.status,
+      code: respon.code,
+      message: respon.message,
+      data: gabungan,
+      dariCache: respon.dariCache,
+    );
   }
 
-  /// POST /api/keranjang — Tambahkan item ke keranjang (antre otomatis bila offline)
+  /// POST /api/keranjang — Tambahkan item ke keranjang. Bila offline, item
+  /// disimpan di antrean lokal (respons `tertunda`) dan dikirim otomatis saat online.
   static Future<ApiResponse> tambahKeKeranjang({
     required int produkId,
     required int varianId,
     required int jumlah,
-  }) {
-    return _kirimDenganAntrean(
-      metode: 'POST',
-      url: '${Konstan.baseUrl}/keranjang',
-      body: {
-        'produk_id': produkId,
-        'varian_id': varianId,
-        'jumlah': jumlah,
-      },
-    );
+  }) async {
+    try {
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/keranjang',
+        data: {
+          'produk_id': produkId,
+          'varian_id': varianId,
+          'jumlah': jumlah,
+        },
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      final galat = _tanganiGalat(e);
+      if (galat.code == 'NO_CONNECTION' || galat.code == 'TIMEOUT') {
+        final id = await KeranjangOffline.catatTambah(
+          produkId: produkId,
+          varianId: varianId,
+          jumlah: jumlah,
+        );
+        if (id != null) {
+          return ApiResponse(
+            status: 'sukses',
+            code: '202',
+            message: 'Tertunda, menunggu kembali online.',
+            dariCache: true,
+          );
+        }
+      }
+      return galat;
+    }
   }
 
   /// PUT /api/keranjang/{id} — Ubah item keranjang (antre otomatis bila offline)
@@ -360,6 +482,11 @@ class LayananApi {
     int? jumlah,
     int? varianId,
   }) {
+    // Item tertunda belum ada di server: ubah langsung di antrean lokal.
+    if (KeranjangOffline.apakahTertunda(id)) {
+      return _ubahItemTertunda(id, jumlah: jumlah, varianId: varianId);
+    }
+
     final body = <String, dynamic>{};
     if (jumlah != null) body['jumlah'] = jumlah;
     if (varianId != null) body['varian_id'] = varianId;
@@ -377,10 +504,48 @@ class LayananApi {
   }
 
   /// DELETE /api/keranjang/{id} — Hapus item dari keranjang (antre otomatis bila offline)
-  static Future<ApiResponse> hapusDariKeranjang(int id) {
+  static Future<ApiResponse> hapusDariKeranjang(int id) async {
+    // Item tertunda belum ada di server: cukup batalkan dari antrean lokal.
+    if (KeranjangOffline.apakahTertunda(id)) {
+      await KeranjangOffline.hapusTertunda(id);
+      return ApiResponse(
+        status: 'sukses',
+        code: '200',
+        message: 'Item dihapus dari tas belanja.',
+        dariCache: true,
+      );
+    }
     return _kirimDenganAntrean(
       metode: 'DELETE',
       url: '${Konstan.baseUrl}/keranjang/$id',
+    );
+  }
+
+  static Future<ApiResponse> _ubahItemTertunda(
+    int id, {
+    int? jumlah,
+    int? varianId,
+  }) async {
+    if (varianId != null) {
+      return ApiResponse(
+        status: 'gagal',
+        code: '422',
+        message:
+            'Item tertunda belum bisa diubah variannya. Hapus lalu tambahkan ulang.',
+      );
+    }
+    if (jumlah != null && await KeranjangOffline.ubahJumlahTertunda(id, jumlah)) {
+      return ApiResponse(
+        status: 'sukses',
+        code: '202',
+        message: 'Tertunda, menunggu kembali online.',
+        dariCache: true,
+      );
+    }
+    return ApiResponse(
+      status: 'gagal',
+      code: '404',
+      message: 'Item tidak ditemukan di tas belanja.',
     );
   }
 
@@ -401,12 +566,14 @@ class LayananApi {
   static Future<ApiResponse<EstimasiCheckout>> estimasiCheckout({
     required int kurirId,
     required List<int> itemKeranjangIds,
+    int? alamatId,
     int? ongkirRajaOngkir,
   }) async {
     try {
       final body = <String, dynamic>{
         'kurir_id': kurirId,
         'item_keranjang_ids': itemKeranjangIds,
+        'alamat_id': ?alamatId,
         'ongkir_rajaongkir': ?ongkirRajaOngkir,
       };
       final respons = await _dio.post<dynamic>(
@@ -536,12 +703,62 @@ class LayananApi {
     String isi, {
     String jenis = 'teks',
     int? produkId,
+    int? balasId,
+    List<int> tagIds = const [],
   }) =>
       _kirimChat('POST', '/percakapan/$id/pesan', data: {
         'jenis': jenis,
         'isi': isi,
         'produk_id': ?produkId,
+        'balas_id': ?balasId,
+        if (tagIds.isNotEmpty) 'tag_ids': tagIds,
       });
+
+  /// Status percakapan: yang sedang mengetik, terkirim/dibaca, pesan terhapus.
+  static Future<ApiResponse> ambilStatusChat(int id) =>
+      _kirimChat('GET', '/percakapan/$id/status');
+
+  /// Beri tahu lawan bicara bahwa saya sedang mengetik.
+  static Future<ApiResponse> kirimMengetikChat(int id) =>
+      _kirimChat('POST', '/percakapan/$id/mengetik');
+
+  static Future<ApiResponse> hapusPesanChat(int id, int pesanId) =>
+      _kirimChat('DELETE', '/percakapan/$id/pesan/$pesanId');
+
+  static Future<ApiResponse> jadikanAdminGrup(int id, int anggotaId) =>
+      _kirimChat('POST', '/percakapan/$id/admin', data: {'anggota_id': anggotaId});
+
+  /// Ubah nama/foto/latar grup (admin). Berkas dikirim sebagai multipart.
+  static Future<ApiResponse> ubahProfilGrup(
+    int id, {
+    String? nama,
+    List<int>? fotoBytes,
+    String? fotoNama,
+    List<int>? latarBytes,
+    String? latarNama,
+    bool hapusFoto = false,
+    bool hapusLatar = false,
+  }) async {
+    try {
+      final formData = FormData.fromMap({
+        'nama': ?nama,
+        if (fotoBytes != null)
+          'foto': MultipartFile.fromBytes(fotoBytes, filename: fotoNama ?? 'foto.jpg'),
+        if (latarBytes != null)
+          'latar': MultipartFile.fromBytes(latarBytes, filename: latarNama ?? 'latar.jpg'),
+        if (hapusFoto) 'hapus_foto': 1,
+        if (hapusLatar) 'hapus_latar': 1,
+      });
+      final respons = await _dio.post(
+        '${Konstan.baseUrl}/chat/percakapan/$id/profil',
+        data: formData,
+        options: Options(contentType: 'multipart/form-data'),
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
 
   static Future<ApiResponse> kirimLampiranChat(
     int id, {
@@ -549,11 +766,13 @@ class LayananApi {
     required List<int> bytes,
     required String filename,
     String? isi,
+    int? balasId,
   }) async {
     try {
       final formData = FormData.fromMap({
         'jenis': jenis,
         if (isi != null && isi.trim().isNotEmpty) 'isi': isi.trim(),
+        'balas_id': ?balasId,
         'file': MultipartFile.fromBytes(bytes, filename: filename),
       });
       final respons = await _dio.post(
@@ -738,12 +957,23 @@ class LayananApi {
     required String destination,
     required int weight,
     String? courier,
+    String? namaTujuan,
+    double? latitudeTujuan,
+    double? longitudeTujuan,
   }) async {
     try {
       final body = <String, dynamic>{
         'destination': destination,
         'weight': weight,
       };
+      // Detail alamat tujuan: dipakai backend untuk estimasi jarak bila RajaOngkir tidak tersedia
+      if (namaTujuan != null && namaTujuan.trim().isNotEmpty) {
+        body['destination_name'] = namaTujuan.trim();
+      }
+      if (latitudeTujuan != null && longitudeTujuan != null) {
+        body['destination_lat'] = latitudeTujuan;
+        body['destination_lng'] = longitudeTujuan;
+      }
       if (origin != null && origin.isNotEmpty) body['origin'] = origin;
       if (courier != null && courier.isNotEmpty) body['courier'] = courier;
 
@@ -855,13 +1085,17 @@ class LayananApi {
           : Map<String, dynamic>.from(jsonDecode(headersStr) as Map);
 
       try {
-        await _dio.request<dynamic>(
+        final respons = await _dio.request<dynamic>(
           url,
           data: data,
           options: Options(method: metode, headers: headers),
         );
+        final kode = respons.statusCode ?? 0;
+        // Server bermasalah/menolak sementara: biarkan di antrean, coba lagi nanti.
+        if (kode >= 500 || kode == 401 || kode == 408 || kode == 429) break;
         await BasisDataLokal.hapusAntrean(id);
-        tersinkron++;
+        await KeranjangOffline.selesaiSinkron(id);
+        if (kode < 300) tersinkron++;
       } catch (e) {
         final galat = _tanganiGalat(e);
         if (galat.code == 'NO_CONNECTION' || galat.code == 'TIMEOUT') {
@@ -869,7 +1103,15 @@ class LayananApi {
         }
         // Kesalahan non-jaringan (mis. format invalid) tetap dihapus agar tidak macet.
         await BasisDataLokal.hapusAntrean(id);
+        await KeranjangOffline.selesaiSinkron(id);
       }
+    }
+
+    if (tersinkron > 0) {
+      // Perbarui tas dari server (ID item tertunda diganti ID server) dan katalog.
+      await StatePengguna.sinkronkanKeranjang();
+      StatePengguna.versiKeranjangNotifier.value++;
+      StatePengguna.triggerRefreshKatalog();
     }
     return tersinkron;
   }
@@ -946,11 +1188,19 @@ class LayananApi {
           url: url,
           body: body,
         );
+        // Tampilan tas offline langsung mencerminkan ubah jumlah / hapus item.
+        final cocok = RegExp(r'/keranjang/(\d+)$').firstMatch(url);
+        if (cocok != null) {
+          await KeranjangOffline.terapkanPerubahanServerKeCache(
+            metode: metode,
+            idItem: int.parse(cocok.group(1)!),
+            body: body,
+          );
+        }
         return ApiResponse(
           status: 'sukses',
           code: '202',
-          message:
-              'Perubahan disimpan offline dan akan disinkronkan saat online.',
+          message: 'Tertunda, menunggu kembali online.',
           dariCache: true,
         );
       }
