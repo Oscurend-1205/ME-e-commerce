@@ -28,8 +28,14 @@ import '../domain/usecases/alihkan_ke_cod.dart';
 import '../domain/usecases/bayar_sekarang.dart';
 import '../domain/usecases/cek_kesehatan_midtrans.dart';
 import 'checkout_pembayaran_controller.dart';
+import '../../me_pay/data/me_pay_repository_impl.dart';
+import '../../me_pay/domain/me_pay_repository.dart';
+import '../../me_pay/domain/sinyal_me_pay.dart';
+import '../../me_pay/domain/usecases/muat_dompet.dart';
+import '../../me_pay/presentation/halaman_topup_me_pay.dart';
 import '../../pembayaran/presentation/halaman_konfirmasi_cod.dart';
 import '../../pembayaran/presentation/halaman_pembayaran.dart';
+import '../../pembayaran/presentation/halaman_pembayaran_berhasil.dart';
 import '../../riwayat_pesanan/presentation/halaman_riwayat_pesanan.dart';
 
 /// Checkout Alur 03 — Metode pembayaran & submit (design_mobile.md): header
@@ -44,9 +50,13 @@ class HalamanCheckoutAlurTiga extends StatefulWidget {
   final List<MetodePembayaran> daftarMetode;
   final bool kemasHadiah;
   final String kartuUcapan;
+  final String? kodePromo;
 
   /// Dapat diganti (mis. di tes); bawaannya memakai API sungguhan.
   final CheckoutRepository repositori;
+
+  /// Sumber saldo ME Pay (dapat diganti di tes).
+  final MePayRepository mePayRepositori;
 
   const HalamanCheckoutAlurTiga({
     super.key,
@@ -58,7 +68,9 @@ class HalamanCheckoutAlurTiga extends StatefulWidget {
     required this.daftarMetode,
     this.kemasHadiah = false,
     this.kartuUcapan = '',
+    this.kodePromo,
     this.repositori = const CheckoutRepositoryImpl(),
+    this.mePayRepositori = const MePayRepositoryImpl(),
   });
 
   @override
@@ -77,6 +89,9 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
     itemTerpilihIds: widget.selectedItemIds,
     kemasHadiah: widget.kemasHadiah,
     kartuUcapan: widget.kartuUcapan,
+    kodePromo: widget.kodePromo,
+    muatDompet: MuatDompet(widget.mePayRepositori),
+    totalTagihan: widget.estimasiCheckout.total,
   );
 
   bool _animasiMasuk = true;
@@ -213,6 +228,22 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
     }
   }
 
+  /// Buka layar top up lalu muat ulang saldo ME Pay setelah kembali.
+  Future<void> _topUpMePay() async {
+    final dompet = _c.dompetMePay;
+    if (dompet == null) return;
+    await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HalamanTopUpMePay(
+          dompet: dompet,
+          repositori: widget.mePayRepositori,
+        ),
+      ),
+    );
+    if (mounted) await _c.muatSaldoMePay();
+  }
+
   void _lanjutkan(LanjutanPembayaran lanjut) {
     final p = lanjut.pesanan;
     switch (lanjut) {
@@ -248,6 +279,19 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
               nomorPesanan: p.nomorPesanan,
               total: p.total,
             ),
+          ),
+        );
+      case PembayaranMePayLunas():
+        SinyalMePay.beritahu();
+        AppToast.tampilkan(
+          context,
+          pesan: 'Pesanan berhasil dibayar dengan ME Pay.',
+          ikon: Icons.account_balance_wallet_rounded,
+        );
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HalamanPembayaranBerhasil(pesananId: p.id),
           ),
         );
       case PembayaranTidakDikenali():
@@ -348,7 +392,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                 Text('Pembayaran', style: AppText.h2.copyWith(fontSize: 20)),
                 const SizedBox(height: AppSpace.s4),
                 Text(
-                  'Pilih kanal pembayaran untuk merampungkan pesanan Anda',
+                  'Pilih jenis pembayaran pesanan Anda',
                   style: AppText.body,
                 ),
               ],
@@ -373,28 +417,6 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
       dari: const Offset(0, 16),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
-        child: SoftCard(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.s16,
-            vertical: AppSpace.s12,
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.lock_outline_rounded,
-                size: 18,
-                color: AppColors.onSurface,
-              ),
-              const SizedBox(width: AppSpace.s12),
-              Expanded(
-                child: Text(
-                  'Transaksi terenkripsi dan terverifikasi',
-                  style: AppText.caption,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -656,6 +678,9 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
     final terpilih = _c.metodeTerpilih?.id == metode.id;
     final isCod = AturanPembayaran.metodeCod(metode);
     final isCodExceeded = AturanPembayaran.codMelebihiBatas(metode, _total);
+    final isMePay = AturanPembayaran.metodeMePay(metode);
+    final kurangMePay = isMePay ? _c.kekuranganMePay : 0;
+    final nonaktif = isCodExceeded || kurangMePay > 0;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s12),
@@ -669,20 +694,29 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                   ikon: Icons.info_outline_rounded,
                 );
               }
+            : kurangMePay > 0
+            ? () {
+                AppToast.tampilkan(
+                  context,
+                  pesan:
+                      'Saldo ME Pay kurang ${formatRupiah(kurangMePay)}. Top up dulu atau pilih metode lain.',
+                  ikon: Icons.info_outline_rounded,
+                );
+              }
             : () => _c.pilihMetode(metode),
         semanticLabel: 'Pilih ${metode.nama}',
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(AppSpace.s16),
           decoration: BoxDecoration(
-            color: isCodExceeded
+            color: nonaktif
                 ? AppColors.surfaceMuted.withValues(alpha: 0.5)
                 : terpilih
                 ? AppColors.primary.withValues(alpha: 0.06)
                 : AppColors.surface,
             borderRadius: AppRadius.cardAll,
             border: Border.all(
-              color: isCodExceeded
+              color: nonaktif
                   ? AppColors.divider
                   : terpilih
                   ? AppColors.primary
@@ -695,7 +729,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: AppSpace.s2),
-                child: _RadioDot(terpilih: terpilih, enabled: !isCodExceeded),
+                child: _RadioDot(terpilih: terpilih, enabled: !nonaktif),
               ),
               const SizedBox(width: AppSpace.s12),
               Expanded(
@@ -709,7 +743,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                           child: Text(
                             metode.nama,
                             style: AppText.title.copyWith(
-                              color: isCodExceeded
+                              color: nonaktif
                                   ? AppColors.onSurfaceMuted
                                   : AppColors.onSurface,
                             ),
@@ -730,6 +764,25 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                               'TUNAI',
                               style: AppText.label.copyWith(
                                 color: AppColors.success,
+                                fontSize: 10,
+                              ),
+                            ),
+                          )
+                        else if (isMePay)
+                          Container(
+                            margin: const EdgeInsets.only(left: AppSpace.s8),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.s8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.info.withValues(alpha: 0.1),
+                              borderRadius: AppRadius.pillAll,
+                            ),
+                            child: Text(
+                              'SALDO',
+                              style: AppText.label.copyWith(
+                                color: AppColors.info,
                                 fontSize: 10,
                               ),
                             ),
@@ -756,20 +809,23 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                     ),
                     const SizedBox(height: AppSpace.s4),
                     Text(
-                      metode.kode == 'midtrans'
-                          ? 'QRIS, Virtual Account, Kartu Kredit & E-Wallet'
-                          : isCod
-                          ? (isCodExceeded
-                                ? 'Tidak tersedia: total pesanan melebihi batas maksimal COD Rp 2.500.000.'
-                                : 'Bayar tunai saat pesanan tiba. Maksimal Rp 2.500.000.')
-                          : 'Bayar tunai saat pesanan tiba',
+                      _deskripsiMetode(metode, isCodExceeded, kurangMePay),
+                      key: isMePay ? const Key('deskripsi_me_pay') : null,
                       style: AppText.caption.copyWith(
-                        color: isCodExceeded
+                        color: nonaktif
                             ? AppColors.danger
                             : AppColors.onSurfaceMuted,
                         height: 1.4,
                       ),
                     ),
+                    if (isMePay && kurangMePay > 0) ...[
+                      const SizedBox(height: AppSpace.s8),
+                      SecondaryPillButton(
+                        label: 'Top up saldo',
+                        ikon: Icons.add_card_rounded,
+                        onPressed: _topUpMePay,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -778,6 +834,34 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
         ),
       ),
     );
+  }
+
+  String _deskripsiMetode(
+    MetodePembayaran metode,
+    bool codMelebihiBatas,
+    int kurangMePay,
+  ) {
+    if (AturanPembayaran.metodeMePay(metode)) {
+      final dompet = _c.dompetMePay;
+      if (dompet == null) {
+        return _c.memuatSaldoMePay
+            ? 'Memuat saldo ME Pay…'
+            : 'Bayar instan dengan saldo ME Pay.';
+      }
+      final saldo = formatRupiah(dompet.saldo);
+      return kurangMePay > 0
+          ? 'Saldo $saldo — kurang ${formatRupiah(kurangMePay)} dari total pesanan.'
+          : 'Saldo $saldo. Pesanan langsung lunas.';
+    }
+    if (metode.kode == 'midtrans') {
+      return 'QRIS, Virtual Account, Kartu Kredit & E-Wallet';
+    }
+    if (AturanPembayaran.metodeCod(metode)) {
+      return codMelebihiBatas
+          ? 'Tidak tersedia: total pesanan melebihi batas maksimal COD Rp 2.500.000.'
+          : 'Bayar tunai saat pesanan tiba. Maksimal Rp 2.500.000.';
+    }
+    return 'Bayar tunai saat pesanan tiba';
   }
 
   // Rincian pembayaran
@@ -800,6 +884,13 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
               Text('Rincian pembayaran', style: AppText.title),
               const SizedBox(height: AppSpace.s12),
               _barisRincian('Subtotal produk', formatRupiah(_subtotal)),
+              if (widget.estimasiCheckout.diskon > 0) ...[
+                const SizedBox(height: AppSpace.s8),
+                _barisRincian(
+                  'Diskon ${widget.estimasiCheckout.kodePromo ?? 'promo'}',
+                  '-${formatRupiah(widget.estimasiCheckout.diskon)}',
+                ),
+              ],
               const SizedBox(height: AppSpace.s8),
               _barisRincian(
                 'Pengiriman ${widget.kurirTerpilih?.nama ?? 'Kurir'}',
@@ -810,7 +901,10 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                 _barisRincian('Kemas hadiah & pita ME', 'Bebas biaya'),
               ],
               const SizedBox(height: AppSpace.s8),
-              _barisRincian('Pajak PPN 11%', 'Sudah termasuk'),
+              _barisRincian(
+                'Biaya penanganan',
+                formatRupiah(widget.estimasiCheckout.biayaPenanganan),
+              ),
               const SizedBox(height: AppSpace.s16),
               Container(
                 padding: const EdgeInsets.all(AppSpace.s12),
@@ -822,19 +916,32 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Total tagihan',
-                          style: AppText.label.copyWith(
-                            color: AppColors.onSurface,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Total tagihan',
+                            style: AppText.label.copyWith(
+                              color: AppColors.onSurface,
+                            ),
                           ),
-                        ),
-                        Text('Sudah termasuk PPN 11%', style: AppText.caption),
-                      ],
+                          Text(
+                            'Termasuk biaya penanganan',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.caption,
+                          ),
+                        ],
+                      ),
                     ),
-                    Text(formatRupiah(_total), style: AppText.price),
+                    const SizedBox(width: AppSpace.s8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(formatRupiah(_total), style: AppText.price),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -849,7 +956,15 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppText.caption),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.caption,
+          ),
+        ),
+        const SizedBox(width: AppSpace.s8),
         Text(
           nilai,
           style: AppText.body.copyWith(

@@ -25,13 +25,15 @@ class BayarSekarang {
     }
   }
 
-  /// Aturan: COD → konfirmasi; Midtrans tanpa token/ada galat → fallback COD;
+  /// Aturan: COD → konfirmasi; ME Pay → lunas; Midtrans tanpa token/ada galat → fallback COD;
   /// Midtrans dengan token → halaman pembayaran; selain itu tidak dikenali.
   static LanjutanPembayaran tentukanLanjutan(
     String kodeMetode,
     PesananDibuat p,
   ) {
     if (AturanPembayaran.kodeCod(kodeMetode)) return KonfirmasiCod(p);
+
+    if (kodeMetode == 'me_pay') return PembayaranMePayLunas(p);
 
     if (kodeMetode == 'midtrans') {
       if (p.errorMidtrans != null || !p.punyaSnapToken) {

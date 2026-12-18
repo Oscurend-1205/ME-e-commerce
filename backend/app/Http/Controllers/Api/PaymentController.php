@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLogPembayaran;
 use App\Models\Pesanan;
+use App\Services\MePayService;
 use App\Services\MidtransService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -55,6 +56,18 @@ class PaymentController extends Controller
                 'received' => $signatureKey,
             ]);
             return $this->gagal('Signature tidak valid.', 400);
+        }
+
+        // Top up ME Pay memakai order_id berawalan TOPUP- (bukan pesanan toko).
+        if (str_starts_with((string) $orderId, MePayService::PREFIX_TOPUP)) {
+            app(MePayService::class)->terapkanStatusMidtrans(
+                (string) $orderId,
+                (string) $transactionStatus,
+                $fraudStatus,
+                (int) round((float) $grossAmount),
+            );
+
+            return $this->sukses(null, 'Callback top up diproses.');
         }
 
         // Cari pesanan

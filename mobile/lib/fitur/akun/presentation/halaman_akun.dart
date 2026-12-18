@@ -7,9 +7,14 @@ import '../../../theme/app_dimens.dart';
 import '../../../theme/app_text_styles.dart';
 import '../../../widgets/foto_dummy.dart';
 import '../../../widgets/komponen_header.dart';
+import '../../../widgets/latar_video.dart';
 import '../../alamat/presentation/halaman_buku_alamat.dart';
 import '../../auth/presentation/halaman_login.dart';
 import '../../bukti_transaksi/presentation/halaman_bukti_transaksi.dart';
+import '../../favorit/presentation/halaman_favorit.dart';
+import '../../me_pay/data/me_pay_repository_impl.dart';
+import '../../me_pay/domain/me_pay_repository.dart';
+import '../../me_pay/presentation/kartu_me_pay_ringkas.dart';
 import '../../metode_pembayaran/presentation/halaman_metode_pembayaran.dart';
 import '../../riwayat_pesanan/presentation/halaman_riwayat_pesanan.dart';
 import '../data/akun_repository_impl.dart';
@@ -30,10 +35,14 @@ class HalamanAkun extends StatefulWidget {
   final AkunRepository repositori;
   final PenyediaFoto penyediaFoto;
 
+  /// Sumber data kartu saldo ME Pay di kontainer hak istimewa.
+  final MePayRepository mePay;
+
   const HalamanAkun({
     super.key,
     this.repositori = const AkunRepositoryImpl(),
     this.penyediaFoto = const PenyediaFotoPlugin(),
+    this.mePay = const MePayRepositoryImpl(),
   });
 
   @override
@@ -154,10 +163,8 @@ class _HalamanAkunState extends State<HalamanAkun> {
   void _tampilkanPemilihAvatar() {
     tampilkanPemilihAvatar(
       context,
-      onLihat: () => tampilkanPreviewFoto(
-        context,
-        StatePengguna.fotoProfilNotifier.value,
-      ),
+      onLihat: () =>
+          tampilkanPreviewFoto(context, StatePengguna.fotoProfilNotifier.value),
       onPilihSumber: _ubahFoto,
     );
   }
@@ -227,8 +234,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
                   padding: const EdgeInsets.only(bottom: AppSpace.bawah),
                   child: ValueListenableBuilder<bool>(
                     valueListenable: StatePengguna.isLoggedInNotifier,
-                    builder: (context, isLoggedIn, _) =>
-                        _bangunIsi(isLoggedIn),
+                    builder: (context, isLoggedIn, _) => _bangunIsi(isLoggedIn),
                   ),
                 ),
               ),
@@ -243,7 +249,7 @@ class _HalamanAkunState extends State<HalamanAkun> {
     return Column(
       children: [
         _bangunRingkasanProfil(isLoggedIn),
-        const _KartuKeanggotaan(),
+        _KartuKeanggotaan(mePay: widget.mePay),
         _GrupPengaturan(
           judul: 'Pesanan & Transaksi',
           items: [
@@ -253,6 +259,17 @@ class _HalamanAkunState extends State<HalamanAkun> {
               badge: '1 Aktif',
               onTap: () =>
                   _bukaDenganLogin(isLoggedIn, const HalamanRiwayatPesanan()),
+            ),
+            _ItemDaftar(
+              icon: Icons.favorite_border_rounded,
+              label: 'Favorit',
+              badge: StatePengguna.wishlistNotifier.value.isEmpty
+                  ? ''
+                  : '${StatePengguna.wishlistNotifier.value.length} produk',
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const HalamanFavorit()),
+              ),
             ),
             _ItemDaftar(
               icon: Icons.receipt_long_outlined,
@@ -277,10 +294,8 @@ class _HalamanAkunState extends State<HalamanAkun> {
               icon: Icons.credit_card_outlined,
               label: 'Metode Pembayaran',
               trailingText: isLoggedIn ? '' : 'Perlu Login',
-              onTap: () => _bukaDenganLogin(
-                isLoggedIn,
-                const HalamanMetodePembayaran(),
-              ),
+              onTap: () =>
+                  _bukaDenganLogin(isLoggedIn, const HalamanMetodePembayaran()),
             ),
           ],
         ),
@@ -351,11 +366,33 @@ class _HalamanAkunState extends State<HalamanAkun> {
     );
   }
 
+  /// Video fashion show di belakang foto profil (tanpa lapisan warna).
+  Widget _bangunLatarProfil() {
+    return const LatarVideo(
+      aset: 'assets/videos/video-bg.mp4',
+      cadangan: ColoredBox(color: TemaAplikasi.surfaceContainerLow),
+    );
+  }
+
+  /// Bayangan lembut agar teks putih tetap kontras di atas video yang terang.
+  static const List<Shadow> _bayanganTeksProfil = [
+    Shadow(color: Color(0x99000000), blurRadius: 8, offset: Offset(0, 1)),
+    Shadow(color: Color(0x66000000), blurRadius: 2, offset: Offset(0, 1)),
+  ];
+
   Widget _bangunRingkasanProfil(bool isLoggedIn) {
+    return Stack(
+      children: [
+        Positioned.fill(child: _bangunLatarProfil()),
+        _bangunIsiProfil(isLoggedIn),
+      ],
+    );
+  }
+
+  Widget _bangunIsiProfil(bool isLoggedIn) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 22, 16, 18),
-      decoration: const BoxDecoration(color: TemaAplikasi.surfaceContainerLow),
       child: Column(
         children: [
           GestureDetector(
@@ -445,9 +482,10 @@ class _HalamanAkunState extends State<HalamanAkun> {
                 nama,
                 style: const TextStyle(
                   fontSize: 23,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   letterSpacing: 0.2,
-                  color: TemaAplikasi.primary,
+                  color: Colors.white,
+                  shadows: _bayanganTeksProfil,
                 ),
               );
             },
@@ -460,8 +498,10 @@ class _HalamanAkunState extends State<HalamanAkun> {
                 email,
                 style: const TextStyle(
                   fontSize: 12,
+                  fontWeight: FontWeight.w500,
                   letterSpacing: 0.5,
-                  color: TemaAplikasi.secondary,
+                  color: Colors.white,
+                  shadows: _bayanganTeksProfil,
                 ),
               );
             },
@@ -519,7 +559,9 @@ class _HalamanAkunState extends State<HalamanAkun> {
 }
 
 class _KartuKeanggotaan extends StatelessWidget {
-  const _KartuKeanggotaan();
+  final MePayRepository mePay;
+
+  const _KartuKeanggotaan({required this.mePay});
 
   @override
   Widget build(BuildContext context) {
@@ -585,6 +627,8 @@ class _KartuKeanggotaan extends StatelessWidget {
                 _ChipKeanggotaan('Personal Atelier Stylist'),
               ],
             ),
+            const SizedBox(height: 16),
+            KartuMePayRingkas(repositori: mePay),
           ],
         ),
       ),

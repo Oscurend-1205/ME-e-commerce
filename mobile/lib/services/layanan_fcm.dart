@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
+import '../fitur/me_pay/domain/sinyal_me_pay.dart';
 import 'layanan_api.dart';
 import 'layanan_notifikasi.dart';
 import 'state_pengguna.dart';
@@ -42,6 +43,10 @@ class LayananFcm {
           sinyalPesanan.value++;
           LayananNotifikasi.periksaSekarang();
         }
+        if (pesan.data['tipe'] == 'me_pay') {
+          SinyalMePay.beritahu();
+          LayananNotifikasi.periksaSekarang();
+        }
       });
       final awal = await pesan.getInitialMessage();
       if (awal != null) _saatDiketuk(awal);
@@ -71,7 +76,9 @@ class LayananFcm {
   static Future<void> _selaraskan() async {
     if (!_siap) return;
     final sesi = StatePengguna.tokenNotifier.value;
-    if (!StatePengguna.isLoggedInNotifier.value || sesi == null || sesi.isEmpty) {
+    if (!StatePengguna.isLoggedInNotifier.value ||
+        sesi == null ||
+        sesi.isEmpty) {
       return;
     }
     try {
@@ -90,7 +97,8 @@ class LayananFcm {
   static Future<void> lepas(String? tokenSesi) async {
     final token = _tokenTerdaftar;
     _tokenTerdaftar = null;
-    if (!_siap || token == null || tokenSesi == null || tokenSesi.isEmpty) return;
+    if (!_siap || token == null || tokenSesi == null || tokenSesi.isEmpty)
+      return;
     try {
       await LayananApi.lepasPerangkatFcm(token, tokenSesi);
     } catch (_) {}

@@ -114,6 +114,11 @@ class DatabaseSeeder extends Seeder
             'nama' => 'Transfer Bank Manual (BCA/Mandiri)',
         ]);
 
+        MetodePembayaran::create([
+            'kode' => 'me_pay',
+            'nama' => 'ME Pay (Saldo Dompet)',
+        ]);
+
         $metodeCod = MetodePembayaran::create([
             'kode' => 'tunai_di_tempat',
             'nama' => 'Tunai di Tempat (COD)',
@@ -716,7 +721,9 @@ class DatabaseSeeder extends Seeder
 
         // Sinkronkan stok katalog sebelum membentuk keranjang dan pesanan contoh,
         // agar pengurangan stok pesanan contoh tetap tercermin di database.
-        if (file_exists(database_path('data/katalog.json'))) {
+        // Snapshot hanya dipakai di lingkungan nyata; tes memakai data seeder sendiri supaya
+        // hasilnya deterministik dan tidak berubah mengikuti isi katalog.json.
+        if (!app()->runningUnitTests() && file_exists(database_path('data/katalog.json'))) {
             Artisan::call('katalog:import');
         }
 

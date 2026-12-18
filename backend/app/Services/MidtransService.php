@@ -107,6 +107,13 @@ class MidtransService
             'item_details' => $params['item_details'] ?? [],
         ];
 
+        if (!empty($params['expiry_menit'])) {
+            $payload['custom_expiry'] = [
+                'expiry_duration' => (int) $params['expiry_menit'],
+                'unit' => 'minute',
+            ];
+        }
+
         $response = \Midtrans\CoreApi::charge($payload);
 
         $qrUrl = null;
@@ -130,6 +137,49 @@ class MidtransService
             'qr_url' => $qrUrl,
             'qr_string' => $qrString,
             'expired_at' => $expiryTime,
+        ];
+    }
+
+    /**
+     * Buat Virtual Account (bank_transfer) lewat Core API.
+     * Bank yang didukung: bca, bni, bri.
+     *
+     * @return array{transaction_id: ?string, va_number: ?string, bank: ?string}
+     */
+    public function generateVaTransaction(array $params, string $bank): array
+    {
+        $payload = [
+            'payment_type' => 'bank_transfer',
+            'transaction_details' => [
+                'order_id' => $params['order_id'],
+                'gross_amount' => (int) $params['gross_amount'],
+            ],
+            'bank_transfer' => [
+                'bank' => $bank,
+            ],
+            'customer_details' => [
+                'first_name' => $params['customer_name'] ?? 'Pelanggan',
+                'email' => $params['customer_email'] ?? 'customer@example.com',
+                'phone' => $params['customer_phone'] ?? '',
+            ],
+            'item_details' => $params['item_details'] ?? [],
+        ];
+
+        if (!empty($params['expiry_menit'])) {
+            $payload['custom_expiry'] = [
+                'expiry_duration' => (int) $params['expiry_menit'],
+                'unit' => 'minute',
+            ];
+        }
+
+        $response = json_decode(json_encode(\Midtrans\CoreApi::charge($payload)), true) ?: [];
+
+        $va = $response['va_numbers'][0] ?? [];
+
+        return [
+            'transaction_id' => $response['transaction_id'] ?? null,
+            'va_number' => $va['va_number'] ?? null,
+            'bank' => $va['bank'] ?? $bank,
         ];
     }
 

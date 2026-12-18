@@ -22,6 +22,11 @@ class BukaPembayaran extends LanjutanPembayaran {
   const BukaPembayaran(super.pesanan);
 }
 
+/// ME Pay: saldo sudah terpotong dan pesanan langsung lunas — tidak ada langkah bayar lagi.
+class PembayaranMePayLunas extends LanjutanPembayaran {
+  const PembayaranMePayLunas(super.pesanan);
+}
+
 /// Respons tidak cocok dengan metode yang dipilih (salah konfigurasi backend).
 class PembayaranTidakDikenali extends LanjutanPembayaran {
   const PembayaranTidakDikenali(super.pesanan);

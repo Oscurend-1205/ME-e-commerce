@@ -97,7 +97,6 @@ class LookbookResource extends Resource
                 ImageColumn::make('gambar_utama')
                     ->label('Sampul')
                     ->disk(Media::disk())
-                    ->fetchFileInformation(false)
                     ->square(),
                 TextColumn::make('edisi')
                     ->label('Edisi')

@@ -17,6 +17,14 @@ class ExportKatalogCommand extends Command
 
     public function handle(): int
     {
+        // Tes (mis. halaman admin Filament) memicu ekspor otomatis; jangan timpa snapshot asli dengan
+        // isi basis data pengujian.
+        if (app()->runningUnitTests()) {
+            $this->comment('Ekspor katalog dilewati saat pengujian.');
+
+            return Command::SUCCESS;
+        }
+
         $this->info('Memulai ekspor data katalog dan aset...');
 
         $folderData = database_path('data');

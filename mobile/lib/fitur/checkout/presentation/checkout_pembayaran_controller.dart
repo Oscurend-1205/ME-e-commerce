@@ -12,18 +12,25 @@ import '../domain/permintaan_checkout.dart';
 import '../domain/usecases/alihkan_ke_cod.dart';
 import '../domain/usecases/bayar_sekarang.dart';
 import '../domain/usecases/cek_kesehatan_midtrans.dart';
+import '../../me_pay/domain/dompet_me_pay.dart';
+import '../../me_pay/domain/usecases/muat_dompet.dart';
 
 /// State layar metode pembayaran & submit (langkah 3 checkout).
 class CheckoutPembayaranController extends ChangeNotifier {
   final BayarSekarang _bayar;
   final CekKesehatanMidtrans _cekMidtrans;
   final AlihkanKeCod _alihkanKeCod;
+  final MuatDompet? _muatDompet;
+
+  /// Total tagihan (dipakai membandingkan dengan saldo ME Pay).
+  final int totalTagihan;
 
   final Alamat alamat;
   final Kurir? kurir;
   final List<int> itemTerpilihIds;
   final bool kemasHadiah;
   final String kartuUcapan;
+  final String? kodePromo;
 
   CheckoutPembayaranController({
     required BayarSekarang bayar,
@@ -35,8 +42,12 @@ class CheckoutPembayaranController extends ChangeNotifier {
     required this.itemTerpilihIds,
     this.kemasHadiah = false,
     this.kartuUcapan = '',
+    this.kodePromo,
     String? kunciIdempoten,
-  }) : _bayar = bayar,
+    MuatDompet? muatDompet,
+    this.totalTagihan = 0,
+  }) : _muatDompet = muatDompet,
+       _bayar = bayar,
        _cekMidtrans = cekMidtrans,
        _alihkanKeCod = alihkanKeCod,
        metodeTersedia = AturanPembayaran.tersedia(semuaMetode),
@@ -63,6 +74,8 @@ class CheckoutPembayaranController extends ChangeNotifier {
   // --------------------------------------------------------------- awal
 
   Future<void> mulai() async {
+    // Saldo ME Pay dimuat paralel; tidak menunda pemeriksaan Midtrans.
+    muatSaldoMePay();
     final gangguan = await _cekMidtrans();
     if (gangguan == null || _sudahDispose) return;
     midtransGangguan = true;
@@ -74,6 +87,31 @@ class CheckoutPembayaranController extends ChangeNotifier {
         orElse: () => metodeTersedia.first,
       );
     }
+    _beritahu();
+  }
+
+  // ------------------------------------------------------------ ME Pay
+
+  DompetMePay? dompetMePay;
+  bool memuatSaldoMePay = false;
+
+  bool get adaMePay => metodeTersedia.any(AturanPembayaran.metodeMePay);
+
+  /// Kekurangan saldo ME Pay untuk [totalTagihan]; 0 bila cukup atau saldo belum diketahui
+  /// (server tetap menjadi penentu akhir).
+  int get kekuranganMePay => dompetMePay?.kekuranganUntuk(totalTagihan) ?? 0;
+
+  Future<void> muatSaldoMePay() async {
+    final muat = _muatDompet;
+    if (muat == null || !adaMePay || memuatSaldoMePay) return;
+
+    memuatSaldoMePay = true;
+    _beritahu();
+    final hasil = await muat();
+    if (_sudahDispose) return;
+
+    memuatSaldoMePay = false;
+    if (hasil case Sukses(:final data)) dompetMePay = data;
     _beritahu();
   }
 
@@ -102,6 +140,13 @@ class CheckoutPembayaranController extends ChangeNotifier {
     final metode = metodeTerpilih;
     if (metode == null || sedangMemproses) return null;
 
+    if (AturanPembayaran.metodeMePay(metode) && kekuranganMePay > 0) {
+      return const Gagal(
+        'Saldo ME Pay tidak mencukupi. Silakan top up terlebih dahulu.',
+        kode: '409',
+      );
+    }
+
     keadaan = KeadaanMuat.memuat;
     kodeGalat = '';
     pesanGalat = '';
@@ -116,6 +161,7 @@ class CheckoutPembayaranController extends ChangeNotifier {
         itemKeranjangIds: itemTerpilihIds,
         kemasHadiah: kemasHadiah,
         kartuUcapan: kartuUcapan,
+        kodePromo: kodePromo,
         kunciIdempoten: _kunciIdempoten,
       ),
     );

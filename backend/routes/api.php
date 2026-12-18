@@ -7,9 +7,11 @@ use App\Http\Controllers\Api\TemanController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\HeroBannerController;
 use App\Http\Controllers\Api\LookbookController;
+use App\Http\Controllers\Api\FavoritController;
 use App\Http\Controllers\Api\KeranjangController;
 use App\Http\Controllers\Api\KurirController;
 use App\Http\Controllers\Api\LupaPasswordController;
+use App\Http\Controllers\Api\MePayController;
 use App\Http\Controllers\Api\MetodePembayaranController;
 use App\Http\Controllers\Api\OngkirController;
 use App\Http\Controllers\Api\PaymentController;
@@ -117,9 +119,26 @@ Route::get('/kota', [OngkirController::class, 'getKota']);
 Route::get('/provinsi', [OngkirController::class, 'getProvinsi']);
 Route::get('/kecamatan', [OngkirController::class, 'getKecamatan']);
 
+// 3.9 Favorit per akun — butuh login
+Route::middleware('auth.pelanggan')->prefix('favorit')->group(function () {
+    Route::get('/', [FavoritController::class, 'index']);
+    Route::post('/sinkron', [FavoritController::class, 'sinkron']);
+    Route::post('/{produkId}', [FavoritController::class, 'store'])->whereNumber('produkId');
+    Route::delete('/{produkId}', [FavoritController::class, 'destroy'])->whereNumber('produkId');
+});
+
+// 3.95 ME Pay (dompet saldo): top up via Midtrans QRIS / VA, dipakai di checkout — butuh login
+Route::middleware('auth.pelanggan')->prefix('me-pay')->group(function () {
+    Route::get('/', [MePayController::class, 'index']);
+    Route::get('/riwayat', [MePayController::class, 'riwayat']);
+    Route::post('/topup', [MePayController::class, 'topup']);
+    Route::get('/topup/{referensi}', [MePayController::class, 'statusTopup']);
+});
+
 // 4. Endpoint Checkout (Transaksi atomik, lockForUpdate, idempotensi) — butuh login
 Route::middleware('auth.pelanggan')->group(function () {
     Route::post('/checkout/estimasi', [CheckoutController::class, 'estimate']);
+    Route::post('/checkout/promo', [CheckoutController::class, 'cekPromo']);
     Route::post('/checkout', [CheckoutController::class, 'store']);
     Route::post('/checkout/cod', [CheckoutController::class, 'storeCod']);
     Route::post('/pesanan/{id}/fallback-cod', [CheckoutController::class, 'fallbackCod']);

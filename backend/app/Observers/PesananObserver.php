@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Pesanan;
 use App\Services\LayananFcm;
+use App\Services\MePayService;
 use App\Support\NotifikasiPelanggan;
 
 /**
@@ -34,13 +35,19 @@ class PesananObserver
     {
         NotifikasiPelanggan::kirim(
             $pesanan,
-            $pesanan->status === 'menunggu_verifikasi' ? 'menunggu_verifikasi' : 'dibuat',
+            in_array($pesanan->status, ['menunggu_verifikasi', 'dibayar'], true) ? $pesanan->status : 'dibuat',
         );
     }
 
     public function updated(Pesanan $pesanan): void
     {
         $statusBerubah = $pesanan->wasChanged('status');
+
+        // Pesanan ME Pay yang dibatalkan: saldo dikembalikan otomatis (idempoten per pesanan).
+        if ($statusBerubah && $pesanan->status === 'dibatalkan' && $pesanan->metodePembayaran?->kode === 'me_pay') {
+            app(MePayService::class)->refundPesanan($pesanan);
+        }
+
         if ($statusBerubah && in_array($pesanan->status, self::STATUS_DIBERITAHUKAN, true)) {
             NotifikasiPelanggan::kirim($pesanan, $pesanan->status);
         }

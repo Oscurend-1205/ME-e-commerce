@@ -8,10 +8,13 @@ use App\Models\AlamatPelanggan;
 use App\Models\AuditLogPembayaran;
 use App\Models\DetailPesanan;
 use App\Models\Keranjang;
+use App\Models\KodePromo;
 use App\Models\Kurir;
 use App\Models\MetodePembayaran;
+use App\Models\PengaturanToko;
 use App\Models\Pesanan;
 use App\Models\VarianProduk;
+use App\Services\MePayService;
 use App\Services\MidtransService;
 use App\Services\PenghitungOngkir;
 use App\Traits\ApiResponse;
@@ -130,6 +133,72 @@ class CheckoutController extends Controller
     }
 
     /**
+     * Terapkan kode promo ke subtotal produk.
+     *
+     * @return array{0: ?KodePromo, 1: int} promo yang dipakai dan nilai potongannya
+     *
+     * @throws KonflikCheckoutException bila kode diisi tetapi tidak dapat dipakai
+     */
+    protected function terapkanPromo(?string $kode, int $subtotal, bool $kunci = false): array
+    {
+        $kode = KodePromo::normalisasi($kode);
+        if ($kode === '') {
+            return [null, 0];
+        }
+
+        $query = KodePromo::where('kode', $kode);
+        if ($kunci) {
+            $query->lockForUpdate();
+        }
+        $promo = $query->first();
+        if (!$promo) {
+            throw new KonflikCheckoutException('Kode promo tidak ditemukan.');
+        }
+        if ($alasan = $promo->alasanTidakBerlaku($subtotal)) {
+            throw new KonflikCheckoutException($alasan);
+        }
+
+        return [$promo, $promo->hitungDiskon($subtotal)];
+    }
+
+    /**
+     * POST /api/checkout/promo — Periksa kode promo untuk item terpilih (tombol "Pakai").
+     */
+    public function cekPromo(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'kode_promo' => 'required|string|max:40',
+            'item_keranjang_ids' => 'required|array|min:1',
+            'item_keranjang_ids.*' => 'required|integer|distinct',
+        ], [
+            'kode_promo.required' => 'Masukkan kode promo.',
+        ]);
+        if ($validator->fails()) {
+            return $this->gagal($validator->errors()->first(), 422, $validator->errors());
+        }
+
+        $pelangganId = $this->getPelangganId($request);
+        $subtotal = (int) Keranjang::with('produk')
+            ->where('pelanggan_id', $pelangganId)
+            ->whereIn('id', $request->input('item_keranjang_ids'))
+            ->get()
+            ->sum(fn (Keranjang $item): int => (int) ($item->produk?->harga ?? 0) * $item->jumlah);
+
+        try {
+            [$promo, $diskon] = $this->terapkanPromo($request->input('kode_promo'), $subtotal);
+        } catch (KonflikCheckoutException $e) {
+            return $this->gagal($e->getMessage(), 422);
+        }
+
+        return $this->sukses([
+            'kode' => $promo->kode,
+            'deskripsi' => $promo->deskripsi,
+            'diskon' => $diskon,
+            'subtotal' => $subtotal,
+        ], 'Kode promo berhasil dipakai', 200);
+    }
+
+    /**
      * POST /api/checkout/estimasi — Hitung ringkasan checkout dari data server.
      */
     public function estimate(Request $request): JsonResponse
@@ -140,6 +209,7 @@ class CheckoutController extends Controller
             'item_keranjang_ids.*' => 'required|integer|distinct',
             'alamat_id' => 'nullable|integer',
             'ongkir_rajaongkir' => 'nullable|integer|min:0',
+            'kode_promo' => 'nullable|string|max:40',
         ], [
             'kurir_id.required' => 'Kurir pengiriman wajib dipilih.',
             'kurir_id.exists' => 'Kurir yang dipilih tidak valid.',
@@ -181,10 +251,21 @@ class CheckoutController extends Controller
             return $this->gagal($e->getMessage(), 422);
         }
 
+        try {
+            [, $diskon] = $this->terapkanPromo($request->input('kode_promo'), $subtotal);
+        } catch (KonflikCheckoutException $e) {
+            return $this->gagal($e->getMessage(), 422);
+        }
+
+        $penanganan = PengaturanToko::biayaPenanganan();
+
         return $this->sukses([
             'subtotal' => $subtotal,
+            'diskon' => $diskon,
+            'kode_promo' => $diskon > 0 ? KodePromo::normalisasi($request->input('kode_promo')) : null,
             'ongkir' => $ongkir,
-            'total' => $subtotal + $ongkir,
+            'biaya_penanganan' => $penanganan,
+            'total' => $subtotal - $diskon + $ongkir + $penanganan,
         ], 'Estimasi checkout berhasil dihitung', 200);
     }
 
@@ -221,6 +302,7 @@ class CheckoutController extends Controller
             'item_keranjang_ids.*' => 'required|integer|distinct',
             'ongkir_rajaongkir' => 'nullable|integer|min:0',
             'kurir_layanan' => 'nullable|string|max:150',
+            'kode_promo' => 'nullable|string|max:40',
         ], [
             'nama.required_without' => 'Nama penerima wajib diisi.',
             'alamat.required_without' => 'Alamat pengiriman lengkap wajib diisi.',
@@ -352,7 +434,11 @@ class CheckoutController extends Controller
 
                 // 6. Hitung ongkir dan total di server (gunakan ongkir RajaOngkir jika dikirim)
                 $ongkir = $ongkirTervalidasi;
-                $total = $subtotal + $ongkir;
+                $biayaPenanganan = PengaturanToko::biayaPenanganan();
+
+                // Kode promo dicek ulang di dalam transaksi (baris dikunci agar kuota akurat).
+                [$promo, $diskon] = $this->terapkanPromo($request->input('kode_promo'), $subtotal, kunci: true);
+                $total = $subtotal - $diskon + $ongkir + $biayaPenanganan;
 
                 // Batas nominal transaksi Tunai di Tempat (COD)
                 if ($metode->kode === 'tunai_di_tempat' && $total > 2500000) {
@@ -374,7 +460,12 @@ class CheckoutController extends Controller
 
                 // Buat nomor pesanan unik
                 $nomorPesanan = 'ORD-' . date('Ymd') . '-' . strtoupper(Str::random(6));
-                $statusAwal = ($metode->kode === 'tunai_di_tempat') ? 'menunggu_verifikasi' : 'menunggu_pembayaran';
+                // ME Pay dibayar saat itu juga (saldo didebit di transaksi yang sama); COD menunggu verifikasi.
+                $statusAwal = match ($metode->kode) {
+                    'tunai_di_tempat' => 'menunggu_verifikasi',
+                    'me_pay' => 'dibayar',
+                    default => 'menunggu_pembayaran',
+                };
 
                 // 7. Simpan pesanan
                 $catatanFinal = trim((string) $request->input('catatan', ''));
@@ -395,10 +486,21 @@ class CheckoutController extends Controller
                     'catatan' => $catatanFinal !== '' ? $catatanFinal : null,
                     'subtotal' => $subtotal,
                     'ongkir' => $ongkir,
+                    'biaya_penanganan' => $biayaPenanganan,
+                    'kode_promo' => $promo?->kode,
+                    'diskon' => $diskon,
                     'total' => $total,
                     'status' => $statusAwal,
                     'kunci_idempoten' => $kunciIdempoten,
                 ]);
+
+                // Debit saldo ME Pay di transaksi yang sama: saldo kurang => seluruh checkout dibatalkan
+                // (stok kembali, keranjang tetap, tidak ada pesanan).
+                if ($metode->kode === 'me_pay') {
+                    app(MePayService::class)->bayarPesanan($pesanan);
+                }
+
+                $promo?->increment('terpakai');
 
                 // Simpan detail pesanan secara atomik
                 foreach ($daftarDetail as $detail) {
@@ -421,6 +523,22 @@ class CheckoutController extends Controller
                 return $this->balasUlangIdempoten($pesananBaru);
             }
 
+            // ME Pay: pesanan sudah lunas, tidak ada langkah pembayaran lanjutan.
+            if ($metode->kode === 'me_pay') {
+                AuditLogPembayaran::catat(
+                    jenisKejadian: 'checkout_me_pay',
+                    pesanan: $pesananBaru,
+                    metode: 'me_pay',
+                    dataTambahan: ['total' => $pesananBaru->total],
+                    request: $request
+                );
+
+                $dataPesanan = $pesananBaru->formatLengkap();
+                $dataPesanan['saldo_me_pay'] = app(MePayService::class)->saldo($pelangganId);
+
+                return $this->sukses($dataPesanan, 'Pesanan berhasil dibayar dengan ME Pay.', 201);
+            }
+
             // Generate Midtrans Snap token untuk pembayaran
             $itemDetails = [];
             foreach ($pesananBaru->detail as $detail) {
@@ -439,6 +557,26 @@ class CheckoutController extends Controller
                     'price' => (int) $pesananBaru->ongkir,
                     'quantity' => 1,
                     'name' => 'Biaya Pengiriman - ' . ($pesananBaru->kurir ? $pesananBaru->kurir->nama : 'Kurir'),
+                ];
+            }
+
+            // Potongan promo: item bernilai negatif agar jumlah item Midtrans = gross_amount
+            if ($pesananBaru->diskon > 0) {
+                $itemDetails[] = [
+                    'id' => 'DISKON',
+                    'price' => -((int) $pesananBaru->diskon),
+                    'quantity' => 1,
+                    'name' => 'Diskon ' . $pesananBaru->kode_promo,
+                ];
+            }
+
+            // Biaya penanganan juga item terpisah agar jumlah item Midtrans = gross_amount
+            if ($pesananBaru->biaya_penanganan > 0) {
+                $itemDetails[] = [
+                    'id' => 'PENANGANAN',
+                    'price' => (int) $pesananBaru->biaya_penanganan,
+                    'quantity' => 1,
+                    'name' => 'Biaya Penanganan',
                 ];
             }
 

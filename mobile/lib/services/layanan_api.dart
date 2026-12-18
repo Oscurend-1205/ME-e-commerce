@@ -38,7 +38,8 @@ class LayananApi {
         onRequest: (options, handler) {
           // `tokenKhusus` dipakai saat logout: token lama harus tetap terkirim
           // walau sesi sudah dikosongkan.
-          final token = (options.extra['tokenKhusus'] as String?) ??
+          final token =
+              (options.extra['tokenKhusus'] as String?) ??
               StatePengguna.tokenNotifier.value;
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
@@ -118,7 +119,9 @@ class LayananApi {
   /// POST /api/auth/logout — Keluar dari akun
   static Future<ApiResponse> logout() async {
     try {
-      final respons = await _dio.post<dynamic>('${Konstan.baseUrl}/auth/logout');
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/auth/logout',
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -268,6 +271,48 @@ class LayananApi {
     );
     if (respon.berhasil) CacheFoto.unduhDariJson(respon.data);
     return respon;
+  }
+
+  // =====================================================================
+  //  FAVORIT (PER AKUN)
+  // =====================================================================
+
+  /// POST /api/favorit/sinkron — gabungkan favorit perangkat ke akun; balasan
+  /// berisi daftar gabungan `produk_ids`.
+  static Future<ApiResponse> sinkronFavorit(List<int> produkIds) async {
+    try {
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/favorit/sinkron',
+        data: {'produk_ids': produkIds},
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// POST /api/favorit/{id} — tambah satu produk ke favorit akun
+  static Future<ApiResponse> tambahFavorit(int produkId) async {
+    try {
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/favorit/$produkId',
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// DELETE /api/favorit/{id} — hapus satu produk dari favorit akun
+  static Future<ApiResponse> hapusFavorit(int produkId) async {
+    try {
+      final respons = await _dio.delete<dynamic>(
+        '${Konstan.baseUrl}/favorit/$produkId',
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
   }
 
   /// GET /api/produk — Ambil daftar produk (opsional: filter kategori, cari)
@@ -448,11 +493,7 @@ class LayananApi {
     try {
       final respons = await _dio.post<dynamic>(
         '${Konstan.baseUrl}/keranjang',
-        data: {
-          'produk_id': produkId,
-          'varian_id': varianId,
-          'jumlah': jumlah,
-        },
+        data: {'produk_id': produkId, 'varian_id': varianId, 'jumlah': jumlah},
       );
       return _prosesRespons(respons);
     } catch (e) {
@@ -534,7 +575,8 @@ class LayananApi {
             'Item tertunda belum bisa diubah variannya. Hapus lalu tambahkan ulang.',
       );
     }
-    if (jumlah != null && await KeranjangOffline.ubahJumlahTertunda(id, jumlah)) {
+    if (jumlah != null &&
+        await KeranjangOffline.ubahJumlahTertunda(id, jumlah)) {
       return ApiResponse(
         status: 'sukses',
         code: '202',
@@ -568,6 +610,7 @@ class LayananApi {
     required List<int> itemKeranjangIds,
     int? alamatId,
     int? ongkirRajaOngkir,
+    String? kodePromo,
   }) async {
     try {
       final body = <String, dynamic>{
@@ -575,6 +618,7 @@ class LayananApi {
         'item_keranjang_ids': itemKeranjangIds,
         'alamat_id': ?alamatId,
         'ongkir_rajaongkir': ?ongkirRajaOngkir,
+        if (kodePromo != null && kodePromo.isNotEmpty) 'kode_promo': kodePromo,
       };
       final respons = await _dio.post<dynamic>(
         '${Konstan.baseUrl}/checkout/estimasi',
@@ -651,7 +695,10 @@ class LayananApi {
       _kirimChat('POST', '/perangkat', data: {'token': token});
 
   /// Lepas token FCM dari akun (saat logout). [tokenSesi] = token login lama.
-  static Future<ApiResponse> lepasPerangkatFcm(String token, String tokenSesi) async {
+  static Future<ApiResponse> lepasPerangkatFcm(
+    String token,
+    String tokenSesi,
+  ) async {
     try {
       final respons = await _dio.request<dynamic>(
         '${Konstan.baseUrl}/chat/perangkat',
@@ -688,16 +735,22 @@ class LayananApi {
   static Future<ApiResponse> bukaPercakapanPribadi(int temanId) =>
       _kirimChat('POST', '/percakapan/pribadi', data: {'teman_id': temanId});
   static Future<ApiResponse> buatGrupChat(String nama, List<int> anggotaIds) =>
-      _kirimChat('POST', '/percakapan/grup',
-          data: {'nama': nama, 'anggota_ids': anggotaIds});
+      _kirimChat(
+        'POST',
+        '/percakapan/grup',
+        data: {'nama': nama, 'anggota_ids': anggotaIds},
+      );
   static Future<ApiResponse> ambilDetailPercakapan(int id) =>
       _kirimChat('GET', '/percakapan/$id');
-  static Future<ApiResponse> ambilPesanChat(int id,
-          {int? setelahId, int? sebelumId}) =>
-      _kirimChat('GET', '/percakapan/$id/pesan', query: {
-        'setelah_id': ?setelahId,
-        'sebelum_id': ?sebelumId,
-      });
+  static Future<ApiResponse> ambilPesanChat(
+    int id, {
+    int? setelahId,
+    int? sebelumId,
+  }) => _kirimChat(
+    'GET',
+    '/percakapan/$id/pesan',
+    query: {'setelah_id': ?setelahId, 'sebelum_id': ?sebelumId},
+  );
   static Future<ApiResponse> kirimPesanChat(
     int id,
     String isi, {
@@ -705,14 +758,17 @@ class LayananApi {
     int? produkId,
     int? balasId,
     List<int> tagIds = const [],
-  }) =>
-      _kirimChat('POST', '/percakapan/$id/pesan', data: {
-        'jenis': jenis,
-        'isi': isi,
-        'produk_id': ?produkId,
-        'balas_id': ?balasId,
-        if (tagIds.isNotEmpty) 'tag_ids': tagIds,
-      });
+  }) => _kirimChat(
+    'POST',
+    '/percakapan/$id/pesan',
+    data: {
+      'jenis': jenis,
+      'isi': isi,
+      'produk_id': ?produkId,
+      'balas_id': ?balasId,
+      if (tagIds.isNotEmpty) 'tag_ids': tagIds,
+    },
+  );
 
   /// Status percakapan: yang sedang mengetik, terkirim/dibaca, pesan terhapus.
   static Future<ApiResponse> ambilStatusChat(int id) =>
@@ -726,7 +782,11 @@ class LayananApi {
       _kirimChat('DELETE', '/percakapan/$id/pesan/$pesanId');
 
   static Future<ApiResponse> jadikanAdminGrup(int id, int anggotaId) =>
-      _kirimChat('POST', '/percakapan/$id/admin', data: {'anggota_id': anggotaId});
+      _kirimChat(
+        'POST',
+        '/percakapan/$id/admin',
+        data: {'anggota_id': anggotaId},
+      );
 
   /// Ubah nama/foto/latar grup (admin). Berkas dikirim sebagai multipart.
   static Future<ApiResponse> ubahProfilGrup(
@@ -743,9 +803,15 @@ class LayananApi {
       final formData = FormData.fromMap({
         'nama': ?nama,
         if (fotoBytes != null)
-          'foto': MultipartFile.fromBytes(fotoBytes, filename: fotoNama ?? 'foto.jpg'),
+          'foto': MultipartFile.fromBytes(
+            fotoBytes,
+            filename: fotoNama ?? 'foto.jpg',
+          ),
         if (latarBytes != null)
-          'latar': MultipartFile.fromBytes(latarBytes, filename: latarNama ?? 'latar.jpg'),
+          'latar': MultipartFile.fromBytes(
+            latarBytes,
+            filename: latarNama ?? 'latar.jpg',
+          ),
         if (hapusFoto) 'hapus_foto': 1,
         if (hapusLatar) 'hapus_latar': 1,
       });
@@ -785,9 +851,13 @@ class LayananApi {
       return _tanganiGalat(e);
     }
   }
+
   static Future<ApiResponse> tambahAnggotaGrup(int id, List<int> anggotaIds) =>
-      _kirimChat('POST', '/percakapan/$id/anggota',
-          data: {'anggota_ids': anggotaIds});
+      _kirimChat(
+        'POST',
+        '/percakapan/$id/anggota',
+        data: {'anggota_ids': anggotaIds},
+      );
   static Future<ApiResponse> keluarGrup(int id) =>
       _kirimChat('POST', '/percakapan/$id/keluar');
 
@@ -808,8 +878,10 @@ class LayananApi {
   /// POST /api/alamat
   static Future<ApiResponse> tambahAlamat(Map<String, dynamic> data) async {
     try {
-      final respons =
-          await _dio.post<dynamic>('${Konstan.baseUrl}/alamat', data: data);
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/alamat',
+        data: data,
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -818,10 +890,14 @@ class LayananApi {
 
   /// PUT /api/alamat/{id}
   static Future<ApiResponse> ubahAlamat(
-      int id, Map<String, dynamic> data) async {
+    int id,
+    Map<String, dynamic> data,
+  ) async {
     try {
-      final respons =
-          await _dio.put<dynamic>('${Konstan.baseUrl}/alamat/$id', data: data);
+      final respons = await _dio.put<dynamic>(
+        '${Konstan.baseUrl}/alamat/$id',
+        data: data,
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -831,8 +907,9 @@ class LayananApi {
   /// PATCH /api/alamat/{id}/utama — mengembalikan daftar alamat terbaru
   static Future<ApiResponse> jadikanAlamatUtama(int id) async {
     try {
-      final respons =
-          await _dio.patch<dynamic>('${Konstan.baseUrl}/alamat/$id/utama');
+      final respons = await _dio.patch<dynamic>(
+        '${Konstan.baseUrl}/alamat/$id/utama',
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -842,8 +919,9 @@ class LayananApi {
   /// DELETE /api/alamat/{id} — mengembalikan daftar alamat terbaru
   static Future<ApiResponse> hapusAlamat(int id) async {
     try {
-      final respons =
-          await _dio.delete<dynamic>('${Konstan.baseUrl}/alamat/$id');
+      final respons = await _dio.delete<dynamic>(
+        '${Konstan.baseUrl}/alamat/$id',
+      );
       return _prosesRespons(respons);
     } catch (e) {
       return _tanganiGalat(e);
@@ -864,6 +942,7 @@ class LayananApi {
     required List<int> itemKeranjangIds,
     int? ongkirRajaOngkir,
     String? kurirLayanan,
+    String? kodePromo,
   }) async {
     try {
       final body = {
@@ -878,6 +957,7 @@ class LayananApi {
         'ongkir_rajaongkir': ?ongkirRajaOngkir,
         if (kurirLayanan != null && kurirLayanan.isNotEmpty)
           'kurir_layanan': kurirLayanan,
+        if (kodePromo != null && kodePromo.isNotEmpty) 'kode_promo': kodePromo,
       };
 
       final respons = await _dio.post<dynamic>(
@@ -896,6 +976,46 @@ class LayananApi {
     return _getBiasa('${Konstan.baseUrl}/payment/status/$orderId');
   }
 
+  // ---------------------------------------------------------------------
+  //  ME Pay (dompet saldo). Operasi uang TIDAK memakai antrean offline:
+  //  harus berhasil/gagal saat itu juga agar saldo tidak ambigu.
+  // ---------------------------------------------------------------------
+
+  /// GET /api/me-pay — saldo, batas top up, bank VA, transaksi terakhir
+  static Future<ApiResponse> ambilMePay() {
+    return _getBiasa('${Konstan.baseUrl}/me-pay');
+  }
+
+  /// GET /api/me-pay/riwayat?page= — riwayat mutasi saldo (terbaru dulu)
+  static Future<ApiResponse> ambilRiwayatMePay({int halaman = 1}) {
+    return _getBiasa(
+      '${Konstan.baseUrl}/me-pay/riwayat',
+      queryParameters: {'page': halaman},
+    );
+  }
+
+  /// POST /api/me-pay/topup — buat tagihan top up (metode: `qris` / `va`)
+  static Future<ApiResponse> buatTopUpMePay({
+    required int nominal,
+    required String metode,
+    String? bank,
+  }) async {
+    try {
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/me-pay/topup',
+        data: {'nominal': nominal, 'metode': metode, 'bank': ?bank},
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// GET /api/me-pay/topup/{referensi} — status top up (server sinkron ke Midtrans)
+  static Future<ApiResponse> cekTopUpMePay(String referensi) {
+    return _getBiasa('${Konstan.baseUrl}/me-pay/topup/$referensi');
+  }
+
   /// GET /api/payment/status-midtrans — Cek status kesehatan gateway Midtrans
   static Future<ApiResponse> cekStatusMidtrans() {
     return _getBiasa('${Konstan.baseUrl}/payment/status-midtrans');
@@ -911,6 +1031,22 @@ class LayananApi {
       final respons = await _dio.post<dynamic>(
         '${Konstan.baseUrl}/pesanan/$pesananId/fallback-cod',
         data: body,
+      );
+      return _prosesRespons(respons);
+    } catch (e) {
+      return _tanganiGalat(e);
+    }
+  }
+
+  /// POST /api/checkout/promo — Periksa kode promo untuk item terpilih
+  static Future<ApiResponse> cekKodePromo({
+    required String kode,
+    required List<int> itemKeranjangIds,
+  }) async {
+    try {
+      final respons = await _dio.post<dynamic>(
+        '${Konstan.baseUrl}/checkout/promo',
+        data: {'kode_promo': kode, 'item_keranjang_ids': itemKeranjangIds},
       );
       return _prosesRespons(respons);
     } catch (e) {

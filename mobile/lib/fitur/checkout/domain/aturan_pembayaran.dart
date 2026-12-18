@@ -26,11 +26,25 @@ class AturanPembayaran {
   static bool codMelebihiBatas(MetodePembayaran m, int total) =>
       metodeCod(m) && total > batasCod;
 
-  /// Hanya Midtrans dan COD yang ditawarkan.
+  static bool metodeMePay(MetodePembayaran m) =>
+      m.kode.toLowerCase().trim() == 'me_pay';
+
+  /// Hanya Midtrans, ME Pay, dan COD yang ditawarkan (urutan: Midtrans, ME Pay,
+  /// lalu COD; urutan dari server dipertahankan di dalam tiap kelompok).
   static List<MetodePembayaran> tersedia(List<MetodePembayaran> semua) {
-    return semua.where((m) {
+    final midtrans = <MetodePembayaran>[];
+    final mePay = <MetodePembayaran>[];
+    final lainnya = <MetodePembayaran>[];
+    for (final m in semua) {
       final kode = m.kode.toLowerCase().trim();
-      return kode == 'midtrans' || _kodeCodPasti.contains(kode);
-    }).toList();
+      if (kode == 'midtrans') {
+        midtrans.add(m);
+      } else if (kode == 'me_pay') {
+        mePay.add(m);
+      } else if (_kodeCodPasti.contains(kode)) {
+        lainnya.add(m);
+      }
+    }
+    return [...midtrans, ...mePay, ...lainnya];
   }
 }
