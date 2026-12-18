@@ -33,7 +33,7 @@ class Konstan {
 
   /// Alamat Load Balancer produksi (VPS 1). Dipakai build release bila
   /// `--dart-define=API_URL=...` tidak diberikan.
-  static const String apiProduksi = 'http://203.194.114.29/api';
+  static const String apiProduksi = 'https://seller-me-commerce.web.id/api';
 
   /// URL API terpusat (urutan prioritas):
   /// 1. customHost (diisi saat runtime).
