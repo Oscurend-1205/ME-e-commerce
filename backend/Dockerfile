@@ -40,6 +40,15 @@ RUN { \
     echo 'opcache.validate_timestamps=0'; \
 } > /usr/local/etc/php/conf.d/opcache.ini
 
+# Batas unggah: bawaan PHP hanya 2 MB (upload) / 8 MB (POST), terlalu kecil untuk foto
+# banner & produk (Filament membatasi 8 MB; nginx 20 MB). Harus >= batas Filament.
+RUN { \
+    echo 'upload_max_filesize=20M'; \
+    echo 'post_max_size=25M'; \
+    echo 'memory_limit=256M'; \
+    echo 'max_execution_time=120'; \
+} > /usr/local/etc/php/conf.d/uploads.ini
+
 WORKDIR /var/www/html
 
 # Salin kode backend
