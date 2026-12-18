@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\AsetTampilan;
+use App\Models\FotoProduk;
 use App\Models\Kategori;
 use App\Models\Produk;
 use Illuminate\Console\Command;
@@ -31,6 +32,8 @@ class ExportKatalogCommand extends Command
                 'kategori_id' => $p->kategori_id,
                 'nama' => $p->nama,
                 'harga' => $p->harga,
+                'harga_coret' => $p->harga_coret,
+                'label' => $p->label,
                 'tersedia' => (bool) $p->tersedia,
                 'deskripsi' => $p->deskripsi,
                 'bahan' => $p->bahan,
@@ -48,6 +51,8 @@ class ExportKatalogCommand extends Command
             ];
         })->toArray();
 
+        $fotos = FotoProduk::orderBy('produk_id')->orderBy('urutan')->get(['id', 'produk_id', 'nama_file', 'urutan'])->toArray();
+
         $asetTampilans = AsetTampilan::all(['id', 'kunci', 'nama', 'grup', 'urutan', 'gambar'])->toArray();
 
         $data = [
@@ -55,8 +60,10 @@ class ExportKatalogCommand extends Command
             'total_kategori' => count($kategoris),
             'total_produk' => count($produks),
             'total_aset' => count($asetTampilans),
+            'total_foto' => count($fotos),
             'kategoris' => $kategoris,
             'produks' => $produks,
+            'foto_produks' => $fotos,
             'aset_tampilans' => $asetTampilans,
         ];
 

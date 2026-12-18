@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\AsetTampilan;
+use App\Models\FotoProduk;
 use App\Models\Kategori;
 use App\Models\Produk;
 use App\Models\VarianProduk;
@@ -65,6 +66,8 @@ class ImportKatalogCommand extends Command
                     'kategori_id' => $prodData['kategori_id'],
                     'nama' => $prodData['nama'],
                     'harga' => $prodData['harga'],
+                    'harga_coret' => $prodData['harga_coret'] ?? null,
+                    'label' => $prodData['label'] ?? null,
                     'tersedia' => $prodData['tersedia'] ?? true,
                     'deskripsi' => $prodData['deskripsi'] ?? null,
                     'bahan' => $prodData['bahan'] ?? null,
@@ -90,6 +93,19 @@ class ImportKatalogCommand extends Command
                     $totalVarian++;
                 }
             }
+        }
+
+        // 2b. Foto galeri produk (hanya nama file; berkas sudah ada di storage/R2)
+        $totalFoto = 0;
+        foreach ($data['foto_produks'] ?? [] as $f) {
+            if (!Produk::whereKey($f['produk_id'])->exists()) {
+                continue;
+            }
+            FotoProduk::updateOrCreate(
+                ['produk_id' => $f['produk_id'], 'nama_file' => $f['nama_file']],
+                ['urutan' => $f['urutan'] ?? 1]
+            );
+            $totalFoto++;
         }
 
         // 3. Aset Tampilan
@@ -122,6 +138,7 @@ class ImportKatalogCommand extends Command
         $this->line("  - Kategori: " . count($kategoriMap));
         $this->line("  - Produk: {$totalProduk}");
         $this->line("  - Varian: {$totalVarian}");
+        $this->line("  - Foto galeri: {$totalFoto}");
         $this->line("  - Aset Tampilan: {$totalAset}");
         $this->newLine();
         $this->info('Database lokal Anda dan foto sekarang sudah sinkron dengan katalog tim.');
