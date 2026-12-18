@@ -5,9 +5,18 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('foto profil relatif dari backend diubah menjadi URL lengkap', () {
     final host = Konstan.baseUrl.replaceAll(RegExp(r'/api$'), '');
-    expect(Konstan.urlAbsolut('/storage/profil/a.jpg'), '$host/storage/profil/a.jpg');
-    expect(Konstan.urlAbsolut('storage/profil/a.jpg'), '$host/storage/profil/a.jpg');
-    expect(Konstan.urlAbsolut('https://cdn.contoh.id/a.jpg'), 'https://cdn.contoh.id/a.jpg');
+    expect(
+      Konstan.urlAbsolut('/storage/profil/a.jpg'),
+      '$host/storage/profil/a.jpg',
+    );
+    expect(
+      Konstan.urlAbsolut('storage/profil/a.jpg'),
+      '$host/storage/profil/a.jpg',
+    );
+    expect(
+      Konstan.urlAbsolut('https://cdn.contoh.id/a.jpg'),
+      'https://cdn.contoh.id/a.jpg',
+    );
     expect(Konstan.urlAbsolut(''), '');
   });
 
@@ -19,7 +28,11 @@ void main() {
       'jumlah_anggota': 3,
       'peran_saya': 'admin',
       'belum_dibaca': 2,
-      'pesan_terakhir': {'isi': 'Halo', 'pengirim_nama': 'Budi', 'milik_saya': false},
+      'pesan_terakhir': {
+        'isi': 'Halo',
+        'pengirim_nama': 'Budi',
+        'milik_saya': false,
+      },
       'anggota': [
         {'id': 1, 'kode_profil': 'MEAAAAAA', 'nama': 'Ani', 'peran': 'admin'},
       ],

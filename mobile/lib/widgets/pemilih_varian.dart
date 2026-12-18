@@ -130,91 +130,91 @@ class _PemilihVarianState extends State<PemilihVarian> {
     return ListenableBuilder(
       listenable: _tampilan,
       builder: (context, _) {
-    final varianCocok = _varianCocok;
+        final varianCocok = _varianCocok;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Ukuran', style: AppText.title),
-        const SizedBox(height: AppSpace.s12),
-        Wrap(
-          spacing: AppSpace.s8,
-          runSpacing: AppSpace.s8,
-          children: _daftarUkuran.map((ukuran) {
-            return _ChipVarian(
-              label: ukuran,
-              dipilih: _ukuranTerpilih == ukuran,
-              habis: _ukuranHabis(ukuran),
-              onTap: () => _pilihUkuran(ukuran),
-            );
-          }).toList(),
-        ),
-
-        const SizedBox(height: AppSpace.s20),
-
-        Text('Warna', style: AppText.title),
-        const SizedBox(height: AppSpace.s12),
-        Wrap(
-          spacing: AppSpace.s8,
-          runSpacing: AppSpace.s8,
-          children: _daftarWarna.map((warna) {
-            return _ChipVarian(
-              label: warna,
-              dipilih: _warnaTerpilih == warna,
-              habis: _warnaHabis(warna),
-              titikWarna: true,
-              onTap: () => _pilihWarna(warna),
-            );
-          }).toList(),
-        ),
-
-        const SizedBox(height: AppSpace.s16),
-
-        // Informasi stok varian terpilih
-        if (varianCocok != null)
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpace.s12,
-              vertical: AppSpace.s8,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Ukuran', style: AppText.title),
+            const SizedBox(height: AppSpace.s12),
+            Wrap(
+              spacing: AppSpace.s8,
+              runSpacing: AppSpace.s8,
+              children: _daftarUkuran.map((ukuran) {
+                return _ChipVarian(
+                  label: ukuran,
+                  dipilih: _ukuranTerpilih == ukuran,
+                  habis: _ukuranHabis(ukuran),
+                  onTap: () => _pilihUkuran(ukuran),
+                );
+              }).toList(),
             ),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceMuted,
-              borderRadius: AppRadius.pillAll,
+
+            const SizedBox(height: AppSpace.s20),
+
+            Text('Warna', style: AppText.title),
+            const SizedBox(height: AppSpace.s12),
+            Wrap(
+              spacing: AppSpace.s8,
+              runSpacing: AppSpace.s8,
+              children: _daftarWarna.map((warna) {
+                return _ChipVarian(
+                  label: warna,
+                  dipilih: _warnaTerpilih == warna,
+                  habis: _warnaHabis(warna),
+                  titikWarna: true,
+                  onTap: () => _pilihWarna(warna),
+                );
+              }).toList(),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  varianCocok.stok > 0
-                      ? Icons.check_circle_outline_rounded
-                      : Icons.error_outline_rounded,
-                  size: 16,
-                  color: varianCocok.stok > 0
-                      ? AppColors.success
-                      : AppColors.danger,
+
+            const SizedBox(height: AppSpace.s16),
+
+            // Informasi stok varian terpilih
+            if (varianCocok != null)
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.s12,
+                  vertical: AppSpace.s8,
                 ),
-                const SizedBox(width: AppSpace.s8),
-                Flexible(
-                  child: Text(
-                    varianCocok.stok > 0
-                        ? 'Stok varian ini tersedia: ${varianCocok.stok} unit'
-                        : 'Stok varian ini habis',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.caption.copyWith(
-                      fontWeight: FontWeight.w600,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: AppRadius.pillAll,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      varianCocok.stok > 0
+                          ? Icons.check_circle_outline_rounded
+                          : Icons.error_outline_rounded,
+                      size: 16,
                       color: varianCocok.stok > 0
                           ? AppColors.success
                           : AppColors.danger,
                     ),
-                  ),
+                    const SizedBox(width: AppSpace.s8),
+                    Flexible(
+                      child: Text(
+                        varianCocok.stok > 0
+                            ? 'Stok varian ini tersedia: ${varianCocok.stok} unit'
+                            : 'Stok varian ini habis',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.caption.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: varianCocok.stok > 0
+                              ? AppColors.success
+                              : AppColors.danger,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-      ],
-    );
-  },
+              ),
+          ],
+        );
+      },
     );
   }
 
@@ -245,15 +245,17 @@ class _ChipVarian extends StatelessWidget {
     final warnaTeks = habis
         ? AppColors.onSurfaceMuted
         : dipilih
-            ? AppColors.onPrimary
-            : AppColors.onSurface;
+        ? AppColors.onPrimary
+        : AppColors.onSurface;
 
     return PressableScale(
       jenis: JenisTekan.chip,
-      onTap: habis ? null : () {
-        HapticFeedback.lightImpact();
-        onTap();
-      },
+      onTap: habis
+          ? null
+          : () {
+              HapticFeedback.lightImpact();
+              onTap();
+            },
       semanticLabel: label,
       child: AnimatedContainer(
         duration: Motion.of(context).scaled(MotionDur.quick),
@@ -264,8 +266,8 @@ class _ChipVarian extends StatelessWidget {
           color: habis
               ? AppColors.surfaceMuted.withValues(alpha: 0.6)
               : dipilih
-                  ? AppColors.primary
-                  : AppColors.surfaceMuted,
+              ? AppColors.primary
+              : AppColors.surfaceMuted,
           borderRadius: AppRadius.pillAll,
         ),
         child: Row(

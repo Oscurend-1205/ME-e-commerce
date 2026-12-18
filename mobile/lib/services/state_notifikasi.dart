@@ -29,38 +29,37 @@ class ItemNotifikasi {
   });
 
   ItemNotifikasi copyWith({bool? sudahDibaca}) => ItemNotifikasi(
-        id: id,
-        judul: judul,
-        pesan: pesan,
-        tipe: tipe,
-        waktu: waktu,
-        sudahDibaca: sudahDibaca ?? this.sudahDibaca,
-        nomorPesanan: nomorPesanan,
-      );
+    id: id,
+    judul: judul,
+    pesan: pesan,
+    tipe: tipe,
+    waktu: waktu,
+    sudahDibaca: sudahDibaca ?? this.sudahDibaca,
+    nomorPesanan: nomorPesanan,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'judul': judul,
-        'pesan': pesan,
-        'tipe': tipe.name,
-        'waktu': waktu.toIso8601String(),
-        'sudahDibaca': sudahDibaca,
-        'nomorPesanan': nomorPesanan,
-      };
+    'id': id,
+    'judul': judul,
+    'pesan': pesan,
+    'tipe': tipe.name,
+    'waktu': waktu.toIso8601String(),
+    'sudahDibaca': sudahDibaca,
+    'nomorPesanan': nomorPesanan,
+  };
 
   factory ItemNotifikasi.fromJson(Map<String, dynamic> json) => ItemNotifikasi(
-        id: json['id'] as String,
-        judul: json['judul'] as String,
-        pesan: json['pesan'] as String,
-        tipe: TipeNotifikasi.values.firstWhere(
-          (e) => e.name == (json['tipe'] as String? ?? 'sistem'),
-          orElse: () => TipeNotifikasi.sistem,
-        ),
-        waktu: DateTime.tryParse(json['waktu'] as String? ?? '') ??
-            DateTime.now(),
-        sudahDibaca: json['sudahDibaca'] as bool? ?? false,
-        nomorPesanan: json['nomorPesanan'] as String?,
-      );
+    id: json['id'] as String,
+    judul: json['judul'] as String,
+    pesan: json['pesan'] as String,
+    tipe: TipeNotifikasi.values.firstWhere(
+      (e) => e.name == (json['tipe'] as String? ?? 'sistem'),
+      orElse: () => TipeNotifikasi.sistem,
+    ),
+    waktu: DateTime.tryParse(json['waktu'] as String? ?? '') ?? DateTime.now(),
+    sudahDibaca: json['sudahDibaca'] as bool? ?? false,
+    nomorPesanan: json['nomorPesanan'] as String?,
+  );
 }
 
 /// State pusat notifikasi non-chat. Pola singleton statis seperti [StateChat].
@@ -95,12 +94,12 @@ class StateNotifikasi {
     try {
       final list = (jsonDecode(raw) as List)
           .whereType<Map>()
-          .map((e) =>
-              ItemNotifikasi.fromJson(Map<String, dynamic>.from(e)))
+          .map((e) => ItemNotifikasi.fromJson(Map<String, dynamic>.from(e)))
           .toList();
       daftarNotifier.value = list;
-      jumlahBelumDibacaNotifier.value =
-          list.where((e) => !e.sudahDibaca).length;
+      jumlahBelumDibacaNotifier.value = list
+          .where((e) => !e.sudahDibaca)
+          .length;
     } catch (_) {
       daftarNotifier.value = <ItemNotifikasi>[];
       jumlahBelumDibacaNotifier.value = 0;
@@ -116,8 +115,9 @@ class StateNotifikasi {
       existing.removeRange(_batasMaksimal, existing.length);
     }
     daftarNotifier.value = existing;
-    jumlahBelumDibacaNotifier.value =
-        existing.where((e) => !e.sudahDibaca).length;
+    jumlahBelumDibacaNotifier.value = existing
+        .where((e) => !e.sudahDibaca)
+        .length;
     await _simpan();
   }
 
@@ -126,25 +126,23 @@ class StateNotifikasi {
         .map((e) => e.id == id ? e.copyWith(sudahDibaca: true) : e)
         .toList();
     daftarNotifier.value = list;
-    jumlahBelumDibacaNotifier.value =
-        list.where((e) => !e.sudahDibaca).length;
+    jumlahBelumDibacaNotifier.value = list.where((e) => !e.sudahDibaca).length;
     await _simpan();
   }
 
   static Future<void> tandaiSemuaDibaca() async {
-    final list =
-        daftarNotifier.value.map((e) => e.copyWith(sudahDibaca: true)).toList();
+    final list = daftarNotifier.value
+        .map((e) => e.copyWith(sudahDibaca: true))
+        .toList();
     daftarNotifier.value = list;
     jumlahBelumDibacaNotifier.value = 0;
     await _simpan();
   }
 
   static Future<void> hapus(String id) async {
-    final list =
-        daftarNotifier.value.where((e) => e.id != id).toList();
+    final list = daftarNotifier.value.where((e) => e.id != id).toList();
     daftarNotifier.value = list;
-    jumlahBelumDibacaNotifier.value =
-        list.where((e) => !e.sudahDibaca).length;
+    jumlahBelumDibacaNotifier.value = list.where((e) => !e.sudahDibaca).length;
     await _simpan();
   }
 

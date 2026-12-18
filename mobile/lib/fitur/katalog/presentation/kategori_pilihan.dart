@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme.dart';
@@ -9,7 +8,11 @@ import 'katalog_controller.dart';
 class KategoriPilihan extends StatelessWidget {
   final KatalogController c;
   final void Function(int tabIndeks, String? storyAwal)? onPindahTab;
-  const KategoriPilihan({super.key, required this.c, required this.onPindahTab});
+  const KategoriPilihan({
+    super.key,
+    required this.c,
+    required this.onPindahTab,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -94,8 +97,8 @@ class KategoriPilihan extends StatelessWidget {
                 FotoDummy.katAtasan,
                 'Atasan',
                 'Wanita',
-              c: c,
-              onPindahTab: onPindahTab,
+                c: c,
+                onPindahTab: onPindahTab,
               ),
               KartuKategoriFoto(
                 '02 // TAILORING',
@@ -103,8 +106,8 @@ class KategoriPilihan extends StatelessWidget {
                 FotoDummy.katBawahan,
                 'Bawahan',
                 'Pria',
-              c: c,
-              onPindahTab: onPindahTab,
+                c: c,
+                onPindahTab: onPindahTab,
               ),
               KartuKategoriFoto(
                 '03 // SUITING',
@@ -112,8 +115,8 @@ class KategoriPilihan extends StatelessWidget {
                 FotoDummy.katOuterwear,
                 'Atasan',
                 'Wanita',
-              c: c,
-              onPindahTab: onPindahTab,
+                c: c,
+                onPindahTab: onPindahTab,
               ),
               KartuKategoriFoto(
                 '04 // AKSESORI',
@@ -121,8 +124,8 @@ class KategoriPilihan extends StatelessWidget {
                 FotoDummy.katAksesori,
                 'Aksesori',
                 'Aksesori',
-              c: c,
-              onPindahTab: onPindahTab,
+                c: c,
+                onPindahTab: onPindahTab,
               ),
             ],
           ),

@@ -41,7 +41,8 @@ class PembayaranQrisController extends ChangeNotifier {
   Timer? _timerHitungMundur;
   bool _dibuang = false;
 
-  bool get pembayaranDiterima => AturanQris.pembayaranDiterima(statusPembayaran);
+  bool get pembayaranDiterima =>
+      AturanQris.pembayaranDiterima(statusPembayaran);
 
   String get waktuSisa => AturanQris.formatWaktu(detikSisa);
 

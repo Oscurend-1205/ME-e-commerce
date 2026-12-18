@@ -86,45 +86,46 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
           ),
           body: switch (_c.keadaan) {
             KeadaanMuat.memuat => ListView(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
-                children: [
-                  AppSkeleton(
-                    child: Container(
-                      height: 180,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceMuted,
-                        borderRadius: AppRadius.cardAll,
-                      ),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+              children: [
+                AppSkeleton(
+                  child: Container(
+                    height: 180,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: AppRadius.cardAll,
                     ),
                   ),
-                  const SizedBox(height: AppSpace.s16),
-                  AppSkeleton(
-                    child: Container(
-                      height: 160,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceMuted,
-                        borderRadius: AppRadius.cardAll,
-                      ),
+                ),
+                const SizedBox(height: AppSpace.s16),
+                AppSkeleton(
+                  child: Container(
+                    height: 160,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: AppRadius.cardAll,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
+            ),
             KeadaanMuat.kosong => AppEmptyState(
-                ikon: Icons.receipt_long_outlined,
-                judul: 'Pesanan tidak ditemukan',
-                labelAksi: 'Kembali',
-                onAksi: () => Navigator.pop(context),
-              ),
+              ikon: Icons.receipt_long_outlined,
+              judul: 'Pesanan tidak ditemukan',
+              labelAksi: 'Kembali',
+              onAksi: () => Navigator.pop(context),
+            ),
             KeadaanMuat.galat => AppErrorState(
-                pesan: _c.pesanGalat.isNotEmpty
-                    ? _c.pesanGalat
-                    : 'Gagal memuat pesanan.',
-                onCobaLagi: _c.muat,
-              ),
+              pesan: _c.pesanGalat.isNotEmpty
+                  ? _c.pesanGalat
+                  : 'Gagal memuat pesanan.',
+              onCobaLagi: _c.muat,
+            ),
             KeadaanMuat.berhasil => _bangunKontenUtama(),
           },
-          bottomPanel:
-              _c.keadaan == KeadaanMuat.berhasil ? _bangunPanelBawah() : null,
+          bottomPanel: _c.keadaan == KeadaanMuat.berhasil
+              ? _bangunPanelBawah()
+              : null,
         );
       },
     );
@@ -169,7 +170,9 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
                   Text(
                     'Pesanan Anda menggunakan Tunai di Tempat dan sedang menunggu verifikasi atelier.',
                     textAlign: TextAlign.center,
-                    style: AppText.body.copyWith(color: AppColors.onSurfaceMuted),
+                    style: AppText.body.copyWith(
+                      color: AppColors.onSurfaceMuted,
+                    ),
                   ),
                   const SizedBox(height: AppSpace.s16),
                   GestureDetector(
@@ -231,10 +234,22 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
                   ),
                   const SizedBox(height: AppSpace.s16),
                   _barisRincian('Subtotal produk', formatRupiah(p.subtotal)),
+                  if (p.diskon > 0) ...[
+                    const SizedBox(height: AppSpace.s8),
+                    _barisRincian(
+                      'Diskon ${p.kodePromo ?? ''}'.trim(),
+                      '-${formatRupiah(p.diskon)}',
+                    ),
+                  ],
                   const SizedBox(height: AppSpace.s8),
                   _barisRincian(
                     'Ongkos kirim (${p.namaKurir ?? "Kurir"})',
                     formatRupiah(p.ongkir),
+                  ),
+                  const SizedBox(height: AppSpace.s8),
+                  _barisRincian(
+                    'Biaya penanganan',
+                    formatRupiah(p.biayaPenanganan),
                   ),
                   const SizedBox(height: AppSpace.s12),
                   Container(
@@ -248,7 +263,9 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
                       children: [
                         Text(
                           'Total dibayar ke kurir',
-                          style: AppText.label.copyWith(color: AppColors.onSurface),
+                          style: AppText.label.copyWith(
+                            color: AppColors.onSurface,
+                          ),
                         ),
                         Text(formatRupiah(p.total), style: AppText.price),
                       ],
@@ -299,10 +316,7 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
                     'Periksa keutuhan paket dan label resi sebelum serah terima.',
                   ),
                   const SizedBox(height: AppSpace.s12),
-                  _instruksi(
-                    '4',
-                    'Simpan bukti tanda terima dari kurir.',
-                  ),
+                  _instruksi('4', 'Simpan bukti tanda terima dari kurir.'),
                 ],
               ),
             ),
@@ -342,7 +356,9 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
                     p.alamat.isNotEmpty ? p.alamat : '-',
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.body.copyWith(color: AppColors.onSurfaceMuted),
+                    style: AppText.body.copyWith(
+                      color: AppColors.onSurfaceMuted,
+                    ),
                   ),
                 ],
               ),
@@ -393,7 +409,10 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
         Expanded(
           child: Text(
             teks,
-            style: AppText.body.copyWith(color: AppColors.onSurfaceMuted, height: 1.4),
+            style: AppText.body.copyWith(
+              color: AppColors.onSurfaceMuted,
+              height: 1.4,
+            ),
           ),
         ),
       ],

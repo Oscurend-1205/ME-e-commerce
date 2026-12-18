@@ -33,7 +33,8 @@ class PembayaranBerhasilController extends ChangeNotifier {
   }
 
   String get namaDepan => AturanPembayaranBerhasil.namaDepan(_namaPengguna());
-  String get labelStatus => AturanPembayaranBerhasil.labelStatus(pesanan?.status);
+  String get labelStatus =>
+      AturanPembayaranBerhasil.labelStatus(pesanan?.status);
   String get estimasiKedatangan =>
       AturanPembayaranBerhasil.estimasiKedatangan(pesanan?.createdAt);
 

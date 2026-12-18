@@ -135,8 +135,8 @@ class SecondaryPillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final aktif = onPressed != null;
-    final warnaTeks = teksWarna ??
-        (aktif ? AppColors.onSurface : AppColors.onSurfaceMuted);
+    final warnaTeks =
+        teksWarna ?? (aktif ? AppColors.onSurface : AppColors.onSurfaceMuted);
     final outline = borderWarna != null;
 
     return PressableScale(

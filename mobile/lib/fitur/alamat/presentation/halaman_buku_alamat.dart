@@ -179,7 +179,10 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Alamat pengiriman', style: AppText.h2.copyWith(fontSize: 24)),
+              Text(
+                'Alamat pengiriman',
+                style: AppText.h2.copyWith(fontSize: 24),
+              ),
               const SizedBox(height: AppSpace.s8),
               Text(
                 'Kelola destinasi pengirimanmu untuk checkout lebih cepat.',
@@ -311,10 +314,13 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                       ),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: Text('Jadikan utama', style: AppText.caption.copyWith(
-                      color: AppColors.onSurface,
-                      fontWeight: FontWeight.w700,
-                    )),
+                    child: Text(
+                      'Jadikan utama',
+                      style: AppText.caption.copyWith(
+                        color: AppColors.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -394,7 +400,10 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                       ),
                     ),
                     icon: const Icon(Icons.edit_outlined, size: 16),
-                    label: Text('Ubah', style: AppText.title.copyWith(fontSize: 13)),
+                    label: Text(
+                      'Ubah',
+                      style: AppText.title.copyWith(fontSize: 13),
+                    ),
                   ),
                 ),
                 Expanded(
@@ -407,10 +416,13 @@ class _HalamanBukuAlamatState extends State<HalamanBukuAlamat> {
                       ),
                     ),
                     icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                    label: Text('Hapus', style: AppText.title.copyWith(
-                      fontSize: 13,
-                      color: AppColors.danger,
-                    )),
+                    label: Text(
+                      'Hapus',
+                      style: AppText.title.copyWith(
+                        fontSize: 13,
+                        color: AppColors.danger,
+                      ),
+                    ),
                   ),
                 ),
               ],

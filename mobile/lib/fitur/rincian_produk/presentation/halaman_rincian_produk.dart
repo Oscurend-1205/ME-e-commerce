@@ -134,16 +134,17 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: AppColors.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppRadius.panelAll,
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.panelAll),
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Masuk diperlukan', style: AppText.h2.copyWith(fontSize: 18)),
+              Text(
+                'Masuk diperlukan',
+                style: AppText.h2.copyWith(fontSize: 18),
+              ),
               const SizedBox(height: AppSpace.s12),
               Text(
                 'Silakan masuk atau daftar akun terlebih dahulu untuk menambahkan produk ke tas belanja.',
@@ -166,10 +167,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
     );
 
     if (lanjut == true && mounted) {
-      Navigator.push(
-        context,
-        fadeThroughRoute(const HalamanLogin()),
-      );
+      Navigator.push(context, fadeThroughRoute(const HalamanLogin()));
     }
   }
 
@@ -233,11 +231,23 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
               ),
             ),
             const SizedBox(height: AppSpace.s16),
-            AppSkeleton.kotak(height: 22, width: 200, radius: AppRadius.pillAll),
+            AppSkeleton.kotak(
+              height: 22,
+              width: 200,
+              radius: AppRadius.pillAll,
+            ),
             const SizedBox(height: AppSpace.s8),
-            AppSkeleton.kotak(height: 16, width: 120, radius: AppRadius.pillAll),
+            AppSkeleton.kotak(
+              height: 16,
+              width: 120,
+              radius: AppRadius.pillAll,
+            ),
             const SizedBox(height: AppSpace.s8),
-            AppSkeleton.kotak(height: 26, width: 140, radius: AppRadius.pillAll),
+            AppSkeleton.kotak(
+              height: 26,
+              width: 140,
+              radius: AppRadius.pillAll,
+            ),
           ],
         );
       case KeadaanMuat.kosong:
@@ -300,8 +310,10 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                           transitionBuilder: (child, anim) => FadeTransition(
                             opacity: anim,
                             child: ScaleTransition(
-                              scale: Tween<double>(begin: 1.03, end: 1)
-                                  .animate(anim),
+                              scale: Tween<double>(
+                                begin: 1.03,
+                                end: 1,
+                              ).animate(anim),
                               child: child,
                             ),
                           ),
@@ -309,34 +321,35 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                             key: ValueKey<String>(urlFoto),
                             child: FotoDummy.bangunGambar(
                               url: urlFoto,
-                            fit: BoxFit.cover,
-                            cacheWidth: 1080,
-                            fallbackWidget: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    produk.kategori.toLowerCase() == 'aksesori'
-                                        ? Icons.watch_outlined
-                                        : Icons.checkroom_outlined,
-                                    size: 80,
-                                    color: AppColors.onSurfaceMuted,
-                                  ),
-                                  const SizedBox(height: AppSpace.s12),
-                                  Text(
-                                    produk.merek,
-                                    style: AppText.caption.copyWith(
-                                      letterSpacing: 3,
+                              fit: BoxFit.cover,
+                              cacheWidth: 1080,
+                              fallbackWidget: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      produk.kategori.toLowerCase() ==
+                                              'aksesori'
+                                          ? Icons.watch_outlined
+                                          : Icons.checkroom_outlined,
+                                      size: 80,
+                                      color: AppColors.onSurfaceMuted,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
+                                    const SizedBox(height: AppSpace.s12),
+                                    Text(
+                                      produk.merek,
+                                      style: AppText.caption.copyWith(
+                                        letterSpacing: 3,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      );
+                        );
                       },
                     ),
 
@@ -395,9 +408,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                     color: AppColors.surfaceMuted,
                     borderRadius: AppRadius.thumbAll,
                     border: Border.all(
-                      color: isDipilih
-                          ? AppColors.primary
-                          : Colors.transparent,
+                      color: isDipilih ? AppColors.primary : Colors.transparent,
                       width: 2,
                     ),
                   ),
@@ -540,10 +551,7 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                       produk.deskripsi!.isNotEmpty) ...[
                     Text('Deskripsi', style: AppText.label),
                     const SizedBox(height: AppSpace.s4),
-                    Text(
-                      produk.deskripsi!,
-                      style: AppText.body,
-                    ),
+                    Text(produk.deskripsi!, style: AppText.body),
                   ],
                 ],
               ),
@@ -630,7 +638,9 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                     Text('Total', style: AppText.label),
                     const SizedBox(height: 2),
                     Text(
-                      formatRupiah(AturanRincianProduk.total(_c.produk, _c.jumlah)),
+                      formatRupiah(
+                        AturanRincianProduk.total(_c.produk, _c.jumlah),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.priceSmall,
@@ -644,12 +654,11 @@ class _HalamanRincianProdukState extends State<HalamanRincianProduk> {
                 child: _c.berhasilDitambahkan
                     ? _CentangSukses()
                     : PrimaryPillButton(
-                        label: !bisaBeli
-                            ? 'Varian habis'
-                            : 'Tambah ke tas',
+                        label: !bisaBeli ? 'Varian habis' : 'Tambah ke tas',
                         loading: _c.sedangMenambahkan,
-                        onPressed:
-                            (_c.sedangMenambahkan || !bisaBeli) ? null : _tambahKeKeranjang,
+                        onPressed: (_c.sedangMenambahkan || !bisaBeli)
+                            ? null
+                            : _tambahKeKeranjang,
                         ikonAkhir: Icons.shopping_bag_outlined,
                       ),
               ),
@@ -674,7 +683,11 @@ class _CentangSukses extends StatelessWidget {
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.check_circle_rounded, color: AppColors.onPrimary, size: 22),
+          Icon(
+            Icons.check_circle_rounded,
+            color: AppColors.onPrimary,
+            size: 22,
+          ),
           SizedBox(width: AppSpace.s8),
           Text('Masuk tas', style: TextStyle(color: AppColors.onPrimary)),
         ],

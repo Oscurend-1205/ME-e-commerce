@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart' show Factory, kIsWeb;
-import 'package:flutter/gestures.dart' show EagerGestureRecognizer, OneSequenceGestureRecognizer;
+import 'package:flutter/gestures.dart'
+    show EagerGestureRecognizer, OneSequenceGestureRecognizer;
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_windows/webview_windows.dart' as win_wv;
@@ -443,7 +444,8 @@ class _PetaRutePengirimanWidgetState extends State<PetaRutePengirimanWidget> {
     _mobileController = controller;
     widget.pengendali?._pasang(
       recenter: () => controller.runJavaScript('window.recenterRute();'),
-      tema: (gelap) => controller.runJavaScript('window.aturTemaGelap($gelap);'),
+      tema: (gelap) =>
+          controller.runJavaScript('window.aturTemaGelap($gelap);'),
     );
   }
 

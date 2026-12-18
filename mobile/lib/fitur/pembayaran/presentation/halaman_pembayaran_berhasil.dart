@@ -76,7 +76,9 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
           body: _c.keadaan == KeadaanMuat.berhasil
               ? _bangunDenganPeta()
               : _bangunKonten(),
-          bottomPanel: _c.keadaan == KeadaanMuat.berhasil ? _bangunPanelBawah() : null,
+          bottomPanel: _c.keadaan == KeadaanMuat.berhasil
+              ? _bangunPanelBawah()
+              : null,
         );
       },
     );
@@ -142,15 +144,19 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
           children: [
             const SizedBox(height: AppSpace.s32),
+            AppSkeleton.kotak(height: 80, width: 80, radius: AppRadius.pillAll),
+            const SizedBox(height: AppSpace.s24),
             AppSkeleton.kotak(
-              height: 80,
-              width: 80,
+              height: 26,
+              width: 220,
               radius: AppRadius.pillAll,
             ),
-            const SizedBox(height: AppSpace.s24),
-            AppSkeleton.kotak(height: 26, width: 220, radius: AppRadius.pillAll),
             const SizedBox(height: AppSpace.s12),
-            AppSkeleton.kotak(height: 16, width: 260, radius: AppRadius.pillAll),
+            AppSkeleton.kotak(
+              height: 16,
+              width: 260,
+              radius: AppRadius.pillAll,
+            ),
           ],
         );
       case KeadaanMuat.galat:
@@ -216,7 +222,9 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
                   Text(
                     'Pesanan eksklusif Anda telah terkonfirmasi dan sedang disiapkan oleh atelier.',
                     textAlign: TextAlign.center,
-                    style: AppText.body.copyWith(color: AppColors.onSurfaceMuted),
+                    style: AppText.body.copyWith(
+                      color: AppColors.onSurfaceMuted,
+                    ),
                   ),
                 ],
               ),
@@ -231,9 +239,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
               child: Container(
                 padding: const EdgeInsets.only(bottom: AppSpace.s12),
                 decoration: const BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: AppColors.divider),
-                  ),
+                  border: Border(bottom: BorderSide(color: AppColors.divider)),
                 ),
                 child: Wrap(
                   alignment: WrapAlignment.center,
@@ -246,8 +252,14 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
                       '#${_c.pesanan?.nomorPesanan ?? '-'}',
                       style: AppText.title.copyWith(fontSize: 13),
                     ),
-                    const Text('·', style: TextStyle(color: AppColors.onSurfaceMuted)),
-                    Text(_c.labelStatus, style: AppText.label.copyWith(color: AppColors.success)),
+                    const Text(
+                      '·',
+                      style: TextStyle(color: AppColors.onSurfaceMuted),
+                    ),
+                    Text(
+                      _c.labelStatus,
+                      style: AppText.label.copyWith(color: AppColors.success),
+                    ),
                   ],
                 ),
               ),
@@ -260,9 +272,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
               delay: MotionDur.staggerJudul * 3,
               dari: const Offset(0, 20),
               child: SoftCard(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppSpace.s8,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
                 child: Column(
                   children: [
                     _barisRincian(
@@ -274,10 +284,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
                       'Metode',
                       _c.pesanan?.metodePembayaran ?? '-',
                     ),
-                    _barisRincian(
-                      'Estimasi kedatangan',
-                      _c.estimasiKedatangan,
-                    ),
+                    _barisRincian('Estimasi kedatangan', _c.estimasiKedatangan),
                     _barisRincian(
                       'Tujuan',
                       _c.pesanan?.alamat ?? '-',
@@ -296,11 +303,22 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
               dari: const Offset(0, 12),
               child: const Column(
                 children: [
-                  Text('ME', style: TextStyle(fontSize: 18, letterSpacing: 4, color: AppColors.onSurface)),
+                  Text(
+                    'ME',
+                    style: TextStyle(
+                      fontSize: 18,
+                      letterSpacing: 4,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
                   SizedBox(height: AppSpace.s4),
                   Text(
                     'HAUTE COUTURE & MODERN TAILORING',
-                    style: TextStyle(fontSize: 10, letterSpacing: 2.5, color: AppColors.onSurfaceMuted),
+                    style: TextStyle(
+                      fontSize: 10,
+                      letterSpacing: 2.5,
+                      color: AppColors.onSurfaceMuted,
+                    ),
                   ),
                 ],
               ),
@@ -322,10 +340,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 110,
-            child: Text(label, style: AppText.label),
-          ),
+          SizedBox(width: 110, child: Text(label, style: AppText.label)),
           const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Text(

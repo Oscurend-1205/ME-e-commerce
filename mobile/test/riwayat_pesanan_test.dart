@@ -118,8 +118,11 @@ void main() {
     });
 
     test('pencarian: nomor, kurir, nama produk', () {
-      List<int> cari(TabPesanan t, String q) =>
-          KategoriPesanan.saring(semua, t, kataKunci: q).map((p) => p.id).toList();
+      List<int> cari(TabPesanan t, String q) => KategoriPesanan.saring(
+        semua,
+        t,
+        kataKunci: q,
+      ).map((p) => p.id).toList();
       expect(cari(TabPesanan.proses, 'me-1'), [1]);
       expect(cari(TabPesanan.proses, ' jne '), [2]);
       expect(cari(TabPesanan.selesai, 'blazer'), [3]);
@@ -129,11 +132,17 @@ void main() {
     test('samaStatus mendeteksi perubahan status dan jumlah', () {
       final a = [_pesanan(1, 'dibayar'), _pesanan(2, 'selesai')];
       expect(
-        KategoriPesanan.samaStatus(a, [_pesanan(2, 'selesai'), _pesanan(1, 'dibayar')]),
+        KategoriPesanan.samaStatus(a, [
+          _pesanan(2, 'selesai'),
+          _pesanan(1, 'dibayar'),
+        ]),
         isTrue,
       );
       expect(
-        KategoriPesanan.samaStatus(a, [_pesanan(1, 'diproses'), _pesanan(2, 'selesai')]),
+        KategoriPesanan.samaStatus(a, [
+          _pesanan(1, 'diproses'),
+          _pesanan(2, 'selesai'),
+        ]),
         isFalse,
       );
       expect(KategoriPesanan.samaStatus(a, [_pesanan(1, 'dibayar')]), isFalse);
@@ -168,20 +177,23 @@ void main() {
       expect(c.pesanGalat, 'Tidak ada koneksi');
     });
 
-    test('pesanan menunggu bayar yang sudah berubah memicu muat ulang', () async {
-      final repo = _Repo()
-        ..antrean = [
-          Sukses([_pesanan(1, 'menunggu_pembayaran', snapToken: 't')]),
-          Sukses([_pesanan(1, 'dibayar')]),
-        ]
-        ..statusTerbaru = {'ME-1': 'dibayar'};
-      final c = _buat(repo);
+    test(
+      'pesanan menunggu bayar yang sudah berubah memicu muat ulang',
+      () async {
+        final repo = _Repo()
+          ..antrean = [
+            Sukses([_pesanan(1, 'menunggu_pembayaran', snapToken: 't')]),
+            Sukses([_pesanan(1, 'dibayar')]),
+          ]
+          ..statusTerbaru = {'ME-1': 'dibayar'};
+        final c = _buat(repo);
 
-      await c.mulai();
+        await c.mulai();
 
-      expect(repo.panggilanDaftar, 2);
-      expect(c.semua.single.status, 'dibayar');
-    });
+        expect(repo.panggilanDaftar, 2);
+        expect(c.semua.single.status, 'dibayar');
+      },
+    );
 
     test('muatSenyap hanya memperbarui bila status berubah', () async {
       final repo = _Repo()..hasil = Sukses([_pesanan(1, 'diproses')]);

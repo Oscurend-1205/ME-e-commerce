@@ -30,7 +30,8 @@ class HalamanMetodePembayaran extends StatefulWidget {
   });
 
   @override
-  State<HalamanMetodePembayaran> createState() => _HalamanMetodePembayaranState();
+  State<HalamanMetodePembayaran> createState() =>
+      _HalamanMetodePembayaranState();
 }
 
 class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
@@ -137,10 +138,7 @@ class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
     }
 
     if (_c.pesanGalat != null) {
-      return AppErrorState(
-        pesan: _c.pesanGalat!,
-        onCobaLagi: _c.muat,
-      );
+      return AppErrorState(pesan: _c.pesanGalat!, onCobaLagi: _c.muat);
     }
 
     if (_c.daftar.isEmpty) {
@@ -214,12 +212,9 @@ class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
     );
   }
 
-  Widget _bangunKartuMetode(
-    MetodePembayaran metode,
-    bool selected,
-    int index,
-  ) {
-    final adalahCod = metode.kode.toLowerCase().contains('cod') ||
+  Widget _bangunKartuMetode(MetodePembayaran metode, bool selected, int index) {
+    final adalahCod =
+        metode.kode.toLowerCase().contains('cod') ||
         metode.kode.toLowerCase().contains('tunai');
 
     return PressableScale(
@@ -275,9 +270,7 @@ class _HalamanMetodePembayaranState extends State<HalamanMetodePembayaran> {
               ),
               const SizedBox(width: AppSpace.s8),
               Icon(
-                selected
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_off,
+                selected ? Icons.radio_button_checked : Icons.radio_button_off,
                 size: 22,
                 color: selected ? AppColors.primary : AppColors.onSurfaceMuted,
               ),

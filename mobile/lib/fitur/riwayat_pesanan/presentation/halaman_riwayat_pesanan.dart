@@ -39,7 +39,6 @@ import '../domain/usecases/muat_riwayat_pesanan.dart';
 import '../domain/usecases/periksa_pembayaran_tertunda.dart';
 import 'riwayat_pesanan_controller.dart';
 
-
 /// Halaman Pesanan Saya — daftar transaksi dengan tab Dalam Proses /
 /// Selesai / Dibatalkan, pencarian, dan aksi kontekstual per status.
 class HalamanRiwayatPesanan extends StatefulWidget {
@@ -165,7 +164,9 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
       case Sukses(data: final berhasil) when berhasil > 0:
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('$berhasil produk berhasil dimasukkan ke tas belanja!'),
+            content: Text(
+              '$berhasil produk berhasil dimasukkan ke tas belanja!',
+            ),
             backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
             action: SnackBarAction(
@@ -354,11 +355,23 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            _itemTab(TabPesanan.proses, 'Dalam proses', _c.jumlahTab(TabPesanan.proses)),
+            _itemTab(
+              TabPesanan.proses,
+              'Dalam proses',
+              _c.jumlahTab(TabPesanan.proses),
+            ),
             const SizedBox(width: AppSpace.s8),
-            _itemTab(TabPesanan.selesai, 'Selesai', _c.jumlahTab(TabPesanan.selesai)),
+            _itemTab(
+              TabPesanan.selesai,
+              'Selesai',
+              _c.jumlahTab(TabPesanan.selesai),
+            ),
             const SizedBox(width: AppSpace.s8),
-            _itemTab(TabPesanan.dibatalkan, 'Dibatalkan', _c.jumlahTab(TabPesanan.dibatalkan)),
+            _itemTab(
+              TabPesanan.dibatalkan,
+              'Dibatalkan',
+              _c.jumlahTab(TabPesanan.dibatalkan),
+            ),
           ],
         ),
       ),
@@ -447,7 +460,9 @@ class _HalamanRiwayatPesananState extends State<HalamanRiwayatPesanan> {
         );
       case KeadaanMuat.galat:
         return AppErrorState(
-          pesan: _c.pesanGalat.isNotEmpty ? _c.pesanGalat : 'Gagal memuat pesanan.',
+          pesan: _c.pesanGalat.isNotEmpty
+              ? _c.pesanGalat
+              : 'Gagal memuat pesanan.',
           onCobaLagi: _c.muat,
         );
       case KeadaanMuat.kosong:
@@ -1008,4 +1023,3 @@ class _TombolAksiKecil extends StatelessWidget {
     );
   }
 }
-

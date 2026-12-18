@@ -27,6 +27,7 @@ import '../../../widgets/app_scaffold.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_states.dart';
 import '../../../widgets/app_toast.dart';
+import '../../favorit/presentation/halaman_favorit.dart';
 import '../../../widgets/circle_icon_button.dart';
 import '../../../widgets/dialog_konfirmasi.dart';
 import '../../../widgets/foto_dummy.dart';
@@ -667,7 +668,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
           Text('Ringkasan pesanan', style: AppText.title),
           const SizedBox(height: AppSpace.s12),
           _barisRingkasan(
-            'Subtotal ($_c.jumlahItem item)',
+            'Subtotal (${_c.jumlahItem} item)',
             formatRupiah(_c.subtotal),
           ),
           const SizedBox(height: AppSpace.s8),
@@ -755,7 +756,7 @@ class _HalamanKeranjangState extends State<HalamanKeranjang> {
           Expanded(
             flex: 2,
             child: PrimaryPillButton(
-              label: 'Checkout ($_c.jumlahItem)',
+              label: 'Checkout',
               ikonAkhir: Icons.arrow_forward_rounded,
               onPressed: adaItem ? _lanjutCheckout : null,
             ),
@@ -931,18 +932,10 @@ class _TombolFavorit extends StatelessWidget {
         return CircleIconButton(
           ikon: ada ? Icons.favorite_rounded : Icons.favorite_border_rounded,
           tooltip: 'Favorit',
-          onTap: () {
-            AppToast.tampilkan(
-              context,
-              pesan: ada
-                  ? '${wishlist.length} item tersimpan di favorit.'
-                  : 'Favorit masih kosong.',
-              ikon: ada
-                  ? Icons.favorite_rounded
-                  : Icons.favorite_border_rounded,
-              warnaIkon: ada ? AppColors.danger : AppColors.onSurface,
-            );
-          },
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const HalamanFavorit()),
+          ),
         );
       },
     );

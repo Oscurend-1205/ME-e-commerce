@@ -36,6 +36,7 @@ class HalamanCheckoutAlurDua extends StatefulWidget {
   final List<int> selectedItemIds;
   final List<Kurir> daftarKurir;
   final List<MetodePembayaran> daftarMetode;
+  final String? kodePromo;
 
   /// Dapat diganti (mis. di tes); bawaannya memakai API sungguhan.
   final CheckoutRepository repositori;
@@ -46,6 +47,7 @@ class HalamanCheckoutAlurDua extends StatefulWidget {
     required this.selectedItemIds,
     required this.daftarKurir,
     required this.daftarMetode,
+    this.kodePromo,
     this.repositori = const CheckoutRepositoryImpl(),
   });
 
@@ -59,6 +61,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
     hitungEstimasi: HitungEstimasiCheckout(widget.repositori),
     dataKeranjang: widget.dataKeranjang,
     itemTerpilihIds: widget.selectedItemIds,
+    kodePromo: widget.kodePromo,
     kurirToko: widget.daftarKurir,
     bukuAlamat: () => StateAlamat.daftar,
     alamatUtama: () => StateAlamat.alamatUtama,
@@ -134,6 +137,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
           daftarMetode: widget.daftarMetode,
           kemasHadiah: _c.kemasHadiah,
           kartuUcapan: _kartuUcapanController.text.trim(),
+          kodePromo: widget.kodePromo,
         ),
       ),
     );
@@ -182,11 +186,6 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                 Text(
                   'Alamat & pengiriman',
                   style: AppText.h2.copyWith(fontSize: 20),
-                ),
-                const SizedBox(height: AppSpace.s4),
-                Text(
-                  'Pilih alamat tujuan dan kurir untuk pesanan Anda',
-                  style: AppText.body,
                 ),
               ],
             ),
@@ -626,77 +625,69 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Total tagihan', style: AppText.label),
-                  const SizedBox(height: AppSpace.s4),
-                  if (_c.keadaanEstimasi == KeadaanMuat.memuat)
-                    const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  else if (siap)
-                    Flexible(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            formatRupiah(_c.estimasi!.total),
-                            style: AppText.priceSmall.copyWith(fontSize: 20),
-                          ),
-                          if (_c.estimasi!.ongkir == 0) ...[
-                            const SizedBox(width: AppSpace.s8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Total tagihan', style: AppText.label),
+                    const SizedBox(height: AppSpace.s4),
+                    if (_c.keadaanEstimasi == KeadaanMuat.memuat)
+                      const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    else if (siap)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
                             Text(
-                              'BEBAS ONGKIR',
-                              style: AppText.label.copyWith(
-                                color: AppColors.success,
+                              formatRupiah(_c.estimasi!.total),
+                              style: AppText.priceSmall.copyWith(fontSize: 20),
+                            ),
+                            if (_c.estimasi!.ongkir == 0) ...[
+                              const SizedBox(width: AppSpace.s8),
+                              Text(
+                                'BEBAS ONGKIR',
+                                style: AppText.label.copyWith(
+                                  color: AppColors.success,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      )
+                    else if (_c.keadaanEstimasi == KeadaanMuat.kosong)
+                      Text(
+                        'Pilih kurir untuk estimasi.',
+                        style: AppText.caption,
+                      )
+                    else
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 200),
+                            child: Text(
+                              _c.pesanTampilanGalatEstimasi,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.caption.copyWith(
+                                color: AppColors.danger,
                               ),
                             ),
-                          ],
+                          ),
                         ],
                       ),
-                    )
-                  else if (_c.keadaanEstimasi == KeadaanMuat.kosong)
-                    Text('Pilih kurir untuk estimasi.', style: AppText.caption)
-                  else
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 200),
-                          child: Text(
-                            _c.pesanTampilanGalatEstimasi,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.caption.copyWith(
-                              color: AppColors.danger,
-                            ),
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: _c.muatEstimasi,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpace.s4,
-                            ),
-                            child: Text(
-                              'Coba hitung ulang',
-                              style: AppText.caption.copyWith(
-                                color: AppColors.onSurface,
-                                fontWeight: FontWeight.w600,
-                                decoration: TextDecoration.underline,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: AppSpace.s12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

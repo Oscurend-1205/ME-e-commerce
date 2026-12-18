@@ -345,7 +345,10 @@ class _KartuNotifikasiPesanan extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Text(AturanNotifikasi.formatWaktu(n.waktu, DateTime.now()), style: AppText.caption),
+                    Text(
+                      AturanNotifikasi.formatWaktu(n.waktu, DateTime.now()),
+                      style: AppText.caption,
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpace.s2),

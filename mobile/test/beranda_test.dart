@@ -209,17 +209,19 @@ void main() {
       c.dispose();
     });
 
-    test('sinyal versi katalog memicu muat ulang; berhenti setelah dispose',
-        () async {
-      final r = _Repo()..hasilProduk = Sukses([_p(1)]);
-      final c = _ctrl(r)..mulai();
-      r.versi.value++;
-      await Future.delayed(Duration.zero);
-      expect(r.muatProdukDipanggil, 1);
-      c.dispose();
-      r.versi.value++;
-      expect(r.muatProdukDipanggil, 1);
-    });
+    test(
+      'sinyal versi katalog memicu muat ulang; berhenti setelah dispose',
+      () async {
+        final r = _Repo()..hasilProduk = Sukses([_p(1)]);
+        final c = _ctrl(r)..mulai();
+        r.versi.value++;
+        await Future.delayed(Duration.zero);
+        expect(r.muatProdukDipanggil, 1);
+        c.dispose();
+        r.versi.value++;
+        expect(r.muatProdukDipanggil, 1);
+      },
+    );
 
     test('hasil yang tiba setelah dispose diabaikan tanpa galat', () async {
       final r = _Repo()..tahan = Completer();

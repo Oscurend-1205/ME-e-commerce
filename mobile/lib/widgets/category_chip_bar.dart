@@ -72,9 +72,11 @@ class _CategoryChipBarState extends State<CategoryChipBar> {
 
   void _ukurIndikator() {
     if (!mounted) return;
-    final stackBox = _kunciStack.currentContext?.findRenderObject() as RenderBox?;
-    final chipBox = _kunciChip[widget.indeksAktif].currentContext
-        ?.findRenderObject() as RenderBox?;
+    final stackBox =
+        _kunciStack.currentContext?.findRenderObject() as RenderBox?;
+    final chipBox =
+        _kunciChip[widget.indeksAktif].currentContext?.findRenderObject()
+            as RenderBox?;
     if (stackBox == null || chipBox == null) return;
     final posisi = chipBox.localToGlobal(Offset.zero, ancestor: stackBox);
     _rectAktif.value = posisi & chipBox.size;

@@ -8,7 +8,8 @@ import '../domain/usecases/muat_metode_pembayaran.dart';
 class MetodePembayaranController extends ChangeNotifier {
   final MuatMetodePembayaran _muat;
 
-  MetodePembayaranController({required MuatMetodePembayaran muat}) : _muat = muat;
+  MetodePembayaranController({required MuatMetodePembayaran muat})
+    : _muat = muat;
 
   List<MetodePembayaran> daftar = [];
   bool sedangMemuat = false;

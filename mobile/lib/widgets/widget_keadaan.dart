@@ -12,9 +12,7 @@ class WidgetMemuat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: CircularProgressIndicator(color: _hitam),
-    );
+    return const Center(child: CircularProgressIndicator(color: _hitam));
   }
 }
 
@@ -41,11 +39,7 @@ class WidgetKosong extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              ikon,
-              size: 80,
-              color: _abuSedang,
-            ),
+            Icon(ikon, size: 80, color: _abuSedang),
             const SizedBox(height: 24),
             Text(
               pesan,
@@ -112,7 +106,10 @@ class WidgetGalat extends StatelessWidget {
                   labelText: 'URL Base API',
                   hintText: 'http://127.0.0.1:8000/api',
                   border: OutlineInputBorder(),
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -168,7 +165,8 @@ class WidgetGalat extends StatelessWidget {
           context: context,
           ikon: Icons.wifi_off_rounded,
           judul: 'Tidak Ada Koneksi',
-          pesan: 'Tidak dapat terhubung ke server ($Konstan.baseUrl).\nPastikan server aktif atau atur alamat server.',
+          pesan:
+              'Tidak dapat terhubung ke server ($Konstan.baseUrl).\nPastikan server aktif atau atur alamat server.',
           tampilkanCobaLagi: true,
         );
 
@@ -198,7 +196,8 @@ class WidgetGalat extends StatelessWidget {
           context: context,
           ikon: Icons.cloud_off_rounded,
           judul: 'Terjadi Kesalahan',
-          pesan: 'Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.',
+          pesan:
+              'Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.',
           tampilkanCobaLagi: true,
         );
 
@@ -207,7 +206,8 @@ class WidgetGalat extends StatelessWidget {
           context: context,
           ikon: Icons.cloud_off_rounded,
           judul: 'Terjadi Kesalahan',
-          pesan: 'Terjadi kesalahan koneksi ke server. Silakan periksa jaringan Anda.',
+          pesan:
+              'Terjadi kesalahan koneksi ke server. Silakan periksa jaringan Anda.',
           tampilkanCobaLagi: true,
         );
     }
@@ -226,11 +226,7 @@ class WidgetGalat extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              ikon,
-              size: 72,
-              color: _abuSedang,
-            ),
+            Icon(ikon, size: 72, color: _abuSedang),
             const SizedBox(height: 20),
             Text(
               judul,

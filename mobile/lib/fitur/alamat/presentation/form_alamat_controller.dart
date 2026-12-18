@@ -186,7 +186,9 @@ class FormAlamatController extends ChangeNotifier {
       if (d.kecamatan.isNotEmpty) d.kecamatan,
       if (d.namaKota.isNotEmpty) d.namaKota,
     ].join(', ');
-    final koor = await _lokasi.geocodeAlamat(kueri.isNotEmpty ? kueri : d.label);
+    final koor = await _lokasi.geocodeAlamat(
+      kueri.isNotEmpty ? kueri : d.label,
+    );
     if (koor != null && !_dibuang) {
       latitude = koor.lat;
       longitude = koor.lng;

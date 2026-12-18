@@ -15,9 +15,24 @@ class LencanaLabelProduk extends StatelessWidget {
 
   // kode -> (berkas, rasio lebar:tinggi, faktor lebar, teks semantik)
   static const _logo = <String, _Logo>{
-    'eksklusif': _Logo('assets/images/tag-produk/kecil/eksklusif.png', 0.99, 0.55, 'Eksklusif'),
-    'populer': _Logo('assets/images/tag-produk/kecil/populer.png', 2.61, 1.0, 'Produk populer'),
-    'flash_sale': _Logo('assets/images/tag-produk/kecil/flash-sale.png', 2.26, 1.0, 'Flash sale'),
+    'eksklusif': _Logo(
+      'assets/images/tag-produk/kecil/eksklusif.png',
+      0.99,
+      0.55,
+      'Eksklusif',
+    ),
+    'populer': _Logo(
+      'assets/images/tag-produk/kecil/populer.png',
+      2.61,
+      1.0,
+      'Produk populer',
+    ),
+    'flash_sale': _Logo(
+      'assets/images/tag-produk/kecil/flash-sale.png',
+      2.26,
+      1.0,
+      'Flash sale',
+    ),
   };
 
   @override

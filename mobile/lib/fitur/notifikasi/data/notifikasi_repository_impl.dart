@@ -30,7 +30,6 @@ class NotifikasiRepositoryImpl implements NotifikasiRepository {
   Future<Hasil<String>> tolak(int permintaanId) async =>
       _pesan(await LayananApi.tolakPermintaanTeman(permintaanId));
 
-  Hasil<String> _pesan(ApiResponse r) => r.berhasil
-      ? Sukses(r.message)
-      : Gagal(r.message, kode: r.code);
+  Hasil<String> _pesan(ApiResponse r) =>
+      r.berhasil ? Sukses(r.message) : Gagal(r.message, kode: r.code);
 }

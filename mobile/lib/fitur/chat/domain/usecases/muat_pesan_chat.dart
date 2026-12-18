@@ -21,7 +21,8 @@ class MuatStatusChat {
   final ChatRepository _repo;
   const MuatStatusChat(this._repo);
 
-  Future<Hasil<StatusChat>> call(int percakapanId) => _repo.status(percakapanId);
+  Future<Hasil<StatusChat>> call(int percakapanId) =>
+      _repo.status(percakapanId);
 }
 
 class MuatDetailPercakapan {

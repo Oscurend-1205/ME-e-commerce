@@ -6,12 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:web/web.dart' as web;
 
 typedef LeafletPinCallback = void Function(double lat, double lng);
-typedef LeafletControllerSetter = void Function(
-  void Function(double lat, double lng) flyToFn,
-);
+typedef LeafletControllerSetter =
+    void Function(void Function(double lat, double lng) flyToFn);
 
 final Set<String> _registeredViews = <String>{};
-final Map<String, LeafletPinCallback> _pinCallbacks = <String, LeafletPinCallback>{};
+final Map<String, LeafletPinCallback> _pinCallbacks =
+    <String, LeafletPinCallback>{};
 bool _messageListenerInstalled = false;
 
 Widget buildLeafletWebView({
@@ -37,11 +37,7 @@ Widget buildLeafletWebView({
       activeIframe = iframe;
 
       onControllerReady((double lat, double lng) {
-        final msg = jsonEncode({
-          'type': 'fly_to',
-          'lat': lat,
-          'lng': lng,
-        });
+        final msg = jsonEncode({'type': 'fly_to', 'lat': lat, 'lng': lng});
         activeIframe?.contentWindow?.postMessage(msg.toJS, '*'.toJS);
       });
 

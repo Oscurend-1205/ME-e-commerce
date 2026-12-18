@@ -27,11 +27,13 @@ class LayananNotifikasi {
   static const String _ikonKecil = 'ic_stat_me';
 
   /// Logo aplikasi ME yang tampil sebagai large icon notifikasi.
-  static const AndroidBitmap<Object> _ikonBesar =
-      DrawableResourceAndroidBitmap('logo_notifikasi');
+  static const AndroidBitmap<Object> _ikonBesar = DrawableResourceAndroidBitmap(
+    'logo_notifikasi',
+  );
 
-  static final ValueNotifier<String?> peristiwaKetukan =
-      ValueNotifier<String?>(null);
+  static final ValueNotifier<String?> peristiwaKetukan = ValueNotifier<String?>(
+    null,
+  );
 
   static Future<void> inisialisasi() async {
     if (_sudahInisialisasi) return;
@@ -172,14 +174,16 @@ class LayananNotifikasi {
     );
 
     // Simpan juga ke riwayat pusat notifikasi (selain chat).
-    await StateNotifikasi.tambah(ItemNotifikasi(
-      id: 'pesanan-$nomorPesanan-$status-${DateTime.now().millisecondsSinceEpoch}',
-      judul: judul,
-      pesan: pesan,
-      tipe: TipeNotifikasi.pesanan,
-      waktu: DateTime.now(),
-      nomorPesanan: nomorPesanan,
-    ));
+    await StateNotifikasi.tambah(
+      ItemNotifikasi(
+        id: 'pesanan-$nomorPesanan-$status-${DateTime.now().millisecondsSinceEpoch}',
+        judul: judul,
+        pesan: pesan,
+        tipe: TipeNotifikasi.pesanan,
+        waktu: DateTime.now(),
+        nomorPesanan: nomorPesanan,
+      ),
+    );
   }
 
   /// Notifikasi lokal untuk pesan chat / permintaan pertemanan.

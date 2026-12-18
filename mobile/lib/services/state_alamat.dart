@@ -134,8 +134,9 @@ class StateAlamat {
     if (!respon.berhasil || respon.data is! Map) {
       return (alamat: null, galat: _pesanGalat(respon.message, respon.errors));
     }
-    final tersimpan =
-        Alamat.fromJson(Map<String, dynamic>.from(respon.data as Map));
+    final tersimpan = Alamat.fromJson(
+      Map<String, dynamic>.from(respon.data as Map),
+    );
     await muat();
     return (alamat: tersimpan, galat: null);
   }

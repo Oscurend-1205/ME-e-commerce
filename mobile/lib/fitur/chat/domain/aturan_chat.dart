@@ -214,18 +214,21 @@ class AturanChat {
     sedangDikirim: true,
   );
 
-  static PesanChat sementaraDokumen(int percakapanId, String nama, int ukuran) =>
-      PesanChat(
-        id: _idSementara(),
-        percakapanId: percakapanId,
-        jenis: 'dokumen',
-        isi: nama,
-        namaLampiran: nama,
-        ukuranLampiran: ukuran,
-        milikSaya: true,
-        dibuatPada: DateTime.now(),
-        sedangDikirim: true,
-      );
+  static PesanChat sementaraDokumen(
+    int percakapanId,
+    String nama,
+    int ukuran,
+  ) => PesanChat(
+    id: _idSementara(),
+    percakapanId: percakapanId,
+    jenis: 'dokumen',
+    isi: nama,
+    namaLampiran: nama,
+    ukuranLampiran: ukuran,
+    milikSaya: true,
+    dibuatPada: DateTime.now(),
+    sedangDikirim: true,
+  );
 
   static String teksBagikanProduk(Produk p) => 'Membagikan produk: ${p.nama}';
 

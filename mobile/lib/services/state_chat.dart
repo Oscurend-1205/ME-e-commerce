@@ -13,7 +13,9 @@ import 'state_pengguna.dart';
 class StateChat {
   StateChat._();
 
-  static final ValueNotifier<int> permintaanMasukNotifier = ValueNotifier<int>(0);
+  static final ValueNotifier<int> permintaanMasukNotifier = ValueNotifier<int>(
+    0,
+  );
   static final ValueNotifier<int> belumDibacaNotifier = ValueNotifier<int>(0);
   static final ValueNotifier<ProfilChat?> profilSayaNotifier =
       ValueNotifier<ProfilChat?>(null);
@@ -38,8 +40,9 @@ class StateChat {
     if (profilSayaNotifier.value != null) return profilSayaNotifier.value;
     final respon = await LayananApi.ambilProfilChat();
     if (respon.berhasil && respon.data is Map) {
-      profilSayaNotifier.value =
-          ProfilChat.fromJson(Map<String, dynamic>.from(respon.data as Map));
+      profilSayaNotifier.value = ProfilChat.fromJson(
+        Map<String, dynamic>.from(respon.data as Map),
+      );
     }
     return profilSayaNotifier.value;
   }
@@ -54,7 +57,8 @@ class StateChat {
 
       final permintaan = (data['permintaan_masuk'] as num?)?.toInt() ?? 0;
       final belumDibaca = (data['belum_dibaca'] as num?)?.toInt() ?? 0;
-      final berubah = permintaan != permintaanMasukNotifier.value ||
+      final berubah =
+          permintaan != permintaanMasukNotifier.value ||
           belumDibaca != belumDibacaNotifier.value;
       permintaanMasukNotifier.value = permintaan;
       belumDibacaNotifier.value = belumDibaca;
@@ -69,7 +73,9 @@ class StateChat {
   }
 
   static Future<void> _notifikasiKejadianBaru(
-      Map<String, dynamic> data, bool tampilkan) async {
+    Map<String, dynamic> data,
+    bool tampilkan,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
 
     final permintaan = data['permintaan_terbaru'];
@@ -85,7 +91,8 @@ class StateChat {
           await LayananNotifikasi.tampilkanChat(
             id: 900000 + id,
             judul: 'Permintaan pertemanan',
-            isi: '${permintaan['pengirim_nama'] ?? 'Seseorang'} ingin berteman dengan Anda. Ketuk untuk menerima.',
+            isi:
+                '${permintaan['pengirim_nama'] ?? 'Seseorang'} ingin berteman dengan Anda. Ketuk untuk menerima.',
           );
         }
       }

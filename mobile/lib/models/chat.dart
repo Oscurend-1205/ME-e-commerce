@@ -28,7 +28,8 @@ class ProfilChat {
     this.peran,
   });
 
-  String get inisial => nama.trim().isEmpty ? '?' : nama.trim()[0].toUpperCase();
+  String get inisial =>
+      nama.trim().isEmpty ? '?' : nama.trim()[0].toUpperCase();
 
   factory ProfilChat.fromJson(Map<String, dynamic> json) => ProfilChat(
     id: _int(json['id']),
@@ -38,7 +39,9 @@ class ProfilChat {
         ? json['foto'].toString()
         : null,
     status: json['status']?.toString(),
-    permintaanId: json['permintaan_id'] == null ? null : _int(json['permintaan_id']),
+    permintaanId: json['permintaan_id'] == null
+        ? null
+        : _int(json['permintaan_id']),
     peran: json['peran']?.toString(),
   );
 }
@@ -48,13 +51,20 @@ class PermintaanTeman {
   final ProfilChat pelanggan;
   final DateTime? dikirimPada;
 
-  const PermintaanTeman({required this.id, required this.pelanggan, this.dikirimPada});
+  const PermintaanTeman({
+    required this.id,
+    required this.pelanggan,
+    this.dikirimPada,
+  });
 
-  factory PermintaanTeman.fromJson(Map<String, dynamic> json) => PermintaanTeman(
-    id: _int(json['id']),
-    pelanggan: ProfilChat.fromJson(Map<String, dynamic>.from(json['pelanggan'] as Map)),
-    dikirimPada: _waktu(json['dikirim_pada']),
-  );
+  factory PermintaanTeman.fromJson(Map<String, dynamic> json) =>
+      PermintaanTeman(
+        id: _int(json['id']),
+        pelanggan: ProfilChat.fromJson(
+          Map<String, dynamic>.from(json['pelanggan'] as Map),
+        ),
+        dikirimPada: _waktu(json['dikirim_pada']),
+      );
 }
 
 class ProdukChat {
@@ -154,9 +164,9 @@ class StatusChat {
   factory StatusChat.fromJson(Map<String, dynamic> json) => StatusChat(
     mengetik: (json['mengetik'] is List)
         ? (json['mengetik'] as List)
-            .whereType<Map>()
-            .map((e) => TagChat.fromJson(Map<String, dynamic>.from(e)))
-            .toList()
+              .whereType<Map>()
+              .map((e) => TagChat.fromJson(Map<String, dynamic>.from(e)))
+              .toList()
         : const [],
     diterimaSemuaId: _int(json['diterima_semua_id']),
     dibacaSemuaId: _int(json['dibaca_semua_id']),
@@ -230,26 +240,32 @@ class PesanChat {
     isi: (json['isi'] ?? '').toString(),
     lampiranUrl: json['lampiran_url']?.toString(),
     namaLampiran: json['nama_lampiran']?.toString(),
-    ukuranLampiran: json['ukuran_lampiran'] == null ? null : _int(json['ukuran_lampiran']),
+    ukuranLampiran: json['ukuran_lampiran'] == null
+        ? null
+        : _int(json['ukuran_lampiran']),
     produkId: json['produk_id'] == null ? null : _int(json['produk_id']),
     produk: json['produk'] is Map
         ? ProdukChat.fromJson(Map<String, dynamic>.from(json['produk'] as Map))
         : null,
     milikSaya: json['milik_saya'] == true,
     pengirim: json['pengirim'] is Map
-        ? ProfilChat.fromJson(Map<String, dynamic>.from(json['pengirim'] as Map))
+        ? ProfilChat.fromJson(
+            Map<String, dynamic>.from(json['pengirim'] as Map),
+          )
         : null,
     dibuatPada: _waktu(json['dibuat_pada']),
     dihapus: json['dihapus'] == true,
     balasId: json['balas_id'] == null ? null : _int(json['balas_id']),
     balasan: json['balasan'] is Map
-        ? BalasanChat.fromJson(Map<String, dynamic>.from(json['balasan'] as Map))
+        ? BalasanChat.fromJson(
+            Map<String, dynamic>.from(json['balasan'] as Map),
+          )
         : null,
     tag: (json['tag'] is List)
         ? (json['tag'] as List)
-            .whereType<Map>()
-            .map((e) => TagChat.fromJson(Map<String, dynamic>.from(e)))
-            .toList()
+              .whereType<Map>()
+              .map((e) => TagChat.fromJson(Map<String, dynamic>.from(e)))
+              .toList()
         : const [],
   );
 }
@@ -289,7 +305,8 @@ class PercakapanChat {
 
   bool get grup => tipe == 'grup';
   bool get sayaAdmin => peranSaya == 'admin';
-  String get inisial => nama.trim().isEmpty ? '?' : nama.trim()[0].toUpperCase();
+  String get inisial =>
+      nama.trim().isEmpty ? '?' : nama.trim()[0].toUpperCase();
 
   factory PercakapanChat.fromJson(Map<String, dynamic> json) {
     final terakhir = json['pesan_terakhir'] is Map
@@ -317,9 +334,9 @@ class PercakapanChat {
       diperbaruiPada: _waktu(json['diperbarui_pada']),
       anggota: (json['anggota'] is List)
           ? (json['anggota'] as List)
-              .whereType<Map>()
-              .map((e) => ProfilChat.fromJson(Map<String, dynamic>.from(e)))
-              .toList()
+                .whereType<Map>()
+                .map((e) => ProfilChat.fromJson(Map<String, dynamic>.from(e)))
+                .toList()
           : const [],
     );
   }

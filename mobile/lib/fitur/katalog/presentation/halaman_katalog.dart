@@ -62,7 +62,8 @@ class _HalamanKatalogState extends State<HalamanKatalog>
   void initState() {
     super.initState();
     final repo =
-        widget.repositori ?? KatalogRepositoryImpl(context.read<StateKatalog>());
+        widget.repositori ??
+        KatalogRepositoryImpl(context.read<StateKatalog>());
     _tambahKeKeranjang =
         widget.tambahKeKeranjang ??
         const TambahKeKeranjang(KeranjangRepositoryImpl());
@@ -254,7 +255,8 @@ class _HalamanKatalogState extends State<HalamanKatalog>
               ),
             ),
           ),
-          floatingActionButton: (!widget.modeJelajah && _c.tampilkanTombolKeAtas)
+          floatingActionButton:
+              (!widget.modeJelajah && _c.tampilkanTombolKeAtas)
               ? FloatingActionButton.small(
                   backgroundColor: TemaAplikasi.primary,
                   foregroundColor: TemaAplikasi.onPrimary,

@@ -41,139 +41,143 @@ class ProductCard extends StatelessWidget {
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: skala),
       child: PressableScale(
-      jenis: JenisTekan.kartu,
-      onTap: onTap,
-      semanticLabel: produk.nama,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpace.s8),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: AppRadius.cardAll,
-          border: Border.all(color: AppColors.divider),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ClipRRect(
-                  borderRadius: AppRadius.cardAll,
-                  child: ColoredBox(
-                    color: AppColors.surfaceMuted,
-                    child: FotoDummy.bangunGambar(
-                      url: produk.fotoUrl,
-                      fit: BoxFit.cover,
-                      cacheWidth: 480,
-                      fallbackWidget: const Icon(
-                        Icons.checkroom_outlined,
-                        color: AppColors.onSurfaceMuted,
-                      ),
-                    ),
-                  ),
-                ),
-                if (_habis)
-                  Positioned(
-                    left: AppSpace.s8,
-                    top: AppSpace.s8,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.s8,
-                        vertical: AppSpace.s4,
-                      ),
-                      decoration: const BoxDecoration(
-                        color: AppColors.surface,
-                        borderRadius: AppRadius.pillAll,
-                      ),
-                      child: Text(
-                        'Habis',
-                        style: AppText.label.copyWith(color: AppColors.danger),
-                      ),
-                    ),
-                  ),
-                Positioned(
-                  right: AppSpace.s8,
-                  top: AppSpace.s8,
-                  child: HeartButton(aktif: favorit, onTap: onFavorit),
-                ),
-              ],
-            ),
+        jenis: JenisTekan.kartu,
+        onTap: onTap,
+        semanticLabel: produk.nama,
+        child: Container(
+          padding: const EdgeInsets.all(AppSpace.s8),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: AppRadius.cardAll,
+            border: Border.all(color: AppColors.divider),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          const SizedBox(height: AppSpace.s12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Text(
-                      produk.nama,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.title,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      produk.merek.isNotEmpty ? produk.merek : produk.kategori,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.caption,
-                    ),
-                    const SizedBox(height: AppSpace.s4),
-                    if (produk.hargaCoretValid != null)
-                      Text(
-                        formatRupiah(produk.hargaCoretValid!),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppText.caption.copyWith(
-                          decoration: TextDecoration.lineThrough,
-                          decorationColor: AppColors.onSurfaceMuted,
+                    ClipRRect(
+                      borderRadius: AppRadius.cardAll,
+                      child: ColoredBox(
+                        color: AppColors.surfaceMuted,
+                        child: FotoDummy.bangunGambar(
+                          url: produk.fotoUrl,
+                          fit: BoxFit.cover,
+                          cacheWidth: 480,
+                          fallbackWidget: const Icon(
+                            Icons.checkroom_outlined,
+                            color: AppColors.onSurfaceMuted,
+                          ),
                         ),
                       ),
-                    Text(
-                      formatRupiah(produk.harga),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.priceSmall,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Terjual ${(produk.id * 7 + 3) % 50 + 1}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.caption,
+                    if (_habis)
+                      Positioned(
+                        left: AppSpace.s8,
+                        top: AppSpace.s8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.s8,
+                            vertical: AppSpace.s4,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: AppColors.surface,
+                            borderRadius: AppRadius.pillAll,
+                          ),
+                          child: Text(
+                            'Habis',
+                            style: AppText.label.copyWith(
+                              color: AppColors.danger,
+                            ),
+                          ),
+                        ),
+                      ),
+                    Positioned(
+                      right: AppSpace.s8,
+                      top: AppSpace.s8,
+                      child: HeartButton(aktif: favorit, onTap: onFavorit),
                     ),
                   ],
                 ),
               ),
-              // Logo label di kanan bawah kartu; lebar tetap kecil agar harga tetap muat.
-              if (produk.labelTampil.isNotEmpty) ...[
-                const SizedBox(width: AppSpace.s4),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < produk.labelTampil.length; i++) ...[
-                      if (i > 0) const SizedBox(height: 4),
-                      LencanaLabelProduk(kode: produk.labelTampil[i]),
-                    ],
+              const SizedBox(height: AppSpace.s12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          produk.nama,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.title,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          produk.merek.isNotEmpty
+                              ? produk.merek
+                              : produk.kategori,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.caption,
+                        ),
+                        const SizedBox(height: AppSpace.s4),
+                        if (produk.hargaCoretValid != null)
+                          Text(
+                            formatRupiah(produk.hargaCoretValid!),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.caption.copyWith(
+                              decoration: TextDecoration.lineThrough,
+                              decorationColor: AppColors.onSurfaceMuted,
+                            ),
+                          ),
+                        Text(
+                          formatRupiah(produk.harga),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.priceSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Terjual ${(produk.id * 7 + 3) % 50 + 1}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Logo label di kanan bawah kartu; lebar tetap kecil agar harga tetap muat.
+                  if (produk.labelTampil.isNotEmpty) ...[
+                    const SizedBox(width: AppSpace.s4),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < produk.labelTampil.length; i++) ...[
+                          if (i > 0) const SizedBox(height: 4),
+                          LencanaLabelProduk(kode: produk.labelTampil[i]),
+                        ],
+                      ],
+                    ),
                   ],
-                ),
-              ],
+                ],
+              ),
             ],
           ),
-        ],
-      ),
-      ),
+        ),
       ),
     );
   }
@@ -201,11 +205,17 @@ class _HeartButtonState extends State<HeartButton>
 
   late final Animation<double> _skala = TweenSequence<double>([
     TweenSequenceItem(
-      tween: Tween<double>(begin: 1, end: 1.35).chain(CurveTween(curve: MotionCurve.enter)),
+      tween: Tween<double>(
+        begin: 1,
+        end: 1.35,
+      ).chain(CurveTween(curve: MotionCurve.enter)),
       weight: 30,
     ),
     TweenSequenceItem(
-      tween: Tween<double>(begin: 1.35, end: 1).chain(CurveTween(curve: MotionCurve.pop)),
+      tween: Tween<double>(
+        begin: 1.35,
+        end: 1,
+      ).chain(CurveTween(curve: MotionCurve.pop)),
       weight: 70,
     ),
   ]).animate(_c);

@@ -17,6 +17,7 @@ class LayananLokasi {
       validateStatus: (_) => true,
     ),
   );
+
   /// Meminta izin GPS (Allow Location) dan mengambil koordinat user saat ini.
   static Future<HasilLokasiGps> ambilLokasiSaatIni() async {
     try {
@@ -93,34 +94,38 @@ class LayananLokasi {
       final data = Map<String, dynamic>.from(respons.data as Map);
       final addr = (data['address'] as Map<String, dynamic>?) ?? {};
 
-      final road = (addr['road'] ??
-              addr['pedestrian'] ??
-              addr['neighbourhood'] ??
-              addr['residential'] ??
-              '')
-          .toString();
+      final road =
+          (addr['road'] ??
+                  addr['pedestrian'] ??
+                  addr['neighbourhood'] ??
+                  addr['residential'] ??
+                  '')
+              .toString();
       final houseNumber = (addr['house_number'] ?? '').toString();
-      final kelurahan = (addr['village'] ??
-              addr['suburb'] ??
-              addr['quarter'] ??
-              '')
-          .toString();
-      final kecamatan = (addr['city_district'] ??
-              addr['district'] ??
-              addr['subdistrict'] ??
-              addr['municipality'] ??
-              '')
-          .toString()
-          .replaceFirst(RegExp(r'^Kecamatan\s+', caseSensitive: false), '');
-      final kotaRaw = (addr['city'] ??
-              addr['town'] ??
-              addr['regency'] ??
-              addr['county'] ??
-              addr['state_district'] ??
-              '')
-          .toString();
+      final kelurahan =
+          (addr['village'] ?? addr['suburb'] ?? addr['quarter'] ?? '')
+              .toString();
+      final kecamatan =
+          (addr['city_district'] ??
+                  addr['district'] ??
+                  addr['subdistrict'] ??
+                  addr['municipality'] ??
+                  '')
+              .toString()
+              .replaceFirst(RegExp(r'^Kecamatan\s+', caseSensitive: false), '');
+      final kotaRaw =
+          (addr['city'] ??
+                  addr['town'] ??
+                  addr['regency'] ??
+                  addr['county'] ??
+                  addr['state_district'] ??
+                  '')
+              .toString();
       final kotaBersih = kotaRaw
-          .replaceFirst(RegExp(r'^(Kota|Kabupaten)\s+', caseSensitive: false), '')
+          .replaceFirst(
+            RegExp(r'^(Kota|Kabupaten)\s+', caseSensitive: false),
+            '',
+          )
           .trim();
       final provinsi = (addr['state'] ?? '').toString();
       final kodePos = (addr['postcode'] ?? '').toString();
@@ -197,8 +202,10 @@ class LayananLokasi {
   }) async {
     String bersihkan(String? s) => (s ?? '')
         .replaceFirst(
-          RegExp(r'^(Kota|Kabupaten|Kecamatan|Kelurahan|Desa)\s+',
-              caseSensitive: false),
+          RegExp(
+            r'^(Kota|Kabupaten|Kecamatan|Kelurahan|Desa)\s+',
+            caseSensitive: false,
+          ),
           '',
         )
         .trim();

@@ -17,6 +17,9 @@ class CheckoutPengirimanController extends ChangeNotifier {
   final DataKeranjang dataKeranjang;
   final List<int> itemTerpilihIds;
 
+  /// Kode promo dari langkah 1 (divalidasi ulang server pada tiap estimasi).
+  final String? kodePromo;
+
   /// Kurir bawaan toko (dipakai bila tarif real-time tidak tersedia).
   final List<Kurir> kurirToko;
 
@@ -29,6 +32,7 @@ class CheckoutPengirimanController extends ChangeNotifier {
     required HitungEstimasiCheckout hitungEstimasi,
     required this.dataKeranjang,
     required this.itemTerpilihIds,
+    this.kodePromo,
     required this.kurirToko,
     required this.bukuAlamat,
     required this.alamatUtama,
@@ -47,6 +51,8 @@ class CheckoutPengirimanController extends ChangeNotifier {
   JenisGalat jenisGalatEstimasi = JenisGalat.tidakDiketahui;
   String? pesanGalatEstimasi;
   int _nomorPermintaanEstimasi = 0;
+  int _nomorPermintaanOngkir = 0;
+  int _penyegaranTarif = 0;
 
   bool kemasHadiah = false;
   bool _sudahDispose = false;
@@ -99,19 +105,35 @@ class CheckoutPengirimanController extends ChangeNotifier {
     if (masihAda) return;
     final sebelumnya = dipilih?.kotaId;
     alamatTerpilih = alamatUtama();
-    _beritahu();
-    if (alamatTerpilih?.kotaId != sebelumnya) muatOngkir();
+    if (alamatTerpilih?.kotaId != sebelumnya) {
+      _ulangDariAlamat();
+    } else {
+      _beritahu();
+    }
   }
 
   // ------------------------------------------------------------ pilihan
 
   void pilihAlamat(Alamat alamat) {
     alamatTerpilih = alamat;
+    _ulangDariAlamat();
+  }
+
+  /// Tarif RajaOngkir terikat ke kota tujuan, jadi tarif lama tidak boleh
+  /// terbawa ke alamat baru (server akan menolaknya sebagai "tidak sesuai").
+  void _ulangDariAlamat() {
+    _penyegaranTarif = 0;
+    _kurirOngkir = [];
+    if (kurirTerpilih?.isRajaOngkir ?? false) {
+      kurirTerpilih = kurirToko.isNotEmpty ? kurirToko.first : null;
+    }
     _beritahu();
+    muatEstimasi();
     muatOngkir();
   }
 
   void pilihKurir(Kurir kurir) {
+    _penyegaranTarif = 0;
     kurirTerpilih = kurir;
     _beritahu();
     muatEstimasi();
@@ -126,8 +148,7 @@ class CheckoutPengirimanController extends ChangeNotifier {
   void alamatDitambah(Alamat baru) {
     if (!baru.tersimpanDiServer) _alamatSekaliPakai.add(baru);
     alamatTerpilih = baru;
-    _beritahu();
-    muatOngkir();
+    _ulangDariAlamat();
   }
 
   void alamatDiubah(Alamat lama, Alamat hasil) {
@@ -141,8 +162,7 @@ class CheckoutPengirimanController extends ChangeNotifier {
       }
     }
     alamatTerpilih = hasil;
-    _beritahu();
-    muatOngkir();
+    _ulangDariAlamat();
   }
 
   // -------------------------------------------------------------- muat
@@ -159,6 +179,7 @@ class CheckoutPengirimanController extends ChangeNotifier {
       return;
     }
 
+    final nomor = ++_nomorPermintaanOngkir;
     sedangMuatOngkir = true;
     pesanOngkir = null;
     _beritahu();
@@ -168,6 +189,7 @@ class CheckoutPengirimanController extends ChangeNotifier {
       jumlahBarang: jumlahBarangTerpilih,
       fallbackKurirId: kurirToko.isNotEmpty ? kurirToko.first.id : 1,
     );
+    if (nomor != _nomorPermintaanOngkir || _sudahDispose) return;
 
     switch (hasil) {
       case Sukses(data: final opsi):
@@ -184,12 +206,16 @@ class CheckoutPengirimanController extends ChangeNotifier {
         _kurirOngkir = [];
         sedangMuatOngkir = false;
         pesanOngkir = 'Menggunakan tarif kurir standar toko.';
+        if (kurirTerpilih?.isRajaOngkir ?? false) {
+          kurirTerpilih = kurirToko.isNotEmpty ? kurirToko.first : null;
+        }
         _beritahu();
+        muatEstimasi();
     }
   }
 
   /// Hanya permintaan terbaru yang dipakai (hindari balapan respons).
-  Future<void> muatEstimasi() async {
+  Future<void> muatEstimasi({int percobaan = 0}) async {
     final kurir = kurirTerpilih;
     if (kurir == null) {
       keadaanEstimasi = KeadaanMuat.kosong;
@@ -209,6 +235,7 @@ class CheckoutPengirimanController extends ChangeNotifier {
       kurir: kurir,
       itemIds: itemTerpilihIds,
       alamat: alamatTerpilih,
+      kodePromo: kodePromo,
     );
     if (nomor != _nomorPermintaanEstimasi) return;
 
@@ -219,9 +246,42 @@ class CheckoutPengirimanController extends ChangeNotifier {
       case Gagal(:final pesan, :final kode):
         jenisGalatEstimasi = tentukanJenisGalat(kode);
         pesanGalatEstimasi = pesan;
+        if (percobaan < _maksPercobaanOtomatis) {
+          // Coba ulang otomatis; indikator memuat tetap tampil.
+          await _ulangOtomatis(nomor, percobaan);
+          return;
+        }
         keadaanEstimasi = KeadaanMuat.galat;
     }
     _beritahu();
+  }
+
+  static const int _maksPercobaanOtomatis = 3;
+
+  Future<void> _ulangOtomatis(int nomor, int percobaan) async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    if (nomor != _nomorPermintaanEstimasi || _sudahDispose) return;
+
+    final tarifBerubah =
+        jenisGalatEstimasi == JenisGalat.bentrok409 ||
+        jenisGalatEstimasi == JenisGalat.validasi422;
+    if (tarifBerubah && (kurirTerpilih?.isRajaOngkir ?? false)) {
+      _kurirOngkir = [];
+      kurirTerpilih = kurirToko.isNotEmpty ? kurirToko.first : null;
+      if (_penyegaranTarif < 1) {
+        // Tarif ditolak server: ambil tarif terbaru untuk tujuan ini (sekali).
+        _penyegaranTarif++;
+        _beritahu();
+        await muatOngkir();
+        return;
+      }
+      // Tetap ditolak: pakai tarif kurir toko agar total selalu tampil.
+      pesanOngkir = 'Menggunakan tarif kurir standar toko.';
+      _beritahu();
+      await muatEstimasi(percobaan: _maksPercobaanOtomatis);
+      return;
+    }
+    await muatEstimasi(percobaan: percobaan + 1);
   }
 
   void _beritahu() {

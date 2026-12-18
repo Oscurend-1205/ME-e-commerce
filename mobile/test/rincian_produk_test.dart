@@ -64,7 +64,11 @@ class _KeranjangRepoPalsu implements KeranjangRepository {
       const Gagal('Tidak dipakai di tes ini');
 }
 
-Produk _contohProduk({List<Varian>? varian, bool tersedia = true, int stok = 10}) {
+Produk _contohProduk({
+  List<Varian>? varian,
+  bool tersedia = true,
+  int stok = 10,
+}) {
   return Produk(
     id: 7,
     nama: 'Kemeja Linen',
@@ -94,14 +98,17 @@ void main() {
       expect(AturanRincianProduk.varianAwal(p)?.id, 1);
     });
 
-    test('tolakJumlah menolak < 1 dengan string kosong dan > maks dengan pesan', () {
-      expect(AturanRincianProduk.tolakJumlah(0, 5), '');
-      expect(AturanRincianProduk.tolakJumlah(3, 5), isNull);
-      expect(
-        AturanRincianProduk.tolakJumlah(6, 5),
-        'Jumlah maksimal sesuai stok varian (5).',
-      );
-    });
+    test(
+      'tolakJumlah menolak < 1 dengan string kosong dan > maks dengan pesan',
+      () {
+        expect(AturanRincianProduk.tolakJumlah(0, 5), '');
+        expect(AturanRincianProduk.tolakJumlah(3, 5), isNull);
+        expect(
+          AturanRincianProduk.tolakJumlah(6, 5),
+          'Jumlah maksimal sesuai stok varian (5).',
+        );
+      },
+    );
   });
 
   group('RincianProdukController', () {
@@ -167,39 +174,42 @@ void main() {
       c.dispose();
     });
 
-    test('tambahKeKeranjang memeriksa login, varian, stok, lalu memanggil repo', () async {
-      final vHabis = Varian(id: 1, ukuran: 'S', warna: 'Putih', stok: 0);
-      final vAda = Varian(id: 2, ukuran: 'M', warna: 'Putih', stok: 3);
-      repoProduk.hasilMuat = Sukses(_contohProduk(varian: [vHabis, vAda]));
-      final c = buatController();
+    test(
+      'tambahKeKeranjang memeriksa login, varian, stok, lalu memanggil repo',
+      () async {
+        final vHabis = Varian(id: 1, ukuran: 'S', warna: 'Putih', stok: 0);
+        final vAda = Varian(id: 2, ukuran: 'M', warna: 'Putih', stok: 3);
+        repoProduk.hasilMuat = Sukses(_contohProduk(varian: [vHabis, vAda]));
+        final c = buatController();
 
-      sudahLogin = false;
-      final rLogin = await c.tambahKeKeranjang();
-      expect(rLogin.jenis, JenisHasilTambah.perluLogin);
+        sudahLogin = false;
+        final rLogin = await c.tambahKeKeranjang();
+        expect(rLogin.jenis, JenisHasilTambah.perluLogin);
 
-      sudahLogin = true;
-      final rBelum = await c.tambahKeKeranjang();
-      expect(rBelum.jenis, JenisHasilTambah.belumPilihVarian);
+        sudahLogin = true;
+        final rBelum = await c.tambahKeKeranjang();
+        expect(rBelum.jenis, JenisHasilTambah.belumPilihVarian);
 
-      await c.muat();
-      c.pilihVarian(vHabis);
-      final rHabis = await c.tambahKeKeranjang();
-      expect(rHabis.jenis, JenisHasilTambah.varianHabis);
+        await c.muat();
+        c.pilihVarian(vHabis);
+        final rHabis = await c.tambahKeKeranjang();
+        expect(rHabis.jenis, JenisHasilTambah.varianHabis);
 
-      c.pilihVarian(vAda);
-      c.ubahJumlah(2);
-      final rSukses = await c.tambahKeKeranjang();
-      expect(rSukses.jenis, JenisHasilTambah.berhasil);
-      expect(repoKeranjang.terakhirProdukId, 7);
-      expect(repoKeranjang.terakhirVarianId, 2);
-      expect(repoKeranjang.terakhirJumlah, 2);
-      expect(sinkronCount, 1);
+        c.pilihVarian(vAda);
+        c.ubahJumlah(2);
+        final rSukses = await c.tambahKeKeranjang();
+        expect(rSukses.jenis, JenisHasilTambah.berhasil);
+        expect(repoKeranjang.terakhirProdukId, 7);
+        expect(repoKeranjang.terakhirVarianId, 2);
+        expect(repoKeranjang.terakhirJumlah, 2);
+        expect(sinkronCount, 1);
 
-      repoKeranjang.hasilTambah = const Gagal('Gagal server');
-      final rGagal = await c.tambahKeKeranjang();
-      expect(rGagal.jenis, JenisHasilTambah.gagal);
-      expect(rGagal.pesan, 'Gagal server');
-      c.dispose();
-    });
+        repoKeranjang.hasilTambah = const Gagal('Gagal server');
+        final rGagal = await c.tambahKeKeranjang();
+        expect(rGagal.jenis, JenisHasilTambah.gagal);
+        expect(rGagal.pesan, 'Gagal server');
+        c.dispose();
+      },
+    );
   });
 }

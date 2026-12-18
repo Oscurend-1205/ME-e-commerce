@@ -5,9 +5,11 @@ import '../../../models/keranjang.dart';
 import '../../../models/kurir.dart';
 import '../../../models/metode_pembayaran.dart';
 import '../../../services/layanan_api.dart';
+import '../domain/aturan_biaya.dart';
 import '../domain/checkout_repository.dart';
 import '../domain/opsi_ongkir.dart';
 import '../domain/permintaan_checkout.dart';
+import '../domain/promo_dipakai.dart';
 
 /// Implementasi memakai [LayananApi] (Dio, cache SQLite, antrean offline).
 class CheckoutRepositoryImpl implements CheckoutRepository {
@@ -50,6 +52,13 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
   }
 
   @override
+  Future<int> biayaPenanganan() async {
+    final r = await LayananApi.ambilPengaturanToko();
+    final data = r.berhasil && r.data is Map ? r.data as Map : const {};
+    return AturanBiaya.penangananDariPengaturan(data['biaya_penanganan']);
+  }
+
+  @override
   Future<Hasil<OpsiOngkir>> opsiOngkir({
     required String kotaId,
     required int beratGram,
@@ -87,14 +96,31 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
     required List<int> itemIds,
     int? alamatId,
     int? ongkirRajaOngkir,
+    String? kodePromo,
   }) async {
     final r = await LayananApi.estimasiCheckout(
       kurirId: kurirId,
       itemKeranjangIds: itemIds,
       alamatId: alamatId,
       ongkirRajaOngkir: ongkirRajaOngkir,
+      kodePromo: kodePromo,
     );
     if (r.berhasil && r.data != null) return Sukses(r.data!);
+    return _gagal(r);
+  }
+
+  @override
+  Future<Hasil<PromoDipakai>> cekPromo({
+    required String kode,
+    required List<int> itemIds,
+  }) async {
+    final r = await LayananApi.cekKodePromo(
+      kode: kode,
+      itemKeranjangIds: itemIds,
+    );
+    if (r.berhasil && r.data is Map<String, dynamic>) {
+      return Sukses(PromoDipakai.dariJson(r.data as Map<String, dynamic>));
+    }
     return _gagal(r);
   }
 
@@ -113,6 +139,7 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
       itemKeranjangIds: p.itemKeranjangIds,
       ongkirRajaOngkir: p.ongkirRajaOngkir,
       kurirLayanan: p.kurirLayanan,
+      kodePromo: p.kodePromo,
     );
     if (r.berhasil && r.data is Map<String, dynamic>) {
       return Sukses(r.data as Map<String, dynamic>);

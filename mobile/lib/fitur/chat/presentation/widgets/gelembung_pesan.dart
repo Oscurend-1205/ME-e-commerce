@@ -19,8 +19,18 @@ class PenandaTanggal extends StatelessWidget {
   const PenandaTanggal({super.key, required this.waktu});
 
   static const _bulan = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-    'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
   ];
 
   String get _teks {
@@ -54,7 +64,6 @@ class PenandaTanggal extends StatelessWidget {
   }
 }
 
-
 class GelembungPesan extends StatelessWidget {
   final PesanChat pesan;
   final bool tampilNama;
@@ -77,7 +86,10 @@ class GelembungPesan extends StatelessWidget {
     this.sayaId,
   });
 
-  static final RegExp _regexUrl = RegExp(r'(https?://[^\s]+)', caseSensitive: false);
+  static final RegExp _regexUrl = RegExp(
+    r'(https?://[^\s]+)',
+    caseSensitive: false,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -128,78 +140,76 @@ class GelembungPesan extends StatelessWidget {
               if ((d.primaryVelocity ?? 0) > 400) onBalas();
             },
             child: Container(
-            margin: EdgeInsets.only(top: tampilNama ? 10 : 3, bottom: 3),
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.s12,
-              AppSpace.s8,
-              AppSpace.s12,
-              AppSpace.s6,
-            ),
-            decoration: BoxDecoration(
-              color: milik ? AppColors.primary : AppColors.surface,
-              border: milik
-                  ? null
-                  : Border.all(color: AppColors.divider),
-              boxShadow: milik
-                  ? null
-                  : AppShadows.soft,
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(AppRadius.card),
-                topRight: const Radius.circular(AppRadius.card),
-                bottomLeft:
-                    Radius.circular(milik ? AppRadius.card : AppSpace.s6),
-                bottomRight:
-                    Radius.circular(milik ? AppSpace.s6 : AppRadius.card),
+              margin: EdgeInsets.only(top: tampilNama ? 10 : 3, bottom: 3),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.s12,
+                AppSpace.s8,
+                AppSpace.s12,
+                AppSpace.s6,
+              ),
+              decoration: BoxDecoration(
+                color: milik ? AppColors.primary : AppColors.surface,
+                border: milik ? null : Border.all(color: AppColors.divider),
+                boxShadow: milik ? null : AppShadows.soft,
+                borderRadius: BorderRadius.only(
+                  topLeft: const Radius.circular(AppRadius.card),
+                  topRight: const Radius.circular(AppRadius.card),
+                  bottomLeft: Radius.circular(
+                    milik ? AppRadius.card : AppSpace.s6,
+                  ),
+                  bottomRight: Radius.circular(
+                    milik ? AppSpace.s6 : AppRadius.card,
+                  ),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (tampilNama)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpace.s4),
+                      child: Text(
+                        pesan.pengirim?.nama ?? 'Pengguna ME',
+                        style: AppText.caption.copyWith(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.onSurfaceMuted,
+                        ),
+                      ),
+                    ),
+                  if (pesan.balasan != null && !pesan.dihapus)
+                    KutipanBalasan(balasan: pesan.balasan!, milikBubble: milik),
+                  _bangunIsiPesan(context, warnaTeks),
+                  const SizedBox(height: 3),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.max,
+                    children: [
+                      Text(
+                        formatWaktuChat(pesan.dibuatPada),
+                        style: TextStyle(fontSize: 10.5, color: warnaWaktu),
+                      ),
+                      if (milik && !pesan.dihapus) ...[
+                        const SizedBox(width: 4),
+                        Icon(
+                          switch (statusKirim) {
+                            0 => Icons.schedule,
+                            1 => Icons.done_rounded,
+                            _ => Icons.done_all_rounded,
+                          },
+                          size: 13.5,
+                          // Biru = sudah dibaca.
+                          color: statusKirim == 3
+                              ? const Color(0xFF38BDF8)
+                              : warnaWaktu,
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (tampilNama)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpace.s4),
-                    child: Text(
-                      pesan.pengirim?.nama ?? 'Pengguna ME',
-                      style: AppText.caption.copyWith(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.onSurfaceMuted,
-                      ),
-                    ),
-                  ),
-                if (pesan.balasan != null && !pesan.dihapus)
-                  KutipanBalasan(balasan: pesan.balasan!, milikBubble: milik),
-                _bangunIsiPesan(context, warnaTeks),
-                const SizedBox(height: 3),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  mainAxisSize: MainAxisSize.max,
-                  children: [
-                    Text(
-                      formatWaktuChat(pesan.dibuatPada),
-                      style: TextStyle(fontSize: 10.5, color: warnaWaktu),
-                    ),
-                    if (milik && !pesan.dihapus) ...[
-                      const SizedBox(width: 4),
-                      Icon(
-                        switch (statusKirim) {
-                          0 => Icons.schedule,
-                          1 => Icons.done_rounded,
-                          _ => Icons.done_all_rounded,
-                        },
-                        size: 13.5,
-                        // Biru = sudah dibaca.
-                        color: statusKirim == 3
-                            ? const Color(0xFF38BDF8)
-                            : warnaWaktu,
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
           ),
         ),
       ),
@@ -211,7 +221,11 @@ class GelembungPesan extends StatelessWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.block_rounded, size: 15, color: warnaTeks.withValues(alpha: 0.6)),
+          Icon(
+            Icons.block_rounded,
+            size: 15,
+            color: warnaTeks.withValues(alpha: 0.6),
+          ),
           const SizedBox(width: 6),
           Text(
             'Pesan ini telah dihapus',
@@ -250,9 +264,9 @@ class GelembungPesan extends StatelessWidget {
         onTap: pesan.lampiranUrl == null
             ? null
             : () => launchUrl(
-                  Uri.parse(pesan.lampiranUrl!),
-                  mode: LaunchMode.externalApplication,
-                ),
+                Uri.parse(pesan.lampiranUrl!),
+                mode: LaunchMode.externalApplication,
+              ),
         child: Container(
           padding: const EdgeInsets.all(AppSpace.s10),
           decoration: BoxDecoration(
@@ -371,8 +385,9 @@ class GelembungPesan extends StatelessWidget {
     }
 
     // Teks biasa: link otomatis + sebutan (@nama) yang di-tag.
-    final namaTag = pesan.tag.map((t) => t.nama).where((n) => n.isNotEmpty).toList()
-      ..sort((x, y) => y.length.compareTo(x.length));
+    final namaTag =
+        pesan.tag.map((t) => t.nama).where((n) => n.isNotEmpty).toList()
+          ..sort((x, y) => y.length.compareTo(x.length));
     final regex = namaTag.isEmpty
         ? _regexUrl
         : RegExp(
@@ -384,7 +399,9 @@ class GelembungPesan extends StatelessWidget {
     int indeksTerakhir = 0;
     for (final match in regex.allMatches(pesan.isi)) {
       if (match.start > indeksTerakhir) {
-        spans.add(TextSpan(text: pesan.isi.substring(indeksTerakhir, match.start)));
+        spans.add(
+          TextSpan(text: pesan.isi.substring(indeksTerakhir, match.start)),
+        );
       }
       final teksCocok = match.group(0)!;
       final adalahLink = teksCocok.toLowerCase().startsWith('http');
@@ -393,13 +410,18 @@ class GelembungPesan extends StatelessWidget {
           TextSpan(
             text: teksCocok,
             style: TextStyle(
-              color: pesan.milikSaya ? const Color(0xFFFDE68A) : const Color(0xFF0284C7),
+              color: pesan.milikSaya
+                  ? const Color(0xFFFDE68A)
+                  : const Color(0xFF0284C7),
               decoration: TextDecoration.underline,
               fontWeight: FontWeight.w500,
             ),
             recognizer: TapGestureRecognizer()
               ..onTap = () {
-                launchUrl(Uri.parse(teksCocok), mode: LaunchMode.externalApplication);
+                launchUrl(
+                  Uri.parse(teksCocok),
+                  mode: LaunchMode.externalApplication,
+                );
               },
           ),
         );
@@ -408,7 +430,9 @@ class GelembungPesan extends StatelessWidget {
           TextSpan(
             text: teksCocok,
             style: TextStyle(
-              color: pesan.milikSaya ? const Color(0xFF7DD3FC) : const Color(0xFF0369A1),
+              color: pesan.milikSaya
+                  ? const Color(0xFF7DD3FC)
+                  : const Color(0xFF0369A1),
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -433,7 +457,11 @@ class GelembungPesan extends StatelessWidget {
 class KutipanBalasan extends StatelessWidget {
   final BalasanChat balasan;
   final bool milikBubble;
-  const KutipanBalasan({super.key, required this.balasan, required this.milikBubble});
+  const KutipanBalasan({
+    super.key,
+    required this.balasan,
+    required this.milikBubble,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -454,7 +482,9 @@ class KutipanBalasan extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            balasan.milikSaya ? 'Anda' : (balasan.pengirimNama ?? 'Pengguna ME'),
+            balasan.milikSaya
+                ? 'Anda'
+                : (balasan.pengirimNama ?? 'Pengguna ME'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -479,4 +509,3 @@ class KutipanBalasan extends StatelessWidget {
     );
   }
 }
-

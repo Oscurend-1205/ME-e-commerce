@@ -16,7 +16,8 @@ class AturanMidtrans {
     'Alasan lainnya (tulis di bawah)',
   ];
 
-  static const String alasanCodBawaan = 'Pengguna memilih COD dari Midtrans Snap';
+  static const String alasanCodBawaan =
+      'Pengguna memilih COD dari Midtrans Snap';
 
   static bool codDiizinkan(int total) => total <= batasCod;
 

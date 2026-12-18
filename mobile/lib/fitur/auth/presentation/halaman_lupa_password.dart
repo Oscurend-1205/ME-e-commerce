@@ -104,47 +104,47 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
     return ListenableBuilder(
       listenable: _c,
       builder: (context, _) {
-    return Scaffold(
-      backgroundColor: TemaAplikasi.surfaceWhite,
-      appBar: AppBar(
-        backgroundColor: TemaAplikasi.surfaceWhite,
-        foregroundColor: TemaAplikasi.primary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 12, 28, 40),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Lupa Password',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w500,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _c.kodeTerkirim
-                    ? 'Masukkan kode 6 digit yang kami kirim ke ${_emailController.text.trim()}, lalu buat password baru.'
-                    : 'Masukkan email akun Anda. Kami akan mengirim kode untuk mengatur ulang password.',
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: TemaAplikasi.secondary,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 32),
-              _c.kodeTerkirim ? _bangunFormReset() : _bangunFormEmail(),
-            ],
+        return Scaffold(
+          backgroundColor: TemaAplikasi.surfaceWhite,
+          appBar: AppBar(
+            backgroundColor: TemaAplikasi.surfaceWhite,
+            foregroundColor: TemaAplikasi.primary,
+            elevation: 0,
+            scrolledUnderElevation: 0,
           ),
-        ),
-      ),
-    );
-  },
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(28, 12, 28, 40),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Lupa Password',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                      color: TemaAplikasi.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    _c.kodeTerkirim
+                        ? 'Masukkan kode 6 digit yang kami kirim ke ${_emailController.text.trim()}, lalu buat password baru.'
+                        : 'Masukkan email akun Anda. Kami akan mengirim kode untuk mengatur ulang password.',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: TemaAplikasi.secondary,
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  _c.kodeTerkirim ? _bangunFormReset() : _bangunFormEmail(),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -165,8 +165,9 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
               if (value == null || value.trim().isEmpty) {
                 return 'Email wajib diisi.';
               }
-              if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
-                  .hasMatch(value.trim())) {
+              if (!RegExp(
+                r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+              ).hasMatch(value.trim())) {
                 return 'Format email tidak valid.';
               }
               return null;
@@ -193,7 +194,10 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
             maxLength: 6,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             style: const TextStyle(fontSize: 18, letterSpacing: 6),
-            decoration: const InputDecoration(hintText: '000000', counterText: ''),
+            decoration: const InputDecoration(
+              hintText: '000000',
+              counterText: '',
+            ),
             validator: (value) {
               if (value == null || value.trim().length != 6) {
                 return 'Kode reset terdiri dari 6 angka.';
@@ -266,9 +270,9 @@ class _HalamanLupaPasswordState extends State<HalamanLupaPassword> {
               onPressed: _c.sedangMemproses
                   ? null
                   : () {
-                        _c.gantiEmail();
-                        _kodeController.clear();
-                      },
+                      _c.gantiEmail();
+                      _kodeController.clear();
+                    },
               child: const Text(
                 'Ganti email',
                 style: TextStyle(fontSize: 13, color: TemaAplikasi.secondary),

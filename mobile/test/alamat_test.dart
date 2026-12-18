@@ -96,7 +96,8 @@ class _Lokasi implements LokasiRepository {
   Future<HasilLokasiGps> lokasiSaatIni() async => gps;
 
   @override
-  Future<HasilReverseGeocode?> reverseGeocode(double lat, double lng) async => geo;
+  Future<HasilReverseGeocode?> reverseGeocode(double lat, double lng) async =>
+      geo;
 
   @override
   Future<HasilCocokanRajaOngkir?> cocokanDestinasi({
@@ -111,7 +112,9 @@ class _Lokasi implements LokasiRepository {
   Future<({double lat, double lng})?> geocodeAlamat(String kueri) async => koor;
 
   @override
-  Future<Hasil<List<DestinasiRajaOngkir>>> cariDestinasi(String kataKunci) async {
+  Future<Hasil<List<DestinasiRajaOngkir>>> cariDestinasi(
+    String kataKunci,
+  ) async {
     kueriCari.add(kataKunci);
     return hasilCari;
   }
@@ -165,8 +168,14 @@ void main() {
     });
 
     test('alamat lengkap tidak menggandakan teks kota', () {
-      expect(AturanAlamat.alamatLengkap('Jl. A 1', 'Sleman - 55511'), 'Jl. A 1, Sleman - 55511');
-      expect(AturanAlamat.alamatLengkap('Jl. A 1, Sleman - 55511', 'Sleman - 55511'), 'Jl. A 1, Sleman - 55511');
+      expect(
+        AturanAlamat.alamatLengkap('Jl. A 1', 'Sleman - 55511'),
+        'Jl. A 1, Sleman - 55511',
+      );
+      expect(
+        AturanAlamat.alamatLengkap('Jl. A 1, Sleman - 55511', 'Sleman - 55511'),
+        'Jl. A 1, Sleman - 55511',
+      );
       expect(AturanAlamat.alamatLengkap(' Jl. A 1 ', ''), 'Jl. A 1');
     });
 
@@ -181,7 +190,10 @@ void main() {
   group('SimpanAlamat', () {
     test('kota wajib', () async {
       final repo = _RepoAlamat();
-      final hasil = await SimpanAlamat(repo)(_a('1', kotaId: null), simpanKeAkun: true);
+      final hasil = await SimpanAlamat(repo)(
+        _a('1', kotaId: null),
+        simpanKeAkun: true,
+      );
       expect((hasil as Gagal<Alamat>).kode, SimpanAlamat.kodeKotaWajib);
       expect(repo.disimpan, isNull);
     });
@@ -194,28 +206,34 @@ void main() {
       expect(repo.disimpan, isNull);
     });
 
-    test('simpan ke akun meneruskan ke repositori; galat diberi pesan bawaan', () async {
-      final repo = _RepoAlamat();
-      await SimpanAlamat(repo)(_a('1'), simpanKeAkun: true);
-      expect(repo.disimpan?.id, '1');
+    test(
+      'simpan ke akun meneruskan ke repositori; galat diberi pesan bawaan',
+      () async {
+        final repo = _RepoAlamat();
+        await SimpanAlamat(repo)(_a('1'), simpanKeAkun: true);
+        expect(repo.disimpan?.id, '1');
 
-      repo.hasilSimpan = const Gagal('');
-      final gagal = await SimpanAlamat(repo)(_a('1'), simpanKeAkun: true);
-      expect((gagal as Gagal<Alamat>).pesan, 'Gagal menyimpan alamat.');
-    });
+        repo.hasilSimpan = const Gagal('');
+        final gagal = await SimpanAlamat(repo)(_a('1'), simpanKeAkun: true);
+        expect((gagal as Gagal<Alamat>).pesan, 'Gagal menyimpan alamat.');
+      },
+    );
   });
 
   group('TentukanWilayahTitik', () {
-    test('cocok → WilayahCocok, tak cocok → WilayahTerdeteksi, tanpa geo → TakDikenal', () async {
-      final l = _Lokasi();
-      expect(await TentukanWilayahTitik(l)(1, 2), isA<WilayahCocok>());
+    test(
+      'cocok → WilayahCocok, tak cocok → WilayahTerdeteksi, tanpa geo → TakDikenal',
+      () async {
+        final l = _Lokasi();
+        expect(await TentukanWilayahTitik(l)(1, 2), isA<WilayahCocok>());
 
-      l.cocok = null;
-      expect(await TentukanWilayahTitik(l)(1, 2), isA<WilayahTerdeteksi>());
+        l.cocok = null;
+        expect(await TentukanWilayahTitik(l)(1, 2), isA<WilayahTerdeteksi>());
 
-      l.geo = null;
-      expect(await TentukanWilayahTitik(l)(1, 2), isA<WilayahTakDikenal>());
-    });
+        l.geo = null;
+        expect(await TentukanWilayahTitik(l)(1, 2), isA<WilayahTakDikenal>());
+      },
+    );
   });
 
   group('BukuAlamatController', () {
@@ -226,7 +244,10 @@ void main() {
     );
 
     test('filter dan penerusan perubahan daftar dari repositori', () {
-      final repo = _RepoAlamat([_a('1', utama: true), _a('2', label: 'Kantor')]);
+      final repo = _RepoAlamat([
+        _a('1', utama: true),
+        _a('2', label: 'Kantor'),
+      ]);
       final c = buat(repo);
       var n = 0;
       c.addListener(() => n++);
@@ -321,7 +342,10 @@ void main() {
 
     test('GPS gagal: mengembalikan pesan dan status', () async {
       final l = _Lokasi()
-        ..gps = const HasilLokasiGps(berhasil: false, pesanGalat: 'Izin ditolak');
+        ..gps = const HasilLokasiGps(
+          berhasil: false,
+          pesanGalat: 'Izin ditolak',
+        );
       final c = _form(_RepoAlamat(), l);
       expect(await c.gunakanLokasiSaatIni(), 'Izin ditolak');
       expect(c.statusPeta, 'Izin ditolak');
@@ -329,16 +353,19 @@ void main() {
       c.dispose();
     });
 
-    test('titik tanpa kecocokan RajaOngkir: simpan nama kota, minta pilih manual', () async {
-      final l = _Lokasi()..cocok = null;
-      final c = _form(_RepoAlamat(), l);
-      await c.prosesKoordinat(-7.7, 110.4);
-      expect(c.kotaId, isNull);
-      expect(c.kotaNama, 'Sleman');
-      expect(c.kota.text, 'Sleman, DIY');
-      expect(c.statusPeta, contains('manual'));
-      c.dispose();
-    });
+    test(
+      'titik tanpa kecocokan RajaOngkir: simpan nama kota, minta pilih manual',
+      () async {
+        final l = _Lokasi()..cocok = null;
+        final c = _form(_RepoAlamat(), l);
+        await c.prosesKoordinat(-7.7, 110.4);
+        expect(c.kotaId, isNull);
+        expect(c.kotaNama, 'Sleman');
+        expect(c.kota.text, 'Sleman, DIY');
+        expect(c.statusPeta, contains('manual'));
+        c.dispose();
+      },
+    );
 
     test('titik tanpa geocode: hanya koordinat', () async {
       final l = _Lokasi()..geo = null;
@@ -362,16 +389,19 @@ void main() {
       c.dispose();
     });
 
-    test('simpan: kota belum dipilih → Gagal, tidak memanggil repositori', () async {
-      final repo = _RepoAlamat();
-      final c = _form(repo, _Lokasi());
-      c.alamat.text = 'Jl. A';
-      final hasil = await c.simpan();
-      expect(hasil, isA<Gagal<Alamat>>());
-      expect(repo.disimpan, isNull);
-      expect(c.sedangMenyimpan, isFalse);
-      c.dispose();
-    });
+    test(
+      'simpan: kota belum dipilih → Gagal, tidak memanggil repositori',
+      () async {
+        final repo = _RepoAlamat();
+        final c = _form(repo, _Lokasi());
+        c.alamat.text = 'Jl. A';
+        final hasil = await c.simpan();
+        expect(hasil, isA<Gagal<Alamat>>());
+        expect(repo.disimpan, isNull);
+        expect(c.sedangMenyimpan, isFalse);
+        c.dispose();
+      },
+    );
 
     test('simpan ke akun membangun alamat lengkap dan meneruskannya', () async {
       final repo = _RepoAlamat();
@@ -393,18 +423,21 @@ void main() {
       c.dispose();
     });
 
-    test('dari checkout tanpa "simpan ke buku alamat": alamat sekali pakai', () async {
-      final repo = _RepoAlamat();
-      final c = _form(repo, _Lokasi(), opsiSimpan: true);
-      await c.prosesKoordinat(-7.7, 110.4);
-      c.ubahSimpanKeBuku(false);
+    test(
+      'dari checkout tanpa "simpan ke buku alamat": alamat sekali pakai',
+      () async {
+        final repo = _RepoAlamat();
+        final c = _form(repo, _Lokasi(), opsiSimpan: true);
+        await c.prosesKoordinat(-7.7, 110.4);
+        c.ubahSimpanKeBuku(false);
 
-      final hasil = await c.simpan();
+        final hasil = await c.simpan();
 
-      expect(hasil, isA<Sukses<Alamat>>());
-      expect(repo.disimpan, isNull);
-      c.dispose();
-    });
+        expect(hasil, isA<Sukses<Alamat>>());
+        expect(repo.disimpan, isNull);
+        c.dispose();
+      },
+    );
 
     test('belum login: alamat sekali pakai', () async {
       final repo = _RepoAlamat();

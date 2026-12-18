@@ -79,7 +79,8 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder: (context) => HalamanRincianPesanan(pesananId: widget.pesananId),
+        builder: (context) =>
+            HalamanRincianPesanan(pesananId: widget.pesananId),
       ),
     );
   }
@@ -94,9 +95,7 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: AppColors.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppRadius.panelAll,
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.panelAll),
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(
@@ -126,7 +125,8 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                     await _c.simulasiBayar();
                   },
                 ),
-              if (kDebugMode || Konstan.modeUts) const SizedBox(height: AppSpace.s8),
+              if (kDebugMode || Konstan.modeUts)
+                const SizedBox(height: AppSpace.s8),
               PrimaryPillButton(
                 label: 'Refresh status',
                 onPressed: () {
@@ -181,7 +181,10 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                       color: AppColors.onSurface,
                     ),
                     const SizedBox(width: AppSpace.s8),
-                    Text('Batas waktu pembayaran', style: AppText.title.copyWith(fontSize: 13)),
+                    Text(
+                      'Batas waktu pembayaran',
+                      style: AppText.title.copyWith(fontSize: 13),
+                    ),
                   ],
                 ),
                 Text(
@@ -220,14 +223,17 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                         vertical: AppSpace.s4,
                       ),
                       decoration: BoxDecoration(
-                        color: (_c.pembayaranDiterima
-                                ? AppColors.success
-                                : AppColors.warning)
-                            .withValues(alpha: 0.1),
+                        color:
+                            (_c.pembayaranDiterima
+                                    ? AppColors.success
+                                    : AppColors.warning)
+                                .withValues(alpha: 0.1),
                         borderRadius: AppRadius.pillAll,
                       ),
                       child: Text(
-                        _c.pembayaranDiterima ? 'DIBAYAR' : 'MENUNGGU PEMBAYARAN',
+                        _c.pembayaranDiterima
+                            ? 'DIBAYAR'
+                            : 'MENUNGGU PEMBAYARAN',
                         style: AppText.label.copyWith(
                           fontSize: 10,
                           color: _c.pembayaranDiterima
@@ -260,15 +266,24 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
               children: [
                 Text('Panduan pembayaran', style: AppText.title),
                 const SizedBox(height: AppSpace.s16),
-                _instruksiLangkah(1, 'Buka aplikasi e-wallet atau mobile banking favorit Anda.'),
+                _instruksiLangkah(
+                  1,
+                  'Buka aplikasi e-wallet atau mobile banking favorit Anda.',
+                ),
                 const SizedBox(height: AppSpace.s12),
                 _instruksiLangkah(2, 'Pilih menu "Bayar" atau "Scan QRIS".'),
                 const SizedBox(height: AppSpace.s12),
                 _instruksiLangkah(3, 'Arahkan kamera ke QR Code di atas.'),
                 const SizedBox(height: AppSpace.s12),
-                _instruksiLangkah(4, 'Pastikan nominal tepat ${formatRupiah(widget.total)}.'),
+                _instruksiLangkah(
+                  4,
+                  'Pastikan nominal tepat ${formatRupiah(widget.total)}.',
+                ),
                 const SizedBox(height: AppSpace.s12),
-                _instruksiLangkah(5, 'Masukkan PIN. Halaman ini terverifikasi otomatis.'),
+                _instruksiLangkah(
+                  5,
+                  'Masukkan PIN. Halaman ini terverifikasi otomatis.',
+                ),
               ],
             ),
           ),
@@ -461,7 +476,9 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                 label: isMidtransOfficial ? 'Salin URL QR' : 'Salin kode QRIS',
                 ikon: Icons.copy_rounded,
                 onPressed: () {
-                  final stringToCopy = isMidtransOfficial ? effectiveQrUrl : effectiveQrString;
+                  final stringToCopy = isMidtransOfficial
+                      ? effectiveQrUrl
+                      : effectiveQrString;
                   Clipboard.setData(ClipboardData(text: stringToCopy));
                   AppToast.tampilkan(
                     context,
@@ -476,7 +493,9 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
                 label: 'Simulator',
                 ikon: Icons.open_in_new_rounded,
                 onPressed: () {
-                  Clipboard.setData(const ClipboardData(text: AturanQris.urlSimulator));
+                  Clipboard.setData(
+                    const ClipboardData(text: AturanQris.urlSimulator),
+                  );
                   AppToast.tampilkan(
                     context,
                     pesan: 'Link Midtrans QRIS Simulator disalin.',
@@ -515,7 +534,10 @@ class _HalamanPembayaranQrisState extends State<HalamanPembayaranQris> {
         Expanded(
           child: Text(
             teks,
-            style: AppText.body.copyWith(color: AppColors.onSurfaceMuted, height: 1.4),
+            style: AppText.body.copyWith(
+              color: AppColors.onSurfaceMuted,
+              height: 1.4,
+            ),
           ),
         ),
       ],

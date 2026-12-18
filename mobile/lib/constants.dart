@@ -10,12 +10,17 @@ class Konstan {
   static Future<void> inisialisasiJaringanOtomatis() async {
     // Build release memakai server produksi; probe ADB reverse hanya untuk debug.
     if (kReleaseMode) return;
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android && customHost == null) {
+    if (!kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android &&
+        customHost == null) {
       const envApi = String.fromEnvironment('API_URL');
       if (envApi.isEmpty) {
         try {
-          final socket = await Socket.connect('127.0.0.1', 8000,
-              timeout: const Duration(milliseconds: 600));
+          final socket = await Socket.connect(
+            '127.0.0.1',
+            8000,
+            timeout: const Duration(milliseconds: 600),
+          );
           socket.destroy();
           customHost = 'http://127.0.0.1:8000';
         } catch (_) {}
@@ -102,7 +107,9 @@ class Konstan {
 
   /// Harus sama dengan MIDTRANS_IS_PRODUCTION di backend. Default sandbox;
   /// build dengan `--dart-define=MIDTRANS_PRODUCTION=true` saat memakai key produksi.
-  static const bool midtransProduksi = bool.fromEnvironment('MIDTRANS_PRODUCTION');
+  static const bool midtransProduksi = bool.fromEnvironment(
+    'MIDTRANS_PRODUCTION',
+  );
 
   static String get midtransRedirectBase => midtransProduksi
       ? 'https://app.midtrans.com/snap/v4/redirection'

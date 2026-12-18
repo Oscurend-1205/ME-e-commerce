@@ -317,7 +317,16 @@ class _HalamanBuktiTransaksiState extends State<HalamanBuktiTransaksi> {
                           for (final d in item) _barisItem(d),
                           const Divider(height: AppSpace.s24),
                           _barisInfo('Subtotal', formatRupiah(p.subtotal)),
+                          if (p.diskon > 0)
+                            _barisInfo(
+                              'Diskon ${p.kodePromo ?? ''}'.trim(),
+                              '-${formatRupiah(p.diskon)}',
+                            ),
                           _barisInfo('Ongkos kirim', formatRupiah(p.ongkir)),
+                          _barisInfo(
+                            'Biaya penanganan',
+                            formatRupiah(p.biayaPenanganan),
+                          ),
                           _barisInfo(
                             'Total',
                             formatRupiah(p.total),
@@ -400,7 +409,11 @@ class _HalamanBuktiTransaksiState extends State<HalamanBuktiTransaksi> {
     }
     b
       ..writeln('Subtotal    : ${formatRupiah(p.subtotal)}')
+      ..writeAll([
+        if (p.diskon > 0) 'Diskon      : -${formatRupiah(p.diskon)}\n',
+      ])
       ..writeln('Ongkir      : ${formatRupiah(p.ongkir)}')
+      ..writeln('Penanganan  : ${formatRupiah(p.biayaPenanganan)}')
       ..writeln('TOTAL       : ${formatRupiah(p.total)}');
     if (p.nomorResi != null && p.nomorResi!.isNotEmpty) {
       b.writeln('No. resi    : ${p.nomorResi}');

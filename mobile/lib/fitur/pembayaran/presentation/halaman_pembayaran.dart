@@ -331,9 +331,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: AppColors.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppRadius.panelAll,
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.panelAll),
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(
@@ -357,7 +355,10 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                   ),
                   const SizedBox(width: AppSpace.s12),
                   Expanded(
-                    child: Text('Batalkan pesanan?', style: AppText.h2.copyWith(fontSize: 17)),
+                    child: Text(
+                      'Batalkan pesanan?',
+                      style: AppText.h2.copyWith(fontSize: 17),
+                    ),
                   ),
                 ],
               ),
@@ -422,16 +423,17 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: AppColors.surface,
-        shape: const RoundedRectangleBorder(
-          borderRadius: AppRadius.panelAll,
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.panelAll),
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.s24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Tinggalkan pembayaran?', style: AppText.h2.copyWith(fontSize: 17)),
+              Text(
+                'Tinggalkan pembayaran?',
+                style: AppText.h2.copyWith(fontSize: 17),
+              ),
               const SizedBox(height: AppSpace.s12),
               Text(
                 'Pesanan Anda tetap tersimpan. Anda dapat menyelesaikan pembayaran kapan saja dari menu Pesanan Saya.',
@@ -660,9 +662,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
           ],
         );
       }
-      return const Center(
-        child: CircularProgressIndicator(strokeWidth: 2.5),
-      );
+      return const Center(child: CircularProgressIndicator(strokeWidth: 2.5));
     }
 
     // Fallback umum
@@ -815,8 +815,7 @@ class _HalamanPembayaranState extends State<HalamanPembayaran> {
                 if (kDebugMode || Konstan.modeUts)
                   _AksiTeksPanel(
                     label: 'Simulasi dev',
-                    onTap:
-                        _c.sedangMemeriksa ? null : _c.simulasiBayarDev,
+                    onTap: _c.sedangMemeriksa ? null : _c.simulasiBayarDev,
                   ),
               ],
             ),

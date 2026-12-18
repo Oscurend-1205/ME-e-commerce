@@ -17,11 +17,13 @@ class ChatRepositoryImpl implements ChatRepository {
   static Map<String, dynamic>? _peta(dynamic data) =>
       data is Map ? Map<String, dynamic>.from(data) : null;
 
-  static List<T> _daftar<T>(dynamic data, T Function(Map<String, dynamic>) buat) =>
-      (data is List ? data : const [])
-          .whereType<Map>()
-          .map((e) => buat(Map<String, dynamic>.from(e)))
-          .toList();
+  static List<T> _daftar<T>(
+    dynamic data,
+    T Function(Map<String, dynamic>) buat,
+  ) => (data is List ? data : const [])
+      .whereType<Map>()
+      .map((e) => buat(Map<String, dynamic>.from(e)))
+      .toList();
 
   static Gagal<T> _gagal<T>(ApiResponse r) => Gagal<T>(r.message, kode: r.code);
 
@@ -60,8 +62,7 @@ class ChatRepositoryImpl implements ChatRepository {
   ValueListenable<int> get belumDibaca => StateChat.belumDibacaNotifier;
 
   @override
-  ValueListenable<int> get permintaanMasuk =>
-      StateChat.permintaanMasukNotifier;
+  ValueListenable<int> get permintaanMasuk => StateChat.permintaanMasukNotifier;
 
   @override
   ValueListenable<int> get versi => StateChat.versiNotifier;

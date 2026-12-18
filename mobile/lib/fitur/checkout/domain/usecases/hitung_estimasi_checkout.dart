@@ -13,12 +13,14 @@ class HitungEstimasiCheckout {
     required Kurir kurir,
     required List<int> itemIds,
     Alamat? alamat,
+    String? kodePromo,
   }) {
     return _repo.estimasi(
       kurirId: kurir.id,
       itemIds: itemIds,
       alamatId: alamat?.serverId,
       ongkirRajaOngkir: kurir.isRajaOngkir ? kurir.tarif : null,
+      kodePromo: kodePromo,
     );
   }
 }

@@ -184,8 +184,7 @@ class _RepoChat implements ChatRepository {
   }
 
   @override
-  Future<Hasil<void>> keluarGrup(int grupId) async =>
-      const Sukses<void>(null);
+  Future<Hasil<void>> keluarGrup(int grupId) async => const Sukses<void>(null);
 
   @override
   Future<Hasil<List<PesanChat>>> pesan(
@@ -301,10 +300,7 @@ void main() {
         ),
         'Ani: hi',
       );
-      expect(
-        AturanChat.pratinjau(_percakapan(1, pesanTerakhir: 'hi')),
-        'hi',
-      );
+      expect(AturanChat.pratinjau(_percakapan(1, pesanTerakhir: 'hi')), 'hi');
     });
 
     test('galatFormGrup: pilih teman mengalahkan nama', () {
@@ -313,7 +309,11 @@ void main() {
         'Pilih minimal satu teman.',
       );
       expect(
-        AturanChat.galatFormGrup(modeTambah: false, nama: ' ', jumlahDipilih: 1),
+        AturanChat.galatFormGrup(
+          modeTambah: false,
+          nama: ' ',
+          jumlahDipilih: 1,
+        ),
         'Isi nama grup terlebih dahulu.',
       );
       expect(
@@ -337,13 +337,16 @@ void main() {
       expect(AturanChat.tombolPermintaan('belum_berteman').aktif, isTrue);
     });
 
-    test('idTerakhir mengabaikan pesan sementara; pesanBaru menyaring duplikat', () {
-      final ada = [_pesan(3), _pesan(-5, dikirim: true), _pesan(8)];
-      expect(AturanChat.idTerakhir(ada), 8);
-      expect(AturanChat.idTerakhir(const []), 0);
-      final baru = AturanChat.pesanBaru(ada, [_pesan(8), _pesan(9)]);
-      expect(baru.map((p) => p.id), [9]);
-    });
+    test(
+      'idTerakhir mengabaikan pesan sementara; pesanBaru menyaring duplikat',
+      () {
+        final ada = [_pesan(3), _pesan(-5, dikirim: true), _pesan(8)];
+        expect(AturanChat.idTerakhir(ada), 8);
+        expect(AturanChat.idTerakhir(const []), 0);
+        final baru = AturanChat.pesanBaru(ada, [_pesan(8), _pesan(9)]);
+        expect(baru.map((p) => p.id), [9]);
+      },
+    );
 
     test('statusKirim & teksMengetik', () {
       const s = StatusChat(diterimaSemuaId: 5, dibacaSemuaId: 3);
@@ -353,9 +356,15 @@ void main() {
       expect(AturanChat.statusKirim(_pesan(6), s), 1);
 
       const m = StatusChat(
-        mengetik: [TagChat(id: 1, nama: 'Ani'), TagChat(id: 2, nama: 'Budi')],
+        mengetik: [
+          TagChat(id: 1, nama: 'Ani'),
+          TagChat(id: 2, nama: 'Budi'),
+        ],
       );
-      expect(AturanChat.teksMengetik(m, grup: true), 'Ani, Budi sedang mengetik…');
+      expect(
+        AturanChat.teksMengetik(m, grup: true),
+        'Ani, Budi sedang mengetik…',
+      );
       expect(AturanChat.teksMengetik(m, grup: false), 'sedang mengetik…');
       expect(AturanChat.teksMengetik(const StatusChat(), grup: true), isNull);
     });
@@ -405,7 +414,10 @@ void main() {
       ];
       final g = _percakapan(1, tipe: 'grup', anggota: anggota);
       expect(AturanChat.kandidatTag(g, 'ani', 1).length, 6);
-      expect(AturanChat.kandidatTag(g, 'ani', 1).any((a) => a.id == 1), isFalse);
+      expect(
+        AturanChat.kandidatTag(g, 'ani', 1).any((a) => a.id == 1),
+        isFalse,
+      );
       expect(AturanChat.kandidatTag(g, 'zed', null).single.id, 50);
       expect(AturanChat.kandidatTag(g, null, null), isEmpty);
       expect(
@@ -422,25 +434,36 @@ void main() {
     });
 
     test('tagTerpakai hanya yang masih tertulis', () {
-      expect(
-        AturanChat.tagTerpakai('halo @Ani', {1: 'Ani', 2: 'Budi'}),
-        {1: 'Ani'},
-      );
+      expect(AturanChat.tagTerpakai('halo @Ani', {1: 'Ani', 2: 'Budi'}), {
+        1: 'Ani',
+      });
     });
 
     test('bolehHapus: milik sendiri atau admin grup', () {
       final pribadi = _percakapan(1);
       final grupAdmin = _percakapan(1, tipe: 'grup', peranSaya: 'admin');
-      expect(AturanChat.bolehHapus(_pesan(1, milikSaya: true), pribadi), isTrue);
+      expect(
+        AturanChat.bolehHapus(_pesan(1, milikSaya: true), pribadi),
+        isTrue,
+      );
       expect(AturanChat.bolehHapus(_pesan(1), pribadi), isFalse);
       expect(AturanChat.bolehHapus(_pesan(1), grupAdmin), isTrue);
-      expect(AturanChat.bolehHapus(_pesan(1, sistem: true), grupAdmin), isFalse);
       expect(
-        AturanChat.bolehHapus(_pesan(1, milikSaya: true, dihapus: true), pribadi),
+        AturanChat.bolehHapus(_pesan(1, sistem: true), grupAdmin),
         isFalse,
       );
       expect(
-        AturanChat.bolehHapus(_pesan(1, milikSaya: true, dikirim: true), pribadi),
+        AturanChat.bolehHapus(
+          _pesan(1, milikSaya: true, dihapus: true),
+          pribadi,
+        ),
+        isFalse,
+      );
+      expect(
+        AturanChat.bolehHapus(
+          _pesan(1, milikSaya: true, dikirim: true),
+          pribadi,
+        ),
         isFalse,
       );
     });
@@ -459,14 +482,17 @@ void main() {
   });
 
   group('Use case', () {
-    test('AksiPermintaanTeman menerima bila meminta pertemanan, selain itu kirim', () async {
-      final repo = _RepoChat();
-      final aksi = AksiPermintaanTeman(repo);
-      await aksi(_profil(1, status: 'meminta_pertemanan', permintaanId: 42));
-      await aksi(_profil(2, status: 'belum_berteman'));
-      await aksi(_profil(3, status: 'meminta_pertemanan'));
-      expect(repo.panggilan, ['terima:42', 'kirim:ME2', 'kirim:ME3']);
-    });
+    test(
+      'AksiPermintaanTeman menerima bila meminta pertemanan, selain itu kirim',
+      () async {
+        final repo = _RepoChat();
+        final aksi = AksiPermintaanTeman(repo);
+        await aksi(_profil(1, status: 'meminta_pertemanan', permintaanId: 42));
+        await aksi(_profil(2, status: 'belum_berteman'));
+        await aksi(_profil(3, status: 'meminta_pertemanan'));
+        expect(repo.panggilan, ['terima:42', 'kirim:ME2', 'kirim:ME3']);
+      },
+    );
 
     test('SimpanGrup memilih buat grup atau tambah anggota', () async {
       final repo = _RepoChat();
@@ -496,19 +522,22 @@ void main() {
       c.dispose();
     });
 
-    test('gagal memuat menyimpan galat dan mempertahankan daftar lama', () async {
-      final repo = _RepoChat()..percakapan = [_percakapan(1)];
-      final c = DaftarChatController(repo: repo)..mulai();
-      await Future<void>.delayed(Duration.zero);
-      repo.hasilPercakapan = const Gagal('Offline');
-      await c.muatSemua();
-      expect(c.galat, 'Offline');
-      expect(c.percakapan.length, 1);
-      repo.hasilPercakapan = null;
-      await c.muatSemua();
-      expect(c.galat, isNull);
-      c.dispose();
-    });
+    test(
+      'gagal memuat menyimpan galat dan mempertahankan daftar lama',
+      () async {
+        final repo = _RepoChat()..percakapan = [_percakapan(1)];
+        final c = DaftarChatController(repo: repo)..mulai();
+        await Future<void>.delayed(Duration.zero);
+        repo.hasilPercakapan = const Gagal('Offline');
+        await c.muatSemua();
+        expect(c.galat, 'Offline');
+        expect(c.percakapan.length, 1);
+        repo.hasilPercakapan = null;
+        await c.muatSemua();
+        expect(c.galat, isNull);
+        c.dispose();
+      },
+    );
 
     test('segarkan memeriksa ringkasan lalu memuat ulang', () async {
       final repo = _RepoChat();
@@ -598,26 +627,32 @@ void main() {
   });
 
   group('RuangChatController', () {
-    RuangChatController buat(_RepoChat repo, {PercakapanChat? p, _Pemilih? pem}) =>
-        RuangChatController(
-          percakapan: p ?? _percakapan(1),
-          repo: repo,
-          pemilih: pem ?? _Pemilih(),
-          intervalPolling: null,
-        );
+    RuangChatController buat(
+      _RepoChat repo, {
+      PercakapanChat? p,
+      _Pemilih? pem,
+    }) => RuangChatController(
+      percakapan: p ?? _percakapan(1),
+      repo: repo,
+      pemilih: pem ?? _Pemilih(),
+      intervalPolling: null,
+    );
 
-    test('mulai menandai percakapan aktif; dispose menghapus & memeriksa', () async {
-      final repo = _RepoChat()..hasilPesan = Sukses([_pesan(1), _pesan(2)]);
-      final c = buat(repo)..mulai();
-      expect(repo.percakapanAktifId, 1);
-      await Future<void>.delayed(Duration.zero);
-      expect(c.memuat, isFalse);
-      expect(c.pesan.length, 2);
-      expect(c.sayaId, 99);
-      c.dispose();
-      expect(repo.percakapanAktifId, isNull);
-      expect(repo.periksa, 1);
-    });
+    test(
+      'mulai menandai percakapan aktif; dispose menghapus & memeriksa',
+      () async {
+        final repo = _RepoChat()..hasilPesan = Sukses([_pesan(1), _pesan(2)]);
+        final c = buat(repo)..mulai();
+        expect(repo.percakapanAktifId, 1);
+        await Future<void>.delayed(Duration.zero);
+        expect(c.memuat, isFalse);
+        expect(c.pesan.length, 2);
+        expect(c.sayaId, 99);
+        c.dispose();
+        expect(repo.percakapanAktifId, isNull);
+        expect(repo.periksa, 1);
+      },
+    );
 
     test('muatBaru memakai setelahId dan menambah hanya pesan baru', () async {
       final repo = _RepoChat()..hasilPesan = Sukses([_pesan(1), _pesan(2)]);
@@ -648,35 +683,41 @@ void main() {
       c.dispose();
     });
 
-    test('kirimTeks sukses mengganti pesan sementara dengan pesan server', () async {
-      final repo = _RepoChat();
-      final c = buat(repo)..mulai();
-      await Future<void>.delayed(Duration.zero);
-      final ok = await c.kirimTeks('halo');
-      expect(ok, isTrue);
-      expect(repo.teksTerakhir, 'halo');
-      expect(c.pesan.map((p) => p.id), [500]);
-      expect(c.pesan.any((p) => p.sedangDikirim), isFalse);
-      expect(c.mengirim, isFalse);
-      c.dispose();
-    });
+    test(
+      'kirimTeks sukses mengganti pesan sementara dengan pesan server',
+      () async {
+        final repo = _RepoChat();
+        final c = buat(repo)..mulai();
+        await Future<void>.delayed(Duration.zero);
+        final ok = await c.kirimTeks('halo');
+        expect(ok, isTrue);
+        expect(repo.teksTerakhir, 'halo');
+        expect(c.pesan.map((p) => p.id), [500]);
+        expect(c.pesan.any((p) => p.sedangDikirim), isFalse);
+        expect(c.mengirim, isFalse);
+        c.dispose();
+      },
+    );
 
-    test('kirimTeks gagal memulihkan balasan, memanggil galat, mengembalikan false', () async {
-      final repo = _RepoChat()..hasilKirim = const Gagal('Gagal kirim');
-      final c = buat(repo)..mulai();
-      await Future<void>.delayed(Duration.zero);
-      String? galat;
-      c.onGalat = (p) => galat = p;
-      final dibalas = _pesan(7);
-      expect(c.balasPesan(dibalas), isTrue);
-      final ok = await c.kirimTeks('halo');
-      expect(ok, isFalse);
-      expect(galat, 'Gagal kirim');
-      expect(c.balas?.id, 7);
-      expect(c.pesan, isEmpty);
-      expect(repo.balasTerakhir, 7);
-      c.dispose();
-    });
+    test(
+      'kirimTeks gagal memulihkan balasan, memanggil galat, mengembalikan false',
+      () async {
+        final repo = _RepoChat()..hasilKirim = const Gagal('Gagal kirim');
+        final c = buat(repo)..mulai();
+        await Future<void>.delayed(Duration.zero);
+        String? galat;
+        c.onGalat = (p) => galat = p;
+        final dibalas = _pesan(7);
+        expect(c.balasPesan(dibalas), isTrue);
+        final ok = await c.kirimTeks('halo');
+        expect(ok, isFalse);
+        expect(galat, 'Gagal kirim');
+        expect(c.balas?.id, 7);
+        expect(c.pesan, isEmpty);
+        expect(repo.balasTerakhir, 7);
+        c.dispose();
+      },
+    );
 
     test('balasPesan menolak pesan sistem/terhapus/sementara', () {
       final c = buat(_RepoChat());
@@ -692,7 +733,10 @@ void main() {
       final grup = _percakapan(
         1,
         tipe: 'grup',
-        anggota: [_profil(99, nama: 'Saya'), _profil(2, nama: 'Ani')],
+        anggota: [
+          _profil(99, nama: 'Saya'),
+          _profil(2, nama: 'Ani'),
+        ],
       );
       repo.hasilDetail = Sukses(grup);
       final c = buat(repo, p: grup)..mulai();
@@ -704,7 +748,9 @@ void main() {
       expect(h.teks, 'hi @Ani ');
       await c.kirimTeks('hi @Ani');
       expect(repo.tagTerakhir, [2]);
-      expect(repo.mengetik, [1]); // mengetik terkirim satu kali (throttle 3 dtk)
+      expect(repo.mengetik, [
+        1,
+      ]); // mengetik terkirim satu kali (throttle 3 dtk)
       c.dispose();
     });
 
@@ -742,26 +788,29 @@ void main() {
       c.dispose();
     });
 
-    test('kirimFoto & kirimDokumen lewat pemilih; dokumen gagal -> galat', () async {
-      final repo = _RepoChat();
-      final pem = _Pemilih()
-        ..foto = BerkasChat(nama: 'a.jpg', bytes: Uint8List.fromList([1, 2]))
-        ..dokumen = const Gagal('File tidak dapat dibaca.');
-      final c = buat(repo, pem: pem)..mulai();
-      await Future<void>.delayed(Duration.zero);
-      String? galat;
-      c.onGalat = (p) => galat = p;
-      await c.kirimFoto(SumberFoto.galeri);
-      expect(repo.panggilan.last, 'lampiran:gambar:a.jpg');
-      await c.kirimDokumen();
-      expect(galat, 'File tidak dapat dibaca.');
-      pem.dokumen = Sukses(
-        BerkasChat(nama: 'b.pdf', bytes: Uint8List.fromList([1])),
-      );
-      await c.kirimDokumen();
-      expect(repo.panggilan.last, 'lampiran:dokumen:b.pdf');
-      c.dispose();
-    });
+    test(
+      'kirimFoto & kirimDokumen lewat pemilih; dokumen gagal -> galat',
+      () async {
+        final repo = _RepoChat();
+        final pem = _Pemilih()
+          ..foto = BerkasChat(nama: 'a.jpg', bytes: Uint8List.fromList([1, 2]))
+          ..dokumen = const Gagal('File tidak dapat dibaca.');
+        final c = buat(repo, pem: pem)..mulai();
+        await Future<void>.delayed(Duration.zero);
+        String? galat;
+        c.onGalat = (p) => galat = p;
+        await c.kirimFoto(SumberFoto.galeri);
+        expect(repo.panggilan.last, 'lampiran:gambar:a.jpg');
+        await c.kirimDokumen();
+        expect(galat, 'File tidak dapat dibaca.');
+        pem.dokumen = Sukses(
+          BerkasChat(nama: 'b.pdf', bytes: Uint8List.fromList([1])),
+        );
+        await c.kirimDokumen();
+        expect(repo.panggilan.last, 'lampiran:dokumen:b.pdf');
+        c.dispose();
+      },
+    );
 
     test('timer polling berhenti setelah dispose', () async {
       final repo = _RepoChat();
@@ -805,27 +854,38 @@ void main() {
       repo.hasilProfilGrup = const Gagal('Ditolak');
       expect(await c.simpanProfil(nama: 'X'), 'Ditolak');
 
-      repo.hasilProfilGrup = Sukses(_percakapan(5, tipe: 'grup', nama: 'Hasil'));
+      repo.hasilProfilGrup = Sukses(
+        _percakapan(5, tipe: 'grup', nama: 'Hasil'),
+      );
       await c.simpanProfil(nama: 'Y');
       expect(c.grup.nama, 'Hasil');
       c.dispose();
     });
 
-    test('pilihGambar dibatalkan tidak menyimpan; terpilih menyimpan foto', () async {
-      final repo = _RepoChat();
-      final pem = _Pemilih();
-      final c = buat(repo, pem);
-      expect(await c.pilihGambar(latar: false), isNull);
-      pem.gambarGrup = BerkasChat(nama: 'g.jpg', bytes: Uint8List.fromList([9]));
-      expect(await c.pilihGambar(latar: false), 'Profil grup diperbarui.');
-      expect(repo.fotoProfilGrup, [9]);
-      c.dispose();
-    });
+    test(
+      'pilihGambar dibatalkan tidak menyimpan; terpilih menyimpan foto',
+      () async {
+        final repo = _RepoChat();
+        final pem = _Pemilih();
+        final c = buat(repo, pem);
+        expect(await c.pilihGambar(latar: false), isNull);
+        pem.gambarGrup = BerkasChat(
+          nama: 'g.jpg',
+          bytes: Uint8List.fromList([9]),
+        );
+        expect(await c.pilihGambar(latar: false), 'Profil grup diperbarui.');
+        expect(repo.fotoProfilGrup, [9]);
+        c.dispose();
+      },
+    );
 
     test('jadikanAdmin dan muatTeman', () async {
       final repo = _RepoChat()..teman = [_profil(3)];
       final c = buat(repo);
-      expect(await c.jadikanAdmin(_profil(3, nama: 'Cici')), 'Cici kini admin.');
+      expect(
+        await c.jadikanAdmin(_profil(3, nama: 'Cici')),
+        'Cici kini admin.',
+      );
       repo.hasilAdmin = const Gagal('Bukan admin');
       expect(await c.jadikanAdmin(_profil(3)), 'Bukan admin');
       expect((await c.muatTeman()).length, 1);

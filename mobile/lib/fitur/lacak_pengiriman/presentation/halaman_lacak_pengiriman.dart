@@ -59,6 +59,7 @@ class _HalamanLacakPengirimanState extends State<HalamanLacakPengiriman> {
     _c.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -136,7 +137,9 @@ class _HalamanLacakPengirimanState extends State<HalamanLacakPengiriman> {
                   labelTujuan: rute.isNotEmpty
                       ? rute.last.nama
                       : '${pesananAktif.namaPenerima} (${tujuan.kota})',
-                  labelTruk: AturanLacakPengiriman.labelTooltipTruk(pesananAktif),
+                  labelTruk: AturanLacakPengiriman.labelTooltipTruk(
+                    pesananAktif,
+                  ),
                   progres: AturanLacakPengiriman.progresRute(pesananAktif),
                   titikPemberhentian: rute,
                   indeksAktif: pesananAktif.indeksPemberhentian,
@@ -188,246 +191,279 @@ class _HalamanLacakPengirimanState extends State<HalamanLacakPengiriman> {
                               AppSpace.s24,
                             ),
                             children: [
-                      // Kartu estimasi + stepper
-                      FadeSlideIn(
-                        dari: const Offset(0, 20),
-                        child: SoftCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                pesananAktif.status == 'selesai'
-                                    ? estimasi
-                                    : 'Estimasi tiba: $estimasi',
-                                style: AppText.title.copyWith(
-                                  color: AppColors.success,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpace.s16),
-                              _bangunStepperProgres(),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.s12),
-
-                      // Jaminan tiba
-                      FadeSlideIn(
-                        delay: MotionDur.staggerJudul,
-                        dari: const Offset(0, 16),
-                        child: SoftCard(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.s16,
-                            vertical: AppSpace.s12,
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.verified_user_outlined,
-                                size: 20,
-                                color: AppColors.success,
-                              ),
-                              const SizedBox(width: AppSpace.s12),
-                              Expanded(
-                                child: Text(
-                                  'Jaminan Toko ME: pantau perjalanan paket hingga tiba di tangan Anda.',
-                                  style: AppText.caption.copyWith(
-                                    height: 1.35,
-                                    color: AppColors.onSurfaceMuted,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.s12),
-
-                      // Info kurir + timeline
-                      FadeSlideIn(
-                        delay: MotionDur.staggerJudul * 2,
-                        dari: const Offset(0, 20),
-                        child: SoftCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: AppRadius.thumbAll,
-                                    child: SizedBox(
-                                      width: 44,
-                                      height: 44,
-                                      child: fotoProdukPertama != null &&
-                                              fotoProdukPertama.isNotEmpty
-                                          ? FotoDummy.bangunGambar(
-                                              url: fotoProdukPertama,
-                                              fit: BoxFit.cover,
-                                            )
-                                          : Container(
-                                              color: AppColors.surfaceMuted,
-                                              child: const Icon(
-                                                Icons.checkroom_outlined,
-                                                color: AppColors.onSurfaceMuted,
-                                              ),
-                                            ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpace.s12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          pesananAktif.namaKurir ?? 'Kurir Toko ME',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: AppText.title,
-                                        ),
-                                        GestureDetector(
-                                          onTap: () {
-                                            Clipboard.setData(
-                                              ClipboardData(text: resi),
-                                            );
-                                            AppToast.tampilkan(
-                                              context,
-                                              pesan: 'Resi $resi disalin.',
-                                              ikon: Icons.copy_rounded,
-                                            );
-                                          },
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                              vertical: AppSpace.s2,
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                Flexible(
-                                                  child: Text(
-                                                    resi,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: AppText.caption,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: AppSpace.s4),
-                                                const Icon(
-                                                  Icons.copy_rounded,
-                                                  size: 13,
-                                                  color: AppColors.onSurfaceMuted,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpace.s8),
-                                  OutlinedButton(
-                                    onPressed: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => HalamanRincianPesanan(
-                                            pesananId: pesananAktif.id,
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                    style: OutlinedButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: AppSpace.s12,
-                                        vertical: AppSpace.s8,
-                                      ),
-                                      minimumSize: Size.zero,
-                                      side: const BorderSide(
-                                        color: AppColors.divider,
-                                      ),
-                                      shape: const StadiumBorder(),
-                                    ),
-                                    child: Text(
-                                      'Rincian',
-                                      style: AppText.caption.copyWith(
-                                        color: AppColors.onSurface,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const Divider(height: AppSpace.s24),
-
-                              // Timeline log pengiriman
-                              ...List.generate(timeline.length, (i) {
-                                final item = timeline[i];
-                                final terakhir = i == timeline.length - 1;
-                                return IntrinsicHeight(
-                                  child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                              // Kartu estimasi + stepper
+                              FadeSlideIn(
+                                dari: const Offset(0, 20),
+                                child: SoftCard(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      SizedBox(
-                                        width: 76,
-                                        child: Text(
-                                          item.waktu,
-                                          style: AppText.label.copyWith(
-                                            fontSize: 11,
-                                            color: item.aktif
-                                                ? AppColors.success
-                                                : AppColors.onSurfaceMuted,
-                                          ),
+                                      Text(
+                                        pesananAktif.status == 'selesai'
+                                            ? estimasi
+                                            : 'Estimasi tiba: $estimasi',
+                                        style: AppText.title.copyWith(
+                                          color: AppColors.success,
                                         ),
                                       ),
-                                      Column(
-                                        children: [
-                                          Container(
-                                            width: 10,
-                                            height: 10,
-                                            margin: const EdgeInsets.only(top: 3),
-                                            decoration: BoxDecoration(
-                                              color: item.aktif
-                                                  ? AppColors.success
-                                                  : AppColors.divider,
-                                              shape: BoxShape.circle,
-                                            ),
-                                          ),
-                                          if (!terakhir)
-                                            Expanded(
-                                              child: Container(
-                                                width: 1.5,
-                                                color: AppColors.divider,
-                                              ),
-                                            ),
-                                        ],
+                                      const SizedBox(height: AppSpace.s16),
+                                      _bangunStepperProgres(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpace.s12),
+
+                              // Jaminan tiba
+                              FadeSlideIn(
+                                delay: MotionDur.staggerJudul,
+                                dari: const Offset(0, 16),
+                                child: SoftCard(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: AppSpace.s16,
+                                    vertical: AppSpace.s12,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.verified_user_outlined,
+                                        size: 20,
+                                        color: AppColors.success,
                                       ),
                                       const SizedBox(width: AppSpace.s12),
                                       Expanded(
-                                        child: Padding(
-                                          padding: const EdgeInsets.only(
-                                            bottom: AppSpace.s16,
-                                          ),
-                                          child: Text(
-                                            item.keterangan,
-                                            style: AppText.body.copyWith(
-                                              fontSize: 13,
-                                              height: 1.4,
-                                              color: item.aktif
-                                                  ? AppColors.success
-                                                  : AppColors.onSurfaceMuted,
-                                              fontWeight: item.aktif
-                                                  ? FontWeight.w600
-                                                  : FontWeight.w400,
-                                            ),
+                                        child: Text(
+                                          'Jaminan Toko ME: pantau perjalanan paket hingga tiba di tangan Anda.',
+                                          style: AppText.caption.copyWith(
+                                            height: 1.35,
+                                            color: AppColors.onSurfaceMuted,
                                           ),
                                         ),
                                       ),
                                     ],
                                   ),
-                                );
-                              }),
-                            ],
-                          ),
-                        ),
-                      ),
+                                ),
+                              ),
+                              const SizedBox(height: AppSpace.s12),
+
+                              // Info kurir + timeline
+                              FadeSlideIn(
+                                delay: MotionDur.staggerJudul * 2,
+                                dari: const Offset(0, 20),
+                                child: SoftCard(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          ClipRRect(
+                                            borderRadius: AppRadius.thumbAll,
+                                            child: SizedBox(
+                                              width: 44,
+                                              height: 44,
+                                              child:
+                                                  fotoProdukPertama != null &&
+                                                      fotoProdukPertama
+                                                          .isNotEmpty
+                                                  ? FotoDummy.bangunGambar(
+                                                      url: fotoProdukPertama,
+                                                      fit: BoxFit.cover,
+                                                    )
+                                                  : Container(
+                                                      color: AppColors
+                                                          .surfaceMuted,
+                                                      child: const Icon(
+                                                        Icons
+                                                            .checkroom_outlined,
+                                                        color: AppColors
+                                                            .onSurfaceMuted,
+                                                      ),
+                                                    ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: AppSpace.s12),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  pesananAktif.namaKurir ??
+                                                      'Kurir Toko ME',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: AppText.title,
+                                                ),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    Clipboard.setData(
+                                                      ClipboardData(text: resi),
+                                                    );
+                                                    AppToast.tampilkan(
+                                                      context,
+                                                      pesan:
+                                                          'Resi $resi disalin.',
+                                                      ikon: Icons.copy_rounded,
+                                                    );
+                                                  },
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          vertical: AppSpace.s2,
+                                                        ),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Flexible(
+                                                          child: Text(
+                                                            resi,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style:
+                                                                AppText.caption,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          width: AppSpace.s4,
+                                                        ),
+                                                        const Icon(
+                                                          Icons.copy_rounded,
+                                                          size: 13,
+                                                          color: AppColors
+                                                              .onSurfaceMuted,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: AppSpace.s8),
+                                          OutlinedButton(
+                                            onPressed: () {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      HalamanRincianPesanan(
+                                                        pesananId:
+                                                            pesananAktif.id,
+                                                      ),
+                                                ),
+                                              );
+                                            },
+                                            style: OutlinedButton.styleFrom(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: AppSpace.s12,
+                                                    vertical: AppSpace.s8,
+                                                  ),
+                                              minimumSize: Size.zero,
+                                              side: const BorderSide(
+                                                color: AppColors.divider,
+                                              ),
+                                              shape: const StadiumBorder(),
+                                            ),
+                                            child: Text(
+                                              'Rincian',
+                                              style: AppText.caption.copyWith(
+                                                color: AppColors.onSurface,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const Divider(height: AppSpace.s24),
+
+                                      // Timeline log pengiriman
+                                      ...List.generate(timeline.length, (i) {
+                                        final item = timeline[i];
+                                        final terakhir =
+                                            i == timeline.length - 1;
+                                        return IntrinsicHeight(
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              SizedBox(
+                                                width: 76,
+                                                child: Text(
+                                                  item.waktu,
+                                                  style: AppText.label.copyWith(
+                                                    fontSize: 11,
+                                                    color: item.aktif
+                                                        ? AppColors.success
+                                                        : AppColors
+                                                              .onSurfaceMuted,
+                                                  ),
+                                                ),
+                                              ),
+                                              Column(
+                                                children: [
+                                                  Container(
+                                                    width: 10,
+                                                    height: 10,
+                                                    margin:
+                                                        const EdgeInsets.only(
+                                                          top: 3,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: item.aktif
+                                                          ? AppColors.success
+                                                          : AppColors.divider,
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                  ),
+                                                  if (!terakhir)
+                                                    Expanded(
+                                                      child: Container(
+                                                        width: 1.5,
+                                                        color:
+                                                            AppColors.divider,
+                                                      ),
+                                                    ),
+                                                ],
+                                              ),
+                                              const SizedBox(
+                                                width: AppSpace.s12,
+                                              ),
+                                              Expanded(
+                                                child: Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        bottom: AppSpace.s16,
+                                                      ),
+                                                  child: Text(
+                                                    item.keterangan,
+                                                    style: AppText.body.copyWith(
+                                                      fontSize: 13,
+                                                      height: 1.4,
+                                                      color: item.aktif
+                                                          ? AppColors.success
+                                                          : AppColors
+                                                                .onSurfaceMuted,
+                                                      fontWeight: item.aktif
+                                                          ? FontWeight.w600
+                                                          : FontWeight.w400,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                      }),
+                                    ],
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),

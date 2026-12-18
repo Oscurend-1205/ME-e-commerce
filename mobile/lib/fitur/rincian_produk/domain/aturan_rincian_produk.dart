@@ -39,7 +39,8 @@ class AturanRincianProduk {
 
   /// Validasi sebelum menambah ke tas (setelah gerbang login).
   static ValidasiTambah validasiTambah(Produk? produk, Varian? varian) {
-    if (produk == null || varian == null) return ValidasiTambah.belumPilihVarian;
+    if (produk == null || varian == null)
+      return ValidasiTambah.belumPilihVarian;
     if (varian.stok <= 0) return ValidasiTambah.varianHabis;
     return ValidasiTambah.boleh;
   }

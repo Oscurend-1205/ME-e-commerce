@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../enums.dart';
@@ -429,7 +428,13 @@ class DaftarProdukKatalog extends StatelessWidget {
               ),
               itemBuilder: (context, index) {
                 final produk = produkList[index];
-                return KartuEditorial(produk: produk, isPria: isPria, isGrid: true, favorit: c.wishlistIds.contains(produk.id), aksi: aksi);
+                return KartuEditorial(
+                  produk: produk,
+                  isPria: isPria,
+                  isGrid: true,
+                  favorit: c.wishlistIds.contains(produk.id),
+                  aksi: aksi,
+                );
               },
             ),
           );
@@ -443,7 +448,13 @@ class DaftarProdukKatalog extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 final produk = produkList[index];
-                return KartuEditorial(produk: produk, isPria: isPria, isGrid: false, favorit: c.wishlistIds.contains(produk.id), aksi: aksi);
+                return KartuEditorial(
+                  produk: produk,
+                  isPria: isPria,
+                  isGrid: false,
+                  favorit: c.wishlistIds.contains(produk.id),
+                  aksi: aksi,
+                );
               },
             ),
           );

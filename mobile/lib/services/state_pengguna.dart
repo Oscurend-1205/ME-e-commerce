@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,16 +16,24 @@ class StatePengguna {
   // =====================================================================
 
   /// Apakah pengguna sudah login (true) atau masih guest (false)
-  static final ValueNotifier<bool> isLoggedInNotifier = ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> isLoggedInNotifier = ValueNotifier<bool>(
+    false,
+  );
 
   /// Token API untuk request yang membutuhkan autentikasi
-  static final ValueNotifier<String?> tokenNotifier = ValueNotifier<String?>(null);
+  static final ValueNotifier<String?> tokenNotifier = ValueNotifier<String?>(
+    null,
+  );
 
   /// ID pelanggan yang sedang login (null jika guest)
-  static final ValueNotifier<int?> pelangganIdNotifier = ValueNotifier<int?>(null);
+  static final ValueNotifier<int?> pelangganIdNotifier = ValueNotifier<int?>(
+    null,
+  );
 
   /// Nomor telepon pengguna
-  static final ValueNotifier<String?> noTelpNotifier = ValueNotifier<String?>(null);
+  static final ValueNotifier<String?> noTelpNotifier = ValueNotifier<String?>(
+    null,
+  );
 
   // === Kunci penyimpanan sesi lokal (SharedPreferences) ===
   static const String _kToken = 'sesi_token';
@@ -38,6 +48,7 @@ class StatePengguna {
   /// Token yang sudah tidak berlaku akan dibersihkan otomatis.
   static Future<void> muatSesiTersimpan() async {
     final prefs = await SharedPreferences.getInstance();
+    _muatWishlistTersimpan(prefs);
     final token = prefs.getString(_kToken);
     if (token == null || token.isEmpty) return;
 
@@ -46,7 +57,8 @@ class StatePengguna {
     // alamat) tetap tersedia walau server belum bisa dihubungi.
     pelangganIdNotifier.value = prefs.getInt(_kPelangganId);
     namaUserNotifier.value = prefs.getString(_kNama) ?? namaUserNotifier.value;
-    emailUserNotifier.value = prefs.getString(_kEmail) ?? emailUserNotifier.value;
+    emailUserNotifier.value =
+        prefs.getString(_kEmail) ?? emailUserNotifier.value;
     noTelpNotifier.value = prefs.getString(_kNoTelp);
     isLoggedInNotifier.value = true;
 
@@ -76,6 +88,7 @@ class StatePengguna {
     }
     await _simpanSesiTersimpan();
     StateAlamat.muat();
+    unawaited(sinkronkanFavorit());
   }
 
   static Future<void> _simpanSesiTersimpan() async {
@@ -125,14 +138,18 @@ class StatePengguna {
   );
 
   /// Jumlah total item di keranjang belanja (Reaktif di semua header)
-  static final ValueNotifier<int> jumlahKeranjangNotifier = ValueNotifier<int>(0);
+  static final ValueNotifier<int> jumlahKeranjangNotifier = ValueNotifier<int>(
+    0,
+  );
 
   /// Sinyal penyegaran katalog global (kapan pun ada perubahan keranjang / pesanan / stok)
   static final ValueNotifier<int> versiKatalogNotifier = ValueNotifier<int>(0);
 
   /// Naik setiap kali isi tas berubah dari luar halaman tas (mis. antrean offline
   /// selesai disinkronkan), supaya halaman tas memuat ulang secara senyap.
-  static final ValueNotifier<int> versiKeranjangNotifier = ValueNotifier<int>(0);
+  static final ValueNotifier<int> versiKeranjangNotifier = ValueNotifier<int>(
+    0,
+  );
 
   /// Memicu seluruh layar katalog untuk menyegarkan data produk dan stok dari server
   static void triggerRefreshKatalog() {
@@ -145,37 +162,43 @@ class StatePengguna {
       'id': 'clarissa',
       'label': 'Clarissa (Default)',
       'tipe': 'Editorial Classic',
-      'url': 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80',
     },
     {
       'id': 'elena',
       'label': 'Elena Minimalist',
       'tipe': 'Modern Clean',
-      'url': 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
     },
     {
       'id': 'julian',
       'label': 'Julian Atelier',
       'tipe': 'Homme Sartorial',
-      'url': 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
     },
     {
       'id': 'aria',
       'label': 'Aria Studio',
       'tipe': 'Contemporary',
-      'url': 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80',
     },
     {
       'id': 'marcus',
       'label': 'Marcus Tailored',
       'tipe': 'Classic Suiting',
-      'url': 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
     },
     {
       'id': 'sora',
       'label': 'Sora Monochrome',
       'tipe': 'Avant-Garde',
-      'url': 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80',
+      'url':
+          'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80',
     },
   ];
 
@@ -205,7 +228,9 @@ class StatePengguna {
     final respon = await LayananApi.ambilKeranjang();
     if (respon.berhasil && respon.data != null) {
       final items = (respon.data as Map<String, dynamic>)['items'] as List?;
-      final total = items?.fold<int>(0, (sum, i) => sum + ((i['jumlah'] as int?) ?? 1)) ?? 0;
+      final total =
+          items?.fold<int>(0, (sum, i) => sum + ((i['jumlah'] as int?) ?? 1)) ??
+          0;
       perbaruiJumlahKeranjang(total);
     }
   }
@@ -234,6 +259,7 @@ class StatePengguna {
     isLoggedInNotifier.value = true;
     _simpanSesiTersimpan();
     StateAlamat.muat();
+    unawaited(sinkronkanFavorit());
   }
 
   /// Set state pengguna logout (kembali ke guest)
@@ -246,6 +272,9 @@ class StatePengguna {
     noTelpNotifier.value = null;
     jumlahKeranjangNotifier.value = 0;
     isLoggedInNotifier.value = false;
+    _tahanPushFavorit = true;
+    wishlistNotifier.value = <int>{};
+    _tahanPushFavorit = false;
     StateAlamat.reset();
     StateChat.reset();
     _hapusSesiTersimpan();
@@ -258,10 +287,67 @@ class StatePengguna {
   // =====================================================================
 
   /// Koleksi ID produk di Wishlist (Reaktif global)
-  static final ValueNotifier<Set<int>> wishlistNotifier = ValueNotifier<Set<int>>({});
+  static final ValueNotifier<Set<int>> wishlistNotifier =
+      ValueNotifier<Set<int>>({});
+
+  static const String _kWishlist = 'wishlist_ids';
+  static bool _wishlistTerpasang = false;
+
+  /// Pulihkan favorit dari penyimpanan lokal, lalu simpan otomatis tiap berubah.
+  static void _muatWishlistTersimpan(SharedPreferences prefs) {
+    if (_wishlistTerpasang) return;
+    _wishlistTerpasang = true;
+
+    final tersimpan = prefs.getStringList(_kWishlist) ?? const <String>[];
+    final ids = tersimpan.map(int.tryParse).whereType<int>().toSet();
+    if (ids.isNotEmpty) {
+      wishlistNotifier.value = {...wishlistNotifier.value, ...ids};
+    }
+    _wishlistSebelumnya = Set<int>.from(wishlistNotifier.value);
+
+    wishlistNotifier.addListener(() {
+      final baru = wishlistNotifier.value;
+      final lama = _wishlistSebelumnya;
+      _wishlistSebelumnya = Set<int>.from(baru);
+
+      prefs.setStringList(_kWishlist, baru.map((e) => e.toString()).toList());
+
+      // Tamu: favorit hanya di perangkat. Login: ikut ke server (tanpa menunggu).
+      if (_tahanPushFavorit || !isLoggedInNotifier.value) return;
+      for (final id in baru.difference(lama)) {
+        unawaited(LayananApi.tambahFavorit(id));
+      }
+      for (final id in lama.difference(baru)) {
+        unawaited(LayananApi.hapusFavorit(id));
+      }
+    });
+  }
+
+  static Set<int> _wishlistSebelumnya = {};
+
+  /// true saat daftar diganti dari server/keluar akun, agar tidak dikirim balik.
+  static bool _tahanPushFavorit = false;
+
+  /// Gabungkan favorit perangkat ke akun lalu pakai daftar gabungan dari server
+  /// sehingga semua perangkat melihat favorit yang sama. Gagal = tetap lokal.
+  static Future<void> sinkronkanFavorit() async {
+    if (!isLoggedInNotifier.value) return;
+    final r = await LayananApi.sinkronFavorit(wishlistNotifier.value.toList());
+    final data = r.data;
+    if (!r.berhasil || data is! Map || data['produk_ids'] is! List) return;
+
+    final ids = (data['produk_ids'] as List)
+        .map((e) => e is num ? e.toInt() : int.tryParse('$e'))
+        .whereType<int>()
+        .toSet();
+    _tahanPushFavorit = true;
+    wishlistNotifier.value = ids;
+    _tahanPushFavorit = false;
+  }
 
   /// Cek apakah produk berada di wishlist
-  static bool isWishlist(int produkId) => wishlistNotifier.value.contains(produkId);
+  static bool isWishlist(int produkId) =>
+      wishlistNotifier.value.contains(produkId);
 
   /// Toggle wishlist produk
   static void toggleWishlist(int produkId) {

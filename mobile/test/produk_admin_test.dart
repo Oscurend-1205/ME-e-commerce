@@ -64,8 +64,7 @@ FormProdukInput _input({
   gambar: gambar,
   tersedia: true,
   varian:
-      varian ??
-      const [VarianInput(ukuran: ' S ', warna: 'Hitam', stok: ' 3 ')],
+      varian ?? const [VarianInput(ukuran: ' S ', warna: 'Hitam', stok: ' 3 ')],
 );
 
 void main() {
@@ -173,10 +172,8 @@ void main() {
   });
 
   group('ProdukAdminController', () {
-    ProdukAdminController buat(_Repo r) => ProdukAdminController(
-      muat: MuatDaftarProduk(r),
-      hapus: HapusProduk(r),
-    );
+    ProdukAdminController buat(_Repo r) =>
+        ProdukAdminController(muat: MuatDaftarProduk(r), hapus: HapusProduk(r));
 
     test('awal memuat, lalu berhasil', () async {
       final repo = _Repo()..hasilDaftar = Sukses([_p(1), _p(2)]);
@@ -197,7 +194,10 @@ void main() {
 
     test('gagal -> galat dengan jenis dari kode', () async {
       final repo = _Repo()
-        ..hasilDaftar = const Gagal('Tidak ada internet', kode: 'NO_CONNECTION');
+        ..hasilDaftar = const Gagal(
+          'Tidak ada internet',
+          kode: 'NO_CONNECTION',
+        );
       final c = buat(repo);
       await c.muat();
       expect(c.keadaan, KeadaanMuat.galat);

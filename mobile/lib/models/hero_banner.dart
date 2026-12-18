@@ -19,13 +19,17 @@ class HeroBannerModel {
 
   factory HeroBannerModel.fromJson(Map<String, dynamic> json) {
     return HeroBannerModel(
-      id: json['id'] is int ? json['id'] as int : int.tryParse(json['id']?.toString() ?? '0') ?? 0,
+      id: json['id'] is int
+          ? json['id'] as int
+          : int.tryParse(json['id']?.toString() ?? '0') ?? 0,
       judul: json['judul']?.toString() ?? 'ME MINIMALISM',
       subjudul: json['subjudul']?.toString() ?? '',
       koleksi: json['koleksi']?.toString() ?? 'ATELIER ÉDITION 2026',
       gambar: json['gambar']?.toString() ?? '',
       gambarUrl: json['gambar_url']?.toString() ?? '',
-      urutan: json['urutan'] is int ? json['urutan'] as int : int.tryParse(json['urutan']?.toString() ?? '1') ?? 1,
+      urutan: json['urutan'] is int
+          ? json['urutan'] as int
+          : int.tryParse(json['urutan']?.toString() ?? '1') ?? 1,
     );
   }
 }

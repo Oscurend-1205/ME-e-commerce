@@ -161,25 +161,28 @@ void main() {
       x.c.dispose();
     });
 
-    test('hasil setelah dispose tidak memberi tahu / menampilkan pesan', () async {
-      final x = _Ctx(_Repo());
-      var n = 0;
-      x.c.addListener(() => n++);
-      final f = x.c.mulai();
-      x.c.dispose();
-      await f;
-      expect(n, 0);
+    test(
+      'hasil setelah dispose tidak memberi tahu / menampilkan pesan',
+      () async {
+        final x = _Ctx(_Repo());
+        var n = 0;
+        x.c.addListener(() => n++);
+        final f = x.c.mulai();
+        x.c.dispose();
+        await f;
+        expect(n, 0);
 
-      final y = _Ctx(_Repo());
-      final pesan = <String>[];
-      final g = y.c.prosesPermintaan(
-        _teman(1),
-        terima: true,
-        saatPesan: pesan.add,
-      );
-      y.c.dispose();
-      await g;
-      expect(pesan, isEmpty);
-    });
+        final y = _Ctx(_Repo());
+        final pesan = <String>[];
+        final g = y.c.prosesPermintaan(
+          _teman(1),
+          terima: true,
+          saatPesan: pesan.add,
+        );
+        y.c.dispose();
+        await g;
+        expect(pesan, isEmpty);
+      },
+    );
   });
 }

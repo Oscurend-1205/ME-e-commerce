@@ -134,7 +134,9 @@ class _HalamanBerandaState extends State<HalamanBeranda>
             unawaited(_c.sinkronkanKeranjang());
             AppToast.tampilkan(
               context,
-              pesan: hasil.denganCatatanTertunda('${produk.nama} masuk ke tas.'),
+              pesan: hasil.denganCatatanTertunda(
+                '${produk.nama} masuk ke tas.',
+              ),
               ikon: Icons.shopping_bag_outlined,
             );
             return true;

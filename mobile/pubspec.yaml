@@ -37,6 +37,7 @@ dependencies:
   firebase_core: ^5.3.0
   firebase_messaging: ^17.2.0
   file_picker: ^13.6.3
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -62,6 +63,8 @@ flutter:
     - assets/images/fashion_splash.jpg
     - assets/images/tag-produk/kecil/
     - assets/images/
+    - assets/videos/video-bg.mp4
+    - assets/videos/video1.mp4
 
   fonts:
     - family: Inter

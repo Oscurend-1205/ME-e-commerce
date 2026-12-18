@@ -94,19 +94,22 @@ void main() {
   });
 
   group('UbahFotoProfil', () {
-    test('izin ditolak (biasa/permanen) tidak memilih atau mengunggah', () async {
-      final repo = _Repo();
-      final foto = _Foto()..izin = StatusIzinFoto.ditolakPermanen;
-      final h = await UbahFotoProfil(repo, foto)(SumberFoto.galeri);
-      expect(h, isA<IzinFotoDitolak>());
-      expect((h as IzinFotoDitolak).permanen, isTrue);
-      expect(h.sumber, SumberFoto.galeri);
-      expect(repo.log, isEmpty);
+    test(
+      'izin ditolak (biasa/permanen) tidak memilih atau mengunggah',
+      () async {
+        final repo = _Repo();
+        final foto = _Foto()..izin = StatusIzinFoto.ditolakPermanen;
+        final h = await UbahFotoProfil(repo, foto)(SumberFoto.galeri);
+        expect(h, isA<IzinFotoDitolak>());
+        expect((h as IzinFotoDitolak).permanen, isTrue);
+        expect(h.sumber, SumberFoto.galeri);
+        expect(repo.log, isEmpty);
 
-      foto.izin = StatusIzinFoto.ditolak;
-      final h2 = await UbahFotoProfil(repo, foto)(SumberFoto.kamera);
-      expect((h2 as IzinFotoDitolak).permanen, isFalse);
-    });
+        foto.izin = StatusIzinFoto.ditolak;
+        final h2 = await UbahFotoProfil(repo, foto)(SumberFoto.kamera);
+        expect((h2 as IzinFotoDitolak).permanen, isFalse);
+      },
+    );
 
     test('pemilih dibatalkan atau tidak aktif lagi: tanpa unggah', () async {
       final repo = _Repo();
@@ -146,12 +149,15 @@ void main() {
   });
 
   group('AkunController', () {
-    test('keluar sukses: sesi lokal diakhiri, pesan "Anda telah keluar."', () async {
-      final x = _Ctx();
-      expect(await x.c.keluar(), 'Anda telah keluar.');
-      expect(x.log, ['sesi_berakhir']);
-      x.c.dispose();
-    });
+    test(
+      'keluar sukses: sesi lokal diakhiri, pesan "Anda telah keluar."',
+      () async {
+        final x = _Ctx();
+        expect(await x.c.keluar(), 'Anda telah keluar.');
+        expect(x.log, ['sesi_berakhir']);
+        x.c.dispose();
+      },
+    );
 
     test('keluar gagal di server: sesi lokal tetap diakhiri', () async {
       final x = _Ctx();
@@ -169,13 +175,16 @@ void main() {
       expect(x.log, ['sesi_berakhir']);
     });
 
-    test('setelahMasuk menyinkronkan keranjang; setelahAkunDihapus keluar', () async {
-      final x = _Ctx();
-      await x.c.setelahMasuk();
-      x.c.setelahAkunDihapus();
-      expect(x.log, ['sinkron', 'sesi_berakhir']);
-      x.c.dispose();
-    });
+    test(
+      'setelahMasuk menyinkronkan keranjang; setelahAkunDihapus keluar',
+      () async {
+        final x = _Ctx();
+        await x.c.setelahMasuk();
+        x.c.setelahAkunDihapus();
+        expect(x.log, ['sinkron', 'sesi_berakhir']);
+        x.c.dispose();
+      },
+    );
 
     test('simpanProfil menerapkan hanya kolom terisi', () {
       final x = _Ctx();
@@ -186,19 +195,22 @@ void main() {
       x.c.dispose();
     });
 
-    test('ubahFoto sukses: pesan unggah, foto diperbarui, pesan sukses', () async {
-      final x = _Ctx();
-      final pesan = <PesanAkun>[];
-      await x.c.ubahFoto(SumberFoto.kamera, saatPesan: pesan.add);
-      expect(pesan.map((p) => p.teks), [
-        'Mengunggah foto profil...',
-        'Foto profil berhasil diperbarui.',
-      ]);
-      expect(pesan.last.jenis, JenisPesanAkun.sukses);
-      expect(x.log, ['foto:https://x/foto.jpg']);
-      expect(x.c.sedangMengunggahFoto, isFalse);
-      x.c.dispose();
-    });
+    test(
+      'ubahFoto sukses: pesan unggah, foto diperbarui, pesan sukses',
+      () async {
+        final x = _Ctx();
+        final pesan = <PesanAkun>[];
+        await x.c.ubahFoto(SumberFoto.kamera, saatPesan: pesan.add);
+        expect(pesan.map((p) => p.teks), [
+          'Mengunggah foto profil...',
+          'Foto profil berhasil diperbarui.',
+        ]);
+        expect(pesan.last.jenis, JenisPesanAkun.sukses);
+        expect(x.log, ['foto:https://x/foto.jpg']);
+        expect(x.c.sedangMengunggahFoto, isFalse);
+        x.c.dispose();
+      },
+    );
 
     test('ubahFoto sukses tanpa URL: foto tidak diubah', () async {
       final x = _Ctx();
@@ -223,36 +235,39 @@ void main() {
       x.c.dispose();
     });
 
-    test('izin ditolak: teks sesuai sumber dan aksi Pengaturan bila permanen', () async {
-      final x = _Ctx();
-      final pesan = <PesanAkun>[];
+    test(
+      'izin ditolak: teks sesuai sumber dan aksi Pengaturan bila permanen',
+      () async {
+        final x = _Ctx();
+        final pesan = <PesanAkun>[];
 
-      x.foto.izin = StatusIzinFoto.ditolak;
-      await x.c.ubahFoto(SumberFoto.kamera, saatPesan: pesan.add);
-      expect(pesan.last.teks, 'Izin kamera diperlukan untuk mengambil foto.');
-      expect(pesan.last.denganAksiPengaturan, isFalse);
+        x.foto.izin = StatusIzinFoto.ditolak;
+        await x.c.ubahFoto(SumberFoto.kamera, saatPesan: pesan.add);
+        expect(pesan.last.teks, 'Izin kamera diperlukan untuk mengambil foto.');
+        expect(pesan.last.denganAksiPengaturan, isFalse);
 
-      await x.c.ubahFoto(SumberFoto.galeri, saatPesan: pesan.add);
-      expect(pesan.last.teks, 'Izin galeri diperlukan untuk memilih foto.');
+        await x.c.ubahFoto(SumberFoto.galeri, saatPesan: pesan.add);
+        expect(pesan.last.teks, 'Izin galeri diperlukan untuk memilih foto.');
 
-      x.foto.izin = StatusIzinFoto.ditolakPermanen;
-      await x.c.ubahFoto(SumberFoto.kamera, saatPesan: pesan.add);
-      expect(
-        pesan.last.teks,
-        'Izin kamera ditolak permanen. Aktifkan di Pengaturan aplikasi.',
-      );
-      expect(pesan.last.denganAksiPengaturan, isTrue);
+        x.foto.izin = StatusIzinFoto.ditolakPermanen;
+        await x.c.ubahFoto(SumberFoto.kamera, saatPesan: pesan.add);
+        expect(
+          pesan.last.teks,
+          'Izin kamera ditolak permanen. Aktifkan di Pengaturan aplikasi.',
+        );
+        expect(pesan.last.denganAksiPengaturan, isTrue);
 
-      await x.c.ubahFoto(SumberFoto.galeri, saatPesan: pesan.add);
-      expect(
-        pesan.last.teks,
-        'Izin galeri ditolak permanen. Aktifkan di Pengaturan aplikasi.',
-      );
+        await x.c.ubahFoto(SumberFoto.galeri, saatPesan: pesan.add);
+        expect(
+          pesan.last.teks,
+          'Izin galeri ditolak permanen. Aktifkan di Pengaturan aplikasi.',
+        );
 
-      await x.c.bukaPengaturan();
-      expect(x.foto.pengaturan, 1);
-      x.c.dispose();
-    });
+        await x.c.bukaPengaturan();
+        expect(x.foto.pengaturan, 1);
+        x.c.dispose();
+      },
+    );
 
     test('pemilih dibatalkan: tidak ada pesan', () async {
       final x = _Ctx();
@@ -263,15 +278,21 @@ void main() {
       x.c.dispose();
     });
 
-    test('dibuang di tengah unggah: tidak ada pesan dan foto tidak diubah', () async {
-      final x = _Ctx();
-      final pesan = <PesanAkun>[];
-      final f = x.c.ubahFoto(SumberFoto.galeri, saatPesan: pesan.add);
-      x.c.dispose();
-      await f;
-      expect(x.log, isEmpty);
-      expect(pesan.map((p) => p.teks), isNot(contains('Foto profil berhasil diperbarui.')));
-    });
+    test(
+      'dibuang di tengah unggah: tidak ada pesan dan foto tidak diubah',
+      () async {
+        final x = _Ctx();
+        final pesan = <PesanAkun>[];
+        final f = x.c.ubahFoto(SumberFoto.galeri, saatPesan: pesan.add);
+        x.c.dispose();
+        await f;
+        expect(x.log, isEmpty);
+        expect(
+          pesan.map((p) => p.teks),
+          isNot(contains('Foto profil berhasil diperbarui.')),
+        );
+      },
+    );
   });
 
   group('HapusAkunController', () {
@@ -293,19 +314,22 @@ void main() {
       c.dispose();
     });
 
-    test('ditolak server: pesan tampil dan dialog tetap bisa dicoba lagi', () async {
-      final repo = _Repo()..hasilHapus = const Gagal('Password salah.');
-      final c = HapusAkunController(HapusAkun(repo));
-      final status = <bool>[];
-      c.addListener(() => status.add(c.sedangMemproses));
-      expect(await c.hapus('x'), isFalse);
-      expect(status, [true, false]);
-      expect(c.pesanGalat, 'Password salah.');
+    test(
+      'ditolak server: pesan tampil dan dialog tetap bisa dicoba lagi',
+      () async {
+        final repo = _Repo()..hasilHapus = const Gagal('Password salah.');
+        final c = HapusAkunController(HapusAkun(repo));
+        final status = <bool>[];
+        c.addListener(() => status.add(c.sedangMemproses));
+        expect(await c.hapus('x'), isFalse);
+        expect(status, [true, false]);
+        expect(c.pesanGalat, 'Password salah.');
 
-      repo.hasilHapus = const Sukses<void>(null);
-      expect(await c.hapus('benar'), isTrue);
-      c.dispose();
-    });
+        repo.hasilHapus = const Sukses<void>(null);
+        expect(await c.hapus('benar'), isTrue);
+        c.dispose();
+      },
+    );
   });
 
   group('DialogHapusAkun', () {
@@ -317,10 +341,9 @@ void main() {
         MaterialApp(
           home: Builder(
             builder: (context) => TextButton(
-              onPressed: () async => hasil.add(await tampilkanDialogHapusAkun(
-                context,
-                hapus: HapusAkun(repo),
-              )),
+              onPressed: () async => hasil.add(
+                await tampilkanDialogHapusAkun(context, hapus: HapusAkun(repo)),
+              ),
               child: const Text('buka'),
             ),
           ),
@@ -331,28 +354,34 @@ void main() {
       return repo;
     }
 
-    testWidgets('password kosong menampilkan galat; server menolak menjaga dialog', (
+    testWidgets(
+      'password kosong menampilkan galat; server menolak menjaga dialog',
+      (tester) async {
+        final repo = await buka(
+          tester,
+          _Repo()..hasilHapus = const Gagal('Password salah.'),
+        );
+        expect(find.text('Hapus Akun?'), findsOneWidget);
+
+        await tester.tap(find.text('HAPUS AKUN'));
+        await tester.pump();
+        expect(find.text('Password wajib diisi.'), findsOneWidget);
+
+        await tester.enterText(
+          find.byKey(const Key('input_password_hapus_akun')),
+          'salah',
+        );
+        await tester.tap(find.text('HAPUS AKUN'));
+        await tester.pumpAndSettle();
+        expect(find.text('Password salah.'), findsOneWidget);
+        expect(find.text('Hapus Akun?'), findsOneWidget);
+        expect(repo.log, ['hapus:salah']);
+      },
+    );
+
+    testWidgets('sukses menutup dialog; BATAL menutup tanpa hasil', (
       tester,
     ) async {
-      final repo = await buka(tester, _Repo()..hasilHapus = const Gagal('Password salah.'));
-      expect(find.text('Hapus Akun?'), findsOneWidget);
-
-      await tester.tap(find.text('HAPUS AKUN'));
-      await tester.pump();
-      expect(find.text('Password wajib diisi.'), findsOneWidget);
-
-      await tester.enterText(
-        find.byKey(const Key('input_password_hapus_akun')),
-        'salah',
-      );
-      await tester.tap(find.text('HAPUS AKUN'));
-      await tester.pumpAndSettle();
-      expect(find.text('Password salah.'), findsOneWidget);
-      expect(find.text('Hapus Akun?'), findsOneWidget);
-      expect(repo.log, ['hapus:salah']);
-    });
-
-    testWidgets('sukses menutup dialog; BATAL menutup tanpa hasil', (tester) async {
       final repo = await buka(tester, _Repo());
       await tester.enterText(
         find.byKey(const Key('input_password_hapus_akun')),

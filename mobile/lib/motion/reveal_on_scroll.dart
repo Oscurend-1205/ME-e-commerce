@@ -50,8 +50,10 @@ class _RevealOnScrollState extends State<RevealOnScroll>
     }
     // Selalu ikuti gulir vertikal halaman, juga untuk elemen di dalam
     // list horizontal.
-    final posisiBaru =
-        Scrollable.maybeOf(context, axis: Axis.vertical)?.position;
+    final posisiBaru = Scrollable.maybeOf(
+      context,
+      axis: Axis.vertical,
+    )?.position;
     if (posisiBaru != _posisi) {
       _posisi?.removeListener(_periksa);
       _posisi = posisiBaru;

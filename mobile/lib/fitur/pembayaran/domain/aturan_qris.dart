@@ -45,7 +45,10 @@ class AturanQris {
   }
 
   /// URL gambar QR: dari server, atau dibangkitkan dari [stringQr].
-  static String urlQrEfektif({required String? qrUrl, required String stringQr}) {
+  static String urlQrEfektif({
+    required String? qrUrl,
+    required String stringQr,
+  }) {
     if (qrUrl != null && qrUrl.isNotEmpty) return qrUrl;
     return 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=15&data=${Uri.encodeComponent(stringQr)}';
   }

@@ -11,10 +11,7 @@ import '../theme/app_text_styles.dart';
 class WidgetStepperCheckout extends StatelessWidget {
   final int langkahAktif;
 
-  const WidgetStepperCheckout({
-    super.key,
-    required this.langkahAktif,
-  });
+  const WidgetStepperCheckout({super.key, required this.langkahAktif});
 
   @override
   Widget build(BuildContext context) {
@@ -33,14 +30,22 @@ class WidgetStepperCheckout extends StatelessWidget {
             children: [
               // Garis penghubung dengan indikator yang ikut bergerak
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: circleSize / 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: circleSize / 2),
                 child: Row(
                   children: [
-                    Expanded(child: _GarisPenghubung(aktif: langkahAktif >= 2, durasi: durasi)),
+                    Expanded(
+                      child: _GarisPenghubung(
+                        aktif: langkahAktif >= 2,
+                        durasi: durasi,
+                      ),
+                    ),
                     const SizedBox(width: circleSize),
-                    Expanded(child: _GarisPenghubung(aktif: langkahAktif >= 3, durasi: durasi)),
+                    Expanded(
+                      child: _GarisPenghubung(
+                        aktif: langkahAktif >= 3,
+                        durasi: durasi,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -93,8 +98,9 @@ class WidgetStepperCheckout extends StatelessWidget {
                   duration: durasi,
                   curve: MotionCurve.enter,
                   style: AppText.label.copyWith(
-                    fontWeight:
-                        (aktif || selesai) ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: (aktif || selesai)
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                     color: (aktif || selesai)
                         ? AppColors.onSurface
                         : AppColors.onSurfaceMuted.withValues(alpha: 0.6),

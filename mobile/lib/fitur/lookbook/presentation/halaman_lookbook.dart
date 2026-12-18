@@ -61,47 +61,44 @@ class _HalamanLookbookState extends State<HalamanLookbook> {
           body: _c.memuat
               ? _skeleton()
               : _c.galat != null && _c.edisi.isEmpty
-                  ? Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.layar,
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.layar,
+                  ),
+                  child: AppErrorState(pesan: _c.galat!, onCobaLagi: _c.muat),
+                )
+              : _c.edisi.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.layar,
+                  ),
+                  child: AppEmptyState(
+                    ikon: Icons.menu_book_outlined,
+                    judul: 'Lookbook segera hadir',
+                    pesan:
+                        'Edisi majalah ME akan tampil di sini setelah dirilis.',
+                    onAksi: _c.muat,
+                    labelAksi: 'Muat ulang',
+                  ),
+                )
+              : RefreshIndicator(
+                  onRefresh: _c.muat,
+                  color: AppColors.onSurface,
+                  child: ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: _c.edisi.length,
+                    itemBuilder: (context, i) => FadeSlideIn(
+                      aktif: _c.animasiMasuk,
+                      delay: MotionDur.staggerKartu * (i % 6),
+                      dari: const Offset(0, 24),
+                      child: _EdisiLookbook(
+                        edisi: _c.edisi[i],
+                        nomor: i + 1,
+                        total: _c.edisi.length,
                       ),
-                      child: AppErrorState(
-                        pesan: _c.galat!,
-                        onCobaLagi: _c.muat,
-                      ),
-                    )
-                  : _c.edisi.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.layar,
-                          ),
-                          child: AppEmptyState(
-                            ikon: Icons.menu_book_outlined,
-                            judul: 'Lookbook segera hadir',
-                            pesan:
-                                'Edisi majalah ME akan tampil di sini setelah dirilis.',
-                            onAksi: _c.muat,
-                            labelAksi: 'Muat ulang',
-                          ),
-                        )
-                      : RefreshIndicator(
-                          onRefresh: _c.muat,
-                          color: AppColors.onSurface,
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero,
-                            itemCount: _c.edisi.length,
-                            itemBuilder: (context, i) => FadeSlideIn(
-                              aktif: _c.animasiMasuk,
-                              delay: MotionDur.staggerKartu * (i % 6),
-                              dari: const Offset(0, 24),
-                              child: _EdisiLookbook(
-                                edisi: _c.edisi[i],
-                                nomor: i + 1,
-                                total: _c.edisi.length,
-                              ),
-                            ),
-                          ),
-                        ),
+                    ),
+                  ),
+                ),
         );
       },
     );
@@ -111,9 +108,7 @@ class _HalamanLookbookState extends State<HalamanLookbook> {
     return ListView(
       padding: EdgeInsets.zero,
       children: [
-        AppSkeleton.kotak(
-          height: MediaQuery.of(context).size.height * 0.62,
-        ),
+        AppSkeleton.kotak(height: MediaQuery.of(context).size.height * 0.62),
         const SizedBox(height: AppSpace.s20),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
@@ -145,9 +140,7 @@ class _HalamanLookbookState extends State<HalamanLookbook> {
           ),
         ),
         const SizedBox(height: AppSpace.s24),
-        AppSkeleton.kotak(
-          height: MediaQuery.of(context).size.width * 1.2,
-        ),
+        AppSkeleton.kotak(height: MediaQuery.of(context).size.width * 1.2),
       ],
     );
   }
@@ -275,10 +268,7 @@ class _EdisiLookbook extends StatelessWidget {
               if (edisi.kutipan.isNotEmpty) ...[
                 Text(
                   edisi.kutipan,
-                  style: AppText.display.copyWith(
-                    fontSize: 22,
-                    height: 1.45,
-                  ),
+                  style: AppText.display.copyWith(fontSize: 22, height: 1.45),
                 ),
                 const SizedBox(height: AppSpace.s24),
                 const Divider(color: AppColors.divider, height: 1),
@@ -286,18 +276,18 @@ class _EdisiLookbook extends StatelessWidget {
               ],
               if (paragraf.isNotEmpty)
                 ...paragraf.asMap().entries.map(
-                      (entry) => Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpace.s16),
-                        child: Text(
-                          entry.value,
-                          style: AppText.body.copyWith(
-                            fontSize: 14.5,
-                            height: 1.8,
-                            color: AppColors.onSurface,
-                          ),
-                        ),
+                  (entry) => Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpace.s16),
+                    child: Text(
+                      entry.value,
+                      style: AppText.body.copyWith(
+                        fontSize: 14.5,
+                        height: 1.8,
+                        color: AppColors.onSurface,
                       ),
                     ),
+                  ),
+                ),
             ],
           ),
         ),

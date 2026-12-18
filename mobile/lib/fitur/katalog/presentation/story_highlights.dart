@@ -1,10 +1,10 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../constants.dart';
 import '../../../theme.dart';
 import '../../../widgets/foto_dummy.dart';
 import 'katalog_controller.dart';
+
 /// Foto lingkaran story berdasarkan urutannya.
 String fotoStory(int indeks, {required bool modeJelajah}) => modeJelajah
     ? '${Konstan.storageUrl}/story-${indeks + 1}.jpg'

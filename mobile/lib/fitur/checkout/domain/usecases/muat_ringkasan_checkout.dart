@@ -11,7 +11,14 @@ class RingkasanCheckout {
   final List<Kurir> kurir;
   final List<MetodePembayaran> metode;
 
-  const RingkasanCheckout(this.keranjang, this.kurir, this.metode);
+  final int biayaPenanganan;
+
+  const RingkasanCheckout(
+    this.keranjang,
+    this.kurir,
+    this.metode, {
+    this.biayaPenanganan = 0,
+  });
 
   bool get kosong => keranjang.items.isEmpty;
   int get jumlahBarang => keranjang.items.fold(0, (t, i) => t + i.jumlah);
@@ -27,6 +34,7 @@ class MuatRingkasanCheckout {
       _repo.kurir(),
       _repo.metodePembayaran(),
     ]);
+    final penanganan = await _repo.biayaPenanganan();
 
     // Galat pertama (urutan: tas, kurir, metode) menjadi pesan untuk pengguna.
     for (final h in hasil) {
@@ -46,6 +54,8 @@ class MuatRingkasanCheckout {
       items: terpilih,
       subtotal: terpilih.fold(0, (t, i) => t + i.subtotalItem),
     );
-    return Sukses(RingkasanCheckout(keranjang, kurir, metode));
+    return Sukses(
+      RingkasanCheckout(keranjang, kurir, metode, biayaPenanganan: penanganan),
+    );
   }
 }

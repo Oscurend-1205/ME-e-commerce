@@ -6,7 +6,8 @@ class KirimKodeReset {
   final AuthRepository _repo;
   const KirimKodeReset(this._repo);
 
-  Future<Hasil<String>> call(String email) => _repo.kirimKodeReset(email.trim());
+  Future<Hasil<String>> call(String email) =>
+      _repo.kirimKodeReset(email.trim());
 }
 
 /// Langkah 2: ganti password memakai kode.

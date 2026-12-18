@@ -81,152 +81,174 @@ class _HalamanAjukanReturState extends State<HalamanAjukanRetur> {
   }
 
   Widget _label(String teks) => Padding(
-        padding: const EdgeInsets.only(bottom: 6, top: 18),
-        child: Text(
-          teks,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 1.2,
-            color: TemaAplikasi.secondary,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 6, top: 18),
+    child: Text(
+      teks,
+      style: const TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 1.2,
+        color: TemaAplikasi.secondary,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _c,
       builder: (context, _) {
-    final batas = widget.pesanan.batasRetur;
+        final batas = widget.pesanan.batasRetur;
 
-    return Scaffold(
-      backgroundColor: TemaAplikasi.surfaceWhite,
-      appBar: AppBar(
-        backgroundColor: TemaAplikasi.surfaceWhite,
-        foregroundColor: TemaAplikasi.primary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: const Text('Ajukan Retur', style: TextStyle(fontSize: 16)),
-      ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
-            children: [
-              Text(
-                'Pesanan #${widget.pesanan.nomorPesanan}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: TemaAplikasi.primary,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Retur berlaku untuk seluruh isi pesanan. Setelah disetujui, kirim '
-                'kembali barang ke toko; dana dikembalikan ke rekening di bawah '
-                'setelah barang kami terima.'
-                '${batas != null ? '\nBatas pengajuan: ${batas.substring(0, 10)}.' : ''}',
-                style: const TextStyle(
-                  fontSize: 12,
-                  height: 1.5,
-                  color: TemaAplikasi.secondary,
-                ),
-              ),
-              _label('ALASAN RETUR'),
-              DropdownButtonFormField<String>(
-                key: const Key('retur_alasan'),
-                initialValue: _c.alasan,
-                isExpanded: true,
-                hint: const Text('Pilih alasan'),
-                items: ReturPesanan.daftarAlasan.entries
-                    .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
-                    .toList(),
-                onChanged: _c.pilihAlasan,
-                validator: (v) => v == null ? 'Pilih alasan retur.' : _c.galatServer['alasan'],
-              ),
-              _label('KETERANGAN'),
-              TextFormField(
-                key: const Key('retur_keterangan'),
-                controller: _keteranganController,
-                maxLines: 4,
-                maxLength: 1000,
-                decoration: const InputDecoration(
-                  hintText: 'Jelaskan kendala barang yang diterima',
-                ),
-                validator: (v) =>
-                    AturanRetur.validasiKeterangan(v) ?? _c.galatServer['keterangan'],
-              ),
-              _label('REKENING PENGEMBALIAN DANA'),
-              TextFormField(
-                key: const Key('retur_bank'),
-                controller: _bankController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: const InputDecoration(hintText: 'Nama bank / e-wallet, mis. BCA'),
-                validator: (v) => AturanRetur.wajib(v, 'Nama bank wajib diisi.') ?? _c.galatServer['nama_bank'],
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('retur_rekening'),
-                controller: _rekeningController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(20),
-                ],
-                decoration: const InputDecoration(hintText: 'Nomor rekening'),
-                validator: (v) =>
-                    AturanRetur.validasiRekening(v) ?? _c.galatServer['nomor_rekening'],
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('retur_pemilik'),
-                controller: _pemilikController,
-                textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(hintText: 'Nama pemilik rekening'),
-                validator: (v) =>
-                    AturanRetur.wajib(v, 'Nama pemilik rekening wajib diisi.') ??
-                    _c.galatServer['nama_pemilik_rekening'],
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                height: 48,
-                child: ElevatedButton(
-                  key: const Key('retur_kirim'),
-                  onPressed: _c.sedangMengirim ? null : _kirim,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: TemaAplikasi.primary,
-                    foregroundColor: TemaAplikasi.onPrimary,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2)),
+        return Scaffold(
+          backgroundColor: TemaAplikasi.surfaceWhite,
+          appBar: AppBar(
+            backgroundColor: TemaAplikasi.surfaceWhite,
+            foregroundColor: TemaAplikasi.primary,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            title: const Text('Ajukan Retur', style: TextStyle(fontSize: 16)),
+          ),
+          body: SafeArea(
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
+                children: [
+                  Text(
+                    'Pesanan #${widget.pesanan.nomorPesanan}',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: TemaAplikasi.primary,
+                    ),
                   ),
-                  child: _c.sedangMengirim
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: TemaAplikasi.onPrimary,
+                  const SizedBox(height: 6),
+                  Text(
+                    'Retur berlaku untuk seluruh isi pesanan. Setelah disetujui, kirim '
+                    'kembali barang ke toko; dana dikembalikan ke rekening di bawah '
+                    'setelah barang kami terima.'
+                    '${batas != null ? '\nBatas pengajuan: ${batas.substring(0, 10)}.' : ''}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      height: 1.5,
+                      color: TemaAplikasi.secondary,
+                    ),
+                  ),
+                  _label('ALASAN RETUR'),
+                  DropdownButtonFormField<String>(
+                    key: const Key('retur_alasan'),
+                    initialValue: _c.alasan,
+                    isExpanded: true,
+                    hint: const Text('Pilih alasan'),
+                    items: ReturPesanan.daftarAlasan.entries
+                        .map(
+                          (e) => DropdownMenuItem(
+                            value: e.key,
+                            child: Text(e.value),
                           ),
                         )
-                      : const Text(
-                          'KIRIM PENGAJUAN RETUR',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.5,
-                          ),
+                        .toList(),
+                    onChanged: _c.pilihAlasan,
+                    validator: (v) => v == null
+                        ? 'Pilih alasan retur.'
+                        : _c.galatServer['alasan'],
+                  ),
+                  _label('KETERANGAN'),
+                  TextFormField(
+                    key: const Key('retur_keterangan'),
+                    controller: _keteranganController,
+                    maxLines: 4,
+                    maxLength: 1000,
+                    decoration: const InputDecoration(
+                      hintText: 'Jelaskan kendala barang yang diterima',
+                    ),
+                    validator: (v) =>
+                        AturanRetur.validasiKeterangan(v) ??
+                        _c.galatServer['keterangan'],
+                  ),
+                  _label('REKENING PENGEMBALIAN DANA'),
+                  TextFormField(
+                    key: const Key('retur_bank'),
+                    controller: _bankController,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      hintText: 'Nama bank / e-wallet, mis. BCA',
+                    ),
+                    validator: (v) =>
+                        AturanRetur.wajib(v, 'Nama bank wajib diisi.') ??
+                        _c.galatServer['nama_bank'],
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('retur_rekening'),
+                    controller: _rekeningController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(20),
+                    ],
+                    decoration: const InputDecoration(
+                      hintText: 'Nomor rekening',
+                    ),
+                    validator: (v) =>
+                        AturanRetur.validasiRekening(v) ??
+                        _c.galatServer['nomor_rekening'],
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('retur_pemilik'),
+                    controller: _pemilikController,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      hintText: 'Nama pemilik rekening',
+                    ),
+                    validator: (v) =>
+                        AturanRetur.wajib(
+                          v,
+                          'Nama pemilik rekening wajib diisi.',
+                        ) ??
+                        _c.galatServer['nama_pemilik_rekening'],
+                  ),
+                  const SizedBox(height: 28),
+                  SizedBox(
+                    height: 48,
+                    child: ElevatedButton(
+                      key: const Key('retur_kirim'),
+                      onPressed: _c.sedangMengirim ? null : _kirim,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: TemaAplikasi.primary,
+                        foregroundColor: TemaAplikasi.onPrimary,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(2),
                         ),
-                ),
+                      ),
+                      child: _c.sedangMengirim
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: TemaAplikasi.onPrimary,
+                              ),
+                            )
+                          : const Text(
+                              'KIRIM PENGAJUAN RETUR',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
-  },
+        );
+      },
     );
   }
 }

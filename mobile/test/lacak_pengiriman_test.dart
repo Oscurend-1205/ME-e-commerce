@@ -96,11 +96,15 @@ void main() {
 
     test('progresRute: berdasar rute, lalu berdasar status', () {
       expect(
-        AturanLacakPengiriman.progresRute(_p('dikirim', rute: _titik, indeks: 1)),
+        AturanLacakPengiriman.progresRute(
+          _p('dikirim', rute: _titik, indeks: 1),
+        ),
         0.5,
       );
       expect(
-        AturanLacakPengiriman.progresRute(_p('dikirim', rute: _titik, indeks: 9)),
+        AturanLacakPengiriman.progresRute(
+          _p('dikirim', rute: _titik, indeks: 9),
+        ),
         1.0,
       );
       expect(AturanLacakPengiriman.progresRute(_p('selesai')), 1.0);
@@ -111,8 +115,14 @@ void main() {
 
     test('judul, tooltip truk, dan tahap aktif', () {
       expect(AturanLacakPengiriman.judulAppBar(_p('selesai')), 'Pesanan tiba');
-      expect(AturanLacakPengiriman.judulAppBar(_p('dikirim')), 'Sedang dikirim');
-      expect(AturanLacakPengiriman.judulAppBar(_p('diproses')), 'Sedang dikemas');
+      expect(
+        AturanLacakPengiriman.judulAppBar(_p('dikirim')),
+        'Sedang dikirim',
+      );
+      expect(
+        AturanLacakPengiriman.judulAppBar(_p('diproses')),
+        'Sedang dikemas',
+      );
       expect(
         AturanLacakPengiriman.judulAppBar(_p('dibatalkan')),
         'Pesanan dibatalkan',
@@ -168,7 +178,12 @@ void main() {
         _p('selesai', kurir: 'JNE'),
         'Surabaya',
       );
-      expect(selesai.map((e) => e.waktu), ['Tiba', 'Dalam perjalanan', 'Dikemas', 'Dibuat']);
+      expect(selesai.map((e) => e.waktu), [
+        'Tiba',
+        'Dalam perjalanan',
+        'Dikemas',
+        'Dibuat',
+      ]);
       expect(selesai.first.keterangan, contains('Ani di Surabaya'));
       expect(selesai[1].keterangan, contains('via JNE'));
       expect(selesai[1].aktif, isFalse);
@@ -188,46 +203,106 @@ void main() {
 
     test('adaPerubahan: status, indeks, panjang rute, resi, kurir', () {
       final a = _p('dikirim', resi: 'R1', kurir: 'K');
-      expect(AturanLacakPengiriman.adaPerubahan(a, _p('dikirim', resi: 'R1', kurir: 'K')), isFalse);
-      expect(AturanLacakPengiriman.adaPerubahan(a, _p('selesai', resi: 'R1', kurir: 'K')), isTrue);
-      expect(AturanLacakPengiriman.adaPerubahan(a, _p('dikirim', resi: 'R2', kurir: 'K')), isTrue);
-      expect(AturanLacakPengiriman.adaPerubahan(a, _p('dikirim', resi: 'R1', kurir: 'L')), isTrue);
-      expect(AturanLacakPengiriman.adaPerubahan(a, _p('dikirim', resi: 'R1', kurir: 'K', indeks: 1)), isTrue);
-      expect(AturanLacakPengiriman.adaPerubahan(a, _p('dikirim', resi: 'R1', kurir: 'K', rute: _titik)), isTrue);
+      expect(
+        AturanLacakPengiriman.adaPerubahan(
+          a,
+          _p('dikirim', resi: 'R1', kurir: 'K'),
+        ),
+        isFalse,
+      );
+      expect(
+        AturanLacakPengiriman.adaPerubahan(
+          a,
+          _p('selesai', resi: 'R1', kurir: 'K'),
+        ),
+        isTrue,
+      );
+      expect(
+        AturanLacakPengiriman.adaPerubahan(
+          a,
+          _p('dikirim', resi: 'R2', kurir: 'K'),
+        ),
+        isTrue,
+      );
+      expect(
+        AturanLacakPengiriman.adaPerubahan(
+          a,
+          _p('dikirim', resi: 'R1', kurir: 'L'),
+        ),
+        isTrue,
+      );
+      expect(
+        AturanLacakPengiriman.adaPerubahan(
+          a,
+          _p('dikirim', resi: 'R1', kurir: 'K', indeks: 1),
+        ),
+        isTrue,
+      );
+      expect(
+        AturanLacakPengiriman.adaPerubahan(
+          a,
+          _p('dikirim', resi: 'R1', kurir: 'K', rute: _titik),
+        ),
+        isTrue,
+      );
     });
 
     test('fotoProdukPertama: null bila tanpa detail', () {
-      expect(AturanLacakPengiriman.fotoProdukPertama(_p('x'), 'https://s'), isNull);
+      expect(
+        AturanLacakPengiriman.fotoProdukPertama(_p('x'), 'https://s'),
+        isNull,
+      );
     });
 
-    test('fotoProdukPertama: absolut dipakai apa adanya, relatif diberi basis', () {
-      Pesanan dengan(String? gambar) => Pesanan(
-        id: 1,
-        nomorPesanan: 'ME-1',
-        status: 'x',
-        subtotal: 1,
-        ongkir: 0,
-        total: 1,
-        namaPenerima: 'A',
-        alamat: 'B',
-        detail: [
-          DetailPesanan(
-            id: 1,
-            namaProduk: 'P',
-            ukuran: 'M',
-            warna: 'Hitam',
-            hargaSatuan: 1,
-            jumlah: 1,
-            subtotal: 1,
-            gambar: gambar,
+    test(
+      'fotoProdukPertama: absolut dipakai apa adanya, relatif diberi basis',
+      () {
+        Pesanan dengan(String? gambar) => Pesanan(
+          id: 1,
+          nomorPesanan: 'ME-1',
+          status: 'x',
+          subtotal: 1,
+          ongkir: 0,
+          total: 1,
+          namaPenerima: 'A',
+          alamat: 'B',
+          detail: [
+            DetailPesanan(
+              id: 1,
+              namaProduk: 'P',
+              ukuran: 'M',
+              warna: 'Hitam',
+              hargaSatuan: 1,
+              jumlah: 1,
+              subtotal: 1,
+              gambar: gambar,
+            ),
+          ],
+        );
+        expect(
+          AturanLacakPengiriman.fotoProdukPertama(
+            dengan('http://a/b.jpg'),
+            'https://s',
           ),
-        ],
-      );
-      expect(AturanLacakPengiriman.fotoProdukPertama(dengan('http://a/b.jpg'), 'https://s'), 'http://a/b.jpg');
-      expect(AturanLacakPengiriman.fotoProdukPertama(dengan('p/b.jpg'), 'https://s'), 'https://s/p/b.jpg');
-      expect(AturanLacakPengiriman.fotoProdukPertama(dengan(''), 'https://s'), isNull);
-      expect(AturanLacakPengiriman.fotoProdukPertama(dengan(null), 'https://s'), isNull);
-    });
+          'http://a/b.jpg',
+        );
+        expect(
+          AturanLacakPengiriman.fotoProdukPertama(
+            dengan('p/b.jpg'),
+            'https://s',
+          ),
+          'https://s/p/b.jpg',
+        );
+        expect(
+          AturanLacakPengiriman.fotoProdukPertama(dengan(''), 'https://s'),
+          isNull,
+        );
+        expect(
+          AturanLacakPengiriman.fotoProdukPertama(dengan(null), 'https://s'),
+          isNull,
+        );
+      },
+    );
   });
 
   group('LacakPengirimanController', () {
@@ -255,20 +330,23 @@ void main() {
       c.dispose();
     });
 
-    test('senyap tanpa perubahan tidak memberi tahu; dengan perubahan memberi tahu', () async {
-      final repo = _Repo()..hasil = Sukses(_p('diproses'));
-      final c = _buat(repo);
-      var n = 0;
-      c.addListener(() => n++);
-      await c.muatUlang(senyap: true);
-      expect(n, 0);
+    test(
+      'senyap tanpa perubahan tidak memberi tahu; dengan perubahan memberi tahu',
+      () async {
+        final repo = _Repo()..hasil = Sukses(_p('diproses'));
+        final c = _buat(repo);
+        var n = 0;
+        c.addListener(() => n++);
+        await c.muatUlang(senyap: true);
+        expect(n, 0);
 
-      repo.hasil = Sukses(_p('dikirim'));
-      await c.muatUlang(senyap: true);
-      expect(n, 1);
-      expect(c.pesananAktif.status, 'dikirim');
-      c.dispose();
-    });
+        repo.hasil = Sukses(_p('dikirim'));
+        await c.muatUlang(senyap: true);
+        expect(n, 1);
+        expect(c.pesananAktif.status, 'dikirim');
+        c.dispose();
+      },
+    );
 
     test('pemuatan bersamaan diabaikan', () async {
       final repo = _Repo();

@@ -3,11 +3,7 @@ class MetodePembayaran {
   final String kode;
   final String nama;
 
-  MetodePembayaran({
-    required this.id,
-    required this.kode,
-    required this.nama,
-  });
+  MetodePembayaran({required this.id, required this.kode, required this.nama});
 
   factory MetodePembayaran.fromJson(Map<String, dynamic> json) {
     return MetodePembayaran(

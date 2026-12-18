@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io' show Platform;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show Factory, kIsWeb;
+import 'package:flutter/gestures.dart'
+    show EagerGestureRecognizer, OneSequenceGestureRecognizer;
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_windows/webview_windows.dart' as win_wv;
@@ -241,80 +243,80 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
     return ListenableBuilder(
       listenable: _tampilan,
       builder: (context, _) => Container(
-      height: widget.tinggi,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: TemaAplikasi.surfaceContainerLow,
-        border: Border.all(color: TemaAplikasi.borderGray),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(child: _bangunKontenPeta()),
-          if (!_petaSiap)
-            const Positioned.fill(
-              child: ColoredBox(
-                color: Color(0xCCFFFFFF),
-                child: Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: TemaAplikasi.primary,
+        height: widget.tinggi,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: TemaAplikasi.surfaceContainerLow,
+          border: Border.all(color: TemaAplikasi.borderGray),
+        ),
+        child: Stack(
+          children: [
+            Positioned.fill(child: _bangunKontenPeta()),
+            if (!_petaSiap)
+              const Positioned.fill(
+                child: ColoredBox(
+                  color: Color(0xCCFFFFFF),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: TemaAplikasi.primary,
+                    ),
                   ),
                 ),
               ),
-            ),
-          if (widget.onKlikGps != null)
-            Positioned(
-              top: 10,
-              right: 10,
-              child: Material(
-                color: TemaAplikasi.surfaceWhite,
-                elevation: 2,
-                child: InkWell(
-                  onTap: widget.sedangMemuatGps ? null : widget.onKlikGps,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: TemaAplikasi.borderGray),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (widget.sedangMemuatGps)
-                          const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
+            if (widget.onKlikGps != null)
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Material(
+                  color: TemaAplikasi.surfaceWhite,
+                  elevation: 2,
+                  child: InkWell(
+                    onTap: widget.sedangMemuatGps ? null : widget.onKlikGps,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: TemaAplikasi.borderGray),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.sedangMemuatGps)
+                            const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: TemaAplikasi.primary,
+                              ),
+                            )
+                          else
+                            const Icon(
+                              Icons.my_location_rounded,
+                              size: 16,
                               color: TemaAplikasi.primary,
                             ),
-                          )
-                        else
-                          const Icon(
-                            Icons.my_location_rounded,
-                            size: 16,
-                            color: TemaAplikasi.primary,
+                          const SizedBox(width: 6),
+                          Text(
+                            widget.sedangMemuatGps ? 'Mencari...' : 'GPS Saya',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: TemaAplikasi.primary,
+                            ),
                           ),
-                        const SizedBox(width: 6),
-                        Text(
-                          widget.sedangMemuatGps ? 'Mencari...' : 'GPS Saya',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: TemaAplikasi.primary,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 
@@ -346,7 +348,14 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
     }
 
     if (_mobileController != null) {
-      return WebViewWidget(controller: _mobileController!);
+      // Peta berada di dalam ListView: tanpa ini geseran vertikal direbut
+      // oleh daftar sehingga peta tidak bisa digeser ke atas/bawah.
+      return WebViewWidget(
+        controller: _mobileController!,
+        gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+          Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+        },
+      );
     }
 
     return const SizedBox.shrink();

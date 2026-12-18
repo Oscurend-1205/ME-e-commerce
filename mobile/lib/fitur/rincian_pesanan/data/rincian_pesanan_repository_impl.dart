@@ -41,7 +41,9 @@ class RincianPesananRepositoryImpl implements RincianPesananRepository {
     try {
       final r = await LayananApi.fallbackCod(pesananId: id, alasan: alasan);
       if (!r.berhasil) return Gagal(r.message, kode: r.code);
-      return Sukses(r.data is Map<String, dynamic> ? r.data as Map<String, dynamic> : null);
+      return Sukses(
+        r.data is Map<String, dynamic> ? r.data as Map<String, dynamic> : null,
+      );
     } catch (e) {
       return Gagal('Gagal mengganti ke COD: $e');
     }

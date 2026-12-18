@@ -42,7 +42,9 @@ class Kurir {
     final service = (json['service'] ?? '').toString();
     final deskripsi = (json['deskripsi'] ?? '').toString();
     final estimasi = (json['estimasi'] ?? '').toString();
-    final labelService = service.isNotEmpty ? '$namaKurir ($service)' : namaKurir;
+    final labelService = service.isNotEmpty
+        ? '$namaKurir ($service)'
+        : namaKurir;
     final infoWilayah = [
       if (deskripsi.isNotEmpty) deskripsi,
       if (estimasi.isNotEmpty) 'Est. $estimasi',

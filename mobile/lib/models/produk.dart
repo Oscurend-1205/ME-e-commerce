@@ -94,13 +94,11 @@ class Produk {
       gambarUrl: json['gambar_url'],
       fotos: json['fotos'] != null
           ? (json['fotos'] as List)
-              .map((f) => FotoProdukItem.fromJson(f as Map<String, dynamic>))
-              .toList()
+                .map((f) => FotoProdukItem.fromJson(f as Map<String, dynamic>))
+                .toList()
           : null,
       varian: json['varian'] != null
-          ? (json['varian'] as List)
-              .map((v) => Varian.fromJson(v))
-              .toList()
+          ? (json['varian'] as List).map((v) => Varian.fromJson(v)).toList()
           : null,
     );
   }
@@ -131,11 +129,7 @@ class FotoProdukItem {
   final String url;
   final int urutan;
 
-  FotoProdukItem({
-    required this.id,
-    required this.url,
-    required this.urutan,
-  });
+  FotoProdukItem({required this.id, required this.url, required this.urutan});
 
   factory FotoProdukItem.fromJson(Map<String, dynamic> json) {
     return FotoProdukItem(
@@ -150,11 +144,7 @@ class FotoProdukItem {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'url': url,
-      'urutan': urutan,
-    };
+    return {'id': id, 'url': url, 'urutan': urutan};
   }
 }
 
@@ -181,11 +171,6 @@ class Varian {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'ukuran': ukuran,
-      'warna': warna,
-      'stok': stok,
-    };
+    return {'id': id, 'ukuran': ukuran, 'warna': warna, 'stok': stok};
   }
 }

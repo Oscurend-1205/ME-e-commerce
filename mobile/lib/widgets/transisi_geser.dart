@@ -12,10 +12,16 @@ Route<T> ruteGeser<T>(Widget page) {
         end: Offset.zero,
       ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic));
 
-      final keluar = Tween<Offset>(
-        begin: Offset.zero,
-        end: const Offset(-0.25, 0),
-      ).animate(CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeInCubic));
+      final keluar =
+          Tween<Offset>(
+            begin: Offset.zero,
+            end: const Offset(-0.25, 0),
+          ).animate(
+            CurvedAnimation(
+              parent: secondaryAnimation,
+              curve: Curves.easeInCubic,
+            ),
+          );
 
       return SlideTransition(
         position: masuk,

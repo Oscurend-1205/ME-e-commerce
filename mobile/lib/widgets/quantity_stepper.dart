@@ -89,7 +89,9 @@ class QuantityStepper extends StatelessWidget {
               child: Icon(
                 Icons.add_rounded,
                 size: 20,
-                color: bisaTambah ? AppColors.onPrimary : AppColors.onSurfaceMuted,
+                color: bisaTambah
+                    ? AppColors.onPrimary
+                    : AppColors.onSurfaceMuted,
               ),
             ),
           ),

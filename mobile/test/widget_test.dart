@@ -16,7 +16,9 @@ void main() {
     expect(find.text('AKUN'), findsOneWidget);
   });
 
-  testWidgets('Halaman metode pembayaran menolak akses data saat belum login', (WidgetTester tester) async {
+  testWidgets('Halaman metode pembayaran menolak akses data saat belum login', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: HalamanMetodePembayaran()));
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(seconds: 4));
@@ -25,13 +27,21 @@ void main() {
     expect(find.text('Masuk sekarang'), findsOneWidget);
   });
 
-  testWidgets('Halaman tambah alamat baru menampilkan form alamat', (WidgetTester tester) async {
+  testWidgets('Halaman tambah alamat baru menampilkan form alamat', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: HalamanTambahAlamat()));
     await tester.pump(const Duration(seconds: 4));
     await tester.pump(const Duration(seconds: 4));
 
     expect(find.text('Tambah alamat'), findsOneWidget);
-    expect(find.textContaining('Nama lengkap penerima', skipOffstage: false), findsOneWidget);
-    expect(find.textContaining('Simpan alamat', skipOffstage: false), findsOneWidget);
+    expect(
+      find.textContaining('Nama lengkap penerima', skipOffstage: false),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Simpan alamat', skipOffstage: false),
+      findsOneWidget,
+    );
   });
 }

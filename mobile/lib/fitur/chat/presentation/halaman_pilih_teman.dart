@@ -97,7 +97,10 @@ class _HalamanPilihTemanState extends State<HalamanPilihTeman> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Nama grup', style: AppText.label.copyWith(color: AppColors.onSurface)),
+                    Text(
+                      'Nama grup',
+                      style: AppText.label.copyWith(color: AppColors.onSurface),
+                    ),
                     const SizedBox(height: AppSpace.s8),
                     TextField(
                       controller: _nama,
@@ -123,7 +126,9 @@ class _HalamanPilihTemanState extends State<HalamanPilihTeman> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: AppRadius.cardAll,
-                          borderSide: const BorderSide(color: AppColors.primary),
+                          borderSide: const BorderSide(
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
                     ),
@@ -150,7 +155,8 @@ class _HalamanPilihTemanState extends State<HalamanPilihTeman> {
                     )
                   : ListView.separated(
                       itemCount: _c.pilihan.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: AppSpace.s8),
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpace.s8),
                       itemBuilder: (context, i) {
                         final t = _c.pilihan[i];
                         final aktif = _c.dipilih.contains(t.id);
@@ -169,14 +175,27 @@ class _HalamanPilihTemanState extends State<HalamanPilihTeman> {
                               ),
                               child: Row(
                                 children: [
-                                  AvatarChat(nama: t.nama, foto: t.foto, ukuran: 44),
+                                  AvatarChat(
+                                    nama: t.nama,
+                                    foto: t.foto,
+                                    ukuran: 44,
+                                  ),
                                   const SizedBox(width: AppSpace.s14),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text(t.nama, style: AppText.title.copyWith(fontSize: 14)),
-                                        Text(t.kodeProfil, style: AppText.caption),
+                                        Text(
+                                          t.nama,
+                                          style: AppText.title.copyWith(
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                        Text(
+                                          t.kodeProfil,
+                                          style: AppText.caption,
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -206,8 +225,8 @@ class _HalamanPilihTemanState extends State<HalamanPilihTeman> {
               label: _c.menyimpan
                   ? 'Menyimpan…'
                   : _c.modeTambah
-                      ? 'Tambahkan ke grup'
-                      : 'Buat grup',
+                  ? 'Tambahkan ke grup'
+                  : 'Buat grup',
               loading: _c.menyimpan,
               onPressed: _simpan,
             ),

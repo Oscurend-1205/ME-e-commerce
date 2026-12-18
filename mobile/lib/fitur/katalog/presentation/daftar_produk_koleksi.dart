@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../enums.dart';
@@ -7,6 +6,7 @@ import '../../../widgets/kartu_produk.dart';
 import '../../../widgets/widget_keadaan.dart';
 import 'aksi_produk_katalog.dart';
 import 'katalog_controller.dart';
+
 /// Grid 2 kolom produk (Beranda "Baru Tiba" & hasil pencarian).
 class DaftarProdukKoleksi extends StatelessWidget {
   final KatalogController c;

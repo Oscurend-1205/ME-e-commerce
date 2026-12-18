@@ -119,10 +119,14 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
               ),
             if (_c.bolehHapus(p))
               ListTile(
-                leading: const Icon(Icons.delete_outline_rounded,
-                    color: AppColors.danger),
-                title: const Text('Hapus untuk semua',
-                    style: TextStyle(color: AppColors.danger)),
+                leading: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppColors.danger,
+                ),
+                title: const Text(
+                  'Hapus untuk semua',
+                  style: TextStyle(color: AppColors.danger),
+                ),
                 onTap: () => Navigator.pop(ctx, 'hapus'),
               ),
           ],
@@ -156,11 +160,13 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('BATAL')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('BATAL'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('HAPUS')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('HAPUS'),
+          ),
         ],
       ),
     );
@@ -189,7 +195,9 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
       isScrollControlled: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.panel)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.panel),
+        ),
       ),
       builder: (ctx) => SheetPilihProdukChat(daftar: daftarProduk),
     );
@@ -203,7 +211,9 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
       context: context,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.panel)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.panel),
+        ),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -393,25 +403,41 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
       listenable: _c,
       builder: (context, _) {
         final urutan = _c.pesan.reversed.toList();
-        return Scaffold(
-          backgroundColor: AppColors.background,
-          body: Stack(
-            children: [
-              // Background Fancy Roomchat (Gradien hangat + pola geometris halus)
-              Positioned.fill(child: LatarRoomChat(url: _c.percakapan.latarUrl)),
-              SafeArea(
-                child: Column(
-                  children: [
-                    _bangunHeader(),
-                    Expanded(
-                    child: _c.memuat
-                        ? const Center(
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: TemaAplikasi.primary,
-                            ),
-                          )
-                        : _c.pesan.isEmpty
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: const SystemUiOverlayStyle(
+            statusBarColor: AppColors.surface,
+            statusBarIconBrightness: Brightness.dark,
+            statusBarBrightness: Brightness.light,
+          ),
+          child: Scaffold(
+            backgroundColor: AppColors.background,
+            body: Stack(
+              children: [
+                // Background Fancy Roomchat (Gradien hangat + pola geometris halus)
+                Positioned.fill(
+                  child: LatarRoomChat(url: _c.percakapan.latarUrl),
+                ),
+                // Area status bar (baterai, sinyal) berwarna solid, senada header.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: MediaQuery.paddingOf(context).top,
+                  child: const ColoredBox(color: AppColors.surface),
+                ),
+                SafeArea(
+                  child: Column(
+                    children: [
+                      _bangunHeader(),
+                      Expanded(
+                        child: _c.memuat
+                            ? const Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: TemaAplikasi.primary,
+                                ),
+                              )
+                            : _c.pesan.isEmpty
                             ? const Center(
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
@@ -450,13 +476,16 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
                                 itemCount: urutan.length,
                                 itemBuilder: (context, i) {
                                   final p = urutan[i];
-                                  final berikutnya =
-                                      i + 1 < urutan.length ? urutan[i + 1] : null;
-                                  final tampilNama = _c.percakapan.grup &&
+                                  final berikutnya = i + 1 < urutan.length
+                                      ? urutan[i + 1]
+                                      : null;
+                                  final tampilNama =
+                                      _c.percakapan.grup &&
                                       !p.milikSaya &&
                                       !p.sistem &&
                                       (berikutnya == null ||
-                                          berikutnya.pengirim?.id != p.pengirim?.id ||
+                                          berikutnya.pengirim?.id !=
+                                              p.pengirim?.id ||
                                           berikutnya.sistem);
                                   final gelembung = GelembungPesan(
                                     pesan: p,
@@ -468,7 +497,10 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
                                     onBalas: () => _balasPesan(p),
                                   );
                                   if (berikutnya == null ||
-                                      !AturanChat.hariSama(berikutnya.dibuatPada, p.dibuatPada)) {
+                                      !AturanChat.hariSama(
+                                        berikutnya.dibuatPada,
+                                        p.dibuatPada,
+                                      )) {
                                     return Column(
                                       children: [
                                         PenandaTanggal(waktu: p.dibuatPada),
@@ -479,12 +511,13 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
                                   return gelembung;
                                 },
                               ),
-                  ),
-                  _bangunInput(),
+                      ),
+                      _bangunInput(),
                     ],
                   ),
                 ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -498,7 +531,9 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s12),
       decoration: const BoxDecoration(
         color: AppColors.surface,
-        border: Border(bottom: BorderSide(color: AppColors.divider, width: 0.5)),
+        border: Border(
+          bottom: BorderSide(color: AppColors.divider, width: 0.5),
+        ),
       ),
       child: Row(
         children: [
@@ -542,7 +577,9 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
                     style: AppText.caption.copyWith(
                       fontSize: 11,
                       color: _c.teksMengetik != null ? AppColors.info : null,
-                      fontStyle: _c.teksMengetik != null ? FontStyle.italic : null,
+                      fontStyle: _c.teksMengetik != null
+                          ? FontStyle.italic
+                          : null,
                     ),
                   ),
                 ],
@@ -728,9 +765,7 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
               height: AppSize.headerButton,
               child: IconButton.filled(
                 tooltip: 'Kirim',
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.primary,
-                ),
+                style: IconButton.styleFrom(backgroundColor: AppColors.primary),
                 icon: const Icon(
                   Icons.arrow_upward_rounded,
                   color: AppColors.onPrimary,
@@ -745,4 +780,3 @@ class _HalamanRuangChatState extends State<HalamanRuangChat> {
     );
   }
 }
-

@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../main.dart';
@@ -7,8 +6,7 @@ class HalamanSplashAnimasi extends StatefulWidget {
   const HalamanSplashAnimasi({super.key});
 
   @override
-  State<HalamanSplashAnimasi> createState() =>
-      _HalamanSplashAnimasiState();
+  State<HalamanSplashAnimasi> createState() => _HalamanSplashAnimasiState();
 }
 
 class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
@@ -33,10 +31,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
       duration: const Duration(milliseconds: 3800),
     );
 
-    _backgroundScale = Tween<double>(
-      begin: 1.12,
-      end: 1.0,
-    ).animate(
+    _backgroundScale = Tween<double>(begin: 1.12, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0, 1, curve: Curves.easeOutCubic),
@@ -53,10 +48,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
       curve: const Interval(0.18, 0.48, curve: Curves.easeOut),
     );
 
-    _logoScale = Tween<double>(
-      begin: 0.8,
-      end: 1,
-    ).animate(
+    _logoScale = Tween<double>(begin: 0.8, end: 1).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0.18, 0.55, curve: Curves.easeOutBack),
@@ -68,15 +60,13 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
       curve: const Interval(0.35, 0.65, curve: Curves.easeOut),
     );
 
-    _titleSlide = Tween<Offset>(
-      begin: const Offset(0, 0.35),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.35, 0.68, curve: Curves.easeOutCubic),
-      ),
-    );
+    _titleSlide = Tween<Offset>(begin: const Offset(0, 0.35), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.35, 0.68, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _subtitleOpacity = CurvedAnimation(
       parent: _controller,
@@ -95,10 +85,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
             transitionDuration: const Duration(milliseconds: 600),
             pageBuilder: (_, _, _) => const HalamanUtamaNavigasi(),
             transitionsBuilder: (_, animation, _, child) {
-              return FadeTransition(
-                opacity: animation,
-                child: child,
-              );
+              return FadeTransition(opacity: animation, child: child);
             },
           ),
         );
@@ -137,9 +124,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
                   child: Image.asset(
                     'assets/images/fashion_splash.jpg',
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Container(
-                      color: background,
-                    ),
+                    errorBuilder: (_, _, _) => Container(color: background),
                   ),
                 ),
               ),
@@ -182,10 +167,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
                   gradient: RadialGradient(
                     center: Alignment.center,
                     radius: 1.0,
-                    colors: [
-                      Color(0x00FFFFFF),
-                      Color(0x33FFFFFF),
-                    ],
+                    colors: [Color(0x00FFFFFF), Color(0x33FFFFFF)],
                   ),
                 ),
               ),
@@ -252,10 +234,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
                           height: 1.2,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFFE8D8C2),
-                                champagne,
-                              ],
+                              colors: [Color(0xFFE8D8C2), champagne],
                             ),
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -310,8 +289,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
                                 value: _progress.value,
                                 minHeight: 2,
                                 backgroundColor: const Color(0xFFE9E1D6),
-                                valueColor:
-                                    const AlwaysStoppedAnimation<Color>(
+                                valueColor: const AlwaysStoppedAnimation<Color>(
                                   champagne,
                                 ),
                               ),
@@ -320,8 +298,7 @@ class _HalamanSplashAnimasiState extends State<HalamanSplashAnimasi>
                             const SizedBox(height: 15),
 
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 const Text(
                                   'PREPARING YOUR EXPERIENCE',

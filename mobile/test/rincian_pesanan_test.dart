@@ -89,22 +89,55 @@ void main() {
 
     test('alasanAkhir: teks bebas hanya dipakai untuk "lainnya"', () {
       const lain = AturanRincianPesanan.alasanLain;
-      expect(AturanRincianPesanan.alasanAkhir(lain, 'Ganti rencana'), 'Ganti rencana');
+      expect(
+        AturanRincianPesanan.alasanAkhir(lain, 'Ganti rencana'),
+        'Ganti rencana',
+      );
       expect(AturanRincianPesanan.alasanAkhir(lain, ''), lain);
       expect(
-        AturanRincianPesanan.alasanAkhir('Lebih nyaman membayar saat barang tiba', 'abaikan'),
+        AturanRincianPesanan.alasanAkhir(
+          'Lebih nyaman membayar saat barang tiba',
+          'abaikan',
+        ),
         'Lebih nyaman membayar saat barang tiba',
       );
-      expect(AturanRincianPesanan.alasanAkhir(null, ''), AturanRincianPesanan.alasanBawaan);
+      expect(
+        AturanRincianPesanan.alasanAkhir(null, ''),
+        AturanRincianPesanan.alasanBawaan,
+      );
     });
 
     test('adaPerubahan: status, resi, atau titik pemberhentian', () {
       final a = _pesanan('dikirim', resi: 'R1', indeks: 1);
       expect(AturanRincianPesanan.adaPerubahan(null, a), isTrue);
-      expect(AturanRincianPesanan.adaPerubahan(a, _pesanan('dikirim', resi: 'R1', indeks: 1)), isFalse);
-      expect(AturanRincianPesanan.adaPerubahan(a, _pesanan('selesai', resi: 'R1', indeks: 1)), isTrue);
-      expect(AturanRincianPesanan.adaPerubahan(a, _pesanan('dikirim', resi: 'R2', indeks: 1)), isTrue);
-      expect(AturanRincianPesanan.adaPerubahan(a, _pesanan('dikirim', resi: 'R1', indeks: 2)), isTrue);
+      expect(
+        AturanRincianPesanan.adaPerubahan(
+          a,
+          _pesanan('dikirim', resi: 'R1', indeks: 1),
+        ),
+        isFalse,
+      );
+      expect(
+        AturanRincianPesanan.adaPerubahan(
+          a,
+          _pesanan('selesai', resi: 'R1', indeks: 1),
+        ),
+        isTrue,
+      );
+      expect(
+        AturanRincianPesanan.adaPerubahan(
+          a,
+          _pesanan('dikirim', resi: 'R2', indeks: 1),
+        ),
+        isTrue,
+      );
+      expect(
+        AturanRincianPesanan.adaPerubahan(
+          a,
+          _pesanan('dikirim', resi: 'R1', indeks: 2),
+        ),
+        isTrue,
+      );
     });
   });
 

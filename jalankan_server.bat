@@ -1,5 +1,5 @@
 @echo off
-title ME E-Commerce - Database Check & Server Launcher
+title ME E-Commerce - Database Check ^& Server Launcher
 color 0A
 
 echo ========================================================

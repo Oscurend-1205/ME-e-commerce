@@ -11,6 +11,9 @@ class PermintaanCheckout {
   final bool kemasHadiah;
   final String kartuUcapan;
 
+  /// Kode promo yang dipakai (divalidasi ulang oleh server).
+  final String? kodePromo;
+
   /// Kunci unik per percobaan agar klik ganda tidak membuat pesanan ganda.
   final String kunciIdempoten;
 
@@ -22,6 +25,7 @@ class PermintaanCheckout {
     required this.kunciIdempoten,
     this.kemasHadiah = false,
     this.kartuUcapan = '',
+    this.kodePromo,
   });
 
   /// Catatan gabungan: catatan alamat, kemas hadiah, dan kartu ucapan.

@@ -7,12 +7,20 @@ import '../../../theme.dart';
 import '../../../widgets/circle_icon_button.dart';
 import '../../../widgets/foto_dummy.dart';
 import '../../../widgets/komponen_header.dart';
+import '../../../widgets/latar_video.dart';
 import 'katalog_controller.dart';
+
 /// Hero banner penuh lebar di Beranda: parallax, slider, tombol tas, pencarian.
 class HeroBannerBeranda extends StatelessWidget {
+  static const String asetVideo = 'assets/videos/video1.mp4';
+
   final KatalogController c;
   final double posisiScroll;
-  const HeroBannerBeranda({super.key, required this.c, required this.posisiScroll});
+  const HeroBannerBeranda({
+    super.key,
+    required this.c,
+    required this.posisiScroll,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +45,11 @@ class HeroBannerBeranda extends StatelessWidget {
         ? bannerAktif!.subjudul
         : 'Eksplorasi siluet bersih, material linen premium, dan palet monokrom abadi.';
 
+    final urlFotoCadangan =
+        bannerAktif != null && bannerAktif.gambarUrl.isNotEmpty
+        ? bannerAktif.gambarUrl
+        : FotoDummy.heroBanner;
+
     return SafeArea(
       bottom: false,
       child: Container(
@@ -51,36 +64,32 @@ class HeroBannerBeranda extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Foto Editorial ME MINIMALISM dengan Efek Parallax Scroll & Auto-Slide Horizontal
+            // Video fashion sebagai latar hero (parallax); foto banner dari
+            // admin hanya tampil bila video belum siap atau tidak didukung.
             Transform.translate(
               offset: Offset(0, -parallaxOffset * 0.4),
               child: Transform.scale(
                 scale: 1.08 + overscrollScale,
-                child: PageView.builder(
-                  controller: c.heroBannerPageController,
-                  itemCount: jumlahBanner,
-                  onPageChanged: (index) {
-                                        c.setHeroBannerIndeks(index);
-                  },
-                  itemBuilder: (context, index) {
-                    final banner = c.daftarHeroBanner.isNotEmpty
-                        ? c.daftarHeroBanner[index]
-                        : null;
-                    final url = banner != null && banner.gambarUrl.isNotEmpty
-                        ? banner.gambarUrl
-                        : FotoDummy.heroBanner;
-
-                    return KeyedSubtree(
-                      key: ValueKey<String>(url),
-                      child: FotoDummy.bangunGambar(
-                        url: url,
-                        fit: BoxFit.cover,
-                        cacheWidth: 1080,
-                      ),
-                    );
-                  },
+                child: LatarVideo(
+                  aset: asetVideo,
+                  cadangan: FotoDummy.bangunGambar(
+                    url: urlFotoCadangan,
+                    fit: BoxFit.cover,
+                    cacheWidth: 1080,
+                  ),
                 ),
               ),
+            ),
+
+            // Penggeser banner tak terlihat: tetap menggerakkan judul, subjudul,
+            // dan penunjuk halaman (geser manual maupun otomatis).
+            PageView.builder(
+              controller: c.heroBannerPageController,
+              itemCount: jumlahBanner,
+              onPageChanged: (index) {
+                c.setHeroBannerIndeks(index);
+              },
+              itemBuilder: (context, index) => const SizedBox.expand(),
             ),
 
             // Gradient Overlay Dramatis + scrim tipis di atas untuk header hero

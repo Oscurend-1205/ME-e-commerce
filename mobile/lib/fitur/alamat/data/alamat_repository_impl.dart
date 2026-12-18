@@ -72,7 +72,9 @@ class LokasiRepositoryImpl implements LokasiRepository {
       LayananLokasi.geocodeAlamat(kueri);
 
   @override
-  Future<Hasil<List<DestinasiRajaOngkir>>> cariDestinasi(String kataKunci) async {
+  Future<Hasil<List<DestinasiRajaOngkir>>> cariDestinasi(
+    String kataKunci,
+  ) async {
     final r = await LayananApi.ambilKota(search: kataKunci);
     if (r.berhasil && r.data is List) {
       return Sukses(

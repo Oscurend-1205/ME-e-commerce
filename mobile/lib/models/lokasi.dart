@@ -72,4 +72,3 @@ class HasilCocokanRajaOngkir {
     this.apakahSekitar = false,
   });
 }
-

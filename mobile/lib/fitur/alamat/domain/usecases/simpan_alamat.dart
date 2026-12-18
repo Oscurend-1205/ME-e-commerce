@@ -11,7 +11,10 @@ class SimpanAlamat {
   final AlamatRepository _repo;
   const SimpanAlamat(this._repo);
 
-  Future<Hasil<Alamat>> call(Alamat alamat, {required bool simpanKeAkun}) async {
+  Future<Hasil<Alamat>> call(
+    Alamat alamat, {
+    required bool simpanKeAkun,
+  }) async {
     final kota = alamat.kotaId;
     if (kota == null || kota.trim().isEmpty) {
       return const Gagal(AturanAlamat.pesanKotaWajib, kode: kodeKotaWajib);

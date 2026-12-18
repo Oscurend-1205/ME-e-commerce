@@ -55,8 +55,8 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
     super.dispose();
   }
 
-  void _info(String teks) => ScaffoldMessenger.of(context)
-      .showSnackBar(SnackBar(content: Text(teks)));
+  void _info(String teks) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(teks)));
 
   Future<void> _simpanProfil({
     bool hapusFoto = false,
@@ -83,16 +83,19 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('BATAL')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('BATAL'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, pengendali.text.trim()),
-              child: const Text('SIMPAN')),
+            onPressed: () => Navigator.pop(ctx, pengendali.text.trim()),
+            child: const Text('SIMPAN'),
+          ),
         ],
       ),
     );
     pengendali.dispose();
-    if (nama == null || nama.isEmpty || nama == _c.grup.nama || !mounted) return;
+    if (nama == null || nama.isEmpty || nama == _c.grup.nama || !mounted)
+      return;
     final pesan = await _c.simpanProfil(nama: nama);
     if (pesan != null && mounted) _info(pesan);
   }
@@ -107,14 +110,18 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Jadikan admin?'),
-        content: Text('${a.nama} akan dapat menambah anggota, admin, dan mengubah profil grup.'),
+        content: Text(
+          '${a.nama} akan dapat menambah anggota, admin, dan mengubah profil grup.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('BATAL')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('BATAL'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('JADIKAN ADMIN')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('JADIKAN ADMIN'),
+          ),
         ],
       ),
     );
@@ -123,13 +130,20 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
     if (pesan != null && mounted) _info(pesan);
   }
 
-  Widget _barisProfil(IconData ikon, String label, VoidCallback onTap,
-      {Color? warna}) {
+  Widget _barisProfil(
+    IconData ikon,
+    String label,
+    VoidCallback onTap, {
+    Color? warna,
+  }) {
     return ListTile(
       dense: true,
       enabled: !_c.menyimpan,
       leading: Icon(ikon, size: 20, color: warna ?? AppColors.onSurface),
-      title: Text(label, style: AppText.title.copyWith(fontSize: 14, color: warna)),
+      title: Text(
+        label,
+        style: AppText.title.copyWith(fontSize: 14, color: warna),
+      ),
       onTap: onTap,
     );
   }
@@ -143,18 +157,30 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
           children: [
             if (_c.menyimpan) const LinearProgressIndicator(minHeight: 2),
             _barisProfil(Icons.edit_outlined, 'Ubah nama grup', _ubahNama),
-            _barisProfil(Icons.photo_camera_outlined, 'Ganti foto grup',
-                () => _pilihGambar(latar: false)),
+            _barisProfil(
+              Icons.photo_camera_outlined,
+              'Ganti foto grup',
+              () => _pilihGambar(latar: false),
+            ),
             if (_c.grup.foto != null)
-              _barisProfil(Icons.hide_image_outlined, 'Hapus foto grup',
-                  () => _simpanProfil(hapusFoto: true),
-                  warna: AppColors.danger),
-            _barisProfil(Icons.wallpaper_rounded, 'Ganti latar grup',
-                () => _pilihGambar(latar: true)),
+              _barisProfil(
+                Icons.hide_image_outlined,
+                'Hapus foto grup',
+                () => _simpanProfil(hapusFoto: true),
+                warna: AppColors.danger,
+              ),
+            _barisProfil(
+              Icons.wallpaper_rounded,
+              'Ganti latar grup',
+              () => _pilihGambar(latar: true),
+            ),
             if (_c.grup.latarUrl != null)
-              _barisProfil(Icons.layers_clear_outlined, 'Hapus latar grup',
-                  () => _simpanProfil(hapusLatar: true),
-                  warna: AppColors.danger),
+              _barisProfil(
+                Icons.layers_clear_outlined,
+                'Hapus latar grup',
+                () => _simpanProfil(hapusLatar: true),
+                warna: AppColors.danger,
+              ),
           ],
         ),
       ),
@@ -183,10 +209,18 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Keluar dari grup?'),
-        content: Text('Anda tidak akan menerima pesan dari "${_c.grup.nama}" lagi.'),
+        content: Text(
+          'Anda tidak akan menerima pesan dari "${_c.grup.nama}" lagi.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('BATAL')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('KELUAR')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('BATAL'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('KELUAR'),
+          ),
         ],
       ),
     );
@@ -197,7 +231,9 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
       case Sukses():
         Navigator.pop(context, true);
       case Gagal(:final pesan):
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(pesan)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(pesan)));
     }
   }
 
@@ -218,7 +254,12 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
               padding: const EdgeInsets.all(AppSpace.s24),
               child: Column(
                 children: [
-                  AvatarChat(nama: _c.grup.nama, foto: _c.grup.foto, grup: true, ukuran: 72),
+                  AvatarChat(
+                    nama: _c.grup.nama,
+                    foto: _c.grup.foto,
+                    grup: true,
+                    ukuran: 72,
+                  ),
                   const SizedBox(height: AppSpace.s12),
                   Text(_c.grup.nama, style: AppText.h2.copyWith(fontSize: 20)),
                   const SizedBox(height: AppSpace.s2),
@@ -257,10 +298,13 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
                               color: AppColors.onSurface,
                             ),
                             const SizedBox(width: AppSpace.s4),
-                            Text('Tambah', style: AppText.caption.copyWith(
-                              color: AppColors.onSurface,
-                              fontWeight: FontWeight.w700,
-                            )),
+                            Text(
+                              'Tambah',
+                              style: AppText.caption.copyWith(
+                                color: AppColors.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -271,9 +315,7 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
             const SizedBox(height: AppSpace.s8),
             ..._c.grup.anggota.map(
               (a) => Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpace.layar,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: AppSpace.s8),
                   child: SoftCard(
@@ -289,7 +331,10 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(a.nama, style: AppText.title.copyWith(fontSize: 14)),
+                              Text(
+                                a.nama,
+                                style: AppText.title.copyWith(fontSize: 14),
+                              ),
                               Text(a.kodeProfil, style: AppText.caption),
                             ],
                           ),
@@ -304,10 +349,13 @@ class _HalamanInfoGrupState extends State<HalamanInfoGrup> {
                               color: AppColors.surfaceMuted,
                               borderRadius: AppRadius.pillAll,
                             ),
-                            child: Text('ADMIN', style: AppText.label.copyWith(
-                              fontSize: 10,
-                              color: AppColors.onSurface,
-                            )),
+                            child: Text(
+                              'ADMIN',
+                              style: AppText.label.copyWith(
+                                fontSize: 10,
+                                color: AppColors.onSurface,
+                              ),
+                            ),
                           )
                         else if (_c.grup.sayaAdmin && a.id != _c.sayaId)
                           TextButton(

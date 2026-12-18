@@ -53,8 +53,11 @@ class _HalamanChatState extends State<HalamanChat>
   late final DaftarChatController _c = DaftarChatController(
     repo: widget.repositori,
   );
-  late final TabController _tab =
-      TabController(length: 2, vsync: this, initialIndex: widget.tabAwal.clamp(0, 1));
+  late final TabController _tab = TabController(
+    length: 2,
+    vsync: this,
+    initialIndex: widget.tabAwal.clamp(0, 1),
+  );
 
   bool _animasiMasuk = true;
 
@@ -129,10 +132,8 @@ class _HalamanChatState extends State<HalamanChat>
     final grup = await Navigator.push<PercakapanChat>(
       context,
       MaterialPageRoute(
-        builder: (_) => HalamanPilihTeman(
-          teman: _c.teman,
-          repositori: widget.repositori,
-        ),
+        builder: (_) =>
+            HalamanPilihTeman(teman: _c.teman, repositori: widget.repositori),
       ),
     );
     if (grup != null && mounted) await _bukaRuang(grup);
@@ -218,10 +219,7 @@ class _HalamanChatState extends State<HalamanChat>
                     ? _skeletonDaftar()
                     : TabBarView(
                         controller: _tab,
-                        children: [
-                          _tabChat(),
-                          _tabTeman(),
-                        ],
+                        children: [_tabChat(), _tabTeman()],
                       ),
               ),
             ],
@@ -272,17 +270,17 @@ class _HalamanChatState extends State<HalamanChat>
   }
 
   Widget _labelTab(String teks, int badge) => Tab(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(teks, style: AppText.title.copyWith(fontSize: 13)),
-            if (badge > 0) ...[
-              const SizedBox(width: AppSpace.s6),
-              LencanaAngka(jumlah: badge),
-            ],
-          ],
-        ),
-      );
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(teks, style: AppText.title.copyWith(fontSize: 13)),
+        if (badge > 0) ...[
+          const SizedBox(width: AppSpace.s6),
+          LencanaAngka(jumlah: badge),
+        ],
+      ],
+    ),
+  );
 
   Widget _kosong(IconData ikon, String judul, String sub, {Widget? aksi}) {
     return RefreshIndicator(
@@ -346,7 +344,10 @@ class _HalamanChatState extends State<HalamanChat>
               maxScale: 4.0,
               child: AspectRatio(
                 aspectRatio: 1,
-                child: FotoDummy.bangunGambar(url: fotoUrl, fit: BoxFit.contain),
+                child: FotoDummy.bangunGambar(
+                  url: fotoUrl,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
             Positioned(
@@ -370,8 +371,12 @@ class _HalamanChatState extends State<HalamanChat>
   // ---------------- Tab CHAT ----------------
   Widget _tabChat() {
     if (_c.galat != null && _c.percakapan.isEmpty) {
-      return _kosong(Icons.cloud_off_outlined, 'Chat belum dapat dimuat', _c.galat!,
-          aksi: SecondaryPillButton(onPressed: _segarkan, label: 'Coba lagi'));
+      return _kosong(
+        Icons.cloud_off_outlined,
+        'Chat belum dapat dimuat',
+        _c.galat!,
+        aksi: SecondaryPillButton(onPressed: _segarkan, label: 'Coba lagi'),
+      );
     }
     if (_c.percakapan.isEmpty) {
       return _kosong(
@@ -415,8 +420,7 @@ class _HalamanChatState extends State<HalamanChat>
               percakapan: p,
               pratinjau: pratinjau,
               onTap: () => _bukaRuang(p),
-              onLihatFoto: () =>
-                  _tampilkanFotoProfil(p.nama, p.foto),
+              onLihatFoto: () => _tampilkanFotoProfil(p.nama, p.foto),
             ),
           );
         },
@@ -520,10 +524,13 @@ class _HalamanChatState extends State<HalamanChat>
                           color: AppColors.onSurface,
                         ),
                         const SizedBox(width: AppSpace.s4),
-                        Text('Tambah', style: AppText.caption.copyWith(
-                          color: AppColors.onSurface,
-                          fontWeight: FontWeight.w700,
-                        )),
+                        Text(
+                          'Tambah',
+                          style: AppText.caption.copyWith(
+                            color: AppColors.onSurface,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -539,8 +546,7 @@ class _HalamanChatState extends State<HalamanChat>
               child: AppEmptyState(
                 ikon: Icons.people_outline_rounded,
                 judul: 'Belum ada teman',
-                pesan:
-                    'Ketuk "Tambah" lalu masukkan ID profil teman Anda.',
+                pesan: 'Ketuk "Tambah" lalu masukkan ID profil teman Anda.',
                 labelAksi: 'Tambah teman',
                 onAksi: _tambahTeman,
               ),
@@ -558,52 +564,60 @@ class _HalamanChatState extends State<HalamanChat>
                   child: SoftCard(
                     padding: EdgeInsets.zero,
                     onTap: () => _chatTeman(t),
-                  semanticLabel: 'Chat dengan ${t.nama}',
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.s16,
-                      vertical: AppSpace.s10,
-                    ),
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () =>
-                              _tampilkanFotoProfil(t.nama, t.foto),
-                          child: AvatarChat(
-                            nama: t.nama,
-                            foto: t.foto,
-                            ukuran: 44,
+                    semanticLabel: 'Chat dengan ${t.nama}',
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpace.s16,
+                        vertical: AppSpace.s10,
+                      ),
+                      child: Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () => _tampilkanFotoProfil(t.nama, t.foto),
+                            child: AvatarChat(
+                              nama: t.nama,
+                              foto: t.foto,
+                              ukuran: 44,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpace.s14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(t.nama, style: AppText.title.copyWith(fontSize: 14)),
-                              const SizedBox(height: 2),
-                              Text(t.kodeProfil, style: AppText.caption),
+                          const SizedBox(width: AppSpace.s14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  t.nama,
+                                  style: AppText.title.copyWith(fontSize: 14),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(t.kodeProfil, style: AppText.caption),
+                              ],
+                            ),
+                          ),
+                          PopupMenuButton<String>(
+                            icon: const Icon(
+                              Icons.more_vert_rounded,
+                              size: 20,
+                              color: AppColors.onSurfaceMuted,
+                            ),
+                            onSelected: (v) =>
+                                v == 'chat' ? _chatTeman(t) : _hapusTeman(t),
+                            itemBuilder: (_) => const [
+                              PopupMenuItem(
+                                value: 'chat',
+                                child: Text('Kirim pesan'),
+                              ),
+                              PopupMenuItem(
+                                value: 'hapus',
+                                child: Text('Hapus teman'),
+                              ),
                             ],
                           ),
-                        ),
-                        PopupMenuButton<String>(
-                          icon: const Icon(
-                            Icons.more_vert_rounded,
-                            size: 20,
-                            color: AppColors.onSurfaceMuted,
-                          ),
-                          onSelected: (v) =>
-                              v == 'chat' ? _chatTeman(t) : _hapusTeman(t),
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'chat', child: Text('Kirim pesan')),
-                            PopupMenuItem(value: 'hapus', child: Text('Hapus teman')),
-                          ],
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               );
             }),
           const SizedBox(height: AppSpace.s24),
@@ -611,7 +625,6 @@ class _HalamanChatState extends State<HalamanChat>
       ),
     );
   }
-
 }
 
 class _TombolAksiHeader extends StatelessWidget {
@@ -672,7 +685,12 @@ class _KartuPercakapan extends StatelessWidget {
           children: [
             GestureDetector(
               onTap: p.grup ? null : onLihatFoto,
-              child: AvatarChat(nama: p.nama, foto: p.foto, grup: p.grup, ukuran: 52),
+              child: AvatarChat(
+                nama: p.nama,
+                foto: p.foto,
+                grup: p.grup,
+                ukuran: 52,
+              ),
             ),
             const SizedBox(width: AppSpace.s14),
             Expanded(
@@ -709,10 +727,7 @@ class _KartuPercakapan extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(
-                  formatWaktuChat(p.diperbaruiPada),
-                  style: AppText.caption,
-                ),
+                Text(formatWaktuChat(p.diperbaruiPada), style: AppText.caption),
                 const SizedBox(height: AppSpace.s4),
                 LencanaAngka(jumlah: p.belumDibaca),
               ],
@@ -723,4 +738,3 @@ class _KartuPercakapan extends StatelessWidget {
     );
   }
 }
-

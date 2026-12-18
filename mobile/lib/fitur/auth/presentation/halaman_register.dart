@@ -297,7 +297,9 @@ class _HalamanRegisterState extends State<HalamanRegister> {
                         width: double.infinity,
                         height: 50,
                         child: ElevatedButton(
-                          onPressed: _c.sedangMemproses ? null : _submitRegister,
+                          onPressed: _c.sedangMemproses
+                              ? null
+                              : _submitRegister,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: TemaAplikasi.primary,
                             foregroundColor: TemaAplikasi.onPrimary,

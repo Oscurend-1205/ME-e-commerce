@@ -87,14 +87,12 @@ class _NotifikasiGeserWidgetState extends State<_NotifikasiGeserWidget>
     _animasiSlide = Tween<Offset>(
       begin: const Offset(0, -1.0),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
 
-    _animasiOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
-    );
+    _animasiOpacity = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
 
     _controller.forward();
 
@@ -128,10 +126,7 @@ class _NotifikasiGeserWidgetState extends State<_NotifikasiGeserWidget>
         builder: (context, child) {
           return SlideTransition(
             position: _animasiSlide,
-            child: Opacity(
-              opacity: _animasiOpacity.value,
-              child: child,
-            ),
+            child: Opacity(opacity: _animasiOpacity.value, child: child),
           );
         },
         child: Material(

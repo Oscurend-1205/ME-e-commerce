@@ -80,7 +80,10 @@ class StateKatalog extends ChangeNotifier {
     String? cari,
   ) async {
     try {
-      final respon = await LayananApi.ambilProduk(kategori: kategori, cari: cari);
+      final respon = await LayananApi.ambilProduk(
+        kategori: kategori,
+        cari: cari,
+      );
       if (!respon.berhasil) {
         return HasilMuatProduk.galat(respon.code, respon.message);
       }

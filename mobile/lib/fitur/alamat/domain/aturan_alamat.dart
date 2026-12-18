@@ -64,7 +64,10 @@ class AturanAlamat {
     final nama = a.kotaNama;
     if (nama == null || nama.isEmpty) return '';
     final kodePos = a.kodePos;
-    return [nama, if (kodePos != null && kodePos.isNotEmpty) kodePos].join(' - ');
+    return [
+      nama,
+      if (kodePos != null && kodePos.isNotEmpty) kodePos,
+    ].join(' - ');
   }
 
   static const pesanKotaWajib =

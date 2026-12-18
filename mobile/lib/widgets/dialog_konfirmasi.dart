@@ -64,7 +64,8 @@ Future<bool> tampilkanDialogKonfirmasi(
               ElevatedButton(
                 onPressed: () => Navigator.of(konteks).pop(true),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: warnaKonfirmasi ??
+                  backgroundColor:
+                      warnaKonfirmasi ??
                       (isMerah ? const Color(0xFFB00020) : _hitam),
                   minimumSize: const Size(0, 42),
                   padding: const EdgeInsets.symmetric(

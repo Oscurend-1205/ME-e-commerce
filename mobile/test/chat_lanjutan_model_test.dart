@@ -69,7 +69,11 @@ void main() {
     expect(c.foto, 'https://x.test/f.jpg');
     expect(c.latarUrl, 'https://x.test/l.jpg');
 
-    final tanpa = PercakapanChat.fromJson({'id': 2, 'tipe': 'grup', 'nama': 'X'});
+    final tanpa = PercakapanChat.fromJson({
+      'id': 2,
+      'tipe': 'grup',
+      'nama': 'X',
+    });
     expect(tanpa.latarUrl, isNull);
   });
 }

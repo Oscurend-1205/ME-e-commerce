@@ -40,9 +40,8 @@ class KeranjangOffline {
     );
   }
 
-  static Future<void> _simpanTertunda(
-    Map<String, Map<String, dynamic>> data,
-  ) => BasisDataLokal.simpan(_kunciTertunda, data);
+  static Future<void> _simpanTertunda(Map<String, Map<String, dynamic>> data) =>
+      BasisDataLokal.simpan(_kunciTertunda, data);
 
   /// Ringkasan produk/varian dari cache katalog (untuk ditampilkan offline).
   static Future<Map<String, dynamic>?> _ringkasanProduk(
@@ -128,7 +127,8 @@ class KeranjangOffline {
     );
     if (idAntrean == null) return null;
 
-    final ringkasan = await _ringkasanProduk(produkId, varianId) ??
+    final ringkasan =
+        await _ringkasanProduk(produkId, varianId) ??
         {
           'produk_id': produkId,
           'varian_id': varianId,

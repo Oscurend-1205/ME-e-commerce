@@ -11,4 +11,3 @@ void triggerMidtransSnapPopup(
   VoidCallback? onError,
   VoidCallback? onClose,
 }) {}
-

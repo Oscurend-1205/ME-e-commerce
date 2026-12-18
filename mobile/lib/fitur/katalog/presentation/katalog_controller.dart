@@ -86,8 +86,7 @@ class KatalogController extends ChangeNotifier {
   List<StoryKatalog> get stories =>
       AturanKatalog.stories(modeJelajah: modeJelajah);
 
-  List<Produk> get produkBaruTiba =>
-      AturanKatalog.produkBaruTiba(daftarProduk);
+  List<Produk> get produkBaruTiba => AturanKatalog.produkBaruTiba(daftarProduk);
 
   List<Produk> get produkTerfilter => AturanKatalog.filterDanUrut(
     daftarProduk,

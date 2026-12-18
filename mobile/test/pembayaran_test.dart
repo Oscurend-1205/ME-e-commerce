@@ -158,7 +158,10 @@ void main() {
         isTrue,
       );
       expect(
-        AturanMidtrans.urlPembayaranSelesai('https://x?order_id=ord-1&y=1', 'ORD-1'),
+        AturanMidtrans.urlPembayaranSelesai(
+          'https://x?order_id=ord-1&y=1',
+          'ORD-1',
+        ),
         isTrue,
       );
       expect(
@@ -171,18 +174,14 @@ void main() {
     });
 
     test('urutan prioritas URL pembayaran', () {
-      String url({
-        String? r,
-        String? rp,
-        String t = '',
-        String? tp,
-      }) => AturanMidtrans.urlPembayaran(
-        redirectUrl: r,
-        redirectUrlPesanan: rp,
-        snapToken: t,
-        snapTokenPesanan: tp,
-        basisRedirect: 'https://b',
-      );
+      String url({String? r, String? rp, String t = '', String? tp}) =>
+          AturanMidtrans.urlPembayaran(
+            redirectUrl: r,
+            redirectUrlPesanan: rp,
+            snapToken: t,
+            snapTokenPesanan: tp,
+            basisRedirect: 'https://b',
+          );
       expect(url(r: 'https://r', rp: 'https://rp', t: 'tok'), 'https://r');
       expect(url(r: '', rp: 'https://rp', t: 'tok'), 'https://rp');
       expect(url(t: 'tok', tp: 'tp'), 'https://b/tok');
@@ -194,7 +193,10 @@ void main() {
       expect(AturanMidtrans.codDiizinkan(2500000), isTrue);
       expect(AturanMidtrans.codDiizinkan(2500001), isFalse);
       expect(
-        AturanMidtrans.alasanAkhir(AturanMidtrans.alasanCod.last, 'Tulis sendiri'),
+        AturanMidtrans.alasanAkhir(
+          AturanMidtrans.alasanCod.last,
+          'Tulis sendiri',
+        ),
         'Tulis sendiri',
       );
       expect(
@@ -235,7 +237,11 @@ void main() {
 
     test('QR efektif dan resmi Midtrans', () {
       expect(
-        AturanQris.stringQrEfektif(qrString: 'QRSTR', nomorPesanan: 'A', total: 1),
+        AturanQris.stringQrEfektif(
+          qrString: 'QRSTR',
+          nomorPesanan: 'A',
+          total: 1,
+        ),
         'QRSTR',
       );
       final bawaan = AturanQris.stringQrEfektif(
@@ -245,13 +251,21 @@ void main() {
       );
       expect(bawaan, contains('ORD-1'));
       expect(bawaan, contains('06365000')); // panjang 6 + nominal
-      expect(AturanQris.urlQrEfektif(qrUrl: 'https://m.midtrans.com/q', stringQr: 'x'),
-          'https://m.midtrans.com/q');
+      expect(
+        AturanQris.urlQrEfektif(
+          qrUrl: 'https://m.midtrans.com/q',
+          stringQr: 'x',
+        ),
+        'https://m.midtrans.com/q',
+      );
       expect(
         AturanQris.urlQrEfektif(qrUrl: null, stringQr: 'a b'),
         'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=15&data=a%20b',
       );
-      expect(AturanQris.qrResmiMidtrans('https://api.sandbox.midtrans.com/qr'), isTrue);
+      expect(
+        AturanQris.qrResmiMidtrans('https://api.sandbox.midtrans.com/qr'),
+        isTrue,
+      );
       expect(AturanQris.qrResmiMidtrans('https://lain.com/qr'), isFalse);
       expect(AturanQris.qrResmiMidtrans(null), isFalse);
     });
@@ -269,36 +283,58 @@ void main() {
       expect(AturanPembayaranBerhasil.labelStatus('DIBAYAR'), 'LUNAS');
       expect(AturanPembayaranBerhasil.labelStatus('selesai'), 'LUNAS');
       expect(AturanPembayaranBerhasil.labelStatus('dibatalkan'), 'DIBATALKAN');
-      expect(AturanPembayaranBerhasil.labelStatus('menunggu_konfirmasi'), 'TERKONFIRMASI');
+      expect(
+        AturanPembayaranBerhasil.labelStatus('menunggu_konfirmasi'),
+        'TERKONFIRMASI',
+      );
       expect(AturanPembayaranBerhasil.labelStatus(null), 'TERKONFIRMASI');
     });
 
     test('estimasi kedatangan cadangan', () {
-      expect(AturanPembayaranBerhasil.estimasiKedatangan(null), '± 3 hari kerja');
-      expect(AturanPembayaranBerhasil.estimasiKedatangan('xx'), '± 3 hari kerja');
+      expect(
+        AturanPembayaranBerhasil.estimasiKedatangan(null),
+        '± 3 hari kerja',
+      );
+      expect(
+        AturanPembayaranBerhasil.estimasiKedatangan('xx'),
+        '± 3 hari kerja',
+      );
     });
 
     test('koordinat tujuan', () {
-      expect(AturanPembayaranBerhasil.koordinatTujuan('Jl. A, Surabaya').lat, -7.2575);
-      expect(AturanPembayaranBerhasil.koordinatTujuan('Sleman, JOGJA').lng, 110.3695);
-      expect(AturanPembayaranBerhasil.koordinatTujuan('Kota tak dikenal').lat, -6.2088);
+      expect(
+        AturanPembayaranBerhasil.koordinatTujuan('Jl. A, Surabaya').lat,
+        -7.2575,
+      );
+      expect(
+        AturanPembayaranBerhasil.koordinatTujuan('Sleman, JOGJA').lng,
+        110.3695,
+      );
+      expect(
+        AturanPembayaranBerhasil.koordinatTujuan('Kota tak dikenal').lat,
+        -6.2088,
+      );
       expect(AturanPembayaranBerhasil.koordinatTujuan(null).lng, 106.8456);
     });
   });
 
   group('use case', () {
-    test('MuatPesananBerhasil mengecek ulang ke Midtrans saat menunggu', () async {
-      final repo = _RepoPalsu()
-        ..rincian = [Sukses(_pesanan()), Sukses(_pesanan(status: 'dibayar'))]
-        ..status = ['dibayar'];
-      final hasil = await MuatPesananBerhasil(repo)(99);
-      expect(repo.panggilanStatus, 1);
-      expect(repo.panggilanRincian, 2);
-      expect((hasil as Sukses<Pesanan>).data.status, 'dibayar');
-    });
+    test(
+      'MuatPesananBerhasil mengecek ulang ke Midtrans saat menunggu',
+      () async {
+        final repo = _RepoPalsu()
+          ..rincian = [Sukses(_pesanan()), Sukses(_pesanan(status: 'dibayar'))]
+          ..status = ['dibayar'];
+        final hasil = await MuatPesananBerhasil(repo)(99);
+        expect(repo.panggilanStatus, 1);
+        expect(repo.panggilanRincian, 2);
+        expect((hasil as Sukses<Pesanan>).data.status, 'dibayar');
+      },
+    );
 
     test('MuatPesananBerhasil tidak mengecek bila sudah lunas', () async {
-      final repo = _RepoPalsu()..rincian = [Sukses(_pesanan(status: 'dibayar'))];
+      final repo = _RepoPalsu()
+        ..rincian = [Sukses(_pesanan(status: 'dibayar'))];
       await MuatPesananBerhasil(repo)(99);
       expect(repo.panggilanStatus, 0);
       expect(repo.panggilanRincian, 1);
@@ -344,7 +380,9 @@ void main() {
       final repo = _RepoPalsu()
         ..rincian = [
           Sukses(
-            Pesanan.fromJson(_json(redirectUrl: 'https://dari-pesanan', total: 777)),
+            Pesanan.fromJson(
+              _json(redirectUrl: 'https://dari-pesanan', total: 777),
+            ),
           ),
         ];
       var dimuat = 0;
@@ -370,15 +408,20 @@ void main() {
       final c = _midtrans(repo, pesan: pesan, selesai: () => selesai++);
 
       await c.periksaStatusManual();
-      expect(pesan.last.pesan,
-          'Status: MENUNGGU_PEMBAYARAN — belum ada konfirmasi pembayaran.');
+      expect(
+        pesan.last.pesan,
+        'Status: MENUNGGU_PEMBAYARAN — belum ada konfirmasi pembayaran.',
+      );
       expect(pesan.last.jenis, JenisPesanAksi.menunggu);
       expect(c.sedangMemeriksa, isFalse);
 
       repo.status = [null];
       repo.panggilanStatus = 0;
       await c.periksaStatusManual();
-      expect(pesan.last.pesan, 'Belum ada notifikasi pembayaran dari Midtrans.');
+      expect(
+        pesan.last.pesan,
+        'Belum ada notifikasi pembayaran dari Midtrans.',
+      );
 
       repo.galatStatus = StateError('x');
       await c.periksaStatusManual();
@@ -425,40 +468,46 @@ void main() {
       expect(repo.panggilanStatus, 0);
     });
 
-    test('simulasi dev: toast sukses lalu selesai; tetap selesai walau gagal', () async {
-      final urutan = <String>[];
-      final repo = _RepoPalsu();
-      final c = _midtrans(
-        repo,
-        pesan: null,
-        selesai: () => urutan.add('selesai'),
-      );
-      await c.simulasiBayarDev();
-      expect(repo.ubah, ['99:dibayar']);
-      expect(urutan, ['selesai']);
+    test(
+      'simulasi dev: toast sukses lalu selesai; tetap selesai walau gagal',
+      () async {
+        final urutan = <String>[];
+        final repo = _RepoPalsu();
+        final c = _midtrans(
+          repo,
+          pesan: null,
+          selesai: () => urutan.add('selesai'),
+        );
+        await c.simulasiBayarDev();
+        expect(repo.ubah, ['99:dibayar']);
+        expect(urutan, ['selesai']);
 
-      repo.hasilUbah = const Gagal<void>('ditolak');
-      await c.simulasiBayarDev();
-      expect(urutan, ['selesai', 'selesai']);
-      c.dispose();
-    });
+        repo.hasilUbah = const Gagal<void>('ditolak');
+        await c.simulasiBayarDev();
+        expect(urutan, ['selesai', 'selesai']);
+        c.dispose();
+      },
+    );
 
-    test('alihkan ke COD: sukses membawa data, gagal menampilkan pesan', () async {
-      final repo = _RepoPalsu()..hasilCod = const Sukses({'id': 99});
-      Map<String, dynamic>? diterima;
-      final pesan = <PesanAksi>[];
-      final c = _midtrans(repo, pesan: pesan, cod: (d) => diterima = d);
-      await c.alihkanKeCod('Alasan');
-      expect(repo.alasanCod, ['Alasan']);
-      expect(diterima, {'id': 99});
-      expect(c.sedangMemprosesAksi, isFalse);
+    test(
+      'alihkan ke COD: sukses membawa data, gagal menampilkan pesan',
+      () async {
+        final repo = _RepoPalsu()..hasilCod = const Sukses({'id': 99});
+        Map<String, dynamic>? diterima;
+        final pesan = <PesanAksi>[];
+        final c = _midtrans(repo, pesan: pesan, cod: (d) => diterima = d);
+        await c.alihkanKeCod('Alasan');
+        expect(repo.alasanCod, ['Alasan']);
+        expect(diterima, {'id': 99});
+        expect(c.sedangMemprosesAksi, isFalse);
 
-      repo.hasilCod = const Gagal('ditolak server');
-      await c.alihkanKeCod('Alasan 2');
-      expect(pesan.last.pesan, 'ditolak server');
-      expect(pesan.last.jenis, JenisPesanAksi.galat);
-      c.dispose();
-    });
+        repo.hasilCod = const Gagal('ditolak server');
+        await c.alihkanKeCod('Alasan 2');
+        expect(pesan.last.pesan, 'ditolak server');
+        expect(pesan.last.jenis, JenisPesanAksi.galat);
+        c.dispose();
+      },
+    );
 
     test('batalkan pesanan', () async {
       final repo = _RepoPalsu();
@@ -493,13 +542,11 @@ void main() {
       sekarang: () => DateTime(2026, 1, 1, 10),
     );
 
-    testWidgets('hitung mundur dan polling awal + tiap 4 detik', (tester) async {
+    testWidgets('hitung mundur dan polling awal + tiap 4 detik', (
+      tester,
+    ) async {
       final repo = _RepoPalsu()..status = ['menunggu_pembayaran'];
-      final c = buat(
-        repo,
-        expiredAt: '2026-01-01T10:00:10',
-        diterima: () {},
-      );
+      final c = buat(repo, expiredAt: '2026-01-01T10:00:10', diterima: () {});
       expect(c.detikSisa, 10);
       c.mulai();
       expect(repo.panggilanStatus, 1); // cek langsung saat mulai
@@ -553,7 +600,8 @@ void main() {
 
   group('PembayaranBerhasilController', () {
     test('mulai memuat dan menyegarkan keranjang/katalog', () async {
-      final repo = _RepoPalsu()..rincian = [Sukses(_pesanan(status: 'dibayar'))];
+      final repo = _RepoPalsu()
+        ..rincian = [Sukses(_pesanan(status: 'dibayar'))];
       var segar = 0;
       final c = PembayaranBerhasilController(
         pesananId: 99,
@@ -613,7 +661,8 @@ void main() {
     });
 
     test('404 menjadi kosong, galat lain menyimpan pesan', () async {
-      final repo = _RepoPalsu()..rincian = [const Gagal('tidak ada', kode: '404')];
+      final repo = _RepoPalsu()
+        ..rincian = [const Gagal('tidak ada', kode: '404')];
       final c = buat(repo);
       await c.muat();
       expect(c.keadaan, KeadaanMuat.kosong);

@@ -6,6 +6,9 @@ class Pesanan {
   final String status;
   final int subtotal;
   final int ongkir;
+  final int biayaPenanganan;
+  final int diskon;
+  final String? kodePromo;
   final int total;
   final String namaPenerima;
   final String? teleponPenerima;
@@ -37,6 +40,9 @@ class Pesanan {
     required this.status,
     required this.subtotal,
     required this.ongkir,
+    this.biayaPenanganan = 0,
+    this.diskon = 0,
+    this.kodePromo,
     required this.total,
     required this.namaPenerima,
     this.teleponPenerima,
@@ -69,14 +75,21 @@ class Pesanan {
     final computedRedirect = (rawRedirect != null && rawRedirect.isNotEmpty)
         ? rawRedirect
         : (token != null && token.isNotEmpty
-            ? '${Konstan.midtransRedirectBase}/$token'
-            : null);
+              ? '${Konstan.midtransRedirectBase}/$token'
+              : null);
 
-    final bool isCod = json['is_cod'] == true ||
-        (json['metode_pembayaran']?.toString().toLowerCase().contains('tunai') ?? false) ||
-        (json['metode_pembayaran']?.toString().toLowerCase().contains('cod') ?? false) ||
-        (json['metode_kode']?.toString().toLowerCase().contains('cod') ?? false) ||
-        (json['metode_kode']?.toString().toLowerCase().contains('tunai') ?? false);
+    final bool isCod =
+        json['is_cod'] == true ||
+        (json['metode_pembayaran']?.toString().toLowerCase().contains(
+              'tunai',
+            ) ??
+            false) ||
+        (json['metode_pembayaran']?.toString().toLowerCase().contains('cod') ??
+            false) ||
+        (json['metode_kode']?.toString().toLowerCase().contains('cod') ??
+            false) ||
+        (json['metode_kode']?.toString().toLowerCase().contains('tunai') ??
+            false);
 
     return Pesanan(
       id: json['id'] ?? 0,
@@ -84,6 +97,9 @@ class Pesanan {
       status: json['status'] ?? '',
       subtotal: json['subtotal'] ?? 0,
       ongkir: json['ongkir'] ?? 0,
+      biayaPenanganan: json['biaya_penanganan'] ?? 0,
+      diskon: json['diskon'] ?? 0,
+      kodePromo: json['kode_promo']?.toString(),
       total: json['total'] ?? 0,
       namaPenerima: json['nama_penerima'] ?? '',
       teleponPenerima: json['telepon_penerima']?.toString(),
@@ -109,14 +125,14 @@ class Pesanan {
       batasRetur: json['batas_retur'] as String?,
       detail: json['detail'] != null
           ? (json['detail'] as List)
-              .map((d) => DetailPesanan.fromJson(d))
-              .toList()
+                .map((d) => DetailPesanan.fromJson(d))
+                .toList()
           : null,
       rutePemberhentian: json['rute_pemberhentian'] is List
           ? (json['rute_pemberhentian'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map(TitikPemberhentian.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(TitikPemberhentian.fromJson)
+                .toList()
           : const [],
       indeksPemberhentian: (json['indeks_pemberhentian'] as num?)?.toInt() ?? 0,
     );

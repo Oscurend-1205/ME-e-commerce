@@ -65,17 +65,14 @@ class DataKeranjang {
   final List<ItemKeranjang> items;
   final int subtotal;
 
-  DataKeranjang({
-    required this.items,
-    required this.subtotal,
-  });
+  DataKeranjang({required this.items, required this.subtotal});
 
   factory DataKeranjang.fromJson(Map<String, dynamic> json) {
     return DataKeranjang(
       items: json['items'] != null
           ? (json['items'] as List)
-              .map((item) => ItemKeranjang.fromJson(item))
-              .toList()
+                .map((item) => ItemKeranjang.fromJson(item))
+                .toList()
           : [],
       subtotal: json['subtotal'] ?? 0,
     );

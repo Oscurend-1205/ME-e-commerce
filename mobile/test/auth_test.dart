@@ -110,7 +110,9 @@ void main() {
   group('MasukDenganGoogle', () {
     test('sukses: token diteruskan ke server', () async {
       final repo = _Repo();
-      final hasil = await MasukDenganGoogle(repo, _Google())(label: 'Login Google');
+      final hasil = await MasukDenganGoogle(repo, _Google())(
+        label: 'Login Google',
+      );
       expect((hasil as Sukses<HasilAutentikasi>).data.pelangganBaru, isTrue);
       expect(repo.terakhir['idToken'], 'id-token');
     });
@@ -132,14 +134,25 @@ void main() {
           kode: MasukDenganGoogle.kodeTanpaToken,
         );
       final hasil = await MasukDenganGoogle(_Repo(), g)(label: 'X');
-      expect((hasil as Gagal<HasilAutentikasi>).pesan, 'Token Google tidak tersedia.');
+      expect(
+        (hasil as Gagal<HasilAutentikasi>).pesan,
+        'Token Google tidak tersedia.',
+      );
     });
 
-    test('server menolak dengan pesan kosong: pakai pesan bawaan berlabel', () async {
-      final repo = _Repo()..hasilGoogle = const Gagal('');
-      final hasil = await MasukDenganGoogle(repo, _Google())(label: 'Daftar dengan Google');
-      expect((hasil as Gagal<HasilAutentikasi>).pesan, 'Daftar dengan Google gagal.');
-    });
+    test(
+      'server menolak dengan pesan kosong: pakai pesan bawaan berlabel',
+      () async {
+        final repo = _Repo()..hasilGoogle = const Gagal('');
+        final hasil = await MasukDenganGoogle(repo, _Google())(
+          label: 'Daftar dengan Google',
+        );
+        expect(
+          (hasil as Gagal<HasilAutentikasi>).pesan,
+          'Daftar dengan Google gagal.',
+        );
+      },
+    );
   });
 
   group('AuthController', () {
@@ -147,7 +160,12 @@ void main() {
       final repo = _Repo();
       final disimpan = <SesiPengguna>[];
       var sinkron = 0;
-      final c = _buat(repo, _Google(), disimpan: disimpan, saatSinkron: () => sinkron++);
+      final c = _buat(
+        repo,
+        _Google(),
+        disimpan: disimpan,
+        saatSinkron: () => sinkron++,
+      );
 
       final hasil = await c.masuk('  ani@contoh.id ', 'rahasia');
 
@@ -174,9 +192,19 @@ void main() {
       final repo = _Repo();
       final disimpan = <SesiPengguna>[];
       var sinkron = 0;
-      final c = _buat(repo, _Google(), disimpan: disimpan, saatSinkron: () => sinkron++);
+      final c = _buat(
+        repo,
+        _Google(),
+        disimpan: disimpan,
+        saatSinkron: () => sinkron++,
+      );
 
-      await c.daftar(nama: ' Ani ', email: 'a@b.c', password: 'x', noTelp: ' 0812 ');
+      await c.daftar(
+        nama: ' Ani ',
+        email: 'a@b.c',
+        password: 'x',
+        noTelp: ' 0812 ',
+      );
 
       expect(repo.terakhir['nama'], 'Ani');
       expect(repo.terakhir['noTelp'], '0812');
@@ -184,17 +212,25 @@ void main() {
       expect(sinkron, 0);
     });
 
-    test('Google: akun baru ditandai, sesi tersimpan, tas disinkronkan', () async {
-      final disimpan = <SesiPengguna>[];
-      var sinkron = 0;
-      final c = _buat(_Repo(), _Google(), disimpan: disimpan, saatSinkron: () => sinkron++);
+    test(
+      'Google: akun baru ditandai, sesi tersimpan, tas disinkronkan',
+      () async {
+        final disimpan = <SesiPengguna>[];
+        var sinkron = 0;
+        final c = _buat(
+          _Repo(),
+          _Google(),
+          disimpan: disimpan,
+          saatSinkron: () => sinkron++,
+        );
 
-      final hasil = await c.denganGoogle(label: 'Login Google');
+        final hasil = await c.denganGoogle(label: 'Login Google');
 
-      expect((hasil as Sukses<HasilAutentikasi>).data.pelangganBaru, isTrue);
-      expect(disimpan, hasLength(1));
-      expect(sinkron, 1);
-    });
+        expect((hasil as Sukses<HasilAutentikasi>).data.pelangganBaru, isTrue);
+        expect(disimpan, hasLength(1));
+        expect(sinkron, 1);
+      },
+    );
 
     test('sedangMemproses aktif selama proses', () async {
       final c = _buat(_Repo(), _Google());
@@ -218,23 +254,26 @@ void main() {
       ganti: GantiPasswordDenganKode(r),
     );
 
-    test('kirim kode berhasil membuka langkah 2; gagal tetap di langkah 1', () async {
-      final repo = _Repo();
-      final c = buat(repo);
+    test(
+      'kirim kode berhasil membuka langkah 2; gagal tetap di langkah 1',
+      () async {
+        final repo = _Repo();
+        final c = buat(repo);
 
-      repo.hasilKirim = const Gagal('Email tidak terdaftar');
-      await c.kirimKode('a@b.c');
-      expect(c.kodeTerkirim, isFalse);
+        repo.hasilKirim = const Gagal('Email tidak terdaftar');
+        await c.kirimKode('a@b.c');
+        expect(c.kodeTerkirim, isFalse);
 
-      repo.hasilKirim = const Sukses('Kode dikirim');
-      final hasil = await c.kirimKode(' a@b.c ');
-      expect((hasil as Sukses<String>).data, 'Kode dikirim');
-      expect(repo.terakhir['email'], 'a@b.c');
-      expect(c.kodeTerkirim, isTrue);
+        repo.hasilKirim = const Sukses('Kode dikirim');
+        final hasil = await c.kirimKode(' a@b.c ');
+        expect((hasil as Sukses<String>).data, 'Kode dikirim');
+        expect(repo.terakhir['email'], 'a@b.c');
+        expect(c.kodeTerkirim, isTrue);
 
-      c.gantiEmail();
-      expect(c.kodeTerkirim, isFalse);
-    });
+        c.gantiEmail();
+        expect(c.kodeTerkirim, isFalse);
+      },
+    );
 
     test('reset mengirim email dan kode yang dipangkas', () async {
       final repo = _Repo();
@@ -270,27 +309,34 @@ void main() {
       expect(disimpan.single.email, 'ani@contoh.id');
     });
 
-    test('gagal: pesan bawaan bila server tak memberi pesan; sesi tidak disimpan', () async {
-      final repo = _Repo()..hasilProfil = const Gagal('');
-      final disimpan = <SesiPengguna>[];
-      final c = LengkapiProfilController(
-        lengkapi: LengkapiProfil(repo),
-        sesi: _sesi,
-        simpanSesi: disimpan.add,
-      );
+    test(
+      'gagal: pesan bawaan bila server tak memberi pesan; sesi tidak disimpan',
+      () async {
+        final repo = _Repo()..hasilProfil = const Gagal('');
+        final disimpan = <SesiPengguna>[];
+        final c = LengkapiProfilController(
+          lengkapi: LengkapiProfil(repo),
+          sesi: _sesi,
+          simpanSesi: disimpan.add,
+        );
 
-      final hasil = await c.simpan(nama: 'A', noTelp: '1');
+        final hasil = await c.simpan(nama: 'A', noTelp: '1');
 
-      expect((hasil as Gagal<SesiPengguna>).pesan, 'Gagal menyimpan profil.');
-      expect(disimpan, isEmpty);
-      expect(c.sedangMemproses, isFalse);
-    });
+        expect((hasil as Gagal<SesiPengguna>).pesan, 'Gagal menyimpan profil.');
+        expect(disimpan, isEmpty);
+        expect(c.sedangMemproses, isFalse);
+      },
+    );
   });
 
-  testWidgets('HalamanLogin: gagal masuk menampilkan pesan dari server', (tester) async {
+  testWidgets('HalamanLogin: gagal masuk menampilkan pesan dari server', (
+    tester,
+  ) async {
     final repo = _Repo()..hasilMasuk = const Gagal('Email atau password salah');
     await tester.pumpWidget(
-      MaterialApp(home: HalamanLogin(repositori: repo, penyediaGoogle: _Google())),
+      MaterialApp(
+        home: HalamanLogin(repositori: repo, penyediaGoogle: _Google()),
+      ),
     );
 
     await tester.enterText(find.byType(TextFormField).first, 'a@b.co');

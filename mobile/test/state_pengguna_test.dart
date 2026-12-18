@@ -33,7 +33,9 @@ void main() {
       expect(StatePengguna.jumlahKeranjangNotifier.value, 0);
     });
 
-    testWidgets('TombolTasHeader menampilkan badge jumlah reaktif', (tester) async {
+    testWidgets('TombolTasHeader menampilkan badge jumlah reaktif', (
+      tester,
+    ) async {
       StatePengguna.perbaruiJumlahKeranjang(0);
 
       await tester.pumpWidget(
@@ -64,22 +66,27 @@ void main() {
       expect(find.text('99+'), findsOneWidget);
     });
 
-    testWidgets('AvatarHeaderUser merender inisial fallback jika URL gambar gagal', (tester) async {
-      StatePengguna.perbaruiNama('Clarissa');
-      StatePengguna.perbaruiFotoProfil('https://invalid-url-domain.local/avatar.jpg');
+    testWidgets(
+      'AvatarHeaderUser merender inisial fallback jika URL gambar gagal',
+      (tester) async {
+        StatePengguna.perbaruiNama('Clarissa');
+        StatePengguna.perbaruiFotoProfil(
+          'https://invalid-url-domain.local/avatar.jpg',
+        );
 
-      await tester.pumpWidget(
-        const MaterialApp(
-          home: Scaffold(
-            appBar: PreferredSize(
-              preferredSize: Size.fromHeight(56),
-              child: AvatarHeaderUser(),
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              appBar: PreferredSize(
+                preferredSize: Size.fromHeight(56),
+                child: AvatarHeaderUser(),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.byType(AvatarHeaderUser), findsOneWidget);
-    });
+        expect(find.byType(AvatarHeaderUser), findsOneWidget);
+      },
+    );
   });
 }

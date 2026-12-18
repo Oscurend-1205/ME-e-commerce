@@ -23,8 +23,9 @@ class BasisDataLokal {
   static Future<Database?>? _membuka;
 
   /// Memberi tahu UI bahwa data yang tampil berasal dari cache (offline).
-  static final ValueNotifier<bool> dataDariCacheNotifier =
-      ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> dataDariCacheNotifier = ValueNotifier<bool>(
+    false,
+  );
 
   /// Jumlah mutasi yang masih menunggu disinkronkan ke server.
   static final ValueNotifier<int> jumlahAntreanNotifier = ValueNotifier<int>(0);

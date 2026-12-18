@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../enums.dart';
@@ -29,14 +28,14 @@ class KontenBeranda extends StatelessWidget {
   Widget build(BuildContext context) {
     final produkBaruTiba = c.produkBaruTiba;
 
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // 1. Hero Banner dengan Efek Animasi Scroll Parallax & Overscroll Scale
         ValueListenableBuilder<double>(
           valueListenable: c.scrollOffset,
-          builder: (context, offset, _) => HeroBannerBeranda(c: c, posisiScroll: offset),
+          builder: (context, offset, _) =>
+              HeroBannerBeranda(c: c, posisiScroll: offset),
         ),
 
         // 2. Animated Continuous Marquee Ribbon

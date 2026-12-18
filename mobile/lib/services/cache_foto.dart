@@ -98,10 +98,12 @@ class CacheFoto {
     while (_pekerjaAktif < _maksPekerja && _antrian.isNotEmpty) {
       final url = _antrian.removeAt(0);
       _pekerjaAktif++;
-      unawaited(_unduh(url).whenComplete(() {
-        _pekerjaAktif--;
-        _jalankan();
-      }));
+      unawaited(
+        _unduh(url).whenComplete(() {
+          _pekerjaAktif--;
+          _jalankan();
+        }),
+      );
     }
   }
 

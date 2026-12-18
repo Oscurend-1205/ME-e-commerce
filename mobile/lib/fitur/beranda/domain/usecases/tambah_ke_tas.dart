@@ -9,9 +9,6 @@ class TambahKeTas {
     required int produkId,
     required int varianId,
     required int jumlah,
-  }) => _repo.tambahKeTas(
-    produkId: produkId,
-    varianId: varianId,
-    jumlah: jumlah,
-  );
+  }) =>
+      _repo.tambahKeTas(produkId: produkId, varianId: varianId, jumlah: jumlah);
 }

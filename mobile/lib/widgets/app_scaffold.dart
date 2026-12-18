@@ -83,10 +83,7 @@ class AppScaffold extends StatelessWidget {
                   AppSpace.s20,
                   AppSpace.s12,
                 ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: bottomPanel,
-                ),
+                child: SizedBox(width: double.infinity, child: bottomPanel),
               ),
             ),
     );
@@ -173,7 +170,9 @@ class HeaderNavigasi extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSize.headerButton + AppSpace.s8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSize.headerButton + AppSpace.s8,
+          ),
           child: Text(
             judul,
             maxLines: 1,
@@ -194,29 +193,36 @@ class JudulSection extends StatelessWidget {
   final String? aksi;
   final VoidCallback? onAksi;
 
-  const JudulSection({
-    super.key,
-    required this.judul,
-    this.aksi,
-    this.onAksi,
-  });
+  const JudulSection({super.key, required this.judul, this.aksi, this.onAksi});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         Expanded(
-          child: Text(judul, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.title),
+          child: Text(
+            judul,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.title,
+          ),
         ),
         if (aksi != null)
-          GestureDetector(
-            onTap: onAksi,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.s8,
-                vertical: AppSpace.s4,
+          Flexible(
+            child: GestureDetector(
+              onTap: onAksi,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.s8,
+                  vertical: AppSpace.s4,
+                ),
+                child: Text(
+                  aksi!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.caption,
+                ),
               ),
-              child: Text(aksi!, style: AppText.caption),
             ),
           ),
       ],

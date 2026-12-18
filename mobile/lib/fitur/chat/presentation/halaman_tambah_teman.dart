@@ -68,9 +68,7 @@ class _HalamanTambahTemanState extends State<HalamanTambahTeman> {
         Sukses(:final data) => data,
         Gagal(:final pesan) => pesan,
       },
-      ikon: berhasil
-          ? Icons.check_circle_rounded
-          : Icons.error_outline_rounded,
+      ikon: berhasil ? Icons.check_circle_rounded : Icons.error_outline_rounded,
       warnaIkon: berhasil ? AppColors.onSurface : AppColors.danger,
     );
     if (berhasil) {
@@ -104,9 +102,12 @@ class _HalamanTambahTemanState extends State<HalamanTambahTeman> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('ID profil Anda', style: AppText.label.copyWith(
-                              color: AppColors.onSurface,
-                            )),
+                            Text(
+                              'ID profil Anda',
+                              style: AppText.label.copyWith(
+                                color: AppColors.onSurface,
+                              ),
+                            ),
                             const SizedBox(height: AppSpace.s4),
                             Text(
                               profil?.kodeProfil ?? '...',
@@ -151,9 +152,10 @@ class _HalamanTambahTemanState extends State<HalamanTambahTeman> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Cari lewat ID profil', style: AppText.label.copyWith(
-                    color: AppColors.onSurface,
-                  )),
+                  Text(
+                    'Cari lewat ID profil',
+                    style: AppText.label.copyWith(color: AppColors.onSurface),
+                  ),
                   const SizedBox(height: AppSpace.s8),
                   TextField(
                     controller: _kode,

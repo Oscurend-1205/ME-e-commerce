@@ -19,10 +19,7 @@ void tampilkanPreviewFoto(BuildContext context, String urlFoto) {
             maxScale: 4.0,
             child: AspectRatio(
               aspectRatio: 1,
-              child: FotoDummy.bangunGambar(
-                url: urlFoto,
-                fit: BoxFit.contain,
-              ),
+              child: FotoDummy.bangunGambar(url: urlFoto, fit: BoxFit.contain),
             ),
           ),
           Positioned(

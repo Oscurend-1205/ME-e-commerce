@@ -3,6 +3,8 @@ import 'package:fashion_store/enums.dart';
 import 'package:fashion_store/fitur/checkout/domain/aturan_pembayaran.dart';
 import 'package:fashion_store/fitur/checkout/domain/checkout_repository.dart';
 import 'package:fashion_store/fitur/checkout/domain/lanjutan_pembayaran.dart';
+import 'package:fashion_store/fitur/checkout/domain/promo_dipakai.dart';
+import 'package:fashion_store/fitur/checkout/domain/usecases/cek_kode_promo.dart';
 import 'package:fashion_store/fitur/checkout/domain/opsi_ongkir.dart';
 import 'package:fashion_store/fitur/checkout/domain/permintaan_checkout.dart';
 import 'package:fashion_store/fitur/checkout/domain/pesanan_dibuat.dart';
@@ -67,7 +69,10 @@ class _Repo implements CheckoutRepository {
   ]);
   Hasil<OpsiOngkir> hasilOngkir = Sukses(
     OpsiOngkir(
-      kurir: [_kurir(9, 30000, rajaOngkir: true), _kurir(8, 20000, rajaOngkir: true)],
+      kurir: [
+        _kurir(9, 30000, rajaOngkir: true),
+        _kurir(8, 20000, rajaOngkir: true),
+      ],
       estimasiJarak: false,
     ),
   );
@@ -86,6 +91,17 @@ class _Repo implements CheckoutRepository {
   PermintaanCheckout? permintaanTerakhir;
   int panggilanEstimasi = 0;
   int? kurirEstimasiTerakhir;
+
+  @override
+  Future<int> biayaPenanganan() async => 5000;
+
+  @override
+  Future<Hasil<PromoDipakai>> cekPromo({
+    required String kode,
+    required List<int> itemIds,
+  }) async => kode == 'ASIKINAJA'
+      ? const Sukses(PromoDipakai(kode: 'ASIKINAJA', diskon: 120000))
+      : const Gagal('Kode promo tidak ditemukan.');
 
   @override
   Future<Hasil<DataKeranjang>> keranjang() async =>
@@ -113,6 +129,7 @@ class _Repo implements CheckoutRepository {
     required List<int> itemIds,
     int? alamatId,
     int? ongkirRajaOngkir,
+    String? kodePromo,
   }) async {
     panggilanEstimasi++;
     kurirEstimasiTerakhir = kurirId;
@@ -146,7 +163,8 @@ CheckoutPembayaranController _pembayaran(
   bayar: BayarSekarang(repo),
   cekMidtrans: CekKesehatanMidtrans(repo),
   alihkanKeCod: AlihkanKeCod(repo),
-  semuaMetode: metode ?? [_metode(1, 'midtrans'), _metode(2, 'tunai_di_tempat')],
+  semuaMetode:
+      metode ?? [_metode(1, 'midtrans'), _metode(2, 'tunai_di_tempat')],
   alamat: alamat ?? _alamat(),
   kurir: kurir,
   itemTerpilihIds: const [1, 2],
@@ -179,8 +197,12 @@ void main() {
   });
 
   group('BayarSekarang.tentukanLanjutan', () {
-    PesananDibuat pesanan(Map<String, dynamic> j) =>
-        PesananDibuat.fromJson({'id': 1, 'nomor_pesanan': 'X', 'total': 1, ...j});
+    PesananDibuat pesanan(Map<String, dynamic> j) => PesananDibuat.fromJson({
+      'id': 1,
+      'nomor_pesanan': 'X',
+      'total': 1,
+      ...j,
+    });
 
     test('COD → konfirmasi', () {
       expect(
@@ -191,13 +213,19 @@ void main() {
 
     test('Midtrans dengan token → buka pembayaran', () {
       expect(
-        BayarSekarang.tentukanLanjutan('midtrans', pesanan({'snap_token': 't'})),
+        BayarSekarang.tentukanLanjutan(
+          'midtrans',
+          pesanan({'snap_token': 't'}),
+        ),
         isA<BukaPembayaran>(),
       );
     });
 
     test('Midtrans tanpa token atau dengan galat → fallback COD', () {
-      final tanpaToken = BayarSekarang.tentukanLanjutan('midtrans', pesanan({}));
+      final tanpaToken = BayarSekarang.tentukanLanjutan(
+        'midtrans',
+        pesanan({}),
+      );
       expect(tanpaToken, isA<FallbackMidtrans>());
 
       final denganGalat = BayarSekarang.tentukanLanjutan(
@@ -245,6 +273,31 @@ void main() {
   });
 
   group('Langkah 1 — ringkasan', () {
+    test(
+      'kode promo mengurangi total; kode salah ditolak; lepas mengembalikan',
+      () async {
+        final repo = _Repo();
+        final c = CheckoutRingkasanController(
+          muat: MuatRingkasanCheckout(repo),
+          itemTerpilihIds: const [1, 2],
+          cekPromo: CekKodePromo(repo),
+        );
+        await c.muat();
+
+        expect(await c.pasangPromo('salah'), 'Kode promo tidak ditemukan.');
+        expect(c.promo, isNull);
+        expect(c.total, 305000);
+
+        expect(await c.pasangPromo(' asikinaja '), isNull);
+        expect(c.promo!.kode, 'ASIKINAJA');
+        expect(c.diskon, 120000);
+        expect(c.total, 185000); // 300.000 - 120.000 + 5.000
+
+        c.lepasPromo();
+        expect(c.total, 305000);
+      },
+    );
+
     test('hanya item terpilih; subtotal dihitung ulang', () async {
       final c = CheckoutRingkasanController(
         muat: MuatRingkasanCheckout(_Repo()),
@@ -253,7 +306,9 @@ void main() {
       await c.muat();
       expect(c.keadaan, KeadaanMuat.berhasil);
       expect(c.data!.items.map((i) => i.id), [1, 2]);
-      expect(c.total, 300000);
+      expect(c.data!.subtotal, 300000);
+      expect(c.biayaPenanganan, 5000);
+      expect(c.total, 305000);
       expect(c.jumlahItem, 3);
     });
 
@@ -290,19 +345,22 @@ void main() {
           alamatUtama: () => utama,
         );
 
-    test('mulai: ongkir real-time memilih yang termurah lalu mengestimasi', () async {
-      final repo = _Repo();
-      final c = buat(repo, utama: _alamat());
-      c.mulai();
-      await Future<void>.delayed(Duration.zero);
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'mulai: ongkir real-time memilih yang termurah lalu mengestimasi',
+      () async {
+        final repo = _Repo();
+        final c = buat(repo, utama: _alamat());
+        c.mulai();
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
 
-      expect(c.kurirTerpilih!.id, 8); // 20.000 lebih murah dari 30.000
-      expect(c.pesanOngkir, contains('real-time'));
-      expect(c.keadaanEstimasi, KeadaanMuat.berhasil);
-      expect(c.estimasi!.total, 420000);
-      expect(repo.kurirEstimasiTerakhir, 8);
-    });
+        expect(c.kurirTerpilih!.id, 8); // 20.000 lebih murah dari 30.000
+        expect(c.pesanOngkir, contains('real-time'));
+        expect(c.keadaanEstimasi, KeadaanMuat.berhasil);
+        expect(c.estimasi!.total, 420000);
+        expect(repo.kurirEstimasiTerakhir, 8);
+      },
+    );
 
     test('alamat tanpa kota: pakai kurir toko dan beri petunjuk', () async {
       final c = buat(_Repo(), utama: _alamat(kotaId: null));
@@ -394,29 +452,35 @@ void main() {
       expect(p.ongkirRajaOngkir, 30000);
     });
 
-    test('galat validasi 422 dipetakan per kolom dan dibersihkan saat ganti metode', () async {
-      final repo = _Repo()
-        ..hasilPesanan = const Gagal(
-          'Data tidak valid',
-          kode: '422',
-          errors: {
-            'alamat': ['Alamat wajib'],
-            'item_keranjang_ids.0': ['Item salah'],
-          },
+    test(
+      'galat validasi 422 dipetakan per kolom dan dibersihkan saat ganti metode',
+      () async {
+        final repo = _Repo()
+          ..hasilPesanan = const Gagal(
+            'Data tidak valid',
+            kode: '422',
+            errors: {
+              'alamat': ['Alamat wajib'],
+              'item_keranjang_ids.0': ['Item salah'],
+            },
+          );
+        final c = _pembayaran(repo);
+
+        await c.bayar();
+
+        expect(c.keadaan, KeadaanMuat.galat);
+        expect(c.kodeGalat, '422');
+        expect(c.pesanErrorUntuk({'alamat'}), 'Alamat wajib');
+        expect(
+          c.errorsValidasi.keys,
+          containsAll(['alamat', 'item_keranjang_ids']),
         );
-      final c = _pembayaran(repo);
 
-      await c.bayar();
-
-      expect(c.keadaan, KeadaanMuat.galat);
-      expect(c.kodeGalat, '422');
-      expect(c.pesanErrorUntuk({'alamat'}), 'Alamat wajib');
-      expect(c.errorsValidasi.keys, containsAll(['alamat', 'item_keranjang_ids']));
-
-      c.pilihMetode(_metode(2, 'tunai_di_tempat'));
-      expect(c.errorsValidasi, isEmpty);
-      expect(c.keadaan, KeadaanMuat.berhasil);
-    });
+        c.pilihMetode(_metode(2, 'tunai_di_tempat'));
+        expect(c.errorsValidasi, isEmpty);
+        expect(c.keadaan, KeadaanMuat.berhasil);
+      },
+    );
 
     test('galat 409 tidak mengisi galat validasi', () async {
       final repo = _Repo()

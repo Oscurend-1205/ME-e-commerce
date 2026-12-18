@@ -46,11 +46,7 @@ class AppEmptyState extends StatelessWidget {
                 child: Icon(ikon, size: 64, color: AppColors.onSurfaceMuted),
               ),
               const SizedBox(height: AppSpace.s24),
-              Text(
-                judul,
-                textAlign: TextAlign.center,
-                style: AppText.title,
-              ),
+              Text(judul, textAlign: TextAlign.center, style: AppText.title),
               if (pesan != null) ...[
                 const SizedBox(height: AppSpace.s8),
                 Text(

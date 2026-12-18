@@ -12,7 +12,9 @@ void ensureSnapJsLoaded() {
     script.type = 'text/javascript';
     script.src = 'https://app.sandbox.midtrans.com/snap/snap.js';
     script.setAttribute(
-        'data-client-key', 'SB-Mid-client-tD0VtwirtHPzxFBcKggQPS.I');
+      'data-client-key',
+      'SB-Mid-client-tD0VtwirtHPzxFBcKggQPS.I',
+    );
     web.document.head?.appendChild(script);
   }
 }
@@ -82,7 +84,8 @@ void triggerMidtransSnapPopup(
     );
   }
 
-  final jsCode = '''
+  final jsCode =
+      '''
     (function() {
       var attempts = 0;
       function openSnap() {

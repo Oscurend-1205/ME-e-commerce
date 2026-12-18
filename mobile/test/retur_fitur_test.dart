@@ -74,24 +74,27 @@ void main() {
   });
 
   group('ReturController', () {
-    test('kirim sukses: data dipangkas, id pesanan dan alasan diteruskan', () async {
-      final repo = _Repo();
-      final c = _buat(repo)..pilihAlasan('barang_rusak');
+    test(
+      'kirim sukses: data dipangkas, id pesanan dan alasan diteruskan',
+      () async {
+        final repo = _Repo();
+        final c = _buat(repo)..pilihAlasan('barang_rusak');
 
-      final hasil = await _kirim(c);
+        final hasil = await _kirim(c);
 
-      expect((hasil as Sukses<String>).data, 'Pengajuan retur diterima.');
-      expect(repo.terakhir, {
-        'id': 9,
-        'alasan': 'barang_rusak',
-        'keterangan': 'Jahitan lepas di lengan',
-        'bank': 'BCA',
-        'rekening': '1234567890',
-        'pemilik': 'Budi',
-      });
-      expect(c.sedangMengirim, isFalse);
-      expect(c.galatServer, isEmpty);
-    });
+        expect((hasil as Sukses<String>).data, 'Pengajuan retur diterima.');
+        expect(repo.terakhir, {
+          'id': 9,
+          'alasan': 'barang_rusak',
+          'keterangan': 'Jahitan lepas di lengan',
+          'bank': 'BCA',
+          'rekening': '1234567890',
+          'pemilik': 'Budi',
+        });
+        expect(c.sedangMengirim, isFalse);
+        expect(c.galatServer, isEmpty);
+      },
+    );
 
     test('sedangMengirim aktif selama proses', () async {
       final c = _buat(_Repo())..pilihAlasan('x');

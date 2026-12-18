@@ -236,7 +236,9 @@ class PembayaranMidtransController extends ChangeNotifier {
       if (!_dibuang) {
         sedangMemprosesAksi = false;
         _kabari();
-        saatPesan(PesanAksi('Gagal mengganti ke COD: $e', JenisPesanAksi.galat));
+        saatPesan(
+          PesanAksi('Gagal mengganti ke COD: $e', JenisPesanAksi.galat),
+        );
       }
     }
   }

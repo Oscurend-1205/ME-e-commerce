@@ -73,18 +73,21 @@ void main() {
     expect(c.daftar, hasLength(1));
   });
 
-  test('indeks terpilih di luar jangkauan setelah muat ulang dikembalikan ke awal', () async {
-    final repo = _Repo();
-    final c = _buat(repo);
-    await c.muat();
-    c.pilih(2);
+  test(
+    'indeks terpilih di luar jangkauan setelah muat ulang dikembalikan ke awal',
+    () async {
+      final repo = _Repo();
+      final c = _buat(repo);
+      await c.muat();
+      c.pilih(2);
 
-    repo.hasil = Sukses([_m(1, 'midtrans')]);
-    await c.muat();
+      repo.hasil = Sukses([_m(1, 'midtrans')]);
+      await c.muat();
 
-    expect(c.indeksDipilih, 0);
-    expect(c.terpilih!.id, 1);
-  });
+      expect(c.indeksDipilih, 0);
+      expect(c.terpilih!.id, 1);
+    },
+  );
 
   test('daftar kosong: tidak ada metode terpilih', () async {
     final repo = _Repo()..hasil = const Sukses([]);

@@ -29,47 +29,47 @@ class FotoDummy {
 
   // Story Highlight Circles (6 Stories sesuai cek-beranda.html)
   static List<String> get stories => [
-        '${Konstan.storageUrl}/story-1.jpg',
-        '${Konstan.storageUrl}/story-2.jpg',
-        '${Konstan.storageUrl}/story-3.jpg',
-        '${Konstan.storageUrl}/story-4.jpg',
-        '${Konstan.storageUrl}/story-5.jpg',
-        '${Konstan.storageUrl}/story-6.jpg',
-      ];
+    '${Konstan.storageUrl}/story-1.jpg',
+    '${Konstan.storageUrl}/story-2.jpg',
+    '${Konstan.storageUrl}/story-3.jpg',
+    '${Konstan.storageUrl}/story-4.jpg',
+    '${Konstan.storageUrl}/story-5.jpg',
+    '${Konstan.storageUrl}/story-6.jpg',
+  ];
 
   // Story Highlight Circles Khusus Wanita (cek-katalogWanita.html)
   static List<String> get storiesWanita => [
-        '${Konstan.storageUrl}/story-wanita-1.jpg',
-        '${Konstan.storageUrl}/story-wanita-2.jpg',
-        '${Konstan.storageUrl}/story-wanita-3.jpg',
-        '${Konstan.storageUrl}/story-wanita-4.jpg',
-        '${Konstan.storageUrl}/story-wanita-5.jpg',
-        '${Konstan.storageUrl}/story-wanita-6.jpg',
-      ];
+    '${Konstan.storageUrl}/story-wanita-1.jpg',
+    '${Konstan.storageUrl}/story-wanita-2.jpg',
+    '${Konstan.storageUrl}/story-wanita-3.jpg',
+    '${Konstan.storageUrl}/story-wanita-4.jpg',
+    '${Konstan.storageUrl}/story-wanita-5.jpg',
+    '${Konstan.storageUrl}/story-wanita-6.jpg',
+  ];
 
   // Story Highlight Circles Khusus Pria (cek-katalogPria.html)
   static List<String> get storiesPria => [
-        '${Konstan.storageUrl}/story-pria-1.jpg',
-        '${Konstan.storageUrl}/story-pria-2.jpg',
-        '${Konstan.storageUrl}/story-pria-3.jpg',
-        '${Konstan.storageUrl}/story-pria-4.jpg',
-        '${Konstan.storageUrl}/story-pria-5.jpg',
-        '${Konstan.storageUrl}/story-pria-6.jpg',
-      ];
+    '${Konstan.storageUrl}/story-pria-1.jpg',
+    '${Konstan.storageUrl}/story-pria-2.jpg',
+    '${Konstan.storageUrl}/story-pria-3.jpg',
+    '${Konstan.storageUrl}/story-pria-4.jpg',
+    '${Konstan.storageUrl}/story-pria-5.jpg',
+    '${Konstan.storageUrl}/story-pria-6.jpg',
+  ];
 
   // Daftar Foto Produk Editorial untuk Katalog Koleksi Terbaru
   static List<String> get daftarProdukPakaian => [
-        '${Konstan.storageUrl}/produk-pakaian-1.jpg',
-        '${Konstan.storageUrl}/produk-pakaian-2.jpg',
-        '${Konstan.storageUrl}/produk-pakaian-3.jpg',
-        '${Konstan.storageUrl}/produk-pakaian-4.jpg',
-        '${Konstan.storageUrl}/produk-pakaian-5.jpg',
-      ];
+    '${Konstan.storageUrl}/produk-pakaian-1.jpg',
+    '${Konstan.storageUrl}/produk-pakaian-2.jpg',
+    '${Konstan.storageUrl}/produk-pakaian-3.jpg',
+    '${Konstan.storageUrl}/produk-pakaian-4.jpg',
+    '${Konstan.storageUrl}/produk-pakaian-5.jpg',
+  ];
 
   static List<String> get daftarProdukAksesori => [
-        '${Konstan.storageUrl}/produk-aksesori-1.jpg',
-        '${Konstan.storageUrl}/produk-aksesori-2.jpg',
-      ];
+    '${Konstan.storageUrl}/produk-aksesori-1.jpg',
+    '${Konstan.storageUrl}/produk-aksesori-2.jpg',
+  ];
 
   /// Mendapatkan foto produk resmi langsung dari database dan backend storage (1.jpg, 2.jpg, dst)
   static String untukProduk(Produk produk) {

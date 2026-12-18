@@ -27,9 +27,9 @@ class _SheetPilihProdukChatState extends State<SheetPilihProdukChat> {
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<String>(
-        valueListenable: _kataKunci,
-        builder: (context, kataKunci, _) => _bangun(context, kataKunci),
-      );
+    valueListenable: _kataKunci,
+    builder: (context, kataKunci, _) => _bangun(context, kataKunci),
+  );
 
   Widget _bangun(BuildContext context, String kataKunci) {
     final tersaring = AturanChat.saringProduk(widget.daftar, kataKunci);
@@ -100,7 +100,10 @@ class _SheetPilihProdukChatState extends State<SheetPilihProdukChat> {
                     child: SizedBox(
                       width: 48,
                       height: 48,
-                      child: FotoDummy.bangunGambar(url: p.fotoUrl, fit: BoxFit.cover),
+                      child: FotoDummy.bangunGambar(
+                        url: p.fotoUrl,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                   title: Text(
@@ -131,4 +134,3 @@ class _SheetPilihProdukChatState extends State<SheetPilihProdukChat> {
     );
   }
 }
-

@@ -21,7 +21,8 @@ class _KatalogRepoPalsu implements KatalogRepository {
   String? terakhirCari;
 
   @override
-  List<Produk>? produkTersimpan({String? kategori, String? cari}) => cacheProduk;
+  List<Produk>? produkTersimpan({String? kategori, String? cari}) =>
+      cacheProduk;
 
   @override
   Future<Hasil<List<Produk>>> muatProduk({
@@ -181,27 +182,33 @@ void main() {
       c.dispose();
     });
 
-    test('pilihStory di mode Jelajah mengirim kategori fungsional ke server', () async {
-      repo.hasilProduk = Sukses([_produk(1, kategori: 'Aksesori')]);
-      final c = buat(modeJelajah: true);
-      c.pilihStory(const StoryKatalog('Kulit & Tas', 'Aksesori'));
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'pilihStory di mode Jelajah mengirim kategori fungsional ke server',
+      () async {
+        repo.hasilProduk = Sukses([_produk(1, kategori: 'Aksesori')]);
+        final c = buat(modeJelajah: true);
+        c.pilihStory(const StoryKatalog('Kulit & Tas', 'Aksesori'));
+        await Future<void>.delayed(Duration.zero);
 
-      expect(c.storyTerpilih, 'Kulit & Tas');
-      expect(repo.terakhirKategori, 'Aksesori');
-      c.dispose();
-    });
+        expect(c.storyTerpilih, 'Kulit & Tas');
+        expect(repo.terakhirKategori, 'Aksesori');
+        c.dispose();
+      },
+    );
 
-    test('setUrutan, setSubKategoriPria, dan setModeGrid memperbarui state', () {
-      final c = buat();
-      c.setUrutan('HARGA: TINGGI KE RENDAH');
-      c.setSubKategoriPria('KNITWEAR');
-      c.setModeGrid(false);
+    test(
+      'setUrutan, setSubKategoriPria, dan setModeGrid memperbarui state',
+      () {
+        final c = buat();
+        c.setUrutan('HARGA: TINGGI KE RENDAH');
+        c.setSubKategoriPria('KNITWEAR');
+        c.setModeGrid(false);
 
-      expect(c.urutan, 'HARGA: TINGGI KE RENDAH');
-      expect(c.subKategoriPria, 'KNITWEAR');
-      expect(c.modeGrid, isFalse);
-      c.dispose();
-    });
+        expect(c.urutan, 'HARGA: TINGGI KE RENDAH');
+        expect(c.subKategoriPria, 'KNITWEAR');
+        expect(c.modeGrid, isFalse);
+        c.dispose();
+      },
+    );
   });
 }

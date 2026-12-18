@@ -40,7 +40,6 @@ import '../domain/usecases/ubah_status_pesanan.dart';
 import 'pilihan_alasan_cod.dart';
 import 'rincian_pesanan_controller.dart';
 
-
 /// Rincian pesanan (design_mobile.md): header Navigasi, kartu status,
 /// info pengiriman + resi, item pesanan, rincian pembayaran, aksi status.
 class HalamanRincianPesanan extends StatefulWidget {
@@ -342,7 +341,9 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: AppRadius.cardAll,
-                            borderSide: const BorderSide(color: AppColors.primary),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                            ),
                           ),
                         ),
                         style: AppText.body,
@@ -365,7 +366,6 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
         );
       },
     );
-
 
     if (hasil == null || !mounted) return;
 
@@ -438,7 +438,6 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
         return status;
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -651,9 +650,9 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                             style: AppText.caption,
                           ),
                           if (pesanan.metodePembayaran != null &&
-                              (pesanan.metodePembayaran!
-                                      .toLowerCase()
-                                      .contains('cod') ||
+                              (pesanan.metodePembayaran!.toLowerCase().contains(
+                                    'cod',
+                                  ) ||
                                   pesanan.metodePembayaran!
                                       .toLowerCase()
                                       .contains('tunai'))) ...[
@@ -684,7 +683,8 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                                 ],
                               ),
                             ),
-                          ] else if (pesanan.status == 'menunggu_pembayaran') ...[
+                          ] else if (pesanan.status ==
+                              'menunggu_pembayaran') ...[
                             const SizedBox(height: AppSpace.s16),
                             PrimaryPillButton(
                               label: 'Bayar sekarang',
@@ -696,7 +696,8 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                               SecondaryPillButton(
                                 label: 'Ganti ke COD',
                                 ikon: Icons.swap_horiz_rounded,
-                                onPressed: () => _tampilkanDialogUbahMetode(pesanan),
+                                onPressed: () =>
+                                    _tampilkanDialogUbahMetode(pesanan),
                               ),
                             ],
                           ],
@@ -748,11 +749,14 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                                 const SizedBox(width: AppSpace.s14),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         item.namaProduk,
-                                        style: AppText.title.copyWith(fontSize: 13),
+                                        style: AppText.title.copyWith(
+                                          fontSize: 13,
+                                        ),
                                       ),
                                       const SizedBox(height: AppSpace.s4),
                                       Text(
@@ -814,10 +818,22 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                             'Subtotal produk',
                             formatRupiah(pesanan.subtotal),
                           ),
+                          if (pesanan.diskon > 0) ...[
+                            const SizedBox(height: AppSpace.s8),
+                            _barisRincian(
+                              'Diskon ${pesanan.kodePromo ?? ''}'.trim(),
+                              '-${formatRupiah(pesanan.diskon)}',
+                            ),
+                          ],
                           const SizedBox(height: AppSpace.s8),
                           _barisRincian(
                             'Ongkos kirim',
                             formatRupiah(pesanan.ongkir),
+                          ),
+                          const SizedBox(height: AppSpace.s8),
+                          _barisRincian(
+                            'Biaya penanganan',
+                            formatRupiah(pesanan.biayaPenanganan),
                           ),
                           const SizedBox(height: AppSpace.s12),
                           Container(
@@ -837,7 +853,9 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
                                 ),
                                 Text(
                                   formatRupiah(pesanan.total),
-                                  style: AppText.priceSmall.copyWith(fontSize: 17),
+                                  style: AppText.priceSmall.copyWith(
+                                    fontSize: 17,
+                                  ),
                                 ),
                               ],
                             ),
@@ -912,55 +930,58 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
           AppSpace.s12,
         ),
         child: Row(
-        children: [
-          const Icon(
-            Icons.local_shipping_outlined,
-            size: 18,
-            color: AppColors.onSurface,
-          ),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Nomor resi', style: AppText.label.copyWith(fontSize: 10)),
-                const SizedBox(height: 2),
-                SelectableText(
-                  resi,
-                  style: AppText.title.copyWith(fontSize: 14),
-                ),
-              ],
+          children: [
+            const Icon(
+              Icons.local_shipping_outlined,
+              size: 18,
+              color: AppColors.onSurface,
             ),
-          ),
-          CircleIconButton(
-            ikon: Icons.copy_rounded,
-            tooltip: 'Salin nomor resi',
-            onTap: () async {
-              await Clipboard.setData(ClipboardData(text: resi));
-              if (!mounted) return;
-              AppToast.tampilkan(
-                context,
-                pesan: 'Nomor resi disalin.',
-                ikon: Icons.copy_rounded,
-              );
-            },
-          ),
-          if ((urlLacak != null && urlLacak.isNotEmpty) ||
-              pesanan.status == 'diproses' ||
-              pesanan.status == 'dikirim' ||
-              pesanan.status == 'selesai')
-            SecondaryPillButton(
-              label: 'Lacak',
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => HalamanLacakPengiriman(pesanan: pesanan),
+            const SizedBox(width: AppSpace.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Nomor resi',
+                    style: AppText.label.copyWith(fontSize: 10),
                   ),
+                  const SizedBox(height: 2),
+                  SelectableText(
+                    resi,
+                    style: AppText.title.copyWith(fontSize: 14),
+                  ),
+                ],
+              ),
+            ),
+            CircleIconButton(
+              ikon: Icons.copy_rounded,
+              tooltip: 'Salin nomor resi',
+              onTap: () async {
+                await Clipboard.setData(ClipboardData(text: resi));
+                if (!mounted) return;
+                AppToast.tampilkan(
+                  context,
+                  pesan: 'Nomor resi disalin.',
+                  ikon: Icons.copy_rounded,
                 );
               },
             ),
-        ],
+            if ((urlLacak != null && urlLacak.isNotEmpty) ||
+                pesanan.status == 'diproses' ||
+                pesanan.status == 'dikirim' ||
+                pesanan.status == 'selesai')
+              SecondaryPillButton(
+                label: 'Lacak',
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => HalamanLacakPengiriman(pesanan: pesanan),
+                    ),
+                  );
+                },
+              ),
+          ],
         ),
       ),
     );
@@ -1024,8 +1045,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       return _kotakInfoStatus(
         ikon: Icons.schedule_rounded,
         judul: 'Menunggu konfirmasi pembayaran',
-        pesan:
-            'Pembayaran Anda sedang dalam proses verifikasi sistem/admin.',
+        pesan: 'Pembayaran Anda sedang dalam proses verifikasi sistem/admin.',
       );
     }
 
@@ -1033,8 +1053,7 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
       return _kotakInfoStatus(
         ikon: Icons.inventory_2_outlined,
         judul: 'Pembayaran diterima',
-        pesan:
-            'Pesanan Anda sedang menunggu giliran pengemasan oleh atelier.',
+        pesan: 'Pesanan Anda sedang menunggu giliran pengemasan oleh atelier.',
       );
     }
 
@@ -1120,15 +1139,9 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  judul,
-                  style: AppText.title.copyWith(fontSize: 13),
-                ),
+                Text(judul, style: AppText.title.copyWith(fontSize: 13)),
                 const SizedBox(height: AppSpace.s4),
-                Text(
-                  pesan,
-                  style: AppText.caption.copyWith(height: 1.4),
-                ),
+                Text(pesan, style: AppText.caption.copyWith(height: 1.4)),
               ],
             ),
           ),
@@ -1168,7 +1181,14 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
               ),
               const SizedBox(width: AppSpace.s8),
               const Expanded(
-                child: Text('Retur & refund', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.onSurface)),
+                child: Text(
+                  'Retur & refund',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.onSurface,
+                  ),
+                ),
               ),
               Text(
                 retur.statusLabel,
@@ -1209,4 +1229,3 @@ class _HalamanRincianPesananState extends State<HalamanRincianPesanan> {
     );
   }
 }
-

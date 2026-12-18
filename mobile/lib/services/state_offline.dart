@@ -59,7 +59,9 @@ class StateOffline extends ChangeNotifier {
     _isOnline = onlineSekarang;
     notifyListeners();
 
-    if (sinkronJikaOnline && (baruOnline || onlineSekarang) && jumlahAntrean > 0) {
+    if (sinkronJikaOnline &&
+        (baruOnline || onlineSekarang) &&
+        jumlahAntrean > 0) {
       sinkronkanSekarang();
     }
   }

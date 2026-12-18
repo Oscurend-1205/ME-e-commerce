@@ -116,7 +116,9 @@ class AuthRepositoryImpl implements AuthRepository {
     required String noTelp,
   }) async {
     final r = await LayananApi.perbaruiProfil(nama: nama, noTelp: noTelp);
-    return r.berhasil ? const Sukses<void>(null) : Gagal(r.message, kode: r.code);
+    return r.berhasil
+        ? const Sukses<void>(null)
+        : Gagal(r.message, kode: r.code);
   }
 }
 
