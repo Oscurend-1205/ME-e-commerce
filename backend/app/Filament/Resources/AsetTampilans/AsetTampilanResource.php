@@ -74,6 +74,7 @@ class AsetTampilanResource extends Resource
                             ->label('Gambar')
                             ->image()
                             ->disk(Media::disk())
+                            ->fetchFileInformation(false)
                             ->directory('produk')
                             ->visibility('public')
                             ->imagePreviewHeight('250')

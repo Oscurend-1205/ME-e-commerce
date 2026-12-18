@@ -67,6 +67,7 @@ class LookbookResource extends Resource
                     ->label('Foto Sampul Utama')
                     ->image()
                     ->disk(Media::disk())
+                    ->fetchFileInformation(false)
                     ->directory('produk')
                     ->visibility('public'),
                 FileUpload::make('galeri')
@@ -75,6 +76,7 @@ class LookbookResource extends Resource
                     ->multiple()
                     ->reorderable()
                     ->disk(Media::disk())
+                    ->fetchFileInformation(false)
                     ->directory('produk')
                     ->visibility('public'),
                 TextInput::make('urutan')
@@ -95,6 +97,7 @@ class LookbookResource extends Resource
                 ImageColumn::make('gambar_utama')
                     ->label('Sampul')
                     ->disk(Media::disk())
+                    ->fetchFileInformation(false)
                     ->square(),
                 TextColumn::make('edisi')
                     ->label('Edisi')

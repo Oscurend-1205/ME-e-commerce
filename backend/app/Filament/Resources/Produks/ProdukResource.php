@@ -170,6 +170,7 @@ class ProdukResource extends Resource
                             ->label('Gambar Cover (Katalog)')
                             ->image()
                             ->disk(Media::disk())
+                            ->fetchFileInformation(false)
                             ->directory('produk')
                             ->visibility('public')
                             ->imagePreviewHeight('200')
@@ -205,6 +206,7 @@ class ProdukResource extends Resource
                                     ->label('Berkas Foto')
                                     ->image()
                                     ->disk(Media::disk())
+                                    ->fetchFileInformation(false)
                                     ->directory('produk')
                                     ->visibility('public')
                                     ->imagePreviewHeight('140')
@@ -254,7 +256,7 @@ class ProdukResource extends Resource
                             ->imageWidth('100%')
                             ->imageHeight('12rem')
                             ->defaultImageUrl(url('/api/gambar/1.jpg'))
-                            ->extraImgAttributes(['class' => 'object-cover']),
+                            ->extraImgAttributes(['class' => 'object-cover', 'loading' => 'lazy', 'decoding' => 'async']),
                         TextColumn::make('nama')
                             ->label('')
                             ->weight(FontWeight::Bold)
