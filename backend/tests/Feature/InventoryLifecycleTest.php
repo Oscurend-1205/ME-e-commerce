@@ -26,7 +26,7 @@ class InventoryLifecycleTest extends TestCase
             ->where('warna', 'Hitam')
             ->firstOrFail();
 
-        $this->assertSame(13, $varian->stok);
+        $this->assertSame(11, $varian->stok);
         $this->assertDatabaseHas('keranjang', [
             'pelanggan_id' => 1,
             'varian_id' => $varian->id,

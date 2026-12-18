@@ -36,6 +36,7 @@ class CheckoutSelectedCartItemsTest extends TestCase
         ]);
         $kurir = Kurir::where('tarif', 20000)->firstOrFail();
 
+        $expectedSubtotal = $produkDipilih->harga * 2;
         $this->postJson('/api/checkout/estimasi', [
             'kurir_id' => $kurir->id,
             'item_keranjang_ids' => [$itemDipilih->id],
@@ -43,9 +44,10 @@ class CheckoutSelectedCartItemsTest extends TestCase
             'X-Pelanggan-Id' => '1',
         ])
             ->assertOk()
-            ->assertJsonPath('data.subtotal', 178000)
+            ->assertJsonPath('data.subtotal', $expectedSubtotal)
             ->assertJsonPath('data.ongkir', 20000)
-            ->assertJsonPath('data.total', 198000);
+            ->assertJsonPath('data.biaya_penanganan', 5000)
+            ->assertJsonPath('data.total', $expectedSubtotal + 25000);
 
         $this->assertDatabaseHas('keranjang', ['id' => $itemTidakDipilih->id]);
     }
