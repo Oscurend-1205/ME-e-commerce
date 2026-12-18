@@ -91,11 +91,20 @@ class RajaOngkirService
                 return $response->json();
             }
 
+            Log::warning('RajaOngkir getKota gagal', [
+                'status' => $response->status(),
+                'body' => mb_substr((string) $response->body(), 0, 500),
+                'search' => $kataKunci,
+                'api_key_terisi' => $this->apiKey !== '',
+            ]);
+
             return [
                 'status' => false,
-                'message' => 'Gagal mengambil daftar kota',
+                'message' => 'Gagal mengambil daftar kota (kode ' . $response->status() . ')',
             ];
         } catch (\Exception $e) {
+            Log::error('RajaOngkir getKota error: ' . $e->getMessage());
+
             return [
                 'status' => false,
                 'message' => 'Error: ' . $e->getMessage(),

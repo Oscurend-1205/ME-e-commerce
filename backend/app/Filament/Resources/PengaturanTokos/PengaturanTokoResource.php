@@ -119,6 +119,19 @@ class PengaturanTokoResource extends Resource
                     ])
                     ->columns(2),
 
+                Section::make('Biaya Penanganan')
+                    ->description('Biaya tetap per pesanan yang ditambahkan ke total tagihan pelanggan saat checkout')
+                    ->schema([
+                        TextInput::make('biaya_penanganan')
+                            ->label('Biaya Penanganan')
+                            ->required()
+                            ->numeric()
+                            ->prefix('Rp')
+                            ->minValue(0)
+                            ->default(5000)
+                            ->helperText('Isi 0 untuk meniadakan. Perubahan hanya berlaku untuk pesanan baru.'),
+                    ]),
+
                 Section::make('Integrasi Ekspedisi / Kurir')
                     ->description('Kurir resmi yang digunakan toko untuk kalkulasi ongkos kirim ke pelanggan')
                     ->schema([

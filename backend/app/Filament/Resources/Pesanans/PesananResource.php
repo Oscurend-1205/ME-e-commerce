@@ -173,6 +173,12 @@ class PesananResource extends Resource
                             ->numeric()
                             ->prefix('Rp')
                             ->minValue(0),
+                        TextInput::make('biaya_penanganan')
+                            ->label('Biaya Penanganan')
+                            ->required()
+                            ->numeric()
+                            ->prefix('Rp')
+                            ->minValue(0),
                         TextInput::make('total')
                             ->label('Total')
                             ->required()

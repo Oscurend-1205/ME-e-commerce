@@ -24,7 +24,20 @@ class PengaturanToko extends Model
         'nama_provinsi',
         'kode_pos',
         'kurir_aktif',
+        'biaya_penanganan',
     ];
+
+    protected $casts = [
+        'biaya_penanganan' => 'integer',
+    ];
+
+    /** Biaya penanganan bawaan (rupiah per pesanan) bila admin belum mengaturnya. */
+    public const BIAYA_PENANGANAN_DEFAULT = 5000;
+
+    public static function biayaPenanganan(): int
+    {
+        return max(0, (int) (static::getPengaturan()->biaya_penanganan ?? self::BIAYA_PENANGANAN_DEFAULT));
+    }
 
     /**
      * Dapatkan satu-satunya baris data profil & konfigurasi toko.
