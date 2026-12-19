@@ -74,8 +74,8 @@ class KatalogController extends ChangeNotifier {
   final TextEditingController emailVipController = TextEditingController();
 
   int _nomorPermintaanProduk = 0;
+  String? _kunciAktif;
   Timer? _heroBannerTimer;
-  Timer? _batasBufferTimer;
   Timer? _autoRetryTimer;
   bool _dibuang = false;
 
@@ -101,10 +101,7 @@ class KatalogController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Future<void> muatData({bool paksa = false}) async {
-    // Paksa RefreshIndicator maksimal 3 detik agar tidak muter terus di mobile.
-    await muatProduk(
-      paksa: paksa,
-    ).timeout(const Duration(seconds: 3), onTimeout: () {});
+    await muatProduk(paksa: paksa);
     if (_dibuang) return;
     unawaited(_muatBadgeKeranjang().catchError((_) {}));
     if (!modeJelajah) {
@@ -210,33 +207,36 @@ class KatalogController extends ChangeNotifier {
     );
     final teks = cariController.text.trim();
     final cari = teks.isEmpty ? null : teks;
+    final kunci = '${kategori ?? ''}|${(cari ?? '').toLowerCase()}';
+    final gantiKonteks = _kunciAktif != kunci;
+    _kunciAktif = kunci;
 
     final nomorPermintaan = ++_nomorPermintaanProduk;
 
-    // Stale-while-revalidate: bila ada cache, tampilkan langsung tanpa
-    // spinner lalu segarkan diam-diam di latar belakang.
-    final cache = _muatProduk.tersimpan(kategori: kategori, cari: cari);
+    // Stale-while-revalidate: pakai cache kategori bila ada, atau saring dari
+    // cache daftar lengkap di memori agar perpindahan kategori instan sambil
+    // tetap menyegarkan data dari server.
+    List<Produk>? cache = _muatProduk.tersimpan(kategori: kategori, cari: cari);
+    if (cache == null && kategori != null && cari == null) {
+      final semua = _muatProduk.tersimpan();
+      if (semua != null) {
+        final k = kategori.toLowerCase();
+        cache = semua
+            .where((p) => p.kategori.toLowerCase() == k)
+            .toList(growable: false);
+      }
+    }
+
     if (cache != null) {
       final awal = AturanKatalog.saringStory(storyTerpilih, cache);
       if (awal.isNotEmpty) _autoRetryTimer?.cancel();
       daftarProduk = awal;
       keadaan = awal.isEmpty ? KeadaanMuat.kosong : KeadaanMuat.berhasil;
       _kabari();
-    } else if (daftarProduk.isEmpty && !senyap) {
+    } else if (gantiKonteks || (daftarProduk.isEmpty && !senyap)) {
+      if (gantiKonteks) daftarProduk = [];
       keadaan = KeadaanMuat.memuat;
       _kabari();
-      _batasBufferTimer?.cancel();
-      _batasBufferTimer = Timer(const Duration(seconds: 3), () {
-        if (_dibuang || keadaan != KeadaanMuat.memuat) return;
-        keadaan = daftarProduk.isNotEmpty
-            ? KeadaanMuat.berhasil
-            : KeadaanMuat.kosong;
-        _kabari();
-        // Jika data belum ada setelah buffer 3 detik selesai, terus kirim request di latar belakang.
-        if (daftarProduk.isEmpty) {
-          _jadwalkanAutoRetry();
-        }
-      });
     }
 
     try {
@@ -246,22 +246,16 @@ class KatalogController extends ChangeNotifier {
         paksa: paksa,
       );
       if (_dibuang || nomorPermintaan != _nomorPermintaanProduk) return;
-      _batasBufferTimer?.cancel();
 
       switch (hasil) {
         case Sukses(:final data):
           final produkList = AturanKatalog.saringStory(storyTerpilih, data);
-          if (produkList.isNotEmpty) {
-            _autoRetryTimer?.cancel();
-          }
+          _autoRetryTimer?.cancel();
           daftarProduk = produkList;
           keadaan = produkList.isEmpty
               ? KeadaanMuat.kosong
               : KeadaanMuat.berhasil;
           _kabari();
-          if (produkList.isEmpty && cari == null) {
-            _jadwalkanAutoRetry();
-          }
         case Gagal(:final pesan, :final kode):
           if (cache == null) {
             // Galat hanya ditampilkan bila tidak ada data lama untuk
@@ -276,7 +270,6 @@ class KatalogController extends ChangeNotifier {
       }
     } catch (e) {
       if (_dibuang || nomorPermintaan != _nomorPermintaanProduk) return;
-      _batasBufferTimer?.cancel();
       if (cache == null) {
         keadaan = KeadaanMuat.galat;
         jenisGalat = JenisGalat.tidakDiketahui;
@@ -412,7 +405,6 @@ class KatalogController extends ChangeNotifier {
   void dispose() {
     _dibuang = true;
     _heroBannerTimer?.cancel();
-    _batasBufferTimer?.cancel();
     _autoRetryTimer?.cancel();
     heroBannerPageController.dispose();
     scrollController.removeListener(_tanganiScroll);

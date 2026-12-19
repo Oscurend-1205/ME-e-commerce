@@ -33,4 +33,7 @@ abstract class BerandaRepository {
 
   /// Sinkronkan jumlah isi tas dari server.
   Future<void> sinkronkanKeranjang();
+
+  /// Ambil teks Markdown "Tentang Kami" dari pengaturan toko server; null bila gagal.
+  Future<String?> muatTentangKami();
 }

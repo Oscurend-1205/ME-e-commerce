@@ -378,11 +378,7 @@ class DaftarProdukKatalog extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 40),
           child: WidgetKosong(
             ikon: Icons.checkroom_outlined,
-            pesan: 'Belum ada produk kurasi untuk kategori ini.',
-            saranAksi: 'Tampilkan Semua Koleksi',
-            onAksi: () {
-              c.resetSubKategori(isPria: isPria);
-            },
+            pesan: 'Belum ada produk.',
           ),
         );
 

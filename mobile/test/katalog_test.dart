@@ -210,5 +210,26 @@ void main() {
         c.dispose();
       },
     );
+
+    test(
+      'pilihStory sekali ketuk mengosongkan produk lama dan menjaga keadaan memuat sampai server merespons',
+      () async {
+        repo.hasilProduk = Sukses([_produk(1, kategori: 'Atasan')]);
+        final c = buat(modeJelajah: true);
+        await c.muatProduk();
+        expect(c.keadaan, KeadaanMuat.berhasil);
+        expect(c.daftarProduk.length, 1);
+
+        repo.hasilProduk = Sukses([_produk(2, kategori: 'Bawahan')]);
+        c.pilihStory(const StoryKatalog('Bawahan & Celana', 'Bawahan'));
+        expect(c.keadaan, KeadaanMuat.memuat);
+        expect(c.daftarProduk, isEmpty);
+
+        await Future<void>.delayed(Duration.zero);
+        expect(c.keadaan, KeadaanMuat.berhasil);
+        expect(c.daftarProduk.single.id, 2);
+        c.dispose();
+      },
+    );
   });
 }

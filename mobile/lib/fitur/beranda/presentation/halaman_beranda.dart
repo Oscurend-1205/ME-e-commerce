@@ -25,10 +25,12 @@ import '../../../widgets/foto_dummy.dart';
 import '../../../widgets/komponen_header.dart';
 import '../../../widgets/modal_pilih_varian.dart';
 import '../../../widgets/product_card.dart';
+import '../../../widgets/soft_card.dart';
 import '../../lookbook/presentation/halaman_lookbook.dart';
 import '../data/beranda_repository_impl.dart';
 import '../domain/beranda_repository.dart';
 import 'beranda_controller.dart';
+import 'halaman_tentang_kami.dart';
 import 'me_prive_controller.dart';
 
 /// Beranda ME sebagai landing page branding (design_mobile.md, hybrid
@@ -238,6 +240,19 @@ class _HalamanBerandaState extends State<HalamanBeranda>
 
                 // 8. ME Privé
                 const _MePrive(),
+
+                // 9. Tentang Kami (paling bawah halaman Beranda)
+                _TentangKami(
+                  onBuka: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            HalamanTentangKami(markdown: _c.tentangKamiMd),
+                      ),
+                    );
+                  },
+                ),
               ],
             ),
           ),
@@ -1369,6 +1384,70 @@ class _StateKosong extends StatelessWidget {
                   borderRadius: AppRadius.pillAll,
                 ),
                 child: Text(labelAksi, style: AppText.button),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TentangKami extends StatelessWidget {
+  final VoidCallback onBuka;
+
+  const _TentangKami({required this.onBuka});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.layar,
+        0,
+        AppSpace.layar,
+        AppSpace.s32,
+      ),
+      child: SoftCard(
+        padding: const EdgeInsets.all(AppSpace.s20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _LabelSeksi('STUDIO // ME'),
+            const SizedBox(height: AppSpace.s4),
+            Text('Tentang Kami', style: AppText.h2),
+            const SizedBox(height: AppSpace.s8),
+            Text(
+              'Kenali visi editorial ME Atelier, fitur platform, serta tim di balik pengembangan aplikasi.',
+              style: AppText.body.copyWith(color: AppColors.onSurfaceMuted),
+            ),
+            const SizedBox(height: AppSpace.s16),
+            PressableScale(
+              jenis: JenisTekan.cta,
+              onTap: onBuka,
+              child: Container(
+                height: AppSize.chip + 6,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: AppRadius.pillAll,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Baca selengkapnya',
+                      style: AppText.button.copyWith(
+                        color: AppColors.onPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.s8),
+                    const Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 16,
+                      color: AppColors.onPrimary,
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

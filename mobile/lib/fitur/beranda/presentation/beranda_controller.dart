@@ -50,6 +50,25 @@ class BerandaController extends ChangeNotifier {
   List<HeroBannerModel> banner = const [];
   List<Produk> baruTiba = const [];
   StatusBaruTiba statusBaru = StatusBaruTiba.memuat;
+  String tentangKamiMd = _tentangKamiDefault;
+
+  static const String _tentangKamiDefault = '''
+# ME — Toko Online Pakaian & Aksesori
+
+Aplikasi e-commerce fashion editorial minimalis (**Toko ME**) yang menghadirkan koleksi pakaian & aksesori kurasi studio dengan pengalaman belanja cepat, aman, dan transparan.
+
+---
+
+## Tim Developer
+
+- **Melany Kresna P** — *Project Manager*: Mengoordinasikan perencanaan sprint, pembagian tugas tim, pemantauan progres pengerjaan, serta memastikan target rilis tercapai tepat waktu.
+- **M Auril Aditya N** — *Mobile + Backend Developer*: Merancang Clean Architecture Flutter, membangun REST API & logika bisnis Laravel (checkout, ME Pay, chat, FCM, R2), serta integrasi end-to-end.
+- **Syani Carissa** — *QA (Quality Assurance)*: Menyusun skenario pengujian fungsional & regresi serta mengawal stabilitas test suite otomatis.
+- **Nada Hanunisa** — *API Developer*: Merancang, mendokumentasikan, dan memelihara kontrak endpoint REST API agar respons konsisten dan aman.
+- **Fichri Aditya N** — *Database + Bug Hunter*: Mengelola perancangan skema basis data relasional, integritas transaksi, serta menelusuri dan menuntaskan bug lintas sistem.
+- **Audina Ike Wati** — *Mobile Front End Developer*: Mengimplementasikan antarmuka pengguna Flutter bergaya editorial minimalis yang responsif dan konsisten.
+- **Devia Amanda** — *System Analis*: Menganalisis kebutuhan bisnis, memetakan alur proses bisnis, dan menyusun spesifikasi teknis sistem.
+''';
 
   /// Animasi masuk hanya sekali; tidak diulang saat kembali ke tab ini.
   bool animasiMasuk = true;
@@ -94,7 +113,17 @@ class BerandaController extends ChangeNotifier {
   Future<void> muatSemua({bool paksa = false}) async {
     final muat = Future.wait([_ambilBanner(), muatBaruTiba(paksa: paksa)]);
     unawaited(_sinkronkan().catchError((_) {}));
+    unawaited(_ambilTentangKami().catchError((_) {}));
     await muat.timeout(batasBuffer, onTimeout: () => const []);
+  }
+
+  Future<void> _ambilTentangKami() async {
+    final md = await repositori.muatTentangKami();
+    if (_dibuang || md == null || md.trim().isEmpty) return;
+    if (md != tentangKamiMd) {
+      tentangKamiMd = md;
+      _beritahu();
+    }
   }
 
   Future<void> _ambilBanner() async {

@@ -40,6 +40,7 @@ class _Repo implements BerandaRepository {
   Completer<Hasil<List<Produk>>>? tahan;
   int sinkron = 0;
   int muatProdukDipanggil = 0;
+  String? hasilTentangKami;
 
   @override
   Listenable get versiKatalog => versi;
@@ -75,6 +76,9 @@ class _Repo implements BerandaRepository {
 
   @override
   Future<void> sinkronkanKeranjang() async => sinkron++;
+
+  @override
+  Future<String?> muatTentangKami() async => hasilTentangKami;
 }
 
 BerandaController _ctrl(_Repo r, {bool ambient = false}) =>
@@ -282,6 +286,15 @@ void main() {
       );
       c.dispose();
       await f;
+    });
+
+    test('muatSemua memperbarui tentangKamiMd dari repositori', () async {
+      final r = _Repo()..hasilTentangKami = '# Tentang Studio';
+      final c = _ctrl(r);
+      await c.muatSemua();
+      await Future<void>.delayed(Duration.zero);
+      expect(c.tentangKamiMd, '# Tentang Studio');
+      c.dispose();
     });
   });
 }

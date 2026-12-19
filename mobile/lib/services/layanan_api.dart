@@ -1268,7 +1268,9 @@ class LayananApi {
     final respon = await _getBiasa(url, queryParameters: queryParameters);
     if (respon.berhasil) {
       BasisDataLokal.dataDariCacheNotifier.value = false;
-      if (respon.data != null) await BasisDataLokal.simpan(kunci, respon.data);
+      if (respon.data != null) {
+        unawaited(BasisDataLokal.simpan(kunci, respon.data));
+      }
       return respon;
     }
     if (respon.code == 'NO_CONNECTION' || respon.code == 'TIMEOUT') {

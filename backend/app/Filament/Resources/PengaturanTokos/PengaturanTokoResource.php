@@ -7,6 +7,7 @@ use App\Filament\Resources\PengaturanTokos\Pages\ListPengaturanTokos;
 use App\Models\PengaturanToko;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -140,6 +141,16 @@ class PengaturanTokoResource extends Resource
                             ->required()
                             ->maxLength(255)
                             ->helperText('Pisahkan dengan koma tanpa spasi. Kurir standar RajaOngkir: jne,sicepat,jnt,pos,tiki,wahana')
+                            ->columnSpanFull(),
+                    ]),
+
+                Section::make('Tentang Kami (Markdown)')
+                    ->description('Konten halaman Tentang Kami di bagian paling bawah Beranda aplikasi mobile (mendukung format Markdown .md)')
+                    ->schema([
+                        MarkdownEditor::make('tentang_kami_md')
+                            ->label('Konten Tentang Kami (.md)')
+                            ->default(fn (): string => PengaturanToko::tentangKamiDefaultMd())
+                            ->helperText('Mendukung heading (#, ##, ###), tebal (**teks**), miring (*teks*), daftar (- item), dan tautan.')
                             ->columnSpanFull(),
                     ]),
             ]);

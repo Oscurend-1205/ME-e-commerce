@@ -176,6 +176,9 @@ class OngkirController extends Controller
     public function getPengaturanToko(): JsonResponse
     {
         $pengaturan = PengaturanToko::getPengaturan();
+        if (blank($pengaturan->tentang_kami_md)) {
+            $pengaturan->tentang_kami_md = PengaturanToko::tentangKamiDefaultMd();
+        }
         return $this->sukses($pengaturan, 'Pengaturan toko berhasil diambil', 200);
     }
 }

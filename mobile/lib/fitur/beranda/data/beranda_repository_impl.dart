@@ -61,4 +61,12 @@ class BerandaRepositoryImpl implements BerandaRepository {
 
   @override
   Future<void> sinkronkanKeranjang() => StatePengguna.sinkronkanKeranjang();
+
+  @override
+  Future<String?> muatTentangKami() async {
+    final respon = await LayananApi.ambilPengaturanToko();
+    if (!respon.berhasil || respon.data is! Map) return null;
+    final md = (respon.data as Map)['tentang_kami_md']?.toString().trim();
+    return (md == null || md.isEmpty) ? null : md;
+  }
 }
