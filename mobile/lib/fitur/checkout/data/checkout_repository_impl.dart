@@ -6,6 +6,7 @@ import '../../../models/kurir.dart';
 import '../../../models/metode_pembayaran.dart';
 import '../../../services/layanan_api.dart';
 import '../domain/aturan_biaya.dart';
+import '../domain/asal_pengiriman.dart';
 import '../domain/checkout_repository.dart';
 import '../domain/opsi_ongkir.dart';
 import '../domain/permintaan_checkout.dart';
@@ -49,6 +50,14 @@ class CheckoutRepositoryImpl implements CheckoutRepository {
           .map(MetodePembayaran.fromJson)
           .toList(),
     );
+  }
+
+  @override
+  Future<AsalPengiriman?> asalPengiriman() async {
+    final r = await LayananApi.ambilPengaturanToko();
+    if (!r.berhasil || r.data is! Map) return null;
+    final asal = AsalPengiriman.dariJson(r.data as Map);
+    return asal.kosong ? null : asal;
   }
 
   @override

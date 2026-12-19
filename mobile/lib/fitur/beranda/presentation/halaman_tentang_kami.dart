@@ -15,7 +15,10 @@ class HalamanTentangKami extends StatelessWidget {
   Widget build(BuildContext context) {
     final blok = _uraiBlok(markdown);
     return AppScaffold(
-      header: const HeaderNavigasi(judul: 'Tentang Kami'),
+      header: HeaderNavigasi(
+        judul: 'Tentang Kami',
+        onKembali: () => Navigator.maybePop(context),
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(
           AppSpace.layar,

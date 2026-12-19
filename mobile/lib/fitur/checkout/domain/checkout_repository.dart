@@ -3,6 +3,7 @@ import '../../../models/estimasi_checkout.dart';
 import '../../../models/keranjang.dart';
 import '../../../models/kurir.dart';
 import '../../../models/metode_pembayaran.dart';
+import 'asal_pengiriman.dart';
 import 'opsi_ongkir.dart';
 import 'permintaan_checkout.dart';
 import 'promo_dipakai.dart';
@@ -15,6 +16,9 @@ abstract class CheckoutRepository {
 
   /// Biaya penanganan per pesanan (pengaturan admin).
   Future<int> biayaPenanganan();
+
+  /// Lokasi toko asal pengiriman (pengaturan admin); null bila tak tersedia.
+  Future<AsalPengiriman?> asalPengiriman() async => null;
 
   /// Tarif kurir ke kota tujuan (real-time RajaOngkir atau estimasi jarak).
   Future<Hasil<OpsiOngkir>> opsiOngkir({

@@ -101,7 +101,11 @@ class KatalogController extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   Future<void> muatData({bool paksa = false}) async {
-    await muatProduk(paksa: paksa);
+    // Indikator tarik-untuk-segarkan maksimal 4 detik agar tidak berputar
+    // terus; permintaan tetap berjalan di latar belakang.
+    await muatProduk(
+      paksa: paksa,
+    ).timeout(const Duration(seconds: 4), onTimeout: () {});
     if (_dibuang) return;
     unawaited(_muatBadgeKeranjang().catchError((_) {}));
     if (!modeJelajah) {
@@ -240,11 +244,13 @@ class KatalogController extends ChangeNotifier {
     }
 
     try {
+      // Batas waktu: request yang menggantung tidak boleh membuat spinner
+      // muncul selamanya; berakhir sebagai galat + auto-retry.
       final hasil = await _muatProduk(
         kategori: kategori,
         cari: cari,
         paksa: paksa,
-      );
+      ).timeout(const Duration(seconds: 15));
       if (_dibuang || nomorPermintaan != _nomorPermintaanProduk) return;
 
       switch (hasil) {
@@ -273,7 +279,9 @@ class KatalogController extends ChangeNotifier {
       if (cache == null) {
         keadaan = KeadaanMuat.galat;
         jenisGalat = JenisGalat.tidakDiketahui;
-        pesanGalat = 'Gagal memuat produk: $e';
+        pesanGalat = e is TimeoutException
+            ? 'Server terlalu lama merespons. Mencoba lagi otomatis...'
+            : 'Gagal memuat produk: $e';
         _kabari();
         _jadwalkanAutoRetry();
       }

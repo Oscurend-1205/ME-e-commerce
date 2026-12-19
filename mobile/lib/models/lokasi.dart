@@ -39,6 +39,7 @@ class DestinasiRajaOngkir {
   final String label;
   final String namaKota;
   final String kecamatan;
+  final String kelurahan;
   final String provinsi;
   final String kodePos;
 
@@ -47,6 +48,7 @@ class DestinasiRajaOngkir {
     required this.label,
     required this.namaKota,
     this.kecamatan = '',
+    this.kelurahan = '',
     this.provinsi = '',
     this.kodePos = '',
   });
@@ -57,6 +59,7 @@ class DestinasiRajaOngkir {
       label: (json['label'] ?? '').toString(),
       namaKota: (json['nama'] ?? '').toString(),
       kecamatan: (json['kecamatan'] ?? '').toString(),
+      kelurahan: (json['kelurahan'] ?? '').toString(),
       provinsi: (json['provinsi'] ?? '').toString(),
       kodePos: (json['kode_pos'] ?? '').toString(),
     );

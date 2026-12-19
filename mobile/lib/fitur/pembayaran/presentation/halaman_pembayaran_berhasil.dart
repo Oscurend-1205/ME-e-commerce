@@ -13,11 +13,9 @@ import '../../../widgets/app_states.dart';
 import '../../../widgets/format_rupiah.dart';
 import '../../../widgets/komponen_header.dart';
 import '../../../widgets/pill_buttons.dart';
-import '../../../widgets/peta_leaflet_widget.dart';
 import '../../../widgets/soft_card.dart';
 import '../../rincian_pesanan/presentation/halaman_rincian_pesanan.dart';
 import '../data/pembayaran_repository_impl.dart';
-import '../domain/aturan_pembayaran_berhasil.dart';
 import '../domain/pembayaran_repository.dart';
 import '../domain/usecases/muat_pesanan_berhasil.dart';
 import 'pembayaran_berhasil_controller.dart';
@@ -73,66 +71,12 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
             judul: 'Pembayaran berhasil',
             onKembali: () => NavigasiUniversal.keBeranda(context),
           ),
-          body: _c.keadaan == KeadaanMuat.berhasil
-              ? _bangunDenganPeta()
-              : _bangunKonten(),
+          body: _bangunKonten(),
           bottomPanel: _c.keadaan == KeadaanMuat.berhasil
               ? _bangunPanelBawah()
               : null,
         );
       },
-    );
-  }
-
-  double get _tinggiPeta =>
-      (MediaQuery.of(context).size.height * 0.38).clamp(200.0, 340.0);
-
-  /// Peta tujuan di belakang konten — konten scroll menindihinya
-  /// sehingga peta tidak terpotong di tepi viewport.
-  Widget _bangunDenganPeta() {
-    final koor = AturanPembayaranBerhasil.koordinatTujuan(_c.pesanan?.alamat);
-    return Stack(
-      children: [
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          height: _tinggiPeta,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: PetaLeafletWidget(
-                  latitudeAwal: koor.lat,
-                  longitudeAwal: koor.lng,
-                  tinggi: _tinggiPeta,
-                  onLokasiDipilih: (_, _) {},
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                height: 90,
-                child: IgnorePointer(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          AppColors.background.withValues(alpha: 0),
-                          AppColors.background,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        _bangunKonten(),
-      ],
     );
   }
 
@@ -169,17 +113,14 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
       case KeadaanMuat.kosong:
       case KeadaanMuat.berhasil:
         return ListView(
-          padding: EdgeInsets.only(
-            top: _c.keadaan == KeadaanMuat.berhasil
-                ? _tinggiPeta - 40
-                : AppSpace.s24,
-            left: AppSpace.layar,
-            right: AppSpace.layar,
-            bottom: AppSpace.s24,
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.layar,
+            AppSpace.s24,
+            AppSpace.layar,
+            AppSpace.s24,
           ),
           children: [
-            if (_c.keadaan != KeadaanMuat.berhasil)
-              const SizedBox(height: AppSpace.s24),
+            const SizedBox(height: AppSpace.s8),
             // Ikon sukses
             FadeSlideIn(
               aktif: masuk,
@@ -272,7 +213,10 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
               delay: MotionDur.staggerJudul * 3,
               dari: const Offset(0, 20),
               child: SoftCard(
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.s8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.s16,
+                  vertical: AppSpace.s8,
+                ),
                 child: Column(
                   children: [
                     _barisRincian(
@@ -285,11 +229,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
                       _c.pesanan?.metodePembayaran ?? '-',
                     ),
                     _barisRincian('Estimasi kedatangan', _c.estimasiKedatangan),
-                    _barisRincian(
-                      'Tujuan',
-                      _c.pesanan?.alamat ?? '-',
-                      rataKanan: true,
-                    ),
+                    _barisRincian('Tujuan', _c.pesanan?.alamat ?? '-'),
                   ],
                 ),
               ),
@@ -314,6 +254,7 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
                   SizedBox(height: AppSpace.s4),
                   Text(
                     'HAUTE COUTURE & MODERN TAILORING',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 10,
                       letterSpacing: 2.5,
@@ -328,25 +269,20 @@ class _HalamanPembayaranBerhasilState extends State<HalamanPembayaranBerhasil> {
     }
   }
 
-  Widget _barisRincian(
-    String label,
-    String nilai, {
-    bool besar = false,
-    bool rataKanan = false,
-  }) {
+  Widget _barisRincian(String label, String nilai, {bool besar = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpace.s10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 110, child: Text(label, style: AppText.label)),
+          SizedBox(width: 120, child: Text(label, style: AppText.label)),
           const SizedBox(width: AppSpace.s12),
           Expanded(
             child: Text(
               nilai,
-              textAlign: rataKanan ? TextAlign.right : TextAlign.left,
-              maxLines: rataKanan ? 2 : 3,
+              textAlign: TextAlign.right,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: besar
                   ? AppText.priceSmall.copyWith(fontSize: 17)

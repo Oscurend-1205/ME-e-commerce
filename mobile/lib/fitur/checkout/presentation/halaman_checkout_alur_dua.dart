@@ -9,6 +9,7 @@ import '../../../motion/fade_slide_in.dart';
 import '../../../motion/motion_tokens.dart';
 import '../../../motion/pressable_scale.dart';
 import '../data/checkout_repository_impl.dart';
+import '../domain/asal_pengiriman.dart';
 import '../domain/checkout_repository.dart';
 import '../domain/usecases/cek_ongkir_tujuan.dart';
 import '../domain/usecases/hitung_estimasi_checkout.dart';
@@ -26,6 +27,7 @@ import '../../../widgets/soft_card.dart';
 import '../../../widgets/transisi_geser.dart';
 import '../../../widgets/widget_stepper_checkout.dart';
 import 'halaman_checkout_alur_tiga.dart';
+import 'info_asal_pengiriman.dart';
 import '../../alamat/presentation/halaman_tambah_alamat.dart';
 
 /// Checkout Alur 02 — Alamat & kurir (design_mobile.md): header Navigasi +
@@ -69,11 +71,15 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
   final TextEditingController _kartuUcapanController = TextEditingController();
 
   bool _animasiMasuk = true;
+  AsalPengiriman? _asal;
 
   @override
   void initState() {
     super.initState();
     _c.mulai();
+    widget.repositori.asalPengiriman().then((a) {
+      if (mounted && a != null) setState(() => _asal = a);
+    });
     // Segarkan buku alamat dari server; pilih alamat utama bila belum ada pilihan.
     StateAlamat.muat().then((_) {
       if (mounted) _c.sinkronkanAlamat();
@@ -138,6 +144,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
           kemasHadiah: _c.kemasHadiah,
           kartuUcapan: _kartuUcapanController.text.trim(),
           kodePromo: widget.kodePromo,
+          asalPengiriman: _asal,
         ),
       ),
     );
@@ -191,6 +198,13 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
             ),
           ),
         ),
+        if (_asal != null) ...[
+          const SizedBox(height: AppSpace.s16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+            child: InfoAsalPengiriman(asal: _asal!),
+          ),
+        ],
         const SizedBox(height: AppSpace.s24),
         _bangunAlamatPenerima(masuk),
         const SizedBox(height: AppSpace.s24),

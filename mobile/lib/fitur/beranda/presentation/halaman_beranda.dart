@@ -17,21 +17,21 @@ import '../../rincian_produk/presentation/halaman_rincian_produk.dart';
 import '../../../services/state_katalog.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_dimens.dart';
-import '../../../theme/app_shadows.dart';
 import '../../../theme/app_text_styles.dart';
 import '../../../widgets/app_skeleton.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/foto_dummy.dart';
 import '../../../widgets/komponen_header.dart';
+import '../../../widgets/latar_video.dart';
 import '../../../widgets/modal_pilih_varian.dart';
 import '../../../widgets/product_card.dart';
 import '../../../widgets/soft_card.dart';
 import '../../lookbook/presentation/halaman_lookbook.dart';
+import '../../me_pay/presentation/halaman_me_pay.dart';
 import '../data/beranda_repository_impl.dart';
 import '../domain/beranda_repository.dart';
 import 'beranda_controller.dart';
 import 'halaman_tentang_kami.dart';
-import 'me_prive_controller.dart';
 
 /// Beranda ME sebagai landing page branding (design_mobile.md, hybrid
 /// monokrom). Katalog lengkap ada di tab Jelajah; beranda bercerita tentang
@@ -238,8 +238,12 @@ class _HalamanBerandaState extends State<HalamanBeranda>
                 // 7. Standar ME Studio
                 const _NilaiBrand(),
 
-                // 8. ME Privé
-                const _MePrive(),
+                // 8. Banner benefit ME Pay
+                _BannerMePay(
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(fadeThroughRoute(const HalamanMePay())),
+                ),
 
                 // 9. Tentang Kami (paling bawah halaman Beranda)
                 _TentangKami(
@@ -886,6 +890,8 @@ class _Lookbook extends StatelessWidget {
 }
 
 class _SiluetBaru extends StatelessWidget {
+  static const String asetVideo = 'assets/videos/video1.mp4';
+
   final VoidCallback onTap;
 
   const _SiluetBaru({required this.onTap});
@@ -913,10 +919,15 @@ class _SiluetBaru extends StatelessWidget {
                   borderRadius: AppRadius.cardAll,
                   child: ColoredBox(
                     color: AppColors.surfaceMuted,
-                    child: FotoDummy.bangunGambar(
-                      url: FotoDummy.siluetBaru,
-                      fit: BoxFit.cover,
-                      cacheWidth: 1080,
+                    // Video berulang tanpa suara; foto jadi cadangan selama
+                    // video belum siap / di platform tanpa dukungan video.
+                    child: LatarVideo(
+                      aset: _SiluetBaru.asetVideo,
+                      cadangan: FotoDummy.bangunGambar(
+                        url: FotoDummy.siluetBaru,
+                        fit: BoxFit.cover,
+                        cacheWidth: 1080,
+                      ),
                     ),
                   ),
                 ),
@@ -1024,56 +1035,21 @@ class _NilaiBrand extends StatelessWidget {
   }
 }
 
-// ==================================================================== privé
+// ================================================================== ME Pay
 
-class _MePrive extends StatefulWidget {
-  const _MePrive();
+class _BannerMePay extends StatelessWidget {
+  final VoidCallback onTap;
 
-  @override
-  State<_MePrive> createState() => _MePriveState();
-}
+  const _BannerMePay({required this.onTap});
 
-class _MePriveState extends State<_MePrive> {
-  final TextEditingController _email = TextEditingController();
-  final MePriveController _c = MePriveController();
-
-  @override
-  void dispose() {
-    _c.dispose();
-    _email.dispose();
-    super.dispose();
-  }
-
-  Future<void> _daftar() {
-    return _c.daftar(
-      _email.text,
-      jedaCelebrate: Motion.of(context).scaled(MotionDur.celebrate),
-      emailTidakValid: () => AppToast.tampilkan(
-        context,
-        pesan: 'Masukkan alamat email yang valid',
-        ikon: Icons.error_outline_rounded,
-        warnaIkon: AppColors.danger,
-      ),
-      mulaiProses: () => FocusScope.of(context).unfocus(),
-      setelahBerhasil: () {
-        if (!mounted) return;
-        HapticFeedback.lightImpact();
-        _email.clear();
-        AppToast.tampilkan(
-          context,
-          pesan: 'Terima kasih telah bergabung di ME Privé',
-        );
-      },
-    );
-  }
+  static const _benefit = [
+    (Icons.bolt_rounded, 'Bayar checkout sekali tap'),
+    (Icons.qr_code_2_rounded, 'Top up via QRIS & Virtual Account'),
+    (Icons.replay_rounded, 'Refund langsung masuk ke saldo'),
+  ];
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _c,
-    builder: (context, _) => _bangun(context),
-  );
-
-  Widget _bangun(BuildContext context) {
+  Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.layar,
@@ -1082,67 +1058,100 @@ class _MePriveState extends State<_MePrive> {
         0,
       ),
       child: RevealOnScroll(
-        child: Container(
-          padding: const EdgeInsets.all(AppSpace.s24),
-          decoration: const BoxDecoration(
-            color: AppColors.surface,
+        child: PressableScale(
+          jenis: JenisTekan.kartu,
+          onTap: onTap,
+          semanticLabel: 'Benefit ME Pay',
+          child: ClipRRect(
             borderRadius: AppRadius.panelAll,
-            boxShadow: AppShadows.soft,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const _LabelSeksi('ME Privé'),
-              const SizedBox(height: AppSpace.s8),
-              const Text('Akses pratinjau eksklusif', style: AppText.h2),
-              const SizedBox(height: AppSpace.s8),
-              Text(
-                'Jadilah yang pertama melihat rilis terbatas dan lookbook '
-                'privat setiap musim.',
-                style: AppText.body,
-              ),
-              const SizedBox(height: AppSpace.s20),
-              Container(
-                height: AppSize.searchBar,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
-                decoration: const BoxDecoration(
-                  color: AppColors.surfaceMuted,
-                  borderRadius: AppRadius.pillAll,
-                ),
-                alignment: Alignment.centerLeft,
-                child: TextField(
-                  controller: _email,
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _daftar(),
-                  style: AppText.body.copyWith(color: AppColors.onSurface),
-                  decoration: InputDecoration(
-                    isCollapsed: true,
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    hintText: 'Alamat email kamu',
-                    hintStyle: AppText.body,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: AppColors.primary,
+                    child: FotoDummy.bangunGambar(
+                      url: FotoDummy.upsell1,
+                      fit: BoxFit.cover,
+                      cacheWidth: 1080,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpace.s12),
-              _TombolMorph(
-                memuat: _c.memuat,
-                berhasil: _c.berhasil,
-                label: 'Daftar',
-                onTap: _daftar,
-              ),
-              const SizedBox(height: AppSpace.s12),
-              Center(
-                child: Text(
-                  'Privasimu terjaga. Berhenti berlangganan kapan saja.',
-                  textAlign: TextAlign.center,
-                  style: AppText.caption,
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color(0x33000000),
+                          Color(0x99000000),
+                          Color(0xE6000000),
+                        ],
+                        stops: [0.0, 0.5, 1.0],
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(AppSpace.s24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: AppSpace.s40),
+                      Text(
+                        'ME PAY',
+                        style: AppText.label.copyWith(
+                          color: Colors.white70,
+                          letterSpacing: 2.4,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.s8),
+                      Text(
+                        'Belanja lebih cepat, saldo lebih tenang',
+                        style: AppText.h2.copyWith(color: Colors.white),
+                      ),
+                      const SizedBox(height: AppSpace.s16),
+                      for (final b in _benefit)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpace.s8),
+                          child: Row(
+                            children: [
+                              Icon(b.$1, size: 18, color: Colors.white),
+                              const SizedBox(width: AppSpace.s10),
+                              Expanded(
+                                child: Text(
+                                  b.$2,
+                                  style: AppText.body.copyWith(
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: AppSpace.s12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.s20,
+                          vertical: AppSpace.s12,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: AppRadius.pillAll,
+                        ),
+                        child: Text(
+                          'Buka ME Pay',
+                          style: AppText.title.copyWith(
+                            fontSize: 14,
+                            color: AppColors.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1150,83 +1159,6 @@ class _MePriveState extends State<_MePrive> {
   }
 }
 
-/// Satu-satunya tombol hitam penuh di Beranda. Transform §8.5 no. 1:
-/// lebar penuh → lingkaran 58×58 berisi spinner → centang (pop) → melebar.
-class _TombolMorph extends StatelessWidget {
-  final bool memuat;
-  final bool berhasil;
-  final String label;
-  final VoidCallback onTap;
-
-  const _TombolMorph({
-    required this.memuat,
-    required this.berhasil,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final motion = Motion.of(context);
-    final menyusut = memuat || berhasil;
-
-    return LayoutBuilder(
-      builder: (context, c) {
-        return Center(
-          child: PressableScale(
-            jenis: JenisTekan.cta,
-            onTap: onTap,
-            semanticLabel: label,
-            child: AnimatedContainer(
-              duration: motion.scaled(MotionDur.base),
-              curve: MotionCurve.morph,
-              width: menyusut ? AppSize.cta : c.maxWidth,
-              height: AppSize.cta,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: AppRadius.pillAll,
-                boxShadow: menyusut ? AppShadows.soft : AppShadows.lift,
-              ),
-              alignment: Alignment.center,
-              child: AnimatedSwitcher(
-                duration: motion.scaled(MotionDur.quick),
-                transitionBuilder: (child, anim) => ScaleTransition(
-                  scale: CurvedAnimation(parent: anim, curve: MotionCurve.pop),
-                  child: FadeTransition(opacity: anim, child: child),
-                ),
-                child: memuat
-                    ? const SizedBox(
-                        key: ValueKey('memuat'),
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.onPrimary,
-                        ),
-                      )
-                    : berhasil
-                    ? const Icon(
-                        Icons.check_rounded,
-                        key: ValueKey('berhasil'),
-                        color: AppColors.onPrimary,
-                      )
-                    : Text(
-                        label,
-                        key: const ValueKey('label'),
-                        maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: AppText.button.copyWith(
-                          color: AppColors.onPrimary,
-                        ),
-                      ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
 // ==================================================================== util
 
 /// List horizontal yang membesarkan kartu di tengah viewport

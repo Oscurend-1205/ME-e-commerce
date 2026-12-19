@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../fitur/alamat/domain/pencocok_wilayah.dart';
 import '../models/lokasi.dart';
 import 'layanan_api.dart';
 
@@ -53,8 +54,8 @@ class LayananLokasi {
 
       final posisi = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 15),
+          accuracy: LocationAccuracy.best,
+          timeLimit: Duration(seconds: 20),
         ),
       );
 
@@ -85,6 +86,7 @@ class LayananLokasi {
           'lon': longitude.toString(),
           'accept-language': 'id',
           'addressdetails': '1',
+          'zoom': '18',
         },
         options: Options(receiveTimeout: const Duration(seconds: 10)),
       );
@@ -105,22 +107,29 @@ class LayananLokasi {
       final kelurahan =
           (addr['village'] ?? addr['suburb'] ?? addr['quarter'] ?? '')
               .toString();
-      final kecamatan =
-          (addr['city_district'] ??
-                  addr['district'] ??
-                  addr['subdistrict'] ??
-                  addr['municipality'] ??
-                  '')
-              .toString()
-              .replaceFirst(RegExp(r'^Kecamatan\s+', caseSensitive: false), '');
-      final kotaRaw =
+      // 'town' di Indonesia umumnya kecamatan (mis. Lawang), bukan kabupaten.
+      final kotaUtama =
           (addr['city'] ??
-                  addr['town'] ??
                   addr['regency'] ??
                   addr['county'] ??
                   addr['state_district'] ??
                   '')
               .toString();
+      final kecamatanRaw =
+          (addr['city_district'] ??
+                  addr['district'] ??
+                  addr['subdistrict'] ??
+                  addr['municipality'] ??
+                  (kotaUtama.isNotEmpty ? addr['town'] : null) ??
+                  '')
+              .toString();
+      final kecamatan = kecamatanRaw.replaceFirst(
+        RegExp(r'^Kecamatan\s+', caseSensitive: false),
+        '',
+      );
+      final kotaRaw = kotaUtama.isNotEmpty
+          ? kotaUtama
+          : (addr['town'] ?? '').toString();
       final kotaBersih = kotaRaw
           .replaceFirst(
             RegExp(r'^(Kota|Kabupaten)\s+', caseSensitive: false),
@@ -190,9 +199,9 @@ class LayananLokasi {
     }
   }
 
-  /// Cari destinasi RajaOngkir yang paling cocok dengan hasil peta/GPS.
-  /// Jika titik persis tidak ditemukan, otomatis mencari wilayah sekitar/terdekat
-  /// (kode pos -> kelurahan -> kecamatan -> kota -> provinsi -> fallback).
+  /// Cari destinasi RajaOngkir yang cocok dengan hasil peta/GPS.
+  /// Semua kandidat (kode pos, desa, kecamatan, kota) dinilai oleh
+  /// [PencocokWilayah]; destinasi di provinsi/kota lain tidak pernah dipilih.
   static Future<HasilCocokanRajaOngkir?> cocokanDestinasiRajaOngkir({
     String? kodePos,
     String? kelurahan,
@@ -200,77 +209,38 @@ class LayananLokasi {
     String? kota,
     String? provinsi,
   }) async {
-    String bersihkan(String? s) => (s ?? '')
-        .replaceFirst(
-          RegExp(
-            r'^(Kota|Kabupaten|Kecamatan|Kelurahan|Desa)\s+',
-            caseSensitive: false,
-          ),
-          '',
-        )
-        .trim();
+    final kataKunci = <String>{
+      for (final k in [kecamatan, kelurahan, kodePos, kota])
+        if ((k ?? '').trim().length >= 2)
+          k!
+              .replaceFirst(
+                RegExp(
+                  r'^(Kota|Kabupaten|Kecamatan|Kelurahan|Desa)\s+',
+                  caseSensitive: false,
+                ),
+                '',
+              )
+              .trim(),
+    };
 
-    final kKodePos = (kodePos ?? '').trim();
-    final kKelurahan = bersihkan(kelurahan);
-    final kKecamatan = bersihkan(kecamatan);
-    final kKota = bersihkan(kota);
-    final kProvinsi = bersihkan(provinsi);
-
-    // Tahap 1: Pencarian akurat (kode pos, kelurahan, kecamatan)
-    final akuratKandidat = <String>[
-      if (kKodePos.isNotEmpty) kKodePos,
-      if (kKelurahan.isNotEmpty) kKelurahan,
-      if (kKecamatan.isNotEmpty) kKecamatan,
-    ];
-
-    for (final kataKunci in akuratKandidat) {
-      final res = await LayananApi.ambilKota(search: kataKunci);
-      if (res.berhasil && res.data is List && (res.data as List).isNotEmpty) {
-        final list = (res.data as List)
-            .whereType<Map<String, dynamic>>()
-            .map(DestinasiRajaOngkir.fromJson)
-            .toList();
-        if (list.isNotEmpty) {
-          return HasilCocokanRajaOngkir(
-            destinasi: list.first,
-            apakahSekitar: false,
-          );
+    final kandidat = <String, DestinasiRajaOngkir>{};
+    for (final kata in kataKunci) {
+      final res = await LayananApi.ambilKota(search: kata);
+      if (res.berhasil && res.data is List) {
+        for (final j in (res.data as List).whereType<Map<String, dynamic>>()) {
+          final d = DestinasiRajaOngkir.fromJson(j);
+          kandidat[d.id] = d;
         }
       }
     }
 
-    // Tahap 2: Pencarian wilayah sekitar (kota, kata pertama kota/kecamatan, provinsi)
-    final sekitarKandidat = <String>[
-      if (kKota.isNotEmpty) kKota,
-      if (kKecamatan.contains(' ')) kKecamatan.split(' ').first,
-      if (kKota.contains(' ')) kKota.split(' ').last,
-      if (kKota.contains(' ')) kKota.split(' ').first,
-      if (kProvinsi.isNotEmpty) kProvinsi,
-      if (kProvinsi.contains(' ')) kProvinsi.split(' ').last,
-      'jakarta',
-    ];
-
-    final sudahDicoba = <String>{...akuratKandidat.map((e) => e.toLowerCase())};
-    for (final kataKunci in sekitarKandidat) {
-      final k = kataKunci.trim();
-      if (k.length < 2 || sudahDicoba.contains(k.toLowerCase())) continue;
-      sudahDicoba.add(k.toLowerCase());
-
-      final res = await LayananApi.ambilKota(search: k);
-      if (res.berhasil && res.data is List && (res.data as List).isNotEmpty) {
-        final list = (res.data as List)
-            .whereType<Map<String, dynamic>>()
-            .map(DestinasiRajaOngkir.fromJson)
-            .toList();
-        if (list.isNotEmpty) {
-          return HasilCocokanRajaOngkir(
-            destinasi: list.first,
-            apakahSekitar: true,
-          );
-        }
-      }
-    }
-
-    return null;
+    return PencocokWilayah.pilih(
+      kandidat.values.toList(),
+      kodePos: kodePos,
+      kelurahan: kelurahan,
+      kecamatan: kecamatan,
+      kota: kota,
+      provinsi: provinsi,
+    );
   }
 }

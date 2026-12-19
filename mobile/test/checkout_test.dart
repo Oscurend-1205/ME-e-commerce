@@ -1,6 +1,7 @@
 import 'package:fashion_store/core/hasil.dart';
 import 'package:fashion_store/enums.dart';
 import 'package:fashion_store/fitur/checkout/domain/aturan_pembayaran.dart';
+import 'package:fashion_store/fitur/checkout/domain/asal_pengiriman.dart';
 import 'package:fashion_store/fitur/checkout/domain/checkout_repository.dart';
 import 'package:fashion_store/fitur/checkout/domain/lanjutan_pembayaran.dart';
 import 'package:fashion_store/fitur/checkout/domain/promo_dipakai.dart';
@@ -91,6 +92,9 @@ class _Repo implements CheckoutRepository {
   PermintaanCheckout? permintaanTerakhir;
   int panggilanEstimasi = 0;
   int? kurirEstimasiTerakhir;
+
+  @override
+  Future<AsalPengiriman?> asalPengiriman() async => null;
 
   @override
   Future<int> biayaPenanganan() async => 5000;

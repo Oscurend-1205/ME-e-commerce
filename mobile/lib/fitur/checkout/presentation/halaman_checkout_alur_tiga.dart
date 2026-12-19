@@ -21,6 +21,7 @@ import '../../../widgets/transisi_geser.dart';
 import '../../../widgets/widget_stepper_checkout.dart';
 import '../../../core/hasil.dart';
 import '../data/checkout_repository_impl.dart';
+import '../domain/asal_pengiriman.dart';
 import '../domain/aturan_pembayaran.dart';
 import '../domain/checkout_repository.dart';
 import '../domain/lanjutan_pembayaran.dart';
@@ -28,6 +29,7 @@ import '../domain/usecases/alihkan_ke_cod.dart';
 import '../domain/usecases/bayar_sekarang.dart';
 import '../domain/usecases/cek_kesehatan_midtrans.dart';
 import 'checkout_pembayaran_controller.dart';
+import 'info_asal_pengiriman.dart';
 import '../../me_pay/data/me_pay_repository_impl.dart';
 import '../../me_pay/domain/me_pay_repository.dart';
 import '../../me_pay/domain/sinyal_me_pay.dart';
@@ -47,6 +49,9 @@ class HalamanCheckoutAlurTiga extends StatefulWidget {
   final List<int> selectedItemIds;
   final Kurir? kurirTerpilih;
   final Alamat alamatTerpilih;
+
+  /// Lokasi toko asal pengiriman (info saja; boleh null).
+  final AsalPengiriman? asalPengiriman;
   final List<MetodePembayaran> daftarMetode;
   final bool kemasHadiah;
   final String kartuUcapan;
@@ -65,6 +70,7 @@ class HalamanCheckoutAlurTiga extends StatefulWidget {
     required this.selectedItemIds,
     this.kurirTerpilih,
     required this.alamatTerpilih,
+    this.asalPengiriman,
     required this.daftarMetode,
     this.kemasHadiah = false,
     this.kartuUcapan = '',
@@ -402,8 +408,8 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
         const SizedBox(height: AppSpace.s16),
         _bangunJaminanKeamanan(masuk),
         _bangunRingkasanPengiriman(masuk),
-        _bangunMetodePembayaran(masuk),
         _bangunRincianPembayaran(masuk),
+        _bangunMetodePembayaran(masuk),
         const SizedBox(height: AppSpace.s24),
       ],
     );
@@ -438,6 +444,10 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (widget.asalPengiriman != null) ...[
+                InfoAsalPengiriman(asal: widget.asalPengiriman!),
+                const SizedBox(height: AppSpace.s16),
+              ],
               Text('Tujuan pengiriman', style: AppText.title),
               const SizedBox(height: AppSpace.s8),
               Text(

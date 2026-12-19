@@ -44,6 +44,8 @@ class FormAlamatController extends ChangeNotifier {
       jadikanUtama = a.utama;
       kotaId = a.kotaId;
       kotaNama = a.kotaNama;
+      desa = a.desa;
+      kecamatan = a.kecamatan;
       provinsiNama = a.provinsiNama;
       kodePos = a.kodePos;
       if (a.latitude != null && a.longitude != null) {
@@ -51,6 +53,7 @@ class FormAlamatController extends ChangeNotifier {
         longitude = a.longitude!;
       }
       kota.text = AturanAlamat.labelKota(a);
+      _segarkanWilayah();
     } else {
       // Penerima bawaan = pemilik akun (profil); tetap bisa diubah.
       final n = namaProfil.trim();
@@ -67,6 +70,13 @@ class FormAlamatController extends ChangeNotifier {
   final alamat = TextEditingController();
   final catatan = TextEditingController();
 
+  // Kolom wilayah (hanya-baca): terisi otomatis dari peta/GPS atau pemilih RajaOngkir.
+  final desaTeks = TextEditingController();
+  final kecamatanTeks = TextEditingController();
+  final kabupatenTeks = TextEditingController();
+  final provinsiTeks = TextEditingController();
+  final idRajaOngkirTeks = TextEditingController();
+
   String label = 'Rumah';
   bool jadikanUtama = true;
   bool simpanKeBukuAlamat = true;
@@ -76,6 +86,8 @@ class FormAlamatController extends ChangeNotifier {
   double longitude = 106.8230;
   String? kotaId;
   String? kotaNama;
+  String? desa;
+  String? kecamatan;
   String? provinsiNama;
   String? kodePos;
 
@@ -85,6 +97,14 @@ class FormAlamatController extends ChangeNotifier {
   String? statusPeta;
 
   bool _dibuang = false;
+
+  void _segarkanWilayah() {
+    desaTeks.text = desa ?? '';
+    kecamatanTeks.text = kecamatan ?? '';
+    kabupatenTeks.text = kotaNama ?? '';
+    provinsiTeks.text = provinsiNama ?? '';
+    idRajaOngkirTeks.text = kotaId ?? '';
+  }
 
   void _kabari() {
     if (!_dibuang) notifyListeners();
@@ -150,16 +170,20 @@ class FormAlamatController extends ChangeNotifier {
         if (geo.alamatJalan.isNotEmpty) alamat.text = geo.alamatJalan;
         _terapkanDestinasi(destinasi);
         statusPeta = sekitar
-            ? 'Titik persis tidak tersedia, dipilih area sekitar RajaOngkir: ${destinasi.namaKota}'
-            : 'Titik tersinkron dengan RajaOngkir: ${destinasi.namaKota} (ID ${destinasi.id})';
+            ? 'Desa/kecamatan persis tidak ada di RajaOngkir, dipilih terdekat: ${destinasi.kecamatan}, ${destinasi.namaKota}. Periksa & ubah bila kurang tepat.'
+            : 'Lokasi cocok dengan RajaOngkir: ${destinasi.label} (ID ${destinasi.id})';
       case WilayahTerdeteksi(:final geo):
         if (geo.alamatJalan.isNotEmpty) alamat.text = geo.alamatJalan;
+        kotaId = null;
         kotaNama = geo.kota;
+        desa = geo.kelurahan;
+        kecamatan = geo.kecamatan;
         provinsiNama = geo.provinsi;
         kodePos = geo.kodePos;
-        if (geo.labelKotaLengkap.isNotEmpty) kota.text = geo.labelKotaLengkap;
+        kota.text = geo.labelKotaLengkap;
+        _segarkanWilayah();
         statusPeta =
-            'Alamat terdeteksi. Pilih kota RajaOngkir manual jika ongkir belum muncul.';
+            'Alamat terdeteksi (${geo.kecamatan}, ${geo.kota}, ${geo.provinsi}) tetapi belum ada di RajaOngkir. Ketuk kolom kota untuk memilih manual.';
       case WilayahTakDikenal():
         statusPeta =
             'Titik dipilih (${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}).';
@@ -171,9 +195,12 @@ class FormAlamatController extends ChangeNotifier {
   void _terapkanDestinasi(DestinasiRajaOngkir d) {
     kotaId = d.id;
     kotaNama = d.namaKota;
+    desa = d.kelurahan;
+    kecamatan = d.kecamatan;
     provinsiNama = d.provinsi;
     kodePos = d.kodePos;
     kota.text = d.label;
+    _segarkanWilayah();
   }
 
   /// Destinasi dipilih manual lewat sheet; pin peta ikut digeser ke wilayahnya.
@@ -183,8 +210,10 @@ class FormAlamatController extends ChangeNotifier {
     _kabari();
 
     final kueri = [
+      if (d.kelurahan.isNotEmpty) d.kelurahan,
       if (d.kecamatan.isNotEmpty) d.kecamatan,
       if (d.namaKota.isNotEmpty) d.namaKota,
+      if (d.provinsi.isNotEmpty) d.provinsi,
     ].join(', ');
     final koor = await _lokasi.geocodeAlamat(
       kueri.isNotEmpty ? kueri : d.label,
@@ -209,6 +238,8 @@ class FormAlamatController extends ChangeNotifier {
     utama: jadikanUtama,
     kotaId: kotaId,
     kotaNama: kotaNama,
+    desa: desa,
+    kecamatan: kecamatan,
     provinsiNama: provinsiNama,
     kodePos: kodePos,
     latitude: latitude,
@@ -237,6 +268,11 @@ class FormAlamatController extends ChangeNotifier {
     kota.dispose();
     alamat.dispose();
     catatan.dispose();
+    desaTeks.dispose();
+    kecamatanTeks.dispose();
+    kabupatenTeks.dispose();
+    provinsiTeks.dispose();
+    idRajaOngkirTeks.dispose();
     super.dispose();
   }
 }

@@ -37,6 +37,8 @@ class AlamatController extends Controller
             // Wajib: ID destinasi RajaOngkir dipakai untuk menghitung ongkir sesuai alamat
             'kota_id' => ($wajib ? 'required' : 'sometimes|required') . '|string|max:20',
             'kota_nama' => 'nullable|string|max:255',
+            'desa' => 'nullable|string|max:255',
+            'kecamatan' => 'nullable|string|max:255',
             'provinsi_nama' => 'nullable|string|max:255',
             'kode_pos' => 'nullable|string|max:10',
             'latitude' => 'nullable|numeric|between:-90,90',

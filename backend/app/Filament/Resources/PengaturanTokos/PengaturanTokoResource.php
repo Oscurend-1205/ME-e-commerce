@@ -88,6 +88,7 @@ class PengaturanTokoResource extends Resource
                                 }
                                 $set('kota_id', (string) $data['id']);
                                 $set('nama_kota', $data['city_name'] ?? '');
+                                $set('nama_kecamatan', $data['district_name'] ?? '');
                                 $set('nama_provinsi', $data['province_name'] ?? '');
                                 $set('kode_pos', $data['zip_code'] ?? '');
                             })
@@ -101,6 +102,10 @@ class PengaturanTokoResource extends Resource
                             ->required()
                             ->maxLength(10)
                             ->helperText('Terisi otomatis dari pencarian di atas. Bawaan: 17601 (Gambir, Jakarta Pusat).'),
+                        TextInput::make('nama_kecamatan')
+                            ->label('Nama Kecamatan')
+                            ->maxLength(255)
+                            ->helperText('Terisi otomatis dari pencarian di atas. Ditampilkan ke pelanggan sebagai asal pengiriman (bersama kota & provinsi; alamat lengkap tidak ditampilkan).'),
                         TextInput::make('nama_kota')
                             ->label('Nama Kota / Kabupaten')
                             ->required()

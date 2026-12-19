@@ -334,7 +334,11 @@ void main() {
       expect(c.kotaId, '17596');
       expect(c.kota.text, 'Depok, Sleman');
       expect(c.alamat.text, 'Jl. Kaliurang');
-      expect(c.statusPeta, contains('tersinkron'));
+      expect(c.statusPeta, contains('cocok dengan RajaOngkir'));
+      expect(c.kecamatanTeks.text, 'Depok');
+      expect(c.kabupatenTeks.text, 'Sleman');
+      expect(c.provinsiTeks.text, 'DIY');
+      expect(c.idRajaOngkirTeks.text, '17596');
       expect(c.sedangMemuatGps, isFalse);
       expect(c.sedangReverseGeocode, isFalse);
       c.dispose();

@@ -14,6 +14,8 @@ class Alamat {
   final bool utama;
   final String? kotaId;
   final String? kotaNama;
+  final String? desa;
+  final String? kecamatan;
   final String? provinsiNama;
   final String? kodePos;
   final double? latitude;
@@ -30,6 +32,8 @@ class Alamat {
     this.utama = false,
     this.kotaId,
     this.kotaNama,
+    this.desa,
+    this.kecamatan,
     this.provinsiNama,
     this.kodePos,
     this.latitude,
@@ -49,6 +53,8 @@ class Alamat {
     bool? utama,
     String? kotaId,
     String? kotaNama,
+    String? desa,
+    String? kecamatan,
     String? provinsiNama,
     String? kodePos,
     double? latitude,
@@ -65,6 +71,8 @@ class Alamat {
       utama: utama ?? this.utama,
       kotaId: kotaId ?? this.kotaId,
       kotaNama: kotaNama ?? this.kotaNama,
+      desa: desa ?? this.desa,
+      kecamatan: kecamatan ?? this.kecamatan,
       provinsiNama: provinsiNama ?? this.provinsiNama,
       kodePos: kodePos ?? this.kodePos,
       latitude: latitude ?? this.latitude,
@@ -84,6 +92,8 @@ class Alamat {
     'utama': utama,
     'kotaId': kotaId,
     'kotaNama': kotaNama,
+    'desa': desa,
+    'kecamatan': kecamatan,
     'provinsiNama': provinsiNama,
     'kodePos': kodePos,
     'latitude': latitude,
@@ -99,6 +109,8 @@ class Alamat {
     'catatan': catatan,
     'kota_id': kotaId,
     'kota_nama': kotaNama,
+    'desa': desa,
+    'kecamatan': kecamatan,
     'provinsi_nama': provinsiNama,
     'kode_pos': kodePos,
     'latitude': latitude,
@@ -124,6 +136,8 @@ class Alamat {
         utama: json['utama'] == true || json['utama'] == 1,
         kotaId: json['kota_id']?.toString(),
         kotaNama: json['kota_nama']?.toString(),
+        desa: json['desa']?.toString(),
+        kecamatan: json['kecamatan']?.toString(),
         provinsiNama: json['provinsi_nama']?.toString(),
         kodePos: json['kode_pos']?.toString(),
         latitude: (json['latitude'] as num?)?.toDouble(),
@@ -142,6 +156,8 @@ class Alamat {
       utama: json['utama'] == true,
       kotaId: json['kotaId']?.toString(),
       kotaNama: json['kotaNama']?.toString(),
+      desa: json['desa']?.toString(),
+      kecamatan: json['kecamatan']?.toString(),
       provinsiNama: json['provinsiNama']?.toString(),
       kodePos: json['kodePos']?.toString(),
       latitude: (json['latitude'] as num?)?.toDouble(),

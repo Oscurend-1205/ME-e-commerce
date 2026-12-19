@@ -598,14 +598,6 @@ class _KartuKeanggotaan extends StatelessWidget {
                     ),
                   ],
                 ),
-                Text(
-                  'TINGKAT TERTINGGI',
-                  style: TextStyle(
-                    fontSize: 11,
-                    letterSpacing: 1.5,
-                    color: Colors.white.withAlpha(200),
-                  ),
-                ),
               ],
             ),
             const SizedBox(height: 12),
@@ -616,16 +608,6 @@ class _KartuKeanggotaan extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 color: Colors.white,
               ),
-            ),
-            const SizedBox(height: 14),
-            const Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                _ChipKeanggotaan('Akses Pratinjau Koleksi'),
-                _ChipKeanggotaan('Gratis Pengiriman Express Selamanya'),
-                _ChipKeanggotaan('Personal Atelier Stylist'),
-              ],
             ),
             const SizedBox(height: 16),
             KartuMePayRingkas(repositori: mePay),

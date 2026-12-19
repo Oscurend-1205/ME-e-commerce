@@ -23,6 +23,10 @@ class BerandaController extends ChangeNotifier {
   /// Batas maksimal indikator memuat/refresh tampil.
   static const Duration batasBuffer = Duration(seconds: 3);
 
+  /// Percobaan ulang otomatis bila daftar "Baru tiba" belum terisi.
+  static const int batasUlang = 5;
+  static const Duration jedaUlang = Duration(seconds: 2);
+
   final BerandaRepository repositori;
 
   /// Apakah animasi ambient (auto-slide) boleh jalan; diinjeksi dari UI.
@@ -45,6 +49,8 @@ class BerandaController extends ChangeNotifier {
   final ValueNotifier<int> heroIndeks = ValueNotifier<int>(0);
   Timer? _heroTimer;
   Timer? _bufferTimer;
+  Timer? _ulangTimer;
+  int _percobaanBaru = 0;
   Timer? _animasiTimer;
 
   List<HeroBannerModel> banner = const [];
@@ -100,6 +106,7 @@ Aplikasi e-commerce fashion editorial minimalis (**Toko ME**) yang menghadirkan 
     repositori.versiKatalog.removeListener(_dariVersiKatalog);
     _heroTimer?.cancel();
     _bufferTimer?.cancel();
+    _ulangTimer?.cancel();
     _animasiTimer?.cancel();
     heroPage.dispose();
     heroIndeks.dispose();
@@ -175,6 +182,23 @@ Aplikasi e-commerce fashion editorial minimalis (**Toko ME**) yang menghadirkan 
         if (baruTiba.isEmpty) statusBaru = StatusBaruTiba.galat;
     }
     _beritahu();
+    _jadwalkanUlangBaruTiba();
+  }
+
+  /// Bila "Baru tiba" masih kosong/galat (server belum siap saat app dibuka),
+  /// coba lagi otomatis beberapa kali agar muncul tanpa tarik-untuk-segarkan.
+  void _jadwalkanUlangBaruTiba() {
+    if (statusBaru == StatusBaruTiba.berhasil) {
+      _percobaanBaru = 0;
+      _ulangTimer?.cancel();
+      return;
+    }
+    if (_dibuang || _percobaanBaru >= batasUlang) return;
+    if (_ulangTimer?.isActive ?? false) return;
+    _percobaanBaru++;
+    _ulangTimer = Timer(jedaUlang * _percobaanBaru, () {
+      if (!_dibuang && baruTiba.isEmpty) muatBaruTiba(paksa: true);
+    });
   }
 
   // ---------------------------------------------------------------- hero

@@ -6,7 +6,6 @@ import 'package:fashion_store/fitur/beranda/domain/beranda_repository.dart';
 import 'package:fashion_store/fitur/beranda/domain/usecases/muat_produk_baru.dart';
 import 'package:fashion_store/fitur/beranda/domain/usecases/toggle_favorit.dart';
 import 'package:fashion_store/fitur/beranda/presentation/beranda_controller.dart';
-import 'package:fashion_store/fitur/beranda/presentation/me_prive_controller.dart';
 import 'package:fashion_store/models/hero_banner.dart';
 import 'package:fashion_store/models/produk.dart';
 import 'package:flutter/foundation.dart';
@@ -248,46 +247,7 @@ void main() {
     });
   });
 
-  group('MePriveController', () {
-    test('email tidak valid memanggil callback galat saja', () async {
-      final c = MePriveController();
-      var galat = 0;
-      await c.daftar(
-        'salah',
-        jedaCelebrate: Duration.zero,
-        emailTidakValid: () => galat++,
-      );
-      expect(galat, 1);
-      expect(c.memuat, isFalse);
-      expect(c.berhasil, isFalse);
-      c.dispose();
-    });
-
-    test('alur memuat -> berhasil -> kembali normal', () async {
-      final c = MePriveController();
-      final status = <String>[];
-      c.addListener(() => status.add('${c.memuat}/${c.berhasil}'));
-      var ok = 0;
-      await c.daftar(
-        'a@b.co',
-        jedaCelebrate: Duration.zero,
-        setelahBerhasil: () => ok++,
-      );
-      expect(status, ['true/false', 'false/true', 'false/false']);
-      expect(ok, 1);
-      c.dispose();
-    });
-
-    test('dispose di tengah proses tidak melempar', () async {
-      final c = MePriveController();
-      final f = c.daftar(
-        'a@b.co',
-        jedaCelebrate: const Duration(milliseconds: 10),
-      );
-      c.dispose();
-      await f;
-    });
-
+  group('Tentang Kami', () {
     test('muatSemua memperbarui tentangKamiMd dari repositori', () async {
       final r = _Repo()..hasilTentangKami = '# Tentang Studio';
       final c = _ctrl(r);
