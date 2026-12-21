@@ -189,9 +189,12 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(
-                            'No. #${p.nomorPesanan}',
-                            style: AppText.title.copyWith(fontSize: 13),
+                          Flexible(
+                            child: Text(
+                              'No. #${p.nomorPesanan}',
+                              style: AppText.title.copyWith(fontSize: 13),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           const SizedBox(width: AppSpace.s8),
                           const Icon(
@@ -261,13 +264,25 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Total dibayar ke kurir',
-                          style: AppText.label.copyWith(
-                            color: AppColors.onSurface,
+                        Expanded(
+                          child: Text(
+                            'Total dibayar ke kurir',
+                            style: AppText.label.copyWith(
+                              color: AppColors.onSurface,
+                            ),
                           ),
                         ),
-                        Text(formatRupiah(p.total), style: AppText.price),
+                        const SizedBox(width: AppSpace.s8),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Text(
+                              formatRupiah(p.total),
+                              style: AppText.price,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -371,9 +386,17 @@ class _HalamanKonfirmasiCodState extends State<HalamanKonfirmasiCod> {
 
   Widget _barisRincian(String label, String nilai) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppText.caption),
+        Expanded(
+          child: Text(
+            label,
+            style: AppText.caption,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        const SizedBox(width: AppSpace.s12),
         Text(
           nilai,
           style: AppText.body.copyWith(

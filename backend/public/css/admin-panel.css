@@ -5,14 +5,16 @@
  */
 
 :root {
-    --me-radius: 0.75rem;
-    --me-gutter: 1.25rem;          /* jarak tepi kiri/kanan konten — sama untuk header & isi */
-    --me-gap: 1rem;                /* jarak antar blok */
+    --me-radius: 0.625rem;
+    --me-gutter: 1rem;             /* jarak tepi kiri/kanan konten — sama untuk header & isi */
+    --me-gap: 0.75rem;             /* jarak konsisten antar semua blok konten */
+    --me-gap-sm: 0.5rem;           /* jarak internal di dalam kartu/header */
+    --me-pad-card: 0.75rem;        /* padding isi kartu & section */
     --me-border: color-mix(in oklab, var(--gray-500) 18%, transparent);
     --me-shadow: 0 1px 2px color-mix(in oklab, var(--gray-900) 6%, transparent);
 }
 
-/* ---------- Kerangka: konten memenuhi lebar, rata kiri & kanan ---------- */
+/* ---------- Kerangka: konten memenuhi lebar, jarak antar blok konsisten ---------- */
 .fi-main {
     max-width: none !important;
     width: 100%;
@@ -21,12 +23,15 @@
 }
 
 .fi-page,
-.fi-page-header-main-ctn {
+.fi-page-header-main-ctn,
+.fi-page-main,
+.fi-page-content {
+    gap: var(--me-gap) !important;
     row-gap: var(--me-gap) !important;
 }
 
 .fi-page-header-main-ctn {
-    padding-block: 1rem !important;
+    padding-block: var(--me-gap) !important;
 }
 
 .fi-body:not(.dark *),
@@ -36,19 +41,20 @@
 
 /* ---------- Header halaman ---------- */
 .fi-header {
-    gap: 0.75rem !important;
+    gap: var(--me-gap-sm) !important;
     margin-bottom: 0 !important;
 }
 
 .fi-header-heading {
-    font-size: 1.375rem !important;
-    line-height: 1.75rem !important;
+    font-size: 1.25rem !important;
+    line-height: 1.625rem !important;
     font-weight: 700 !important;
     letter-spacing: -0.01em;
 }
 
 .fi-breadcrumbs {
     font-size: 0.75rem;
+    margin-bottom: 0.125rem !important;
 }
 
 /* ---------- Topbar & sidebar ---------- */
@@ -79,7 +85,7 @@
     font-weight: 600;
 }
 
-/* ---------- Kartu / section ---------- */
+/* ---------- Kartu / section & grid konten ---------- */
 .fi-section,
 .fi-ta-ctn,
 .fi-wi-stats-overview-stat,
@@ -91,11 +97,17 @@
 }
 
 .fi-section-header {
-    padding: 0.75rem 1rem !important;
+    padding: 0.625rem var(--me-pad-card) !important;
+    gap: var(--me-gap-sm) !important;
 }
 
-.fi-section-content {
-    padding: 1rem !important;
+.fi-section-content,
+.fi-section-footer {
+    padding: var(--me-pad-card) !important;
+}
+
+.fi-section-content-ctn {
+    row-gap: var(--me-gap) !important;
 }
 
 .fi-section-header-heading {
@@ -103,7 +115,19 @@
     font-weight: 600 !important;
 }
 
-/* ---------- Form: rapat tapi tetap terbaca ---------- */
+/* ---------- Form & schema: jarak antar komponen konsisten ---------- */
+.fi-sc-flex,
+.fi-sc-form,
+.fi-wi {
+    gap: var(--me-gap) !important;
+}
+
+.fi-sc-form .fi-grid:not(.fi-grid-direction-col):not(.fi-grid-cols),
+.fi-section-content .fi-grid:not(.fi-grid-direction-col):not(.fi-grid-cols),
+.fi-page-content > .fi-grid:not(.fi-grid-direction-col):not(.fi-grid-cols) {
+    gap: var(--me-gap) !important;
+}
+
 .fi-fo-field {
     row-gap: 0.25rem !important;
 }
@@ -119,17 +143,23 @@
 
 .fi-input,
 .fi-select-input {
-    font-size: 0.875rem !important;
-    padding-block: 0.4rem !important;
+    font-size: 0.8125rem !important;
+    padding-block: 0.35rem !important;
 }
 
-/* ---------- Tabel: padat ---------- */
+/* ---------- Tabel: padat & konsisten ---------- */
 .fi-ta-header-ctn {
-    padding: 0.5rem 0.75rem !important;
+    padding: 0.5rem var(--me-pad-card) !important;
+    gap: var(--me-gap-sm) !important;
+}
+
+.fi-ta-header-toolbar {
+    padding: 0.5rem var(--me-pad-card) !important;
+    gap: var(--me-gap-sm) !important;
 }
 
 .fi-ta-header-cell {
-    padding: 0.5rem 0.75rem !important;
+    padding: 0.4375rem 0.625rem !important;
     font-size: 0.6875rem !important;
     font-weight: 600 !important;
     letter-spacing: 0.04em;
@@ -143,7 +173,8 @@
 }
 
 .fi-ta-cell > * {
-    padding-block: 0.375rem !important;
+    padding-block: 0.3125rem !important;
+    padding-inline: 0.625rem !important;
 }
 
 .fi-ta-row:hover {
@@ -152,12 +183,16 @@
 
 .fi-ta-row .fi-ta-cell:first-child,
 .fi-ta-header-cell:first-child {
-    padding-inline-start: 1rem !important;
+    padding-inline-start: var(--me-pad-card) !important;
 }
 
 .fi-ta-row .fi-ta-cell:last-child,
 .fi-ta-header-cell:last-child {
-    padding-inline-end: 1rem !important;
+    padding-inline-end: var(--me-pad-card) !important;
+}
+
+.fi-ta-pagination {
+    padding: 0.5rem var(--me-pad-card) !important;
 }
 
 .fi-ta-text {
@@ -177,13 +212,21 @@
 }
 
 /* ---------- Dashboard: kartu ringkasan padat dan sejajar ---------- */
+.fi-wi-stats-overview {
+    gap: var(--me-gap-sm) !important;
+}
+
 .fi-wi-stats-overview-stats-ctn {
-    gap: 0.75rem !important;
+    gap: var(--me-gap) !important;
 }
 
 .fi-wi-stats-overview-stat {
-    padding: 0.875rem 1rem !important;
+    padding: var(--me-pad-card) 0.875rem !important;
     transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.fi-wi-stats-overview-stat-content {
+    row-gap: 0.25rem !important;
 }
 
 a.fi-wi-stats-overview-stat:hover,
@@ -193,8 +236,8 @@ a.fi-wi-stats-overview-stat:hover,
 }
 
 .fi-wi-stats-overview-stat-value {
-    font-size: 1.5rem !important;
-    line-height: 2rem !important;
+    font-size: 1.375rem !important;
+    line-height: 1.75rem !important;
     font-weight: 700 !important;
 }
 

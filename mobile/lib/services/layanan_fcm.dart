@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../fitur/me_pay/domain/sinyal_me_pay.dart';
 import 'layanan_api.dart';
 import 'layanan_notifikasi.dart';
+import 'state_chat.dart';
 import 'state_pengguna.dart';
 
 /// Push notification (FCM) agar chat & permintaan teman sampai walau aplikasi
@@ -42,6 +43,11 @@ class LayananFcm {
         if (pesan.data['tipe'] == 'pesanan') {
           sinyalPesanan.value++;
           LayananNotifikasi.periksaSekarang();
+        }
+        // Chat & permintaan teman: sistem tidak menampilkan push saat aplikasi
+        // terbuka, jadi periksa seketika agar notifikasi lokal langsung muncul.
+        if (pesan.data['tipe'] == 'chat' || pesan.data['tipe'] == 'teman') {
+          StateChat.periksa();
         }
         if (pesan.data['tipe'] == 'me_pay') {
           SinyalMePay.beritahu();
