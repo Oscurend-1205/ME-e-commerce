@@ -11,6 +11,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use OpenApi\Attributes as OA;
 
 class PaymentController extends Controller
 {
@@ -26,6 +27,15 @@ class PaymentController extends Controller
     /**
      * POST /api/payment/callback - Callback dari Midtrans setelah pembayaran
      */
+    #[OA\Post(
+        path: '/payment/callback',
+        summary: 'Webhook notifikasi pembayaran Midtrans (verifikasi signature SHA-512)',
+        tags: ['Pembayaran'],
+        responses: [
+            new OA\Response(response: 200, description: 'Callback diproses'),
+            new OA\Response(response: 400, description: 'Signature tidak valid'),
+        ]
+    )]
     public function callback(Request $request): JsonResponse
     {
         $serverKey = config('services.midtrans.server_key', env('MIDTRANS_SERVER_KEY'));

@@ -11,6 +11,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use OpenApi\Attributes as OA;
 
 class MePayController extends Controller
 {
@@ -21,6 +22,16 @@ class MePayController extends Controller
     }
 
     /** GET /api/me-pay — saldo, batas top up, bank VA, dan beberapa transaksi terakhir. */
+    #[OA\Get(
+        path: '/me-pay',
+        summary: 'Ambil saldo ME Pay, batas top up, bank VA & riwayat terakhir',
+        tags: ['ME Pay'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Data ME Pay berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function index(Request $request): JsonResponse
     {
         $pelangganId = (int) $request->input('pelanggan_id');

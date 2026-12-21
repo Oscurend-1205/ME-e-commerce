@@ -1,0 +1,212 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Toko ME (ME Atelier) REST API",
+        "description": "Dokumentasi REST API Aplikasi Toko ME (Kelompok 02)",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/api",
+            "description": "API Server"
+        }
+    ],
+    "paths": {
+        "/auth/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Daftar akun pelanggan baru",
+                "description": "POST /api/auth/register — Daftar akun pelanggan baru.",
+                "operationId": "08136088c4862c313b35d6518bab8d3a",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Budi Santoso"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "budi@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "rahasia123"
+                                    },
+                                    "no_telp": {
+                                        "type": "string",
+                                        "example": "08123456789"
+                                    }
+                                },
+                                "required": [
+                                    "nama",
+                                    "email",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pendaftaran berhasil"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    }
+                }
+            }
+        },
+        "/auth/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login pelanggan dengan email & password",
+                "description": "POST /api/auth/login — Masuk dengan email & password.",
+                "operationId": "99d66635c4992aeaa6aa44ff653d0563",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "budi@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "rahasia123"
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login berhasil, mengembalikan api_token"
+                    },
+                    "401": {
+                        "description": "Email atau password salah"
+                    }
+                }
+            }
+        },
+        "/me-pay": {
+            "get": {
+                "tags": [
+                    "ME Pay"
+                ],
+                "summary": "Ambil saldo ME Pay, batas top up, bank VA & riwayat terakhir",
+                "description": "GET /api/me-pay — saldo, batas top up, bank VA, dan beberapa transaksi terakhir.",
+                "operationId": "bf0c0bc45cb13bce2464678487fdf22c",
+                "responses": {
+                    "200": {
+                        "description": "Data ME Pay berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/payment/callback": {
+            "post": {
+                "tags": [
+                    "Pembayaran"
+                ],
+                "summary": "Webhook notifikasi pembayaran Midtrans (verifikasi signature SHA-512)",
+                "description": "POST /api/payment/callback - Callback dari Midtrans setelah pembayaran",
+                "operationId": "98aaab93d9ac98c9156e715416b28e89",
+                "responses": {
+                    "200": {
+                        "description": "Callback diproses"
+                    },
+                    "400": {
+                        "description": "Signature tidak valid"
+                    }
+                }
+            }
+        },
+        "/produk": {
+            "get": {
+                "tags": [
+                    "Katalog"
+                ],
+                "summary": "Daftar produk dengan filter kategori & pencarian",
+                "description": "GET /api/produk — Daftar produk dengan filter kategori dan pencarian",
+                "operationId": "070cf252f1e63a530eca818b332a72cb",
+                "parameters": [
+                    {
+                        "name": "kategori",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "cari",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar produk berhasil diambil"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "description": "Masukkan api_token yang diperoleh dari POST /api/auth/login",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "ME Pay",
+            "description": "ME Pay"
+        },
+        {
+            "name": "Pembayaran",
+            "description": "Pembayaran"
+        },
+        {
+            "name": "Katalog",
+            "description": "Katalog"
+        }
+    ]
+}

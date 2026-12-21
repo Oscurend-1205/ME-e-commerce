@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use OpenApi\Attributes as OA;
 
 class AuthController extends Controller
 {
@@ -22,6 +23,27 @@ class AuthController extends Controller
     /**
      * POST /api/auth/register — Daftar akun pelanggan baru.
      */
+    #[OA\Post(
+        path: '/auth/register',
+        summary: 'Daftar akun pelanggan baru',
+        tags: ['Auth'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['nama', 'email', 'password'],
+                properties: [
+                    new OA\Property(property: 'nama', type: 'string', example: 'Budi Santoso'),
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'budi@example.com'),
+                    new OA\Property(property: 'password', type: 'string', example: 'rahasia123'),
+                    new OA\Property(property: 'no_telp', type: 'string', example: '08123456789'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 201, description: 'Pendaftaran berhasil'),
+            new OA\Response(response: 422, description: 'Validasi gagal'),
+        ]
+    )]
     public function register(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -61,6 +83,25 @@ class AuthController extends Controller
     /**
      * POST /api/auth/login — Masuk dengan email & password.
      */
+    #[OA\Post(
+        path: '/auth/login',
+        summary: 'Login pelanggan dengan email & password',
+        tags: ['Auth'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['email', 'password'],
+                properties: [
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'budi@example.com'),
+                    new OA\Property(property: 'password', type: 'string', example: 'rahasia123'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Login berhasil, mengembalikan api_token'),
+            new OA\Response(response: 401, description: 'Email atau password salah'),
+        ]
+    )]
     public function login(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [

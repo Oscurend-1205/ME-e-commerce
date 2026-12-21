@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use OpenApi\Attributes as OA;
 
 class ProdukController extends Controller
 {
@@ -20,6 +21,18 @@ class ProdukController extends Controller
     /**
      * GET /api/produk — Daftar produk dengan filter kategori dan pencarian
      */
+    #[OA\Get(
+        path: '/produk',
+        summary: 'Daftar produk dengan filter kategori & pencarian',
+        tags: ['Katalog'],
+        parameters: [
+            new OA\Parameter(name: 'kategori', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+            new OA\Parameter(name: 'cari', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar produk berhasil diambil'),
+        ]
+    )]
     public function index(Request $request): JsonResponse
     {
         $query = Produk::with(['kategori', 'varian', 'fotos']);
