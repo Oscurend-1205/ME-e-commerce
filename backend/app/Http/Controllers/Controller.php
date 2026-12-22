@@ -16,6 +16,13 @@ use OpenApi\Attributes as OA;
     scheme: 'bearer',
     description: 'Masukkan api_token yang diperoleh dari POST /api/auth/login'
 )]
+#[OA\SecurityScheme(
+    securityScheme: 'adminKey',
+    type: 'apiKey',
+    in: 'header',
+    name: 'X-Admin-Key',
+    description: 'Kunci admin untuk endpoint manajemen katalog produk'
+)]
 abstract class Controller
 {
     //

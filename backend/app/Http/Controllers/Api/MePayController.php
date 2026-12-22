@@ -57,6 +57,19 @@ class MePayController extends Controller
     }
 
     /** GET /api/me-pay/riwayat?page=1 — riwayat mutasi (terbaru dulu). */
+    #[OA\Get(
+        path: '/me-pay/riwayat',
+        summary: 'Ambil riwayat mutasi saldo ME Pay (paginasi)',
+        tags: ['ME Pay'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'page', in: 'query', required: false, schema: new OA\Schema(type: 'integer', default: 1)),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Riwayat ME Pay berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function riwayat(Request $request): JsonResponse
     {
         $pelangganId = (int) $request->input('pelanggan_id');
@@ -76,6 +89,28 @@ class MePayController extends Controller
     }
 
     /** POST /api/me-pay/topup — {nominal, metode: qris|va, bank?: bca|bni|bri} */
+    #[OA\Post(
+        path: '/me-pay/topup',
+        summary: 'Buat tagihan top up saldo ME Pay via QRIS atau Virtual Account',
+        tags: ['ME Pay'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['nominal', 'metode'],
+                properties: [
+                    new OA\Property(property: 'nominal', type: 'integer', example: 100000),
+                    new OA\Property(property: 'metode', type: 'string', enum: ['qris', 'va'], example: 'qris'),
+                    new OA\Property(property: 'bank', type: 'string', nullable: true, enum: ['bca', 'bni', 'bri'], example: 'bca', description: 'Wajib diisi jika metode = va'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 201, description: 'Tagihan top up berhasil dibuat'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 422, description: 'Validasi atau batas nominal top up tidak terpenuhi'),
+        ]
+    )]
     public function topup(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -111,6 +146,20 @@ class MePayController extends Controller
     }
 
     /** GET /api/me-pay/topup/{referensi} — status top up (sekaligus sinkron ke Midtrans). */
+    #[OA\Get(
+        path: '/me-pay/topup/{referensi}',
+        summary: 'Cek status top up ME Pay (sinkron ke Midtrans)',
+        tags: ['ME Pay'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'referensi', in: 'path', required: true, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Status top up berhasil dicek'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Top up tidak ditemukan'),
+        ]
+    )]
     public function statusTopup(Request $request, string $referensi): JsonResponse
     {
         $pelangganId = (int) $request->input('pelanggan_id');

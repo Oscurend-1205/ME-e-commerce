@@ -63,6 +63,18 @@ class ProdukController extends Controller
     /**
      * GET /api/produk/{id} — Rincian produk lengkap beserta varian
      */
+    #[OA\Get(
+        path: '/produk/{id}',
+        summary: 'Rincian produk lengkap beserta daftar varian',
+        tags: ['Katalog'],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Rincian produk berhasil diambil'),
+            new OA\Response(response: 404, description: 'Produk tidak ditemukan'),
+        ]
+    )]
     public function show(int $id): JsonResponse
     {
         $produk = Produk::with(['kategori', 'varian', 'fotos'])->find($id);
@@ -77,6 +89,47 @@ class ProdukController extends Controller
     /**
      * POST /api/produk — Tambah produk baru beserta daftar varian awal
      */
+    #[OA\Post(
+        path: '/produk',
+        summary: 'Tambah produk baru beserta varian (khusus admin)',
+        tags: ['Katalog'],
+        security: [['adminKey' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['nama', 'harga', 'kategori', 'bahan', 'merek', 'varian'],
+                properties: [
+                    new OA\Property(property: 'nama', type: 'string', example: 'Kemeja Linen Atelier'),
+                    new OA\Property(property: 'harga', type: 'integer', example: 350000),
+                    new OA\Property(property: 'harga_coret', type: 'integer', nullable: true, example: 420000),
+                    new OA\Property(property: 'label', type: 'array', items: new OA\Items(type: 'string', enum: ['eksklusif', 'populer', 'flash_sale']), nullable: true),
+                    new OA\Property(property: 'kategori', type: 'string', example: 'Atasan'),
+                    new OA\Property(property: 'bahan', type: 'string', example: '100% Linen'),
+                    new OA\Property(property: 'merek', type: 'string', example: 'ME Atelier'),
+                    new OA\Property(property: 'deskripsi', type: 'string', nullable: true),
+                    new OA\Property(property: 'tersedia', type: 'boolean', example: true),
+                    new OA\Property(property: 'gambar', type: 'string', nullable: true),
+                    new OA\Property(
+                        property: 'varian',
+                        type: 'array',
+                        items: new OA\Items(
+                            required: ['ukuran', 'warna', 'stok'],
+                            properties: [
+                                new OA\Property(property: 'ukuran', type: 'string', example: 'M'),
+                                new OA\Property(property: 'warna', type: 'string', example: 'Putih Gading'),
+                                new OA\Property(property: 'stok', type: 'integer', example: 15),
+                            ]
+                        )
+                    ),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 201, description: 'Produk berhasil ditambahkan'),
+            new OA\Response(response: 401, description: 'X-Admin-Key tidak valid'),
+            new OA\Response(response: 422, description: 'Validasi formulir gagal'),
+        ]
+    )]
     public function store(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -148,6 +201,38 @@ class ProdukController extends Controller
     /**
      * PUT /api/produk/{id} — Ubah produk dan perbarui varian
      */
+    #[OA\Put(
+        path: '/produk/{id}',
+        summary: 'Ubah data produk dan varian (khusus admin)',
+        tags: ['Katalog'],
+        security: [['adminKey' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'nama', type: 'string', example: 'Kemeja Linen Atelier'),
+                    new OA\Property(property: 'harga', type: 'integer', example: 350000),
+                    new OA\Property(property: 'harga_coret', type: 'integer', nullable: true),
+                    new OA\Property(property: 'kategori', type: 'string', example: 'Atasan'),
+                    new OA\Property(property: 'bahan', type: 'string', example: '100% Linen'),
+                    new OA\Property(property: 'merek', type: 'string', example: 'ME Atelier'),
+                    new OA\Property(property: 'deskripsi', type: 'string', nullable: true),
+                    new OA\Property(property: 'tersedia', type: 'boolean', example: true),
+                    new OA\Property(property: 'varian', type: 'array', items: new OA\Items(type: 'object')),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Produk berhasil diubah'),
+            new OA\Response(response: 401, description: 'X-Admin-Key tidak valid'),
+            new OA\Response(response: 404, description: 'Produk tidak ditemukan'),
+            new OA\Response(response: 409, description: 'Varian terpakai di pesanan aktif'),
+            new OA\Response(response: 422, description: 'Validasi pembaruan gagal'),
+        ]
+    )]
     public function update(Request $request, int $id): JsonResponse
     {
         $produk = Produk::with('varian')->find($id);
@@ -265,6 +350,21 @@ class ProdukController extends Controller
     /**
      * DELETE /api/produk/{id} — Hapus produk (409 bila terpakai pada pesanan aktif)
      */
+    #[OA\Delete(
+        path: '/produk/{id}',
+        summary: 'Hapus produk (khusus admin)',
+        tags: ['Katalog'],
+        security: [['adminKey' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Produk berhasil dihapus'),
+            new OA\Response(response: 401, description: 'X-Admin-Key tidak valid'),
+            new OA\Response(response: 404, description: 'Produk tidak ditemukan'),
+            new OA\Response(response: 409, description: 'Produk masih terpakai pada pesanan aktif'),
+        ]
+    )]
     public function destroy(int $id): JsonResponse
     {
         $produk = Produk::find($id);

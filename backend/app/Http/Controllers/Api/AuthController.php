@@ -138,6 +138,26 @@ class AuthController extends Controller
     /**
      * POST /api/auth/google — Masuk atau daftar otomatis menggunakan Google ID Token.
      */
+    #[OA\Post(
+        path: '/auth/google',
+        summary: 'Login atau daftar otomatis dengan Google ID Token',
+        tags: ['Auth'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['id_token'],
+                properties: [
+                    new OA\Property(property: 'id_token', type: 'string', example: 'eyJhbGciOiJSUzI1NiIs...'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Login Google berhasil'),
+            new OA\Response(response: 401, description: 'Token Google tidak valid atau kedaluwarsa'),
+            new OA\Response(response: 422, description: 'Validasi gagal'),
+            new OA\Response(response: 503, description: 'Gagal menghubungi layanan verifikasi Google'),
+        ]
+    )]
     public function loginGoogle(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -199,6 +219,27 @@ class AuthController extends Controller
     /**
      * PUT /api/auth/profil — Lengkapi/perbarui nama lengkap & nomor telepon (email tetap).
      */
+    #[OA\Put(
+        path: '/auth/profil',
+        summary: 'Perbarui nama lengkap dan nomor telepon pelanggan',
+        tags: ['Auth'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['nama', 'no_telp'],
+                properties: [
+                    new OA\Property(property: 'nama', type: 'string', example: 'Budi Santoso'),
+                    new OA\Property(property: 'no_telp', type: 'string', example: '081234567890'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Profil berhasil diperbarui'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 422, description: 'Validasi gagal'),
+        ]
+    )]
     public function updateProfil(Request $request): JsonResponse
     {
         $pelanggan = $request->attributes->get('pelanggan');
@@ -230,6 +271,29 @@ class AuthController extends Controller
     /**
      * POST /api/auth/foto — Unggah dan perbarui foto profil pelanggan.
      */
+    #[OA\Post(
+        path: '/auth/foto',
+        summary: 'Unggah dan perbarui foto profil pelanggan',
+        tags: ['Auth'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\MediaType(
+                mediaType: 'multipart/form-data',
+                schema: new OA\Schema(
+                    required: ['foto'],
+                    properties: [
+                        new OA\Property(property: 'foto', type: 'string', format: 'binary', description: 'File gambar JPG/PNG/WEBP maksimal 5 MB'),
+                    ]
+                )
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Foto profil berhasil diperbarui'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 422, description: 'Validasi foto gagal'),
+        ]
+    )]
     public function updateFoto(Request $request): JsonResponse
     {
         $pelanggan = $request->attributes->get('pelanggan');
@@ -259,6 +323,16 @@ class AuthController extends Controller
     /**
      * POST /api/auth/logout — Keluar & hapus token.
      */
+    #[OA\Post(
+        path: '/auth/logout',
+        summary: 'Logout pelanggan dan cabut api_token aktif',
+        tags: ['Auth'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Berhasil keluar dari akun'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function logout(Request $request): JsonResponse
     {
         $pelanggan = $request->attributes->get('pelanggan');
@@ -271,6 +345,16 @@ class AuthController extends Controller
     /**
      * GET /api/auth/me — Ambil data pelanggan yang sedang login.
      */
+    #[OA\Get(
+        path: '/auth/me',
+        summary: 'Ambil profil pelanggan yang sedang login',
+        tags: ['Auth'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Data profil berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function me(Request $request): JsonResponse
     {
         $pelanggan = $request->attributes->get('pelanggan');
@@ -286,6 +370,27 @@ class AuthController extends Controller
      * DELETE /api/auth/akun — Hapus akun milik sendiri (wajib konfirmasi password).
      * Data pribadi dianonimkan; riwayat pesanan disimpan sebagai bukti transaksi.
      */
+    #[OA\Delete(
+        path: '/auth/akun',
+        summary: 'Hapus akun pelanggan (wajib konfirmasi password)',
+        tags: ['Auth'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['password'],
+                properties: [
+                    new OA\Property(property: 'password', type: 'string', example: 'rahasia123'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Akun berhasil dihapus'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 409, description: 'Masih ada pesanan aktif'),
+            new OA\Response(response: 422, description: 'Password salah atau validasi gagal'),
+        ]
+    )]
     public function hapusAkun(Request $request): JsonResponse
     {
         $pelanggan = $request->attributes->get('pelanggan');

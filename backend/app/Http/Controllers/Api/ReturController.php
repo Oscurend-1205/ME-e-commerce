@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use OpenApi\Attributes as OA;
 
 /**
  * Retur & refund oleh pelanggan. Retur berlaku untuk seluruh pesanan, maksimal
@@ -24,6 +25,36 @@ class ReturController extends Controller
     /**
      * POST /api/pesanan/{id}/retur — Ajukan retur
      */
+    #[OA\Post(
+        path: '/pesanan/{id}/retur',
+        summary: 'Ajukan retur & pengembalian dana untuk pesanan yang sudah selesai',
+        tags: ['Retur'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['alasan', 'keterangan', 'nama_bank', 'nomor_rekening', 'nama_pemilik_rekening'],
+                properties: [
+                    new OA\Property(property: 'alasan', type: 'string', example: 'barang_rusak'),
+                    new OA\Property(property: 'keterangan', type: 'string', example: 'Jahitan pada bagian lengan robek saat diterima.'),
+                    new OA\Property(property: 'nama_bank', type: 'string', example: 'BCA'),
+                    new OA\Property(property: 'nomor_rekening', type: 'string', example: '1234567890'),
+                    new OA\Property(property: 'nama_pemilik_rekening', type: 'string', example: 'Budi Santoso'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 201, description: 'Pengajuan retur berhasil dikirim'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Bukan pemilik pesanan'),
+            new OA\Response(response: 404, description: 'Pesanan tidak ditemukan'),
+            new OA\Response(response: 409, description: 'Pesanan sudah diretur, belum selesai, atau melewati batas waktu'),
+            new OA\Response(response: 422, description: 'Validasi pengajuan retur gagal'),
+        ]
+    )]
     public function store(Request $request, int $id): JsonResponse
     {
         $pelangganId = (int) $request->input('pelanggan_id', 0);
@@ -94,6 +125,21 @@ class ReturController extends Controller
     /**
      * GET /api/pesanan/{id}/retur — Status retur pesanan
      */
+    #[OA\Get(
+        path: '/pesanan/{id}/retur',
+        summary: 'Lihat status pengajuan retur pesanan',
+        tags: ['Retur'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Status retur berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Bukan pemilik pesanan'),
+            new OA\Response(response: 404, description: 'Pesanan atau pengajuan retur tidak ditemukan'),
+        ]
+    )]
     public function show(Request $request, int $id): JsonResponse
     {
         $pelangganId = (int) $request->input('pelanggan_id', 0);

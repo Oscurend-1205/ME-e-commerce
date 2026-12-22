@@ -5,9 +5,18 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Lookbook;
 use Illuminate\Http\JsonResponse;
+use OpenApi\Attributes as OA;
 
 class LookbookController extends Controller
 {
+    #[OA\Get(
+        path: '/lookbook',
+        summary: 'Ambil daftar editorial lookbook aktif (alias: /lookbooks)',
+        tags: ['Katalog'],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar lookbook berhasil diambil'),
+        ]
+    )]
     public function index(): JsonResponse
     {
         $items = Lookbook::where('aktif', true)

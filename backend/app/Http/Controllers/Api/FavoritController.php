@@ -9,6 +9,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use OpenApi\Attributes as OA;
 
 /**
  * Favorit (wishlist) per akun pelanggan. Aplikasi menyimpan ID produk saja;
@@ -36,6 +37,16 @@ class FavoritController extends Controller
     /**
      * GET /api/favorit — ID produk favorit milik pelanggan.
      */
+    #[OA\Get(
+        path: '/favorit',
+        summary: 'Ambil daftar ID produk favorit pelanggan',
+        tags: ['Favorit'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar favorit berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function index(Request $request): JsonResponse
     {
         return $this->sukses(
@@ -49,6 +60,26 @@ class FavoritController extends Controller
      * POST /api/favorit/sinkron — Gabungkan favorit lokal perangkat ke akun.
      * Mengembalikan daftar gabungan sehingga semua perangkat sama.
      */
+    #[OA\Post(
+        path: '/favorit/sinkron',
+        summary: 'Sinkronkan daftar favorit lokal perangkat ke akun pelanggan',
+        tags: ['Favorit'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['produk_ids'],
+                properties: [
+                    new OA\Property(property: 'produk_ids', type: 'array', items: new OA\Items(type: 'integer'), example: [1, 3, 5]),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Favorit berhasil disinkronkan'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 422, description: 'Validasi favorit gagal'),
+        ]
+    )]
     public function sinkron(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -76,6 +107,20 @@ class FavoritController extends Controller
     /**
      * POST /api/favorit/{produkId} — Tambah ke favorit (idempoten).
      */
+    #[OA\Post(
+        path: '/favorit/{produkId}',
+        summary: 'Tambah produk ke daftar favorit (idempoten)',
+        tags: ['Favorit'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'produkId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 201, description: 'Ditambahkan ke favorit'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Produk tidak ditemukan'),
+        ]
+    )]
     public function store(Request $request, int $produkId): JsonResponse
     {
         if (!Produk::whereKey($produkId)->exists()) {
@@ -93,6 +138,19 @@ class FavoritController extends Controller
     /**
      * DELETE /api/favorit/{produkId} — Hapus dari favorit (idempoten).
      */
+    #[OA\Delete(
+        path: '/favorit/{produkId}',
+        summary: 'Hapus produk dari daftar favorit (idempoten)',
+        tags: ['Favorit'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'produkId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Dihapus dari favorit'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function destroy(Request $request, int $produkId): JsonResponse
     {
         Favorit::where('pelanggan_id', $this->getPelangganId($request))

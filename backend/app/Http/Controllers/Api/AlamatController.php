@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use OpenApi\Attributes as OA;
 
 /**
  * Buku alamat pelanggan — sumber tunggal alamat untuk halaman Akun dan Checkout.
@@ -82,12 +83,55 @@ class AlamatController extends Controller
     }
 
     /** GET /api/alamat */
+    #[OA\Get(
+        path: '/alamat',
+        summary: 'Ambil daftar buku alamat pelanggan',
+        tags: ['Alamat'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar alamat berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function index(Request $request): JsonResponse
     {
         return $this->sukses($this->daftar($this->pelangganId($request)), 'Daftar alamat berhasil diambil', 200);
     }
 
     /** POST /api/alamat */
+    #[OA\Post(
+        path: '/alamat',
+        summary: 'Tambah alamat baru ke buku alamat pelanggan',
+        tags: ['Alamat'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['nama_penerima', 'telepon', 'alamat', 'kota_id'],
+                properties: [
+                    new OA\Property(property: 'label', type: 'string', nullable: true, example: 'Rumah'),
+                    new OA\Property(property: 'nama_penerima', type: 'string', example: 'Budi Santoso'),
+                    new OA\Property(property: 'telepon', type: 'string', example: '081234567890'),
+                    new OA\Property(property: 'alamat', type: 'string', example: 'Jl. Sudirman No. 10, RT 01/RW 02'),
+                    new OA\Property(property: 'catatan', type: 'string', nullable: true, example: 'Gerbang hitam'),
+                    new OA\Property(property: 'kota_id', type: 'string', example: '152'),
+                    new OA\Property(property: 'kota_nama', type: 'string', nullable: true, example: 'Jakarta Pusat'),
+                    new OA\Property(property: 'desa', type: 'string', nullable: true),
+                    new OA\Property(property: 'kecamatan', type: 'string', nullable: true),
+                    new OA\Property(property: 'provinsi_nama', type: 'string', nullable: true, example: 'DKI Jakarta'),
+                    new OA\Property(property: 'kode_pos', type: 'string', nullable: true, example: '10220'),
+                    new OA\Property(property: 'latitude', type: 'number', format: 'float', nullable: true),
+                    new OA\Property(property: 'longitude', type: 'number', format: 'float', nullable: true),
+                    new OA\Property(property: 'utama', type: 'boolean', nullable: true, example: true),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 201, description: 'Alamat berhasil disimpan'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 422, description: 'Validasi gagal atau batas alamat tercapai'),
+        ]
+    )]
     public function store(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), $this->aturan(), self::PESAN);
@@ -120,6 +164,41 @@ class AlamatController extends Controller
     }
 
     /** PUT /api/alamat/{id} */
+    #[OA\Put(
+        path: '/alamat/{id}',
+        summary: 'Perbarui alamat pelanggan',
+        tags: ['Alamat'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'label', type: 'string', nullable: true, example: 'Kantor'),
+                    new OA\Property(property: 'nama_penerima', type: 'string'),
+                    new OA\Property(property: 'telepon', type: 'string'),
+                    new OA\Property(property: 'alamat', type: 'string'),
+                    new OA\Property(property: 'catatan', type: 'string', nullable: true),
+                    new OA\Property(property: 'kota_id', type: 'string'),
+                    new OA\Property(property: 'kota_nama', type: 'string', nullable: true),
+                    new OA\Property(property: 'kecamatan', type: 'string', nullable: true),
+                    new OA\Property(property: 'provinsi_nama', type: 'string', nullable: true),
+                    new OA\Property(property: 'kode_pos', type: 'string', nullable: true),
+                    new OA\Property(property: 'latitude', type: 'number', format: 'float', nullable: true),
+                    new OA\Property(property: 'longitude', type: 'number', format: 'float', nullable: true),
+                    new OA\Property(property: 'utama', type: 'boolean', nullable: true),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Alamat berhasil diperbarui'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Alamat tidak ditemukan'),
+            new OA\Response(response: 422, description: 'Validasi alamat gagal'),
+        ]
+    )]
     public function update(Request $request, int $id): JsonResponse
     {
         $alamat = $this->cariMilik($request, $id);
@@ -147,6 +226,20 @@ class AlamatController extends Controller
     }
 
     /** PATCH /api/alamat/{id}/utama */
+    #[OA\Patch(
+        path: '/alamat/{id}/utama',
+        summary: 'Jadikan alamat tertentu sebagai alamat utama',
+        tags: ['Alamat'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Alamat utama berhasil diubah'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Alamat tidak ditemukan'),
+        ]
+    )]
     public function jadikanUtama(Request $request, int $id): JsonResponse
     {
         $alamat = $this->cariMilik($request, $id);
@@ -160,6 +253,20 @@ class AlamatController extends Controller
     }
 
     /** DELETE /api/alamat/{id} */
+    #[OA\Delete(
+        path: '/alamat/{id}',
+        summary: 'Hapus alamat dari buku alamat',
+        tags: ['Alamat'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Alamat berhasil dihapus'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Alamat tidak ditemukan'),
+        ]
+    )]
     public function destroy(Request $request, int $id): JsonResponse
     {
         $alamat = $this->cariMilik($request, $id);

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
+use OpenApi\Attributes as OA;
 use Throwable;
 
 class LupaPasswordController extends Controller
@@ -28,6 +29,24 @@ class LupaPasswordController extends Controller
      * POST /api/auth/lupa-password — Kirim kode OTP 6 digit ke email pelanggan.
      * Balasan selalu sama, terdaftar atau tidak, agar email pelanggan tidak bisa ditebak.
      */
+    #[OA\Post(
+        path: '/auth/lupa-password',
+        summary: 'Kirim kode OTP 6 digit untuk reset password ke email',
+        tags: ['Auth'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['email'],
+                properties: [
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'budi@example.com'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Permintaan diproses (balasan seragam untuk keamanan)'),
+            new OA\Response(response: 422, description: 'Validasi email gagal'),
+        ]
+    )]
     public function kirimKode(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -79,6 +98,27 @@ class LupaPasswordController extends Controller
      * POST /api/auth/reset-password — Verifikasi kode lalu ganti password.
      * Semua sesi login lama dicabut setelah berhasil.
      */
+    #[OA\Post(
+        path: '/auth/reset-password',
+        summary: 'Verifikasi kode OTP dan ganti password baru',
+        tags: ['Auth'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['email', 'kode', 'password', 'password_confirmation'],
+                properties: [
+                    new OA\Property(property: 'email', type: 'string', format: 'email', example: 'budi@example.com'),
+                    new OA\Property(property: 'kode', type: 'string', example: '123456'),
+                    new OA\Property(property: 'password', type: 'string', example: 'passwordbaru123'),
+                    new OA\Property(property: 'password_confirmation', type: 'string', example: 'passwordbaru123'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Password berhasil diubah'),
+            new OA\Response(response: 422, description: 'Kode salah, kedaluwarsa, atau validasi gagal'),
+        ]
+    )]
     public function reset(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [

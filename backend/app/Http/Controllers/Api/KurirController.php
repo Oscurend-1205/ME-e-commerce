@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Kurir;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
+use OpenApi\Attributes as OA;
 
 class KurirController extends Controller
 {
@@ -14,6 +15,14 @@ class KurirController extends Controller
     /**
      * GET /api/kurir — Daftar kurir dan tarif
      */
+    #[OA\Get(
+        path: '/kurir',
+        summary: 'Ambil daftar kurir pengiriman beserta tarif dasar',
+        tags: ['Referensi & Ongkir'],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar kurir berhasil diambil'),
+        ]
+    )]
     public function index(): JsonResponse
     {
         $kurir = Kurir::orderBy('tarif', 'asc')->get();

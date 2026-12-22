@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use OpenApi\Attributes as OA;
 
 class PesananController extends Controller
 {
@@ -39,6 +40,19 @@ class PesananController extends Controller
     /**
      * GET /api/pesanan — Riwayat pesanan (terbaru dulu)
      */
+    #[OA\Get(
+        path: '/pesanan',
+        summary: 'Ambil riwayat pesanan pelanggan (mendukung filter status)',
+        tags: ['Pesanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'status', in: 'query', required: false, description: 'Filter satu atau beberapa status dipisah koma (mis. diproses,dikirim)', schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Riwayat pesanan berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function index(Request $request): JsonResponse
     {
         $pelangganId = $this->getPelangganId($request);
@@ -83,6 +97,21 @@ class PesananController extends Controller
     /**
      * GET /api/pesanan/{id} — Rincian pesanan
      */
+    #[OA\Get(
+        path: '/pesanan/{id}',
+        summary: 'Ambil rincian pesanan milik pelanggan',
+        tags: ['Pesanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Rincian pesanan berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Bukan pemilik pesanan'),
+            new OA\Response(response: 404, description: 'Pesanan tidak ditemukan'),
+        ]
+    )]
     public function show(Request $request, int $id): JsonResponse
     {
         $pelangganId = $this->getPelangganId($request);
@@ -107,6 +136,31 @@ class PesananController extends Controller
     /**
      * PATCH /api/pesanan/{id}/status — Ubah status pesanan dengan validasi transisi & aturan akses
      */
+    #[OA\Patch(
+        path: '/pesanan/{id}/status',
+        summary: 'Ubah status pesanan oleh pelanggan (konfirmasi transfer, batalkan, atau selesaikan)',
+        tags: ['Pesanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['status'],
+                properties: [
+                    new OA\Property(property: 'status', type: 'string', enum: ['menunggu_konfirmasi', 'dibatalkan', 'selesai'], example: 'selesai'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Status pesanan berhasil diperbarui'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Akses ditolak atau bukan pemilik pesanan'),
+            new OA\Response(response: 404, description: 'Pesanan tidak ditemukan'),
+            new OA\Response(response: 409, description: 'Transisi status tidak diizinkan'),
+        ]
+    )]
     public function updateStatus(Request $request, int $id): JsonResponse
     {
         $pelangganId = $this->getPelangganId($request);

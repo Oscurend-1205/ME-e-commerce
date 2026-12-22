@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use OpenApi\Attributes as OA;
 
 class KeranjangController extends Controller
 {
@@ -24,6 +25,16 @@ class KeranjangController extends Controller
     /**
      * GET /api/keranjang — Isi keranjang dan subtotal dari server
      */
+    #[OA\Get(
+        path: '/keranjang',
+        summary: 'Ambil isi keranjang pelanggan dan subtotal dari server',
+        tags: ['Keranjang'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Data keranjang berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function index(Request $request): JsonResponse
     {
         $pelangganId = $this->getPelangganId($request);
@@ -52,6 +63,29 @@ class KeranjangController extends Controller
     /**
      * POST /api/keranjang — Tambah item ke keranjang per varian
      */
+    #[OA\Post(
+        path: '/keranjang',
+        summary: 'Tambah item ke keranjang per varian produk',
+        tags: ['Keranjang'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['produk_id', 'varian_id', 'jumlah'],
+                properties: [
+                    new OA\Property(property: 'produk_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'varian_id', type: 'integer', example: 2),
+                    new OA\Property(property: 'jumlah', type: 'integer', minimum: 1, example: 1),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 201, description: 'Item berhasil ditambahkan ke keranjang'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 409, description: 'Produk tidak tersedia atau stok tidak mencukupi'),
+            new OA\Response(response: 422, description: 'Validasi item keranjang gagal'),
+        ]
+    )]
     public function store(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -125,6 +159,31 @@ class KeranjangController extends Controller
     /**
      * PUT /api/keranjang/{id} — Ubah jumlah atau varian item keranjang
      */
+    #[OA\Put(
+        path: '/keranjang/{id}',
+        summary: 'Ubah jumlah atau varian item di keranjang',
+        tags: ['Keranjang'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'jumlah', type: 'integer', minimum: 1, example: 2),
+                    new OA\Property(property: 'varian_id', type: 'integer', example: 3),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Item keranjang berhasil diperbarui'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Item keranjang tidak ditemukan'),
+            new OA\Response(response: 409, description: 'Stok varian tidak mencukupi'),
+            new OA\Response(response: 422, description: 'Data tidak valid'),
+        ]
+    )]
     public function update(Request $request, int $id): JsonResponse
     {
         $pelangganId = $this->getPelangganId($request);
@@ -198,6 +257,20 @@ class KeranjangController extends Controller
     /**
      * DELETE /api/keranjang/{id} — Hapus satu item keranjang
      */
+    #[OA\Delete(
+        path: '/keranjang/{id}',
+        summary: 'Hapus satu item dari keranjang',
+        tags: ['Keranjang'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Item berhasil dihapus dari keranjang'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Item keranjang tidak ditemukan'),
+        ]
+    )]
     public function destroy(Request $request, int $id): JsonResponse
     {
         $pelangganId = $this->getPelangganId($request);

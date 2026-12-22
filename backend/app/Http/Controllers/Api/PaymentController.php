@@ -150,6 +150,18 @@ class PaymentController extends Controller
     /**
      * GET /api/payment/status/{orderId} - Cek status pembayaran
      */
+    #[OA\Get(
+        path: '/payment/status/{orderId}',
+        summary: 'Cek status pembayaran pesanan berdasarkan nomor pesanan (sinkron Midtrans)',
+        tags: ['Pembayaran'],
+        parameters: [
+            new OA\Parameter(name: 'orderId', in: 'path', required: true, schema: new OA\Schema(type: 'string', example: 'ME-20261222-0001')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Status pembayaran berhasil dicek'),
+            new OA\Response(response: 404, description: 'Pesanan tidak ditemukan'),
+        ]
+    )]
     public function checkStatus(string $orderId): JsonResponse
     {
         $pesanan = Pesanan::where('nomor_pesanan', $orderId)->first();
@@ -225,6 +237,14 @@ class PaymentController extends Controller
     /**
      * GET /api/payment/status-midtrans - Cek kesehatan konektivitas gateway Midtrans
      */
+    #[OA\Get(
+        path: '/payment/status-midtrans',
+        summary: 'Cek kesehatan konektivitas gateway pembayaran Midtrans',
+        tags: ['Pembayaran'],
+        responses: [
+            new OA\Response(response: 200, description: 'Pemeriksaan status gateway Midtrans berhasil'),
+        ]
+    )]
     public function statusMidtrans(): JsonResponse
     {
         $health = $this->midtrans->checkHealth();

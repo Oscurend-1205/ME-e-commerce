@@ -11,38 +11,69 @@
 
 ## 1. Diagram Relasi Antartabel
 
-Sumber: `backend/database/migrations/2026_11_05_000001` s.d. `000009`.
+Sumber: `backend/database/migrations/` (seluruh migrasi hingga `2026_12_20`).
 
 ```mermaid
 erDiagram
     KATEGORI ||--o{ PRODUK : memiliki
     PRODUK ||--|{ VARIAN_PRODUK : "punya varian"
+    PRODUK ||--|{ FOTO_PRODUK : "galeri foto"
     PELANGGAN ||--o{ KERANJANG : memiliki
     PELANGGAN ||--o{ PESANAN : membuat
+    PELANGGAN ||--o{ ALAMAT_PELANGGAN : "menyimpan"
+    PELANGGAN ||--o{ FAVORIT : "menandai"
+    PELANGGAN ||--|| DOMPET_ME_PAY : "punya saldo"
+    PELANGGAN ||--o{ TRANSAKSI_ME_PAY : "mutasi"
+    PELANGGAN ||--o{ PERANGKAT_FCM : "mendaftarkan"
     PRODUK ||--o{ KERANJANG : "dirujuk"
     VARIAN_PRODUK ||--o{ KERANJANG : "dipilih di"
     VARIAN_PRODUK ||--o{ DETAIL_PESANAN : "dibeli sebagai"
     PRODUK ||--o{ DETAIL_PESANAN : "dirujuk"
+    PRODUK ||--o{ FAVORIT : "difavoritkan"
     PESANAN ||--|{ DETAIL_PESANAN : berisi
+    PESANAN ||--o| ALAMAT_PELANGGAN : "dikirim ke"
+    PESANAN ||--o{ TRANSAKSI_ME_PAY : "dibayar via"
     KURIR ||--o{ PESANAN : "mengantar"
     METODE_PEMBAYARAN ||--o{ PESANAN : "dibayar dengan"
     PELANGGAN ||--o| RESET_PASSWORD_PELANGGAN : "meminta kode"
+    PELANGGAN ||--o{ PERTEMANAN : "berteman dengan"
+    PERTEMANAN ||--o{ PERCAPANAN : "membentuk"
+    PERCAPANAN ||--|{ ANGGETA_PERCAPAN : "berisi"
+    PERCAPANAN ||--|{ PESAN_CHAT : "berisi"
+    PELANGGAN ||--o{ ANGGETA_PERCAPAN : "anggota dari"
+    PELANGGAN ||--o{ PESAN_CHAT : "mengirim"
 
     KATEGORI { int id string nama }
-    PRODUK { int id int kategori_id string nama int harga bool tersedia text deskripsi string bahan string merek string gambar }
+    PRODUK { int id int kategori_id string nama int harga int harga_coret json label bool tersedia text deskripsi string bahan string merek string gambar }
     VARIAN_PRODUK { int id int produk_id string ukuran string warna int stok string sku }
-    PELANGGAN { int id string nama string email string password string no_telp string api_token datetime api_token_kedaluwarsa datetime dihapus_pada }
+    FOTO_PRODUK { int id int produk_id string berkas int urutan }
+    PELANGGAN { int id string kode_profil string nama string email string password string no_telp string foto string api_token datetime api_token_kedaluwarsa datetime dihapus_pada }
     RESET_PASSWORD_PELANGGAN { int id int pelanggan_id string kode_hash datetime kedaluwarsa int percobaan }
+    ALAMAT_PELANGGAN { int id int pelanggan_id string label string nama_penerima string telepon text alamat string catatan string kota_id string kota_nama string desa string kecamatan string provinsi_nama string kode_pos decimal latitude decimal longitude bool utama }
+    FAVORIT { int id int pelanggan_id int produk_id }
+    DOMPET_ME_PAY { int id int pelanggan_id unsignedBigInteger saldo }
+    TRANSAKSI_ME_PAY { int id int pelanggan_id int pesanan_id string jenis string arah string status unsignedBigInteger nominal string referensi string metode json payload datetime kedaluwarsa_pada }
+    KODE_PROMO { int id string kode string deskripsi string jenis int nilai int maks_diskon int min_belanja int kuota int terpakai bool aktif }
+    PERANGKAT_FCM { int id int pelanggan_id string token string platform }
+    PERTEMANAN { int id int pengirim_id int penerima_id string status datetime diterima_pada }
+    PERCAPANAN { int id string tipe string nama string kunci_pribadi int dibuat_oleh timestamp pesan_terakhir_pada }
+    ANGGETA_PERCAPAN { int id int percakapan_id int pelanggan_id string peran unsignedBigInteger terakhir_dibaca_id unsignedBigInteger terakhir_diterima_id }
+    PESAN_CHAT { int id int percakapan_id int pengirim_id string jenis text isi string lampiran string nama_lampiran int ukuran_lampiran int produk_id int balas_id json tag datetime dihapus_pada }
     KERANJANG { int id int pelanggan_id int produk_id int varian_id int jumlah }
     KURIR { int id string nama string wilayah int tarif }
     METODE_PEMBAYARAN { int id string kode string nama }
-    PESANAN { int id string nomor_pesanan int pelanggan_id int kurir_id int metode_pembayaran_id string nama_penerima text alamat int subtotal int ongkir int total string status string kunci_idempoten string nomor_resi datetime dikirim_pada }
+    PESANAN { int id string nomor_pesanan int pelanggan_id int kurir_id int metode_pembayaran_id int alamat_pelanggan_id string nama_penerima string telepon_penerima text alamat text catatan int subtotal int ongkir int biaya_penanganan string kode_promo int diskon int total string status string kunci_idempoten string snap_token string nomor_resi json rute_pemberhentian int indeks_pemberhentian datetime dikirim_pada datetime selesai_pada }
     DETAIL_PESANAN { int id int pesanan_id int produk_id int varian_id string nama_produk string ukuran string warna int harga_satuan int jumlah int subtotal }
+    HERO_BANNER { int id string judul string subjudul string tag string koleksi json gambar json gambar_tambahan int urutan bool aktif }
+    LOOKBOOK { int id string edisi string judul string subjudul string kutipan text cerita string gambar_utama json galeri int urutan bool aktif }
+    PENGATURAN_TOKO { int id string nama_toko string telepon string email text alamat_lengkap string kota_id string nama_kota string nama_kecamatan string provinsi_id string nama_provinsi string kode_pos json kurir_aktif int biaya_penanganan text tentang_kami_md }
 ```
 
-**Tabel khas domain (Pakaian dan Aksesori): `varian_produk`.** Stok disimpan per kombinasi ukuran × warna, dengan kunci unik `(produk_id, ukuran, warna)`. Tabel `produk` tidak punya kolom stok sendiri; angka `stok` pada respons produk adalah jumlah stok seluruh variannya. Dua kolom khas domain pada produk adalah `bahan` dan `merek`, ditambah `ukuran` dan `warna` pada varian.
+**Tabel khas domain (Pakaian dan Aksesori): `varian_produk`.** Stok disimpan per kombinasi ukuran × warna, dengan kunci unik `(produk_id, ukuran, warna)`. Tabel `produk` tidak punya kolom stok sendiri; angka `stok` pada respons produk adalah jumlah stok seluruh variannya. Kolom khas domain pada produk adalah `bahan` dan `merek`, ditambah `ukuran` dan `warna` pada varian, serta `harga_coret` dan `label` (`eksklusif`, `populer`, `flash_sale`) untuk katalog.
 
-Tabel `pesanan` memiliki kunci unik `(pelanggan_id, kunci_idempoten)` yang menjadi pagar terakhir terhadap pesanan ganda. Tabel `detail_pesanan` menyalin `nama_produk`, `ukuran`, `warna`, dan `harga_satuan` saat checkout, sehingga riwayat pesanan tidak berubah ketika produk diubah.
+Tabel `pesanan` memiliki kunci unik `(pelanggan_id, kunci_idempoten)` yang menjadi pagar terakhir terhadap pesanan ganda. Tabel `detail_pesanan` menyalin `nama_produk`, `ukuran`, `warna`, dan `harga_satuan` saat checkout, sehingga riwayat pesanan tidak berubah ketika produk diubah. `alamat_pelanggan_id` mencatat alamat buku yang dipakai (bila ada); `biaya_penanganan`, `kode_promo`, dan `diskon` menyimpan rincian komponen harga.
+
+**Modul pelengkap.** `dompet_me_pay` + `transaksi_me_pay` membentuk buku besar saldo (top up QRIS/VA via Midtrans, pembayaran checkout, refund pembatalan). `kode_promo` menyimpan kupon diskon persen/rupiah dengan kuota dan masa berlaku. `alamat_pelanggan` adalah buku alamat yang `kota_id`-nya dipakai menghitung ongkir RajaOngkir. `pertemanan`, `percakapan`, `anggota_percakapan`, dan `pesan_chat` membentuk chat antar-pelanggan berbasis `kode_profil`; `perangkat_fcm` menyimpan token push notification. `hero_banner`, `lookbook`, dan `pengaturan_toko` mengatur konten etalase dan konfigurasi toko. `foto_produk` menampung galeri foto produk.
 
 ---
 
@@ -55,46 +86,91 @@ Sumber: `backend/routes/api.php`. Seluruh respons memakai pembungkus seragam:
 
 | No | Metode & Jalur | Kegunaan | Parameter | Kode status |
 |----|----------------|----------|-----------|-------------|
-| 1 | GET `/api/produk` | Daftar produk | query `kategori`, `cari` (opsional) | 200 (tetap 200 bila kosong) |
-| 2 | GET `/api/produk/{id}` | Rincian produk beserta varian | path `id` | 200, 404 |
-| 3 | POST `/api/produk` | Tambah produk beserta varian awal | header `X-Admin-Key` (kecuali `MODE_UTS=true`); body: `nama`, `harga`, `kategori`, `bahan`, `merek`, `varian[]` (`ukuran`, `warna`, `stok`); opsional `deskripsi`, `tersedia`, `gambar` | 201, 403, 422 |
-| 4 | PUT `/api/produk/{id}` | Ubah produk dan varian | header `X-Admin-Key` (kecuali `MODE_UTS=true`); path `id`; body seperti nomor 3, semua opsional (`varian[].id` untuk mengubah varian lama; varian yang tidak dikirim akan dihapus) | 200, 403, 404, 409 (varian yang akan dihapus masih ada di pesanan aktif; seluruh perubahan dibatalkan), 422 |
-| 5 | DELETE `/api/produk/{id}` | Hapus produk. Produk yang hanya ada di pesanan `selesai`/`dibatalkan` boleh dihapus; riwayat pesanan tetap utuh karena `detail_pesanan` menyimpan salinan nama, ukuran, warna, dan harga | header `X-Admin-Key` (kecuali `MODE_UTS=true`); path `id` | 200, 403, 404, 409 (masih ada di pesanan aktif) |
-| 6 | GET `/api/keranjang` | Isi keranjang beserta subtotal | header `X-Pelanggan-Id` | 200 |
-| 7 | POST `/api/keranjang` | Tambah varian ke keranjang | body: `produk_id`, `varian_id`, `jumlah` (≥ 1) | 201, 409 (stok kurang atau produk tidak aktif), 422 |
-| 8 | PUT `/api/keranjang/{id}` | Ubah jumlah item | path `id`; body `jumlah` (≥ 1) | 200, 404, 409 (melebihi stok), 422 (nol atau negatif) |
-| 9 | DELETE `/api/keranjang/{id}` | Hapus satu item | path `id` | 200, 404 |
-| 10 | GET `/api/kurir` | Daftar kurir dan tarif wilayah | tidak ada | 200 |
-| 11 | GET `/api/metode-pembayaran` | Daftar metode pembayaran | tidak ada | 200 |
-| 12 | POST `/api/checkout/estimasi` | Menghitung subtotal, ongkir, dan total untuk item terpilih tanpa mengubah data | header `X-Pelanggan-Id`; body: `kurir_id`, `item_keranjang_ids` | 200, 409 (item tidak lagi ada), 422 |
-| 13 | POST `/api/checkout` | Buat pesanan dari isi atau item terpilih di keranjang | header `X-Kunci-Idempoten` (wajib); body: `nama`, `alamat`, `kurir_id`, `metode_pembayaran_id`, opsional `item_keranjang_ids` (array ID dari `GET /api/keranjang`) | 201 (baru), 200 (ulangan dengan kunci sama), 409 (stok kurang, keranjang kosong, atau item terpilih berubah), 422 |
-| 14 | GET `/api/pesanan` | Riwayat pesanan, terbaru dulu | header `X-Pelanggan-Id` | 200 |
-| 15 | GET `/api/pesanan/{id}` | Rincian pesanan beserta item, nomor resi, dan tautan lacak | path `id` | 200, 403, 404 |
-| 16 | PATCH `/api/pesanan/{id}/status` | Ubah status pesanan oleh pelanggan (lihat Bagian 7) | path `id`; body `status` | 200, 403 (status bukan hak pelanggan), 404, 409 (perpindahan tidak sah), 422 |
-| 17 | POST `/api/pesanan/{id}/fallback-cod` | Pengalihan pesanan online gagal/batal ke Bayar di Tempat (COD) | path `id`; body: opsional `alasan` | 200, 404, 409, 422 |
-| 18 | GET `/api/gambar/{filename}` | Berkas gambar produk dari penyimpanan server | path `filename` | 200, 404 |
-| 19 | POST `/api/auth/register` | Pendaftaran akun pelanggan baru | body: `nama`, `email`, `password`, opsional `no_telp` | 201, 422, 429 |
-| 20 | POST `/api/auth/login` | Masuk akun dan memperoleh token autentikasi (berlaku 30 hari, lihat `token_kedaluwarsa`) | body: `email`, `password` | 200, 401, 422, 429 |
-| 21 | GET `/api/auth/me` | Profil pelanggan yang sedang terautentikasi | header `Authorization: Bearer <token>` | 200, 401 |
-| 22 | POST `/api/auth/logout` | Keluar dari sesi dan mencabut token aktif | header `Authorization: Bearer <token>` | 200, 401 |
-| 23 | GET `/api/pengaturan-toko` | Informasi asal pengiriman dan konfigurasi toko | tidak ada | 200 |
-| 24 | POST `/api/ongkir` | Cek ongkir multi-kurir real-time RajaOngkir | body: `origin`, `destination`, `weight`, `courier` | 200, 422, 500 |
-| 25 | GET `/api/kota` | Pencarian master wilayah kota/kabupaten | query: `search` (opsional) | 200 |
-| 26 | GET `/api/provinsi` | Daftar seluruh provinsi Indonesia | tidak ada | 200 |
-| 27 | GET `/api/kecamatan` | Daftar kecamatan berdasarkan ID kota | query: `city_id` (wajib) | 200, 422 |
-| 28 | POST `/api/payment/callback` | Webhook notifikasi transaksi resmi Midtrans | body payload JSON dari Midtrans | 200, 400 |
-| 29 | GET `/api/payment/status/{orderId}` | Cek status pembayaran ke gateway & basis data | path `orderId` | 200, 404 |
-| 30 | GET `/api/payment/status-midtrans` | Diagnostik konektivitas Midtrans Gateway | tidak ada | 200 |
-| 31 | GET `/api/hero-banners` | Daftar spanduk promo aktif karosel beranda | tidak ada | 200 |
-| 32 | GET `/api/banners` | Alias nomor 31 (kompatibilitas klien lama) | tidak ada | 200 |
-| 33 | POST `/api/auth/lupa-password` | Kirim kode reset 6 digit ke email. Balasan selalu sama, terdaftar atau tidak | body: `email` | 200, 422, 429 |
-| 34 | POST `/api/auth/reset-password` | Ganti password memakai kode; semua sesi login lama dicabut | body: `email`, `kode` (6 angka), `password` (min. 8), `password_confirmation` | 200, 422 (kode salah/kedaluwarsa, sisa percobaan disebut di `message`), 429 |
-| 35 | DELETE `/api/auth/akun` | Hapus akun sendiri: data pribadi dianonimkan, riwayat pesanan tetap disimpan | header `Authorization: Bearer <token>`; body: `password` | 200, 401, 409 (masih ada pesanan berjalan), 422 (password salah), 429 |
-| 36 | POST `/api/checkout/cod` | Pintasan checkout langsung dengan Bayar di Tempat (COD); `metode_pembayaran_id` diisi server | header `X-Kunci-Idempoten` (wajib); body seperti nomor 13 tanpa `metode_pembayaran_id` | 201, 200 (ulangan), 409, 422 (mis. total melebihi Rp2.500.000) |
-| 37 | POST `/api/pesanan/{id}/retur` | Ajukan retur & refund untuk seluruh pesanan (lihat Bagian 9) | header `Authorization: Bearer <token>`; path `id`; body: `alasan` (`ukuran_tidak_sesuai`, `barang_rusak`, `barang_salah`, `tidak_sesuai_deskripsi`, `lainnya`), `keterangan` (10–1000 karakter), `nama_bank`, `nomor_rekening` (6–20 angka), `nama_pemilik_rekening` | 201, 403 (pesanan milik orang lain), 404, 409 (belum `selesai`, lewat 7 hari, atau sudah pernah diretur), 422 |
-| 38 | GET `/api/pesanan/{id}/retur` | Status retur pesanan; nomor rekening disamarkan (`••••••7890`) | header `Authorization: Bearer <token>`; path `id` | 200, 403, 404 (pesanan atau retur tidak ada) |
+| 1 | POST `/api/auth/register` | Pendaftaran akun pelanggan baru | body: `nama`, `email`, `password` (min. 6), opsional `no_telp` | 201, 422, 429 |
+| 2 | POST `/api/auth/login` | Masuk akun dan memperoleh token autentikasi (berlaku 30 hari) | body: `email`, `password` | 200, 401, 422, 429 |
+| 3 | POST `/api/auth/google` | Login atau daftar otomatis memakai Google ID Token (diverifikasi ke `oauth2.googleapis.com/tokeninfo`) | body: `id_token` | 200, 401, 422, 429, 503 |
+| 4 | POST `/api/auth/lupa-password` | Kirim kode reset 6 digit ke email. Balasan selalu sama, terdaftar atau tidak | body: `email` | 200, 422, 429 |
+| 5 | POST `/api/auth/reset-password` | Ganti password memakai kode; semua sesi login lama dicabut | body: `email`, `kode` (6 angka), `password` (min. 8), `password_confirmation` | 200, 422, 429 |
+| 6 | GET `/api/auth/me` | Profil pelanggan yang sedang terautentikasi | header `Authorization: Bearer <token>` | 200, 401 |
+| 7 | PUT `/api/auth/profil` | Ubah nama lengkap & nomor telepon (email tidak bisa diubah) | body: `nama`, `no_telp` | 200, 401, 422 |
+| 8 | POST `/api/auth/foto` | Unggah foto profil (multipart, maks. 5 MB) | field `foto` | 200, 401, 422 |
+| 9 | POST `/api/auth/logout` | Keluar dari sesi dan mencabut token aktif | header `Authorization: Bearer <token>` | 200, 401 |
+| 10 | DELETE `/api/auth/akun` | Hapus akun sendiri: data pribadi dianonimkan, riwayat pesanan tetap disimpan | header `Authorization: Bearer <token>`; body: `password` | 200, 401, 409 (masih ada pesanan berjalan), 422, 429 |
+| 11 | GET `/api/produk` | Daftar produk (tiap item memuat `varian` dan `fotos`) | query `kategori`, `cari` (opsional) | 200 |
+| 12 | GET `/api/produk/{id}` | Rincian produk beserta varian | path `id` | 200, 404 |
+| 13 | POST `/api/produk` | Tambah produk beserta varian awal | header `X-Admin-Key` (kecuali `MODE_UTS=true`); body: `nama`, `harga`, `kategori`, `bahan`, `merek`, `varian[]` (`ukuran`, `warna`, `stok`); opsional `harga_coret`, `label[]` (`eksklusif`/`populer`/`flash_sale`, maks. 2), `deskripsi`, `tersedia`, `gambar` | 201, 401, 403, 422 |
+| 14 | PUT `/api/produk/{id}` | Ubah produk dan varian | header `X-Admin-Key` (kecuali `MODE_UTS=true`); path `id`; body seperti nomor 13, semua opsional (`varian[].id` untuk mengubah varian lama; varian yang tidak dikirim akan dihapus) | 200, 401, 403, 404, 409 (varian yang akan dihapus masih ada di pesanan aktif), 422 |
+| 15 | DELETE `/api/produk/{id}` | Hapus produk. Produk yang hanya ada di pesanan `selesai`/`dibatalkan` boleh dihapus; riwayat pesanan tetap utuh karena `detail_pesanan` menyimpan salinan | header `X-Admin-Key` (kecuali `MODE_UTS=true`); path `id` | 200, 401, 403, 404, 409 (masih ada di pesanan aktif) |
+| 16 | GET `/api/hero-banners` | Daftar spanduk promo aktif karosel beranda (satu banner dapat punya beberapa gambar) | tidak ada | 200 |
+| 17 | GET `/api/banners` | Alias nomor 16 (kompatibilitas klien lama) | tidak ada | 200 |
+| 18 | GET `/api/lookbook` | Daftar editorial lookbook aktif | tidak ada | 200 |
+| 19 | GET `/api/lookbooks` | Alias nomor 18 | tidak ada | 200 |
+| 20 | GET `/api/gambar/{filename}` | Berkas gambar produk dari penyimpanan server/R2 (dengan fallback gambar bawaan) | path `filename` | 200, 404 |
+| 21 | GET `/api/chat/lampiran/{filename}` | Berkas lampiran chat (gambar/dokumen) dari storage atau redirect CDN R2 | path `filename` | 200, 302, 404 |
+| 22 | GET `/api/keranjang` | Isi keranjang beserta subtotal | header `Authorization: Bearer <token>` atau `X-Pelanggan-Id` (mode UTS) | 200, 401 |
+| 23 | POST `/api/keranjang` | Tambah varian ke keranjang | body: `produk_id`, `varian_id`, `jumlah` (≥ 1) | 201, 401, 409 (stok kurang atau produk tidak aktif), 422 |
+| 24 | PUT `/api/keranjang/{id}` | Ubah jumlah item | path `id`; body `jumlah` (≥ 1) | 200, 401, 404, 409 (melebihi stok), 422 |
+| 25 | DELETE `/api/keranjang/{id}` | Hapus satu item | path `id` | 200, 401, 404 |
+| 26 | GET `/api/alamat` | Daftar buku alamat (utama dulu) | login | 200, 401 |
+| 27 | POST `/api/alamat` | Tambah alamat (maks. 20 per pelanggan; alamat pertama otomatis utama) | body: `nama_penerima`, `telepon`, `alamat`, `kota_id` (wajib); opsional `label`, `catatan`, `kota_nama`, `desa`, `kecamatan`, `provinsi_nama`, `kode_pos`, `latitude`, `longitude`, `utama` | 201, 401, 422 |
+| 28 | PUT `/api/alamat/{id}` | Ubah alamat (semua field opsional; `utama` hanya lewat endpoint 29) | path `id`; body seperti nomor 27 | 200, 401, 404, 422 |
+| 29 | PATCH `/api/alamat/{id}/utama` | Jadikan alamat ini satu-satunya alamat utama | path `id` | 200, 401, 404 |
+| 30 | DELETE `/api/alamat/{id}` | Hapus alamat; bila yang dihapus utama, alamat pertama menggantikannya | path `id` | 200, 401, 404 |
+| 31 | GET `/api/favorit` | Daftar ID produk favorit (`produk_ids`) | login | 200, 401 |
+| 32 | POST `/api/favorit/sinkron` | Gabungkan daftar favorit lokal perangkat ke akun (union, bukan timpa) | body: `produk_ids` (array int, maks. 500) | 200, 401, 422 |
+| 33 | POST `/api/favorit/{produkId}` | Tambah produk ke favorit (idempoten) | path `produkId` | 201, 401, 404 |
+| 34 | DELETE `/api/favorit/{produkId}` | Hapus dari favorit (idempoten) | path `produkId` | 200, 401 |
+| 35 | GET `/api/kurir` | Daftar kurir dan tarif wilayah | tidak ada | 200 |
+| 36 | GET `/api/metode-pembayaran` | Daftar metode pembayaran (termasuk `me_pay`) | tidak ada | 200 |
+| 37 | GET `/api/pengaturan-toko` | Profil toko: asal pengiriman (`kota_id` untuk ongkir), `biaya_penanganan`, `tentang_kami_md` | tidak ada | 200 |
+| 38 | POST `/api/ongkir` | Cek ongkir multi-kurir real-time RajaOngkir | body: `origin`, `destination`, `weight`, `courier` | 200, 422, 500 |
+| 39 | GET `/api/kota` | Pencarian master wilayah kota/kabupaten | query: `search` (opsional) | 200 |
+| 40 | GET `/api/provinsi` | Daftar seluruh provinsi Indonesia | tidak ada | 200 |
+| 41 | GET `/api/kecamatan` | Daftar kecamatan berdasarkan ID kota | query: `city_id` (wajib) | 200, 422 |
+| 42 | POST `/api/checkout/estimasi` | Menghitung subtotal, diskon promo, ongkir, biaya penanganan, dan total untuk item terpilih tanpa mengubah data | body: `kurir_id`, `item_keranjang_ids`, opsional `alamat_id`, `ongkir_rajaongkir`, `kode_promo` | 200, 401, 409 (item tidak lagi ada), 422 |
+| 43 | POST `/api/checkout/promo` | Cek satu kode promo terhadap subtotal item terpilih (tombol "Pakai") | body: `kode_promo`, `item_keranjang_ids` | 200, 401, 422 |
+| 44 | POST `/api/checkout` | Buat pesanan dari isi atau item terpilih di keranjang | header `X-Kunci-Idempoten` (wajib); body: `kurir_id`, `metode_pembayaran_id`, opsional `alamat_id` (disarankan) atau `nama`+`alamat` manual, `telepon`, `catatan`, `item_keranjang_ids`, `ongkir_rajaongkir`, `kurir_layanan`, `kode_promo` | 201 (baru), 200 (ulangan dengan kunci sama), 401, 409 (stok kurang/keranjang kosong/saldo ME Pay kurang), 422 |
+| 45 | POST `/api/checkout/cod` | Pintasan checkout langsung dengan Bayar di Tempat (COD); `metode_pembayaran_id` diisi server | header `X-Kunci-Idempoten` (wajib); body seperti nomor 44 tanpa `metode_pembayaran_id` | 201, 200 (ulangan), 401, 409, 422 |
+| 46 | POST `/api/pesanan/{id}/fallback-cod` | Pengalihan pesanan online gagal/batal ke Bayar di Tempat (COD) | path `id`; body: opsional `alasan` | 200, 401, 403, 404, 409, 422 |
+| 47 | GET `/api/pesanan` | Riwayat pesanan, terbaru dulu | login | 200, 401 |
+| 48 | GET `/api/pesanan/{id}` | Rincian pesanan beserta item, nomor resi, status retur, dan tautan lacak | path `id` | 200, 401, 403, 404 |
+| 49 | PATCH `/api/pesanan/{id}/status` | Ubah status pesanan oleh pelanggan (lihat Bagian 7) | path `id`; body `status` | 200, 401, 403, 404, 409, 422 |
+| 50 | GET `/api/pesanan/{id}/retur` | Status retur pesanan; nomor rekening disamarkan (`••••••7890`) | login; path `id` | 200, 401, 403, 404 |
+| 51 | POST `/api/pesanan/{id}/retur` | Ajukan retur & refund untuk seluruh pesanan (lihat Bagian 9) | login; path `id`; body: `alasan`, `keterangan`, `nama_bank`, `nomor_rekening`, `nama_pemilik_rekening` | 201, 401, 403, 404, 409, 422 |
+| 52 | GET `/api/me-pay` | Saldo ME Pay, batas top up, daftar bank VA, 5 transaksi terakhir | login | 200, 401 |
+| 53 | GET `/api/me-pay/riwayat` | Riwayat mutasi saldo (paginasi 20/halaman) | login; query `page` | 200, 401 |
+| 54 | POST `/api/me-pay/topup` | Buat tagihan top up saldo via QRIS atau Virtual Account (Midtrans) | body: `nominal` (Rp10.000–2.000.000), `metode` (`qris`/`va`), `bank` (`bca`/`bni`/`bri`, wajib bila `va`) | 201, 401, 422 |
+| 55 | GET `/api/me-pay/topup/{referensi}` | Cek status top up (sinkron ke Midtrans; kredit saldo otomatis bila lunas) | login; path `referensi` (mis. `TOPUP-...`) | 200, 401, 404 |
+| 56 | POST `/api/payment/callback` | Webhook notifikasi transaksi resmi Midtrans (pesanan toko **dan** top up ME Pay ber-`order_id` awalan `TOPUP-`) | body payload JSON dari Midtrans | 200, 400 |
+| 57 | GET `/api/payment/status/{orderId}` | Cek status pembayaran pesanan ke gateway & basis data | path `orderId` = `nomor_pesanan` | 200, 404 |
+| 58 | GET `/api/payment/status-midtrans` | Diagnostik konektivitas Midtrans Gateway | tidak ada | 200 |
+| 59 | GET `/api/chat/profil` | Profil chat saya: `id`, `kode_profil` (ID yang dibagikan untuk berteman), `nama`, `foto` | login | 200, 401 |
+| 60 | GET `/api/chat/cari` | Cari pengguna berdasarkan `kode_profil` beserta status relasi | login; query `kode` (min. 4 karakter) | 200, 401, 404, 422 |
+| 61 | GET `/api/chat/teman` | Daftar kontak teman yang sudah diterima | login | 200, 401 |
+| 62 | POST `/api/chat/teman` | Kirim permintaan pertemanan via `kode_profil` (rate limit 30/menit). Bila lawan sudah mengirim permintaan, langsung berteman (200) | body: `kode_profil` | 200, 201, 401, 404, 409, 422, 429 |
+| 63 | GET `/api/chat/teman/permintaan` | Daftar permintaan pertemanan masuk & keluar (`{masuk, keluar}`) | login | 200, 401 |
+| 64 | POST `/api/chat/teman/permintaan/{id}/terima` | Terima permintaan masuk → berteman | login; path `id` | 200, 401, 404 |
+| 65 | POST `/api/chat/teman/permintaan/{id}/tolak` | Tolak permintaan masuk | login; path `id` | 200, 401, 404 |
+| 66 | DELETE `/api/chat/teman/permintaan/{id}` | Batalkan permintaan yang saya kirim | login; path `id` | 200, 401, 404 |
+| 67 | DELETE `/api/chat/teman/{pelangganId}` | Hapus pengguna dari kontak teman | login; path `pelangganId` | 200, 401, 404 |
+| 68 | POST `/api/chat/perangkat` | Daftarkan token FCM perangkat untuk push notification | body: `token` | 200, 401, 422 |
+| 69 | DELETE `/api/chat/perangkat` | Lepas token FCM saat logout | body: `token` | 200, 401 |
+| 70 | GET `/api/chat/ringkasan` | Badge: `permintaan_masuk`, `belum_dibaca`, `permintaan_terbaru`, `pesan_terbaru`. Sekaligus menandai pesan sampai di perangkat | login | 200, 401 |
+| 71 | GET `/api/chat/percakapan` | Daftar percakapan pribadi & grup (terbaru dulu, lengkap dengan `pesan_terakhir` & `belum_dibaca`) | login | 200, 401 |
+| 72 | POST `/api/chat/percakapan/pribadi` | Buka/buat obrolan pribadi dengan teman (idempoten via `kunci_pribadi`) | body: `teman_id` | 200, 401, 403 |
+| 73 | POST `/api/chat/percakapan/grup` | Buat grup; pembuat jadi `admin`, anggota wajib teman (maks. 50 anggota) | body: `nama`, `anggota_ids` | 201, 401, 422 |
+| 74 | GET `/api/chat/percakapan/{id}` | Detail percakapan + daftar anggota + peran saya | login; path `id` | 200, 401, 404 |
+| 75 | GET `/api/chat/percakapan/{id}/pesan` | Ambil pesan: `?setelah_id=N` (polling pesan baru, maks. 100) atau `?sebelum_id=N` (riwayat lama, 50 per halaman). Sekaligus menandai terbaca | login; path `id` | 200, 401, 404 |
+| 76 | POST `/api/chat/percakapan/{id}/pesan` | Kirim pesan `jenis`: `teks` (maks. 2000 karakter), `gambar` (file ≤8 MB), `dokumen` (pdf/office/zip ≤10 MB), `produk` (`produk_id`). Opsional `balas_id`, `tag_ids` (mention @) | login; multipart/form-data | 201, 401, 403, 404, 422 |
+| 77 | POST `/api/chat/percakapan/{id}/anggota` | Tambah anggota ke grup (khusus admin; hanya dari teman admin) | body: `anggota_ids` | 200, 401, 403, 404, 422 |
+| 78 | POST `/api/chat/percakapan/{id}/keluar` | Keluar dari grup; admin terakhir yang keluar mewariskan admin ke anggota pertama; grup kosong dihapus | login; path `id` | 200, 401, 404 |
+| 79 | GET `/api/chat/percakapan/{id}/status` | `mengetik` (siapa yang mengetik), `diterima_semua_id`, `dibaca_semua_id`, status per anggota, `dihapus_ids` | login; path `id` | 200, 401, 404 |
+| 80 | POST `/api/chat/percakapan/{id}/mengetik` | Tandai sedang mengetik (berlaku ±6 detik di cache) | login; path `id` | 200, 401, 404 |
+| 81 | DELETE `/api/chat/percakapan/{id}/pesan/{pesanId}` | Hapus pesan untuk semua anggota (pengirim, atau admin grup untuk grup) | login; path `id`, `pesanId` | 200, 401, 403, 404 |
+| 82 | POST `/api/chat/percakapan/{id}/admin` | Angkat anggota menjadi admin grup (khusus admin) | body: `anggota_id` | 200, 401, 403, 404, 422 |
+| 83 | POST `/api/chat/percakapan/{id}/profil` | Ubah nama/foto/latar grup (khusus admin; multipart: `nama`, `foto`, `latar`, `hapus_foto`, `hapus_latar`) | login; multipart/form-data | 200, 401, 403, 404, 422 |
 
-Soal mewajibkan 14 endpoint. Endpoint nomor 11 (`metode-pembayaran`) dan nomor 16 (`gambar`) adalah tambahan kelompok; keduanya ada di kode dan karena itu didokumentasikan di sini.
+Endpoint wajib PRD tetap terpenuhi; nomor 16–21, 26–34, 42–43, 52–83 adalah pengembangan di luar 14 endpoint wajib. Klien lama tetap didukung lewat alias `/api/banners` dan `/api/lookbooks`.
 
 Arti kode status pada sistem ini:
 

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use OpenApi\Attributes as OA;
 
 /**
  * Obrolan pribadi (antar teman) dan grup (dibuat dari kontak teman).
@@ -113,6 +114,26 @@ class ChatController extends Controller
     }
 
     /** POST /api/chat/perangkat {token} — simpan token FCM perangkat ini untuk akun saya. */
+    #[OA\Post(
+        path: '/chat/perangkat',
+        summary: 'Daftarkan token FCM perangkat untuk notifikasi push',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['token'],
+                properties: [
+                    new OA\Property(property: 'token', type: 'string', example: 'fcm-device-token-...'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Perangkat terdaftar'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 422, description: 'Token perangkat tidak valid'),
+        ]
+    )]
     public function daftarPerangkat(Request $request): JsonResponse
     {
         $token = trim((string) $request->input('token', ''));
@@ -129,6 +150,25 @@ class ChatController extends Controller
     }
 
     /** DELETE /api/chat/perangkat {token} — dipanggil saat logout. */
+    #[OA\Delete(
+        path: '/chat/perangkat',
+        summary: 'Lepas token FCM perangkat saat logout',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['token'],
+                properties: [
+                    new OA\Property(property: 'token', type: 'string', example: 'fcm-device-token-...'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Perangkat dilepas'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function hapusPerangkat(Request $request): JsonResponse
     {
         PerangkatFcm::where('token', (string) $request->input('token', ''))
@@ -139,6 +179,16 @@ class ChatController extends Controller
     }
 
     /** GET /api/chat/ringkasan — angka badge & penanda untuk notifikasi lokal. */
+    #[OA\Get(
+        path: '/chat/ringkasan',
+        summary: 'Ambil ringkasan badge pesan belum dibaca & permintaan pertemanan',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Ringkasan chat berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function ringkasan(Request $request): JsonResponse
     {
         $sayaId = $this->saya($request)->id;
@@ -187,6 +237,16 @@ class ChatController extends Controller
     }
 
     /** GET /api/chat/percakapan */
+    #[OA\Get(
+        path: '/chat/percakapan',
+        summary: 'Ambil daftar percakapan pribadi dan grup',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar percakapan berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function daftar(Request $request): JsonResponse
     {
         $sayaId = $this->saya($request)->id;
@@ -201,6 +261,26 @@ class ChatController extends Controller
     }
 
     /** POST /api/chat/percakapan/pribadi {teman_id} — buka (atau buat) obrolan dengan teman. */
+    #[OA\Post(
+        path: '/chat/percakapan/pribadi',
+        summary: 'Buka atau buat percakapan pribadi dengan teman',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['teman_id'],
+                properties: [
+                    new OA\Property(property: 'teman_id', type: 'integer', example: 2),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Percakapan siap'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Hanya dapat mengobrol dengan teman'),
+        ]
+    )]
     public function bukaPribadi(Request $request): JsonResponse
     {
         $sayaId = $this->saya($request)->id;
@@ -229,6 +309,27 @@ class ChatController extends Controller
     }
 
     /** POST /api/chat/percakapan/grup {nama, anggota_ids[]} — anggota wajib teman pembuat grup. */
+    #[OA\Post(
+        path: '/chat/percakapan/grup',
+        summary: 'Buat grup obrolan baru dari daftar teman',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['nama', 'anggota_ids'],
+                properties: [
+                    new OA\Property(property: 'nama', type: 'string', example: 'Grup Belanja'),
+                    new OA\Property(property: 'anggota_ids', type: 'array', items: new OA\Items(type: 'integer'), example: [2, 3]),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 201, description: 'Grup berhasil dibuat'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 422, description: 'Validasi grup gagal'),
+        ]
+    )]
     public function buatGrup(Request $request): JsonResponse
     {
         $saya = $this->saya($request);
@@ -270,6 +371,20 @@ class ChatController extends Controller
     }
 
     /** GET /api/chat/percakapan/{id} — detail + anggota. */
+    #[OA\Get(
+        path: '/chat/percakapan/{id}',
+        summary: 'Ambil detail percakapan beserta daftar anggota',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Detail percakapan'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Percakapan tidak ditemukan'),
+        ]
+    )]
     public function detail(Request $request, int $id): JsonResponse
     {
         $p = $this->percakapanSaya($request, $id);
@@ -284,6 +399,22 @@ class ChatController extends Controller
      * GET /api/chat/percakapan/{id}/pesan?setelah_id=N (pesan baru) atau ?sebelum_id=N (riwayat lama).
      * Sekaligus menandai pesan sebagai sudah dibaca.
      */
+    #[OA\Get(
+        path: '/chat/percakapan/{id}/pesan',
+        summary: 'Ambil daftar pesan percakapan (polling atau paginasi riwayat) & tandai terbaca',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'setelah_id', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'sebelum_id', in: 'query', required: false, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Pesan berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Percakapan tidak ditemukan'),
+        ]
+    )]
     public function pesan(Request $request, int $id): JsonResponse
     {
         $sayaId = $this->saya($request)->id;
@@ -325,6 +456,38 @@ class ChatController extends Controller
     }
 
     /** POST /api/chat/percakapan/{id}/pesan — mendukung teks/link, gambar, dokumen, atau produk katalog. */
+    #[OA\Post(
+        path: '/chat/percakapan/{id}/pesan',
+        summary: 'Kirim pesan (teks, gambar, dokumen, atau kartu produk)',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\MediaType(
+                mediaType: 'multipart/form-data',
+                schema: new OA\Schema(
+                    properties: [
+                        new OA\Property(property: 'jenis', type: 'string', enum: ['teks', 'gambar', 'dokumen', 'produk'], default: 'teks'),
+                        new OA\Property(property: 'isi', type: 'string', nullable: true, example: 'Halo!'),
+                        new OA\Property(property: 'file', type: 'string', format: 'binary', nullable: true, description: 'Wajib untuk jenis gambar/dokumen'),
+                        new OA\Property(property: 'produk_id', type: 'integer', nullable: true, description: 'Wajib untuk jenis produk'),
+                        new OA\Property(property: 'balas_id', type: 'integer', nullable: true),
+                        new OA\Property(property: 'tag_ids', type: 'array', items: new OA\Items(type: 'integer'), nullable: true),
+                    ]
+                )
+            )
+        ),
+        responses: [
+            new OA\Response(response: 201, description: 'Pesan terkirim'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Tidak lagi berteman pada obrolan pribadi'),
+            new OA\Response(response: 404, description: 'Percakapan atau produk tidak ditemukan'),
+            new OA\Response(response: 422, description: 'Validasi pesan gagal'),
+        ]
+    )]
     public function kirim(Request $request, int $id): JsonResponse
     {
         $saya = $this->saya($request);
@@ -467,6 +630,31 @@ class ChatController extends Controller
     }
 
     /** POST /api/chat/percakapan/{id}/anggota {anggota_ids[]} — admin grup menambah teman. */
+    #[OA\Post(
+        path: '/chat/percakapan/{id}/anggota',
+        summary: 'Tambah anggota baru ke grup (khusus admin grup)',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['anggota_ids'],
+                properties: [
+                    new OA\Property(property: 'anggota_ids', type: 'array', items: new OA\Items(type: 'integer'), example: [4]),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Anggota berhasil ditambahkan'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Hanya admin grup yang dapat menambah anggota'),
+            new OA\Response(response: 404, description: 'Grup tidak ditemukan'),
+            new OA\Response(response: 422, description: 'Validasi anggota gagal'),
+        ]
+    )]
     public function tambahAnggota(Request $request, int $id): JsonResponse
     {
         $saya = $this->saya($request);
@@ -503,6 +691,20 @@ class ChatController extends Controller
     }
 
     /** POST /api/chat/percakapan/{id}/mengetik — tandai saya sedang mengetik (berlaku beberapa detik). */
+    #[OA\Post(
+        path: '/chat/percakapan/{id}/mengetik',
+        summary: 'Kirim sinyal indikator sedang mengetik',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'OK'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Percakapan tidak ditemukan'),
+        ]
+    )]
     public function mengetik(Request $request, int $id): JsonResponse
     {
         $saya = $this->saya($request);
@@ -519,6 +721,20 @@ class ChatController extends Controller
      * GET /api/chat/percakapan/{id}/status — yang sedang mengetik, status terkirim/dibaca
      * anggota lain, dan pesan yang baru dihapus (untuk menyegarkan tampilan klien).
      */
+    #[OA\Get(
+        path: '/chat/percakapan/{id}/status',
+        summary: 'Ambil status mengetik, tanda terkirim/dibaca & ID pesan terhapus',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Status percakapan'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Percakapan tidak ditemukan'),
+        ]
+    )]
     public function status(Request $request, int $id): JsonResponse
     {
         $sayaId = $this->saya($request)->id;
@@ -559,6 +775,22 @@ class ChatController extends Controller
     }
 
     /** DELETE /api/chat/percakapan/{id}/pesan/{pesanId} — hapus untuk semua (pengirim, atau admin grup). */
+    #[OA\Delete(
+        path: '/chat/percakapan/{id}/pesan/{pesanId}',
+        summary: 'Hapus pesan untuk semua anggota (pengirim atau admin grup)',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+            new OA\Parameter(name: 'pesanId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Pesan dihapus'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Bukan pemilik pesan atau admin grup'),
+            new OA\Response(response: 404, description: 'Percakapan atau pesan tidak ditemukan'),
+        ]
+    )]
     public function hapusPesan(Request $request, int $id, int $pesanId): JsonResponse
     {
         $saya = $this->saya($request);
@@ -588,6 +820,31 @@ class ChatController extends Controller
     }
 
     /** POST /api/chat/percakapan/{id}/admin {anggota_id} — admin grup mengangkat anggota jadi admin. */
+    #[OA\Post(
+        path: '/chat/percakapan/{id}/admin',
+        summary: 'Angkat anggota grup menjadi admin (khusus admin grup)',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['anggota_id'],
+                properties: [
+                    new OA\Property(property: 'anggota_id', type: 'integer', example: 2),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Admin berhasil ditambahkan'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Hanya admin grup yang dapat menambah admin'),
+            new OA\Response(response: 404, description: 'Grup tidak ditemukan'),
+            new OA\Response(response: 422, description: 'Bukan anggota atau sudah admin'),
+        ]
+    )]
     public function jadikanAdmin(Request $request, int $id): JsonResponse
     {
         $saya = $this->saya($request);
@@ -620,6 +877,37 @@ class ChatController extends Controller
      * POST /api/chat/percakapan/{id}/profil (multipart) — admin grup mengubah nama, foto, dan latar.
      * Field: nama, foto (gambar), latar (gambar), hapus_foto, hapus_latar.
      */
+    #[OA\Post(
+        path: '/chat/percakapan/{id}/profil',
+        summary: 'Ubah nama, foto, atau latar belakang grup (khusus admin grup)',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\MediaType(
+                mediaType: 'multipart/form-data',
+                schema: new OA\Schema(
+                    properties: [
+                        new OA\Property(property: 'nama', type: 'string', nullable: true),
+                        new OA\Property(property: 'foto', type: 'string', format: 'binary', nullable: true),
+                        new OA\Property(property: 'latar', type: 'string', format: 'binary', nullable: true),
+                        new OA\Property(property: 'hapus_foto', type: 'boolean', nullable: true),
+                        new OA\Property(property: 'hapus_latar', type: 'boolean', nullable: true),
+                    ]
+                )
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Profil grup diperbarui'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Hanya admin grup yang dapat mengubah profil'),
+            new OA\Response(response: 404, description: 'Grup tidak ditemukan'),
+            new OA\Response(response: 422, description: 'Validasi atau tidak ada perubahan'),
+        ]
+    )]
     public function ubahProfilGrup(Request $request, int $id): JsonResponse
     {
         $saya = $this->saya($request);
@@ -683,6 +971,20 @@ class ChatController extends Controller
     }
 
     /** POST /api/chat/percakapan/{id}/keluar — keluar dari grup. */
+    #[OA\Post(
+        path: '/chat/percakapan/{id}/keluar',
+        summary: 'Keluar dari grup percakapan',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Anda telah keluar dari grup'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Grup tidak ditemukan'),
+        ]
+    )]
     public function keluar(Request $request, int $id): JsonResponse
     {
         $saya = $this->saya($request);

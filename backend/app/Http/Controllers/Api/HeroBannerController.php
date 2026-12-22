@@ -6,9 +6,18 @@ use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Models\HeroBanner;
 use Illuminate\Http\JsonResponse;
+use OpenApi\Attributes as OA;
 
 class HeroBannerController extends Controller
 {
+    #[OA\Get(
+        path: '/hero-banners',
+        summary: 'Ambil daftar hero banner aktif (alias: /banners)',
+        tags: ['Katalog'],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar hero banner berhasil diambil'),
+        ]
+    )]
     public function index(): JsonResponse
     {
         $banners = HeroBanner::where('aktif', true)

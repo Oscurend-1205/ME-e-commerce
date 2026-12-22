@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use OpenApi\Attributes as OA;
 
 class OngkirController extends Controller
 {
@@ -26,6 +27,30 @@ class OngkirController extends Controller
     /**
      * POST /api/ongkir - Cek ongkir real-time dari RajaOngkir
      */
+    #[OA\Post(
+        path: '/ongkir',
+        summary: 'Hitung tarif ongkos kirim real-time (RajaOngkir / fallback)',
+        tags: ['Referensi & Ongkir'],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['destination', 'weight'],
+                properties: [
+                    new OA\Property(property: 'origin', type: 'string', nullable: true, example: '152'),
+                    new OA\Property(property: 'destination', type: 'string', example: '23'),
+                    new OA\Property(property: 'weight', type: 'integer', minimum: 1, maximum: 30000, example: 1000),
+                    new OA\Property(property: 'courier', type: 'string', nullable: true, example: 'jne:jnt:sicepat'),
+                    new OA\Property(property: 'destination_lat', type: 'number', format: 'float', nullable: true),
+                    new OA\Property(property: 'destination_lng', type: 'number', format: 'float', nullable: true),
+                    new OA\Property(property: 'destination_name', type: 'string', nullable: true, example: 'Bandung'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Ongkir berhasil dihitung'),
+            new OA\Response(response: 422, description: 'Validasi gagal'),
+        ]
+    )]
     public function cekOngkir(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -64,6 +89,18 @@ class OngkirController extends Controller
     /**
      * GET /api/kota - Ambil daftar kota/destinasi untuk autocomplete
      */
+    #[OA\Get(
+        path: '/kota',
+        summary: 'Ambil daftar kota/destinasi untuk autocomplete alamat',
+        tags: ['Referensi & Ongkir'],
+        parameters: [
+            new OA\Parameter(name: 'search', in: 'query', required: false, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar kota berhasil diambil'),
+            new OA\Response(response: 400, description: 'Gagal mengambil daftar kota'),
+        ]
+    )]
     public function getKota(Request $request): JsonResponse
     {
         $search = $request->query('search');
@@ -112,6 +149,15 @@ class OngkirController extends Controller
     /**
      * GET /api/provinsi - Ambil daftar provinsi
      */
+    #[OA\Get(
+        path: '/provinsi',
+        summary: 'Ambil daftar provinsi Indonesia',
+        tags: ['Referensi & Ongkir'],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar provinsi berhasil diambil'),
+            new OA\Response(response: 400, description: 'Gagal mengambil daftar provinsi'),
+        ]
+    )]
     public function getProvinsi(): JsonResponse
     {
         $hasil = $this->rajaOngkir->getProvinsi();
@@ -138,6 +184,19 @@ class OngkirController extends Controller
     /**
      * GET /api/kecamatan - Ambil daftar kecamatan berdasarkan kota
      */
+    #[OA\Get(
+        path: '/kecamatan',
+        summary: 'Ambil daftar kecamatan berdasarkan city_id',
+        tags: ['Referensi & Ongkir'],
+        parameters: [
+            new OA\Parameter(name: 'city_id', in: 'query', required: true, schema: new OA\Schema(type: 'string')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar kecamatan berhasil diambil'),
+            new OA\Response(response: 400, description: 'Gagal mengambil daftar kecamatan'),
+            new OA\Response(response: 422, description: 'Parameter city_id wajib diisi'),
+        ]
+    )]
     public function getKecamatan(Request $request): JsonResponse
     {
         $cityId = $request->query('city_id');
@@ -173,6 +232,14 @@ class OngkirController extends Controller
     /**
      * GET /api/pengaturan-toko - Ambil data profil toko dan lokasi gudang/asal pengiriman
      */
+    #[OA\Get(
+        path: '/pengaturan-toko',
+        summary: 'Ambil profil toko, lokasi gudang asal & informasi Tentang Kami',
+        tags: ['Referensi & Ongkir'],
+        responses: [
+            new OA\Response(response: 200, description: 'Pengaturan toko berhasil diambil'),
+        ]
+    )]
     public function getPengaturanToko(): JsonResponse
     {
         $pengaturan = PengaturanToko::getPengaturan();

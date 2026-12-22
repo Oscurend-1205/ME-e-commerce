@@ -24,6 +24,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use OpenApi\Attributes as OA;
 
 class CheckoutController extends Controller
 {
@@ -164,6 +165,27 @@ class CheckoutController extends Controller
     /**
      * POST /api/checkout/promo — Periksa kode promo untuk item terpilih (tombol "Pakai").
      */
+    #[OA\Post(
+        path: '/checkout/promo',
+        summary: 'Validasi dan hitung diskon kode promo untuk item keranjang terpilih',
+        tags: ['Checkout'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['kode_promo', 'item_keranjang_ids'],
+                properties: [
+                    new OA\Property(property: 'kode_promo', type: 'string', example: 'HEMAT10'),
+                    new OA\Property(property: 'item_keranjang_ids', type: 'array', items: new OA\Items(type: 'integer'), example: [1, 2]),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Kode promo berhasil dipakai'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 422, description: 'Kode promo tidak valid atau tidak memenuhi syarat'),
+        ]
+    )]
     public function cekPromo(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -201,6 +223,31 @@ class CheckoutController extends Controller
     /**
      * POST /api/checkout/estimasi — Hitung ringkasan checkout dari data server.
      */
+    #[OA\Post(
+        path: '/checkout/estimasi',
+        summary: 'Hitung ringkasan biaya checkout (subtotal, ongkir, diskon, total) dari server',
+        tags: ['Checkout'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['kurir_id', 'item_keranjang_ids'],
+                properties: [
+                    new OA\Property(property: 'kurir_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'item_keranjang_ids', type: 'array', items: new OA\Items(type: 'integer'), example: [1, 2]),
+                    new OA\Property(property: 'alamat_id', type: 'integer', nullable: true, example: 1),
+                    new OA\Property(property: 'ongkir_rajaongkir', type: 'integer', nullable: true, example: 15000),
+                    new OA\Property(property: 'kode_promo', type: 'string', nullable: true, example: 'HEMAT10'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Estimasi checkout berhasil dihitung'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 409, description: 'Sebagian item sudah tidak tersedia di keranjang'),
+            new OA\Response(response: 422, description: 'Validasi estimasi gagal'),
+        ]
+    )]
     public function estimate(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -272,6 +319,41 @@ class CheckoutController extends Controller
     /**
      * POST /api/checkout - Transaksi checkout atomik dengan Idempotency Key
      */
+    #[OA\Post(
+        path: '/checkout',
+        summary: 'Proses checkout atomik dengan Idempotency Key (X-Kunci-Idempoten)',
+        tags: ['Checkout'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'X-Kunci-Idempoten', in: 'header', required: true, description: 'UUID unik per percobaan checkout untuk mencegah pesanan ganda', schema: new OA\Schema(type: 'string', example: '550e8400-e29b-41d4-a716-446655440000')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['kurir_id', 'metode_pembayaran_id'],
+                properties: [
+                    new OA\Property(property: 'alamat_id', type: 'integer', nullable: true, example: 1),
+                    new OA\Property(property: 'nama', type: 'string', nullable: true, description: 'Wajib jika alamat_id tidak dikirim'),
+                    new OA\Property(property: 'alamat', type: 'string', nullable: true, description: 'Wajib jika alamat_id tidak dikirim'),
+                    new OA\Property(property: 'telepon', type: 'string', nullable: true),
+                    new OA\Property(property: 'catatan', type: 'string', nullable: true),
+                    new OA\Property(property: 'kurir_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'metode_pembayaran_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'item_keranjang_ids', type: 'array', items: new OA\Items(type: 'integer'), nullable: true, example: [1, 2]),
+                    new OA\Property(property: 'ongkir_rajaongkir', type: 'integer', nullable: true, example: 15000),
+                    new OA\Property(property: 'kurir_layanan', type: 'string', nullable: true, example: 'JNE REG'),
+                    new OA\Property(property: 'kode_promo', type: 'string', nullable: true, example: 'HEMAT10'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Idempotent replay (pesanan sudah dibuat sebelumnya)'),
+            new OA\Response(response: 201, description: 'Pesanan berhasil dibuat'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 409, description: 'Konflik stok atau saldo ME Pay tidak cukup'),
+            new OA\Response(response: 422, description: 'Validasi formulir checkout gagal'),
+        ]
+    )]
     public function store(Request $request): JsonResponse
     {
         // 1. Validasi header Idempotensi
@@ -705,6 +787,31 @@ class CheckoutController extends Controller
     /**
      * POST /api/pesanan/{id}/fallback-cod - Mengalihkan pesanan online yang gagal ke COD
      */
+    #[OA\Post(
+        path: '/pesanan/{id}/fallback-cod',
+        summary: 'Alihkan pesanan menunggu pembayaran online yang gagal ke Tunai di Tempat (COD)',
+        tags: ['Checkout'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: false,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: 'alasan', type: 'string', nullable: true, example: 'Gagal membuka halaman pembayaran Midtrans'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Pesanan berhasil dialihkan ke COD'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 403, description: 'Bukan pemilik pesanan'),
+            new OA\Response(response: 404, description: 'Pesanan tidak ditemukan'),
+            new OA\Response(response: 409, description: 'Status pesanan tidak memungkinkan fallback COD'),
+            new OA\Response(response: 422, description: 'Total melebihi batas COD atau batas pesanan COD aktif tercapai'),
+        ]
+    )]
     public function fallbackCod(Request $request, int $id): JsonResponse
     {
         $pelangganId = $this->getPelangganId($request);
@@ -770,6 +877,39 @@ class CheckoutController extends Controller
     /**
      * POST /api/checkout/cod - Endpoint khusus checkout langsung menggunakan COD
      */
+    #[OA\Post(
+        path: '/checkout/cod',
+        summary: 'Checkout langsung menggunakan metode Tunai di Tempat (COD)',
+        tags: ['Checkout'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'X-Kunci-Idempoten', in: 'header', required: true, schema: new OA\Schema(type: 'string')),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['kurir_id'],
+                properties: [
+                    new OA\Property(property: 'alamat_id', type: 'integer', nullable: true, example: 1),
+                    new OA\Property(property: 'nama', type: 'string', nullable: true),
+                    new OA\Property(property: 'alamat', type: 'string', nullable: true),
+                    new OA\Property(property: 'telepon', type: 'string', nullable: true),
+                    new OA\Property(property: 'catatan', type: 'string', nullable: true),
+                    new OA\Property(property: 'kurir_id', type: 'integer', example: 1),
+                    new OA\Property(property: 'item_keranjang_ids', type: 'array', items: new OA\Items(type: 'integer'), nullable: true),
+                    new OA\Property(property: 'ongkir_rajaongkir', type: 'integer', nullable: true),
+                    new OA\Property(property: 'kurir_layanan', type: 'string', nullable: true),
+                    new OA\Property(property: 'kode_promo', type: 'string', nullable: true),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Idempotent replay'),
+            new OA\Response(response: 201, description: 'Pesanan COD berhasil dibuat'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 422, description: 'Validasi atau batas COD aktif gagal'),
+        ]
+    )]
     public function storeCod(Request $request): JsonResponse
     {
         $metodeCod = MetodePembayaran::where('kode', 'tunai_di_tempat')->first();

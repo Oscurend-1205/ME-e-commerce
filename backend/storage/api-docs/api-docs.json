@@ -1,5 +1,5 @@
 {
-    "openapi": "3.0.0",
+    "openapi": "3.1.0",
     "info": {
         "title": "Toko ME (ME Atelier) REST API",
         "description": "Dokumentasi REST API Aplikasi Toko ME (Kelompok 02)",
@@ -12,6 +12,345 @@
         }
     ],
     "paths": {
+        "/alamat": {
+            "get": {
+                "tags": [
+                    "Alamat"
+                ],
+                "summary": "Ambil daftar buku alamat pelanggan",
+                "description": "GET /api/alamat",
+                "operationId": "4ca657f23b6e4fac888ffad8be4bc8ef",
+                "responses": {
+                    "200": {
+                        "description": "Daftar alamat berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Alamat"
+                ],
+                "summary": "Tambah alamat baru ke buku alamat pelanggan",
+                "description": "POST /api/alamat",
+                "operationId": "9e677a328f5d5bc48ca3055d62e854c8",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "label": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "Rumah"
+                                    },
+                                    "nama_penerima": {
+                                        "type": "string",
+                                        "example": "Budi Santoso"
+                                    },
+                                    "telepon": {
+                                        "type": "string",
+                                        "example": "081234567890"
+                                    },
+                                    "alamat": {
+                                        "type": "string",
+                                        "example": "Jl. Sudirman No. 10, RT 01/RW 02"
+                                    },
+                                    "catatan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "Gerbang hitam"
+                                    },
+                                    "kota_id": {
+                                        "type": "string",
+                                        "example": "152"
+                                    },
+                                    "kota_nama": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "Jakarta Pusat"
+                                    },
+                                    "desa": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "kecamatan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "provinsi_nama": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "DKI Jakarta"
+                                    },
+                                    "kode_pos": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "10220"
+                                    },
+                                    "latitude": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "format": "float"
+                                    },
+                                    "longitude": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "format": "float"
+                                    },
+                                    "utama": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
+                                        "example": true
+                                    }
+                                },
+                                "required": [
+                                    "nama_penerima",
+                                    "telepon",
+                                    "alamat",
+                                    "kota_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Alamat berhasil disimpan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "422": {
+                        "description": "Validasi gagal atau batas alamat tercapai"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/alamat/{id}": {
+            "put": {
+                "tags": [
+                    "Alamat"
+                ],
+                "summary": "Perbarui alamat pelanggan",
+                "description": "PUT /api/alamat/{id}",
+                "operationId": "6abbc3cf39706aa5457bb89d30d63caf",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "label": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "Kantor"
+                                    },
+                                    "nama_penerima": {
+                                        "type": "string"
+                                    },
+                                    "telepon": {
+                                        "type": "string"
+                                    },
+                                    "alamat": {
+                                        "type": "string"
+                                    },
+                                    "catatan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "kota_id": {
+                                        "type": "string"
+                                    },
+                                    "kota_nama": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "kecamatan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "provinsi_nama": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "kode_pos": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "latitude": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "format": "float"
+                                    },
+                                    "longitude": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "format": "float"
+                                    },
+                                    "utama": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Alamat berhasil diperbarui"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Alamat tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi alamat gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Alamat"
+                ],
+                "summary": "Hapus alamat dari buku alamat",
+                "description": "DELETE /api/alamat/{id}",
+                "operationId": "ca85b9751307927447b8b5b18ffa1cfa",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Alamat berhasil dihapus"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Alamat tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/alamat/{id}/utama": {
+            "patch": {
+                "tags": [
+                    "Alamat"
+                ],
+                "summary": "Jadikan alamat tertentu sebagai alamat utama",
+                "description": "PATCH /api/alamat/{id}/utama",
+                "operationId": "8ac21960444388c1e7758d73d81818f6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Alamat utama berhasil diubah"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Alamat tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/auth/register": {
             "post": {
                 "tags": [
@@ -107,6 +446,1930 @@
                 }
             }
         },
+        "/auth/google": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Login atau daftar otomatis dengan Google ID Token",
+                "description": "POST /api/auth/google — Masuk atau daftar otomatis menggunakan Google ID Token.",
+                "operationId": "9db9a5df23d6cf5a0a1e1bd5011eced6",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "id_token": {
+                                        "type": "string",
+                                        "example": "eyJhbGciOiJSUzI1NiIs..."
+                                    }
+                                },
+                                "required": [
+                                    "id_token"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login Google berhasil"
+                    },
+                    "401": {
+                        "description": "Token Google tidak valid atau kedaluwarsa"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    },
+                    "503": {
+                        "description": "Gagal menghubungi layanan verifikasi Google"
+                    }
+                }
+            }
+        },
+        "/auth/profil": {
+            "put": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Perbarui nama lengkap dan nomor telepon pelanggan",
+                "description": "PUT /api/auth/profil — Lengkapi/perbarui nama lengkap & nomor telepon (email tetap).",
+                "operationId": "d1202fd591b6abf080951bb087fbb923",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Budi Santoso"
+                                    },
+                                    "no_telp": {
+                                        "type": "string",
+                                        "example": "081234567890"
+                                    }
+                                },
+                                "required": [
+                                    "nama",
+                                    "no_telp"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profil berhasil diperbarui"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/auth/foto": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Unggah dan perbarui foto profil pelanggan",
+                "description": "POST /api/auth/foto — Unggah dan perbarui foto profil pelanggan.",
+                "operationId": "a89dccb395a3cae98bed6b6d6eab0347",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "foto": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "File gambar JPG/PNG/WEBP maksimal 5 MB"
+                                    }
+                                },
+                                "required": [
+                                    "foto"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Foto profil berhasil diperbarui"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "422": {
+                        "description": "Validasi foto gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Logout pelanggan dan cabut api_token aktif",
+                "description": "POST /api/auth/logout — Keluar & hapus token.",
+                "operationId": "6abf3b64a4bc7838d56346f05a5153af",
+                "responses": {
+                    "200": {
+                        "description": "Berhasil keluar dari akun"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/auth/me": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Ambil profil pelanggan yang sedang login",
+                "description": "GET /api/auth/me — Ambil data pelanggan yang sedang login.",
+                "operationId": "7edae2cdbaafc10dff8c9c4198b320a2",
+                "responses": {
+                    "200": {
+                        "description": "Data profil berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/auth/akun": {
+            "delete": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Hapus akun pelanggan (wajib konfirmasi password)",
+                "description": "DELETE /api/auth/akun — Hapus akun milik sendiri (wajib konfirmasi password).\nData pribadi dianonimkan; riwayat pesanan disimpan sebagai bukti transaksi.",
+                "operationId": "71deb90e6bde9dba2dd9bf0337252b3c",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "password": {
+                                        "type": "string",
+                                        "example": "rahasia123"
+                                    }
+                                },
+                                "required": [
+                                    "password"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Akun berhasil dihapus"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "409": {
+                        "description": "Masih ada pesanan aktif"
+                    },
+                    "422": {
+                        "description": "Password salah atau validasi gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/perangkat": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Daftarkan token FCM perangkat untuk notifikasi push",
+                "description": "POST /api/chat/perangkat {token} — simpan token FCM perangkat ini untuk akun saya.",
+                "operationId": "d2327b629fb2c49fc265504cb3ecbd99",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "example": "fcm-device-token-..."
+                                    }
+                                },
+                                "required": [
+                                    "token"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Perangkat terdaftar"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "422": {
+                        "description": "Token perangkat tidak valid"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Lepas token FCM perangkat saat logout",
+                "description": "DELETE /api/chat/perangkat {token} — dipanggil saat logout.",
+                "operationId": "d17a0ecbf9e68407dbf5157d8534513b",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "example": "fcm-device-token-..."
+                                    }
+                                },
+                                "required": [
+                                    "token"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Perangkat dilepas"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/ringkasan": {
+            "get": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Ambil ringkasan badge pesan belum dibaca & permintaan pertemanan",
+                "description": "GET /api/chat/ringkasan — angka badge & penanda untuk notifikasi lokal.",
+                "operationId": "2a1e2f57003a9434dc776e22f08f715b",
+                "responses": {
+                    "200": {
+                        "description": "Ringkasan chat berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan": {
+            "get": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Ambil daftar percakapan pribadi dan grup",
+                "description": "GET /api/chat/percakapan",
+                "operationId": "9a702129fbb2fc9a450507bcf7db1d06",
+                "responses": {
+                    "200": {
+                        "description": "Daftar percakapan berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/pribadi": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Buka atau buat percakapan pribadi dengan teman",
+                "description": "POST /api/chat/percakapan/pribadi {teman_id} — buka (atau buat) obrolan dengan teman.",
+                "operationId": "5b6e2b3010ce93725540a17db72efe1e",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "teman_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "required": [
+                                    "teman_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Percakapan siap"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Hanya dapat mengobrol dengan teman"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/grup": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Buat grup obrolan baru dari daftar teman",
+                "description": "POST /api/chat/percakapan/grup {nama, anggota_ids[]} — anggota wajib teman pembuat grup.",
+                "operationId": "f911bba1603367bfc054e7ffa3e98395",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Grup Belanja"
+                                    },
+                                    "anggota_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            2,
+                                            3
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "nama",
+                                    "anggota_ids"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Grup berhasil dibuat"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "422": {
+                        "description": "Validasi grup gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/{id}": {
+            "get": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Ambil detail percakapan beserta daftar anggota",
+                "description": "GET /api/chat/percakapan/{id} — detail + anggota.",
+                "operationId": "6ae7c7fc4fb53d065b033939b2d0deb6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detail percakapan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Percakapan tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/{id}/pesan": {
+            "get": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Ambil daftar pesan percakapan (polling atau paginasi riwayat) & tandai terbaca",
+                "description": "GET /api/chat/percakapan/{id}/pesan?setelah_id=N (pesan baru) atau ?sebelum_id=N (riwayat lama).\r\nSekaligus menandai pesan sebagai sudah dibaca.",
+                "operationId": "501dc4b29ee3f204a8b13509e60e260c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "setelah_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "sebelum_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pesan berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Percakapan tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Kirim pesan (teks, gambar, dokumen, atau kartu produk)",
+                "description": "POST /api/chat/percakapan/{id}/pesan — mendukung teks/link, gambar, dokumen, atau produk katalog.",
+                "operationId": "adbf9dca87e7ba47a270fc2040eeb723",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "jenis": {
+                                        "type": "string",
+                                        "enum": [
+                                            "teks",
+                                            "gambar",
+                                            "dokumen",
+                                            "produk"
+                                        ],
+                                        "default": "teks"
+                                    },
+                                    "isi": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "Halo!"
+                                    },
+                                    "file": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "binary",
+                                        "description": "Wajib untuk jenis gambar/dokumen"
+                                    },
+                                    "produk_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "description": "Wajib untuk jenis produk"
+                                    },
+                                    "balas_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "tag_ids": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pesan terkirim"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Tidak lagi berteman pada obrolan pribadi"
+                    },
+                    "404": {
+                        "description": "Percakapan atau produk tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi pesan gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/{id}/anggota": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Tambah anggota baru ke grup (khusus admin grup)",
+                "description": "POST /api/chat/percakapan/{id}/anggota {anggota_ids[]} — admin grup menambah teman.",
+                "operationId": "a58f2839c73641a4f85340332492ab68",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "anggota_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            4
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "anggota_ids"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Anggota berhasil ditambahkan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Hanya admin grup yang dapat menambah anggota"
+                    },
+                    "404": {
+                        "description": "Grup tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi anggota gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/{id}/mengetik": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Kirim sinyal indikator sedang mengetik",
+                "description": "POST /api/chat/percakapan/{id}/mengetik — tandai saya sedang mengetik (berlaku beberapa detik).",
+                "operationId": "106dced79bd2411ed6d6d5fbb0c640e5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Percakapan tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/{id}/status": {
+            "get": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Ambil status mengetik, tanda terkirim/dibaca & ID pesan terhapus",
+                "description": "GET /api/chat/percakapan/{id}/status — yang sedang mengetik, status terkirim/dibaca\r\nanggota lain, dan pesan yang baru dihapus (untuk menyegarkan tampilan klien).",
+                "operationId": "c23555b0c63e6c89560935a5313d4d70",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Status percakapan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Percakapan tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/{id}/pesan/{pesanId}": {
+            "delete": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Hapus pesan untuk semua anggota (pengirim atau admin grup)",
+                "description": "DELETE /api/chat/percakapan/{id}/pesan/{pesanId} — hapus untuk semua (pengirim, atau admin grup).",
+                "operationId": "56bea894f81a63b57469377398c54f21",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "pesanId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pesan dihapus"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Bukan pemilik pesan atau admin grup"
+                    },
+                    "404": {
+                        "description": "Percakapan atau pesan tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/{id}/admin": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Angkat anggota grup menjadi admin (khusus admin grup)",
+                "description": "POST /api/chat/percakapan/{id}/admin {anggota_id} — admin grup mengangkat anggota jadi admin.",
+                "operationId": "756871901d39ae8b62f364bb0bb80459",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "anggota_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "required": [
+                                    "anggota_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Admin berhasil ditambahkan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Hanya admin grup yang dapat menambah admin"
+                    },
+                    "404": {
+                        "description": "Grup tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Bukan anggota atau sudah admin"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/{id}/profil": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Ubah nama, foto, atau latar belakang grup (khusus admin grup)",
+                "description": "POST /api/chat/percakapan/{id}/profil (multipart) — admin grup mengubah nama, foto, dan latar.\r\nField: nama, foto (gambar), latar (gambar), hapus_foto, hapus_latar.",
+                "operationId": "12494a6c17f5b5959c609759c8e0c00f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "foto": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "binary"
+                                    },
+                                    "latar": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "binary"
+                                    },
+                                    "hapus_foto": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
+                                    },
+                                    "hapus_latar": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profil grup diperbarui"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Hanya admin grup yang dapat mengubah profil"
+                    },
+                    "404": {
+                        "description": "Grup tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Validasi atau tidak ada perubahan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/percakapan/{id}/keluar": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Keluar dari grup percakapan",
+                "description": "POST /api/chat/percakapan/{id}/keluar — keluar dari grup.",
+                "operationId": "c62b57d938e17fb9a6b1a586209c0724",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Anda telah keluar dari grup"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Grup tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/checkout/promo": {
+            "post": {
+                "tags": [
+                    "Checkout"
+                ],
+                "summary": "Validasi dan hitung diskon kode promo untuk item keranjang terpilih",
+                "description": "POST /api/checkout/promo — Periksa kode promo untuk item terpilih (tombol \"Pakai\").",
+                "operationId": "850e1d09d6d2036fd8c0eb7e14ec0946",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "kode_promo": {
+                                        "type": "string",
+                                        "example": "HEMAT10"
+                                    },
+                                    "item_keranjang_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            1,
+                                            2
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "kode_promo",
+                                    "item_keranjang_ids"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Kode promo berhasil dipakai"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "422": {
+                        "description": "Kode promo tidak valid atau tidak memenuhi syarat"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/checkout/estimasi": {
+            "post": {
+                "tags": [
+                    "Checkout"
+                ],
+                "summary": "Hitung ringkasan biaya checkout (subtotal, ongkir, diskon, total) dari server",
+                "description": "POST /api/checkout/estimasi — Hitung ringkasan checkout dari data server.",
+                "operationId": "6ddc908b8056516e81bcc1684a595a7f",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "kurir_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "item_keranjang_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            1,
+                                            2
+                                        ]
+                                    },
+                                    "alamat_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "example": 1
+                                    },
+                                    "ongkir_rajaongkir": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "example": 15000
+                                    },
+                                    "kode_promo": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "HEMAT10"
+                                    }
+                                },
+                                "required": [
+                                    "kurir_id",
+                                    "item_keranjang_ids"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Estimasi checkout berhasil dihitung"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "409": {
+                        "description": "Sebagian item sudah tidak tersedia di keranjang"
+                    },
+                    "422": {
+                        "description": "Validasi estimasi gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/checkout": {
+            "post": {
+                "tags": [
+                    "Checkout"
+                ],
+                "summary": "Proses checkout atomik dengan Idempotency Key (X-Kunci-Idempoten)",
+                "description": "POST /api/checkout - Transaksi checkout atomik dengan Idempotency Key",
+                "operationId": "481de58a723a47d34dce55fd72c651a0",
+                "parameters": [
+                    {
+                        "name": "X-Kunci-Idempoten",
+                        "in": "header",
+                        "description": "UUID unik per percobaan checkout untuk mencegah pesanan ganda",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "550e8400-e29b-41d4-a716-446655440000"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "alamat_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "example": 1
+                                    },
+                                    "nama": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Wajib jika alamat_id tidak dikirim"
+                                    },
+                                    "alamat": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Wajib jika alamat_id tidak dikirim"
+                                    },
+                                    "telepon": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "catatan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "kurir_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "metode_pembayaran_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "item_keranjang_ids": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            1,
+                                            2
+                                        ]
+                                    },
+                                    "ongkir_rajaongkir": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "example": 15000
+                                    },
+                                    "kurir_layanan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "JNE REG"
+                                    },
+                                    "kode_promo": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "HEMAT10"
+                                    }
+                                },
+                                "required": [
+                                    "kurir_id",
+                                    "metode_pembayaran_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Idempotent replay (pesanan sudah dibuat sebelumnya)"
+                    },
+                    "201": {
+                        "description": "Pesanan berhasil dibuat"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "409": {
+                        "description": "Konflik stok atau saldo ME Pay tidak cukup"
+                    },
+                    "422": {
+                        "description": "Validasi formulir checkout gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/pesanan/{id}/fallback-cod": {
+            "post": {
+                "tags": [
+                    "Checkout"
+                ],
+                "summary": "Alihkan pesanan menunggu pembayaran online yang gagal ke Tunai di Tempat (COD)",
+                "description": "POST /api/pesanan/{id}/fallback-cod - Mengalihkan pesanan online yang gagal ke COD",
+                "operationId": "c9853629862938cdd9ddfdc035096ebf",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "alasan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "Gagal membuka halaman pembayaran Midtrans"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": false
+                },
+                "responses": {
+                    "200": {
+                        "description": "Pesanan berhasil dialihkan ke COD"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Bukan pemilik pesanan"
+                    },
+                    "404": {
+                        "description": "Pesanan tidak ditemukan"
+                    },
+                    "409": {
+                        "description": "Status pesanan tidak memungkinkan fallback COD"
+                    },
+                    "422": {
+                        "description": "Total melebihi batas COD atau batas pesanan COD aktif tercapai"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/checkout/cod": {
+            "post": {
+                "tags": [
+                    "Checkout"
+                ],
+                "summary": "Checkout langsung menggunakan metode Tunai di Tempat (COD)",
+                "description": "POST /api/checkout/cod - Endpoint khusus checkout langsung menggunakan COD",
+                "operationId": "3f863e67813202282d8f170468adfe2c",
+                "parameters": [
+                    {
+                        "name": "X-Kunci-Idempoten",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "alamat_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "example": 1
+                                    },
+                                    "nama": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "alamat": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "telepon": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "catatan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "kurir_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "item_keranjang_ids": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "ongkir_rajaongkir": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "kurir_layanan": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "kode_promo": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "kurir_id"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Idempotent replay"
+                    },
+                    "201": {
+                        "description": "Pesanan COD berhasil dibuat"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "422": {
+                        "description": "Validasi atau batas COD aktif gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/favorit": {
+            "get": {
+                "tags": [
+                    "Favorit"
+                ],
+                "summary": "Ambil daftar ID produk favorit pelanggan",
+                "description": "GET /api/favorit — ID produk favorit milik pelanggan.",
+                "operationId": "7d9b50c52f82702f28dd06573ce30027",
+                "responses": {
+                    "200": {
+                        "description": "Daftar favorit berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/favorit/sinkron": {
+            "post": {
+                "tags": [
+                    "Favorit"
+                ],
+                "summary": "Sinkronkan daftar favorit lokal perangkat ke akun pelanggan",
+                "description": "POST /api/favorit/sinkron — Gabungkan favorit lokal perangkat ke akun.\nMengembalikan daftar gabungan sehingga semua perangkat sama.",
+                "operationId": "77efd2e2ecfd3db888640297f0a88c22",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "produk_ids": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "example": [
+                                            1,
+                                            3,
+                                            5
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "produk_ids"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Favorit berhasil disinkronkan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "422": {
+                        "description": "Validasi favorit gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/favorit/{produkId}": {
+            "post": {
+                "tags": [
+                    "Favorit"
+                ],
+                "summary": "Tambah produk ke daftar favorit (idempoten)",
+                "description": "POST /api/favorit/{produkId} — Tambah ke favorit (idempoten).",
+                "operationId": "cbfaa6b4b51041057c2c627fe924cf89",
+                "parameters": [
+                    {
+                        "name": "produkId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Ditambahkan ke favorit"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Produk tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Favorit"
+                ],
+                "summary": "Hapus produk dari daftar favorit (idempoten)",
+                "description": "DELETE /api/favorit/{produkId} — Hapus dari favorit (idempoten).",
+                "operationId": "87b62fa0d6cf70c082b05d029ff395d1",
+                "parameters": [
+                    {
+                        "name": "produkId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Dihapus dari favorit"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/hero-banners": {
+            "get": {
+                "tags": [
+                    "Katalog"
+                ],
+                "summary": "Ambil daftar hero banner aktif (alias: /banners)",
+                "operationId": "9e0e34f6c0321d26751582f11998420b",
+                "responses": {
+                    "200": {
+                        "description": "Daftar hero banner berhasil diambil"
+                    }
+                }
+            }
+        },
+        "/keranjang": {
+            "get": {
+                "tags": [
+                    "Keranjang"
+                ],
+                "summary": "Ambil isi keranjang pelanggan dan subtotal dari server",
+                "description": "GET /api/keranjang — Isi keranjang dan subtotal dari server",
+                "operationId": "ea39eb98328cc23ac334d534b5c1b6c6",
+                "responses": {
+                    "200": {
+                        "description": "Data keranjang berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Keranjang"
+                ],
+                "summary": "Tambah item ke keranjang per varian produk",
+                "description": "POST /api/keranjang — Tambah item ke keranjang per varian",
+                "operationId": "1bab8241c2a10b98901b6b8d7f66a693",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "produk_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "varian_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    },
+                                    "jumlah": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "example": 1
+                                    }
+                                },
+                                "required": [
+                                    "produk_id",
+                                    "varian_id",
+                                    "jumlah"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Item berhasil ditambahkan ke keranjang"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "409": {
+                        "description": "Produk tidak tersedia atau stok tidak mencukupi"
+                    },
+                    "422": {
+                        "description": "Validasi item keranjang gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/keranjang/{id}": {
+            "put": {
+                "tags": [
+                    "Keranjang"
+                ],
+                "summary": "Ubah jumlah atau varian item di keranjang",
+                "description": "PUT /api/keranjang/{id} — Ubah jumlah atau varian item keranjang",
+                "operationId": "f45d0fff6cdc8bcf55028e4f4ece43c4",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "jumlah": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "example": 2
+                                    },
+                                    "varian_id": {
+                                        "type": "integer",
+                                        "example": 3
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Item keranjang berhasil diperbarui"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Item keranjang tidak ditemukan"
+                    },
+                    "409": {
+                        "description": "Stok varian tidak mencukupi"
+                    },
+                    "422": {
+                        "description": "Data tidak valid"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Keranjang"
+                ],
+                "summary": "Hapus satu item dari keranjang",
+                "description": "DELETE /api/keranjang/{id} — Hapus satu item keranjang",
+                "operationId": "7abc90468347e63c67a5c8e128ecaac9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Item berhasil dihapus dari keranjang"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Item keranjang tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/kurir": {
+            "get": {
+                "tags": [
+                    "Referensi & Ongkir"
+                ],
+                "summary": "Ambil daftar kurir pengiriman beserta tarif dasar",
+                "description": "GET /api/kurir — Daftar kurir dan tarif",
+                "operationId": "2ab4c5ba4d9773a76ab51421d4ae8587",
+                "responses": {
+                    "200": {
+                        "description": "Daftar kurir berhasil diambil"
+                    }
+                }
+            }
+        },
+        "/lookbook": {
+            "get": {
+                "tags": [
+                    "Katalog"
+                ],
+                "summary": "Ambil daftar editorial lookbook aktif (alias: /lookbooks)",
+                "operationId": "4820108d50733c3c3aab2d4bb9c95ac4",
+                "responses": {
+                    "200": {
+                        "description": "Daftar lookbook berhasil diambil"
+                    }
+                }
+            }
+        },
+        "/auth/lupa-password": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Kirim kode OTP 6 digit untuk reset password ke email",
+                "description": "POST /api/auth/lupa-password — Kirim kode OTP 6 digit ke email pelanggan.\nBalasan selalu sama, terdaftar atau tidak, agar email pelanggan tidak bisa ditebak.",
+                "operationId": "f5a367cf1dda2a65012d5848ebbfe2bc",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "budi@example.com"
+                                    }
+                                },
+                                "required": [
+                                    "email"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Permintaan diproses (balasan seragam untuk keamanan)"
+                    },
+                    "422": {
+                        "description": "Validasi email gagal"
+                    }
+                }
+            }
+        },
+        "/auth/reset-password": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Verifikasi kode OTP dan ganti password baru",
+                "description": "POST /api/auth/reset-password — Verifikasi kode lalu ganti password.\nSemua sesi login lama dicabut setelah berhasil.",
+                "operationId": "edee1bd014909b4cc7d3c9c7fcdf0b11",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "budi@example.com"
+                                    },
+                                    "kode": {
+                                        "type": "string",
+                                        "example": "123456"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "passwordbaru123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "example": "passwordbaru123"
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "kode",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password berhasil diubah"
+                    },
+                    "422": {
+                        "description": "Kode salah, kedaluwarsa, atau validasi gagal"
+                    }
+                }
+            }
+        },
         "/me-pay": {
             "get": {
                 "tags": [
@@ -130,6 +2393,329 @@
                 ]
             }
         },
+        "/me-pay/riwayat": {
+            "get": {
+                "tags": [
+                    "ME Pay"
+                ],
+                "summary": "Ambil riwayat mutasi saldo ME Pay (paginasi)",
+                "description": "GET /api/me-pay/riwayat?page=1 — riwayat mutasi (terbaru dulu).",
+                "operationId": "a7235a3b2029a03ef8322fa3cc1f9088",
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Riwayat ME Pay berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me-pay/topup": {
+            "post": {
+                "tags": [
+                    "ME Pay"
+                ],
+                "summary": "Buat tagihan top up saldo ME Pay via QRIS atau Virtual Account",
+                "description": "POST /api/me-pay/topup — {nominal, metode: qris|va, bank?: bca|bni|bri}",
+                "operationId": "cc05cdeee58aa72c945a00f05e190981",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nominal": {
+                                        "type": "integer",
+                                        "example": 100000
+                                    },
+                                    "metode": {
+                                        "type": "string",
+                                        "enum": [
+                                            "qris",
+                                            "va"
+                                        ],
+                                        "example": "qris"
+                                    },
+                                    "bank": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Wajib diisi jika metode = va",
+                                        "enum": [
+                                            "bca",
+                                            "bni",
+                                            "bri"
+                                        ],
+                                        "example": "bca"
+                                    }
+                                },
+                                "required": [
+                                    "nominal",
+                                    "metode"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Tagihan top up berhasil dibuat"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "422": {
+                        "description": "Validasi atau batas nominal top up tidak terpenuhi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/me-pay/topup/{referensi}": {
+            "get": {
+                "tags": [
+                    "ME Pay"
+                ],
+                "summary": "Cek status top up ME Pay (sinkron ke Midtrans)",
+                "description": "GET /api/me-pay/topup/{referensi} — status top up (sekaligus sinkron ke Midtrans).",
+                "operationId": "f5ae1e938e832dbd7d3476221c6a6d12",
+                "parameters": [
+                    {
+                        "name": "referensi",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Status top up berhasil dicek"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Top up tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/metode-pembayaran": {
+            "get": {
+                "tags": [
+                    "Referensi & Ongkir"
+                ],
+                "summary": "Ambil daftar metode pembayaran yang tersedia",
+                "description": "GET /api/metode-pembayaran — Daftar metode pembayaran yang didukung",
+                "operationId": "a0800128476693e52af8e0298602b266",
+                "responses": {
+                    "200": {
+                        "description": "Daftar metode pembayaran berhasil diambil"
+                    }
+                }
+            }
+        },
+        "/ongkir": {
+            "post": {
+                "tags": [
+                    "Referensi & Ongkir"
+                ],
+                "summary": "Hitung tarif ongkos kirim real-time (RajaOngkir / fallback)",
+                "description": "POST /api/ongkir - Cek ongkir real-time dari RajaOngkir",
+                "operationId": "9ddfde037bfb80a53ee6b35da6cb1500",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "origin": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "152"
+                                    },
+                                    "destination": {
+                                        "type": "string",
+                                        "example": "23"
+                                    },
+                                    "weight": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 30000,
+                                        "example": 1000
+                                    },
+                                    "courier": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "jne:jnt:sicepat"
+                                    },
+                                    "destination_lat": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "format": "float"
+                                    },
+                                    "destination_lng": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "format": "float"
+                                    },
+                                    "destination_name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "example": "Bandung"
+                                    }
+                                },
+                                "required": [
+                                    "destination",
+                                    "weight"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Ongkir berhasil dihitung"
+                    },
+                    "422": {
+                        "description": "Validasi gagal"
+                    }
+                }
+            }
+        },
+        "/kota": {
+            "get": {
+                "tags": [
+                    "Referensi & Ongkir"
+                ],
+                "summary": "Ambil daftar kota/destinasi untuk autocomplete alamat",
+                "description": "GET /api/kota - Ambil daftar kota/destinasi untuk autocomplete",
+                "operationId": "b740f68f09ea6b7a78de6d1f6d72da40",
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar kota berhasil diambil"
+                    },
+                    "400": {
+                        "description": "Gagal mengambil daftar kota"
+                    }
+                }
+            }
+        },
+        "/provinsi": {
+            "get": {
+                "tags": [
+                    "Referensi & Ongkir"
+                ],
+                "summary": "Ambil daftar provinsi Indonesia",
+                "description": "GET /api/provinsi - Ambil daftar provinsi",
+                "operationId": "4dd14b5cfe67d086b496b48a2f5e9bde",
+                "responses": {
+                    "200": {
+                        "description": "Daftar provinsi berhasil diambil"
+                    },
+                    "400": {
+                        "description": "Gagal mengambil daftar provinsi"
+                    }
+                }
+            }
+        },
+        "/kecamatan": {
+            "get": {
+                "tags": [
+                    "Referensi & Ongkir"
+                ],
+                "summary": "Ambil daftar kecamatan berdasarkan city_id",
+                "description": "GET /api/kecamatan - Ambil daftar kecamatan berdasarkan kota",
+                "operationId": "349c3b48fe00836f21ee99ce35ce3874",
+                "parameters": [
+                    {
+                        "name": "city_id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Daftar kecamatan berhasil diambil"
+                    },
+                    "400": {
+                        "description": "Gagal mengambil daftar kecamatan"
+                    },
+                    "422": {
+                        "description": "Parameter city_id wajib diisi"
+                    }
+                }
+            }
+        },
+        "/pengaturan-toko": {
+            "get": {
+                "tags": [
+                    "Referensi & Ongkir"
+                ],
+                "summary": "Ambil profil toko, lokasi gudang asal & informasi Tentang Kami",
+                "description": "GET /api/pengaturan-toko - Ambil data profil toko dan lokasi gudang/asal pengiriman",
+                "operationId": "b57c97e8eb97721f950fab44a38822e0",
+                "responses": {
+                    "200": {
+                        "description": "Pengaturan toko berhasil diambil"
+                    }
+                }
+            }
+        },
         "/payment/callback": {
             "post": {
                 "tags": [
@@ -146,6 +2732,189 @@
                         "description": "Signature tidak valid"
                     }
                 }
+            }
+        },
+        "/payment/status/{orderId}": {
+            "get": {
+                "tags": [
+                    "Pembayaran"
+                ],
+                "summary": "Cek status pembayaran pesanan berdasarkan nomor pesanan (sinkron Midtrans)",
+                "description": "GET /api/payment/status/{orderId} - Cek status pembayaran",
+                "operationId": "9a6b480ed76b8aefd30c70f88eb4a394",
+                "parameters": [
+                    {
+                        "name": "orderId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "ME-20261222-0001"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Status pembayaran berhasil dicek"
+                    },
+                    "404": {
+                        "description": "Pesanan tidak ditemukan"
+                    }
+                }
+            }
+        },
+        "/payment/status-midtrans": {
+            "get": {
+                "tags": [
+                    "Pembayaran"
+                ],
+                "summary": "Cek kesehatan konektivitas gateway pembayaran Midtrans",
+                "description": "GET /api/payment/status-midtrans - Cek kesehatan konektivitas gateway Midtrans",
+                "operationId": "c590e2b9defcb3c7932b69a5fb572b82",
+                "responses": {
+                    "200": {
+                        "description": "Pemeriksaan status gateway Midtrans berhasil"
+                    }
+                }
+            }
+        },
+        "/pesanan": {
+            "get": {
+                "tags": [
+                    "Pesanan"
+                ],
+                "summary": "Ambil riwayat pesanan pelanggan (mendukung filter status)",
+                "description": "GET /api/pesanan — Riwayat pesanan (terbaru dulu)",
+                "operationId": "0a664937a87089f6f7870de88856cff6",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter satu atau beberapa status dipisah koma (mis. diproses,dikirim)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Riwayat pesanan berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/pesanan/{id}": {
+            "get": {
+                "tags": [
+                    "Pesanan"
+                ],
+                "summary": "Ambil rincian pesanan milik pelanggan",
+                "description": "GET /api/pesanan/{id} — Rincian pesanan",
+                "operationId": "e748850dc2c336adf0940f5eda50ad3f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Rincian pesanan berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Bukan pemilik pesanan"
+                    },
+                    "404": {
+                        "description": "Pesanan tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/pesanan/{id}/status": {
+            "patch": {
+                "tags": [
+                    "Pesanan"
+                ],
+                "summary": "Ubah status pesanan oleh pelanggan (konfirmasi transfer, batalkan, atau selesaikan)",
+                "description": "PATCH /api/pesanan/{id}/status — Ubah status pesanan dengan validasi transisi & aturan akses",
+                "operationId": "518be5004b3dca24363ed12eb36ec5f7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "menunggu_konfirmasi",
+                                            "dibatalkan",
+                                            "selesai"
+                                        ],
+                                        "example": "selesai"
+                                    }
+                                },
+                                "required": [
+                                    "status"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Status pesanan berhasil diperbarui"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Akses ditolak atau bukan pemilik pesanan"
+                    },
+                    "404": {
+                        "description": "Pesanan tidak ditemukan"
+                    },
+                    "409": {
+                        "description": "Transisi status tidak diizinkan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/produk": {
@@ -179,6 +2948,717 @@
                         "description": "Daftar produk berhasil diambil"
                     }
                 }
+            },
+            "post": {
+                "tags": [
+                    "Katalog"
+                ],
+                "summary": "Tambah produk baru beserta varian (khusus admin)",
+                "description": "POST /api/produk — Tambah produk baru beserta daftar varian awal",
+                "operationId": "e4913838dec163193fd0e02cbbbd54ce",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Kemeja Linen Atelier"
+                                    },
+                                    "harga": {
+                                        "type": "integer",
+                                        "example": 350000
+                                    },
+                                    "harga_coret": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "example": 420000
+                                    },
+                                    "label": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "string",
+                                            "enum": [
+                                                "eksklusif",
+                                                "populer",
+                                                "flash_sale"
+                                            ]
+                                        }
+                                    },
+                                    "kategori": {
+                                        "type": "string",
+                                        "example": "Atasan"
+                                    },
+                                    "bahan": {
+                                        "type": "string",
+                                        "example": "100% Linen"
+                                    },
+                                    "merek": {
+                                        "type": "string",
+                                        "example": "ME Atelier"
+                                    },
+                                    "deskripsi": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "tersedia": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "gambar": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "varian": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "ukuran": {
+                                                    "type": "string",
+                                                    "example": "M"
+                                                },
+                                                "warna": {
+                                                    "type": "string",
+                                                    "example": "Putih Gading"
+                                                },
+                                                "stok": {
+                                                    "type": "integer",
+                                                    "example": 15
+                                                }
+                                            },
+                                            "required": [
+                                                "ukuran",
+                                                "warna",
+                                                "stok"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "nama",
+                                    "harga",
+                                    "kategori",
+                                    "bahan",
+                                    "merek",
+                                    "varian"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Produk berhasil ditambahkan"
+                    },
+                    "401": {
+                        "description": "X-Admin-Key tidak valid"
+                    },
+                    "422": {
+                        "description": "Validasi formulir gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "adminKey": []
+                    }
+                ]
+            }
+        },
+        "/produk/{id}": {
+            "get": {
+                "tags": [
+                    "Katalog"
+                ],
+                "summary": "Rincian produk lengkap beserta daftar varian",
+                "description": "GET /api/produk/{id} — Rincian produk lengkap beserta varian",
+                "operationId": "5b0b36f23f31f36678f65352bbab36a3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Rincian produk berhasil diambil"
+                    },
+                    "404": {
+                        "description": "Produk tidak ditemukan"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Katalog"
+                ],
+                "summary": "Ubah data produk dan varian (khusus admin)",
+                "description": "PUT /api/produk/{id} — Ubah produk dan perbarui varian",
+                "operationId": "ad53e8f96a54595121a2c978d04fa03e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nama": {
+                                        "type": "string",
+                                        "example": "Kemeja Linen Atelier"
+                                    },
+                                    "harga": {
+                                        "type": "integer",
+                                        "example": 350000
+                                    },
+                                    "harga_coret": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "kategori": {
+                                        "type": "string",
+                                        "example": "Atasan"
+                                    },
+                                    "bahan": {
+                                        "type": "string",
+                                        "example": "100% Linen"
+                                    },
+                                    "merek": {
+                                        "type": "string",
+                                        "example": "ME Atelier"
+                                    },
+                                    "deskripsi": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "tersedia": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "varian": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Produk berhasil diubah"
+                    },
+                    "401": {
+                        "description": "X-Admin-Key tidak valid"
+                    },
+                    "404": {
+                        "description": "Produk tidak ditemukan"
+                    },
+                    "409": {
+                        "description": "Varian terpakai di pesanan aktif"
+                    },
+                    "422": {
+                        "description": "Validasi pembaruan gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "adminKey": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Katalog"
+                ],
+                "summary": "Hapus produk (khusus admin)",
+                "description": "DELETE /api/produk/{id} — Hapus produk (409 bila terpakai pada pesanan aktif)",
+                "operationId": "f12d2ab55117182c7a988934b03343a9",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Produk berhasil dihapus"
+                    },
+                    "401": {
+                        "description": "X-Admin-Key tidak valid"
+                    },
+                    "404": {
+                        "description": "Produk tidak ditemukan"
+                    },
+                    "409": {
+                        "description": "Produk masih terpakai pada pesanan aktif"
+                    }
+                },
+                "security": [
+                    {
+                        "adminKey": []
+                    }
+                ]
+            }
+        },
+        "/pesanan/{id}/retur": {
+            "post": {
+                "tags": [
+                    "Retur"
+                ],
+                "summary": "Ajukan retur & pengembalian dana untuk pesanan yang sudah selesai",
+                "description": "POST /api/pesanan/{id}/retur — Ajukan retur",
+                "operationId": "0000d3880f35efe38f2aae4bf7f7d940",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "alasan": {
+                                        "type": "string",
+                                        "example": "barang_rusak"
+                                    },
+                                    "keterangan": {
+                                        "type": "string",
+                                        "example": "Jahitan pada bagian lengan robek saat diterima."
+                                    },
+                                    "nama_bank": {
+                                        "type": "string",
+                                        "example": "BCA"
+                                    },
+                                    "nomor_rekening": {
+                                        "type": "string",
+                                        "example": "1234567890"
+                                    },
+                                    "nama_pemilik_rekening": {
+                                        "type": "string",
+                                        "example": "Budi Santoso"
+                                    }
+                                },
+                                "required": [
+                                    "alasan",
+                                    "keterangan",
+                                    "nama_bank",
+                                    "nomor_rekening",
+                                    "nama_pemilik_rekening"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Pengajuan retur berhasil dikirim"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Bukan pemilik pesanan"
+                    },
+                    "404": {
+                        "description": "Pesanan tidak ditemukan"
+                    },
+                    "409": {
+                        "description": "Pesanan sudah diretur, belum selesai, atau melewati batas waktu"
+                    },
+                    "422": {
+                        "description": "Validasi pengajuan retur gagal"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "get": {
+                "tags": [
+                    "Retur"
+                ],
+                "summary": "Lihat status pengajuan retur pesanan",
+                "description": "GET /api/pesanan/{id}/retur — Status retur pesanan",
+                "operationId": "b860fbc6a92133a01ab9ca67129f6c97",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Status retur berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "403": {
+                        "description": "Bukan pemilik pesanan"
+                    },
+                    "404": {
+                        "description": "Pesanan atau pengajuan retur tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/profil": {
+            "get": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Ambil profil chat & kode_profil saya untuk dibagikan",
+                "description": "GET /api/chat/profil — ID profil saya untuk dibagikan.",
+                "operationId": "5f98ed85f440a0f7f0a27d6c59198d93",
+                "responses": {
+                    "200": {
+                        "description": "Profil chat berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/cari": {
+            "get": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Cari pengguna berdasarkan kode_profil",
+                "description": "GET /api/chat/cari?kode=ME1234AB",
+                "operationId": "84c87de5b113ac905bfc680ba13ab35d",
+                "parameters": [
+                    {
+                        "name": "kode",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "ME7K2Q9X"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pengguna ditemukan beserta status relasi"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Pengguna tidak ditemukan"
+                    },
+                    "422": {
+                        "description": "Format kode tidak valid"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/teman": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Kirim permintaan pertemanan menggunakan kode_profil",
+                "description": "POST /api/chat/teman — kirim permintaan pertemanan via ID profil.",
+                "operationId": "4963422d5a1345d1052498f46bae8bb7",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "kode_profil": {
+                                        "type": "string",
+                                        "example": "ME7K2Q9X"
+                                    }
+                                },
+                                "required": [
+                                    "kode_profil"
+                                ]
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "Langsung berteman karena lawan sudah lebih dulu mengirim permintaan"
+                    },
+                    "201": {
+                        "description": "Permintaan pertemanan terkirim"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Pengguna tidak ditemukan"
+                    },
+                    "409": {
+                        "description": "Sudah berteman atau permintaan sudah dikirim"
+                    },
+                    "422": {
+                        "description": "Tidak dapat menambahkan diri sendiri"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "get": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Ambil daftar kontak teman yang sudah diterima",
+                "description": "GET /api/chat/teman — daftar kontak (teman yang sudah diterima).",
+                "operationId": "97bb86f5eb4059fdb3d2925e2dec4d92",
+                "responses": {
+                    "200": {
+                        "description": "Daftar teman berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/teman/permintaan": {
+            "get": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Ambil daftar permintaan pertemanan masuk dan keluar",
+                "description": "GET /api/chat/teman/permintaan — permintaan masuk (notifikasi) & keluar.",
+                "operationId": "a2bd04c89dd0755f5a6c046cd8fd1d23",
+                "responses": {
+                    "200": {
+                        "description": "Daftar permintaan berhasil diambil"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/teman/permintaan/{id}/terima": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Terima permintaan pertemanan masuk",
+                "description": "POST /api/chat/teman/permintaan/{id}/terima",
+                "operationId": "28ebbabe9c971da6ead8706c64ec6f1d",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Permintaan diterima"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Permintaan tidak ditemukan atau sudah diproses"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/teman/permintaan/{id}/tolak": {
+            "post": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Tolak permintaan pertemanan masuk",
+                "description": "POST /api/chat/teman/permintaan/{id}/tolak",
+                "operationId": "2f48e37b3a6d5a746895999b57140e63",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Permintaan pertemanan ditolak"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Permintaan tidak ditemukan atau sudah diproses"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/teman/permintaan/{id}": {
+            "delete": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Batalkan permintaan pertemanan yang dikirim",
+                "description": "DELETE /api/chat/teman/permintaan/{id} — batalkan permintaan yang saya kirim.",
+                "operationId": "3df23cc8a921d5a6d813098e26e10b09",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Permintaan pertemanan dibatalkan"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Permintaan tidak ditemukan"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/chat/teman/{pelangganId}": {
+            "delete": {
+                "tags": [
+                    "Chat & Pertemanan"
+                ],
+                "summary": "Hapus teman dari daftar kontak",
+                "description": "DELETE /api/chat/teman/{pelangganId} — hapus dari kontak.",
+                "operationId": "5bf7d7d327b05ac0beea1b9e0d6d0b00",
+                "parameters": [
+                    {
+                        "name": "pelangganId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Teman berhasil dihapus"
+                    },
+                    "401": {
+                        "description": "Tidak terautentikasi"
+                    },
+                    "404": {
+                        "description": "Pengguna tidak ada di daftar teman"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         }
     },
@@ -188,13 +3668,47 @@
                 "type": "http",
                 "description": "Masukkan api_token yang diperoleh dari POST /api/auth/login",
                 "scheme": "bearer"
+            },
+            "adminKey": {
+                "type": "apiKey",
+                "description": "Kunci admin untuk endpoint manajemen katalog produk",
+                "name": "X-Admin-Key",
+                "in": "header"
             }
         }
     },
     "tags": [
         {
+            "name": "Alamat",
+            "description": "Alamat"
+        },
+        {
             "name": "Auth",
             "description": "Auth"
+        },
+        {
+            "name": "Chat & Pertemanan",
+            "description": "Chat & Pertemanan"
+        },
+        {
+            "name": "Checkout",
+            "description": "Checkout"
+        },
+        {
+            "name": "Favorit",
+            "description": "Favorit"
+        },
+        {
+            "name": "Katalog",
+            "description": "Katalog"
+        },
+        {
+            "name": "Keranjang",
+            "description": "Keranjang"
+        },
+        {
+            "name": "Referensi & Ongkir",
+            "description": "Referensi & Ongkir"
         },
         {
             "name": "ME Pay",
@@ -205,8 +3719,12 @@
             "description": "Pembayaran"
         },
         {
-            "name": "Katalog",
-            "description": "Katalog"
+            "name": "Pesanan",
+            "description": "Pesanan"
+        },
+        {
+            "name": "Retur",
+            "description": "Retur"
         }
     ]
 }

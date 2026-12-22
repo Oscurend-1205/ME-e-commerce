@@ -10,6 +10,7 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use OpenApi\Attributes as OA;
 
 /**
  * Pertemanan antar pelanggan berdasarkan ID profil (kode_profil).
@@ -56,12 +57,37 @@ class TemanController extends Controller
     }
 
     /** GET /api/chat/profil — ID profil saya untuk dibagikan. */
+    #[OA\Get(
+        path: '/chat/profil',
+        summary: 'Ambil profil chat & kode_profil saya untuk dibagikan',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Profil chat berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function profilSaya(Request $request): JsonResponse
     {
         return $this->sukses($this->saya($request)->profilPublik(), 'Profil chat berhasil diambil', 200);
     }
 
     /** GET /api/chat/cari?kode=ME1234AB */
+    #[OA\Get(
+        path: '/chat/cari',
+        summary: 'Cari pengguna berdasarkan kode_profil',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'kode', in: 'query', required: true, schema: new OA\Schema(type: 'string', example: 'ME7K2Q9X')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Pengguna ditemukan beserta status relasi'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Pengguna tidak ditemukan'),
+            new OA\Response(response: 422, description: 'Format kode tidak valid'),
+        ]
+    )]
     public function cari(Request $request): JsonResponse
     {
         $kode = (string) $request->query('kode', '');
@@ -82,6 +108,29 @@ class TemanController extends Controller
     }
 
     /** POST /api/chat/teman — kirim permintaan pertemanan via ID profil. */
+    #[OA\Post(
+        path: '/chat/teman',
+        summary: 'Kirim permintaan pertemanan menggunakan kode_profil',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ['kode_profil'],
+                properties: [
+                    new OA\Property(property: 'kode_profil', type: 'string', example: 'ME7K2Q9X'),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(response: 200, description: 'Langsung berteman karena lawan sudah lebih dulu mengirim permintaan'),
+            new OA\Response(response: 201, description: 'Permintaan pertemanan terkirim'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Pengguna tidak ditemukan'),
+            new OA\Response(response: 409, description: 'Sudah berteman atau permintaan sudah dikirim'),
+            new OA\Response(response: 422, description: 'Tidak dapat menambahkan diri sendiri'),
+        ]
+    )]
     public function kirimPermintaan(Request $request): JsonResponse
     {
         $saya = $this->saya($request);
@@ -149,6 +198,16 @@ class TemanController extends Controller
     }
 
     /** GET /api/chat/teman — daftar kontak (teman yang sudah diterima). */
+    #[OA\Get(
+        path: '/chat/teman',
+        summary: 'Ambil daftar kontak teman yang sudah diterima',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar teman berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function daftarTeman(Request $request): JsonResponse
     {
         $ids = Pertemanan::idTeman($this->saya($request)->id);
@@ -163,6 +222,16 @@ class TemanController extends Controller
     }
 
     /** GET /api/chat/teman/permintaan — permintaan masuk (notifikasi) & keluar. */
+    #[OA\Get(
+        path: '/chat/teman/permintaan',
+        summary: 'Ambil daftar permintaan pertemanan masuk dan keluar',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        responses: [
+            new OA\Response(response: 200, description: 'Daftar permintaan berhasil diambil'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+        ]
+    )]
     public function daftarPermintaan(Request $request): JsonResponse
     {
         $sayaId = $this->saya($request)->id;
@@ -202,6 +271,20 @@ class TemanController extends Controller
     }
 
     /** POST /api/chat/teman/permintaan/{id}/terima */
+    #[OA\Post(
+        path: '/chat/teman/permintaan/{id}/terima',
+        summary: 'Terima permintaan pertemanan masuk',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Permintaan diterima'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Permintaan tidak ditemukan atau sudah diproses'),
+        ]
+    )]
     public function terima(Request $request, int $id): JsonResponse
     {
         $permintaan = $this->permintaanMasuk($request, $id);
@@ -226,6 +309,20 @@ class TemanController extends Controller
     }
 
     /** POST /api/chat/teman/permintaan/{id}/tolak */
+    #[OA\Post(
+        path: '/chat/teman/permintaan/{id}/tolak',
+        summary: 'Tolak permintaan pertemanan masuk',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Permintaan pertemanan ditolak'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Permintaan tidak ditemukan atau sudah diproses'),
+        ]
+    )]
     public function tolak(Request $request, int $id): JsonResponse
     {
         $permintaan = $this->permintaanMasuk($request, $id);
@@ -239,6 +336,20 @@ class TemanController extends Controller
     }
 
     /** DELETE /api/chat/teman/permintaan/{id} — batalkan permintaan yang saya kirim. */
+    #[OA\Delete(
+        path: '/chat/teman/permintaan/{id}',
+        summary: 'Batalkan permintaan pertemanan yang dikirim',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Permintaan pertemanan dibatalkan'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Permintaan tidak ditemukan'),
+        ]
+    )]
     public function batal(Request $request, int $id): JsonResponse
     {
         $hapus = Pertemanan::where('id', $id)
@@ -254,6 +365,20 @@ class TemanController extends Controller
     }
 
     /** DELETE /api/chat/teman/{pelangganId} — hapus dari kontak. */
+    #[OA\Delete(
+        path: '/chat/teman/{pelangganId}',
+        summary: 'Hapus teman dari daftar kontak',
+        tags: ['Chat & Pertemanan'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(name: 'pelangganId', in: 'path', required: true, schema: new OA\Schema(type: 'integer')),
+        ],
+        responses: [
+            new OA\Response(response: 200, description: 'Teman berhasil dihapus'),
+            new OA\Response(response: 401, description: 'Tidak terautentikasi'),
+            new OA\Response(response: 404, description: 'Pengguna tidak ada di daftar teman'),
+        ]
+    )]
     public function hapus(Request $request, int $pelangganId): JsonResponse
     {
         $relasi = Pertemanan::antara($this->saya($request)->id, $pelangganId);
