@@ -74,15 +74,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('daftar', fn (Request $request) => Limit::perHour(5)->by('daftar:' . $request->ip()));
 
         // API umum: 120 permintaan/menit per pengguna (token) atau per IP untuk tamu.
-        // RateLimiter::for('api', function (Request $request) {
-        //     $token = $request->bearerToken();
-
-        //     return Limit::perMinute(120)->by($token ? 'token:' . sha1($token) : 'ip:' . $request->ip());
-        // });
         RateLimiter::for('api', function (Request $request) {
             $token = $request->bearerToken();
 
-            return Limit::perMinute(120)->by($token ? 'token:' . sha1($token) : 'ip:' . $request->ip());
+            // return Limit::perMinute(120)->by($token ? 'token:' . sha1($token) : 'ip:' . $request->ip());
+            return Limit::perMinute(6000)->by($token ? 'token:' . sha1($token) : 'ip:' . $request->ip());
         });
     }
 }
