@@ -16,7 +16,10 @@ class KeamananApiTest extends TestCase
     {
         parent::setUp();
         $this->seed(DatabaseSeeder::class);
-        config(['keamanan.izinkan_id_statis' => false]);
+        config([
+            'keamanan.mode_uts' => false,
+            'keamanan.izinkan_id_statis' => false,
+        ]);
     }
 
     private function loginSebagai(Pelanggan $pelanggan): string
