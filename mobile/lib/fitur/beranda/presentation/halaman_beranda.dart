@@ -623,7 +623,7 @@ class _Manifesto extends StatelessWidget {
         AppSpace.layar,
         AppSpace.s40,
         AppSpace.layar,
-        AppSpace.s16,
+        0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -983,11 +983,11 @@ class _NilaiBrand extends StatelessWidget {
         ),
         for (var i = 0; i < nilai.length; i++)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppSpace.layar,
               0,
               AppSpace.layar,
-              AppSpace.s12,
+              i == nilai.length - 1 ? 0 : AppSpace.s12,
             ),
             child: RevealOnScroll(
               delay: MotionDur.staggerKartu * i,
@@ -1335,7 +1335,7 @@ class _TentangKami extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.layar,
-        0,
+        AppSpace.s40,
         AppSpace.layar,
         AppSpace.s32,
       ),

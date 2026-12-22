@@ -78,7 +78,7 @@ class AppServiceProvider extends ServiceProvider
             $token = $request->bearerToken();
 
             // return Limit::perMinute(120)->by($token ? 'token:' . sha1($token) : 'ip:' . $request->ip());
-            return Limit::perMinute(6000)->by($token ? 'token:' . sha1($token) : 'ip:' . $request->ip());
+            return Limit::perMinute(120)->by($token ? 'token:' . sha1($token) : 'ip:' . $request->ip());
         });
     }
 }

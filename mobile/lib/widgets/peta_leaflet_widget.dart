@@ -204,27 +204,31 @@ class _PetaLeafletWidgetState extends State<PetaLeafletWidget> {
     }
 
     // Android & iOS
-    final controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..addJavaScriptChannel(
-        'LeafletChannel',
-        onMessageReceived: (message) {
-          _tanganiPesanJs(message.message);
-        },
-      )
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageFinished: (_) {
-            if (mounted) _tampilan.perbarui(() => _petaSiap = true);
+    try {
+      final controller = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..addJavaScriptChannel(
+          'LeafletChannel',
+          onMessageReceived: (message) {
+            _tanganiPesanJs(message.message);
           },
-        ),
-      )
-      ..loadHtmlString(html);
+        )
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onPageFinished: (_) {
+              if (mounted) _tampilan.perbarui(() => _petaSiap = true);
+            },
+          ),
+        )
+        ..loadHtmlString(html);
 
-    _mobileController = controller;
-    widget.pengendali?._pasang((lat, lng) {
-      controller.runJavaScript('window.pindahkanMarker($lat, $lng);');
-    });
+      _mobileController = controller;
+      widget.pengendali?._pasang((lat, lng) {
+        controller.runJavaScript('window.pindahkanMarker($lat, $lng);');
+      });
+    } catch (_) {
+      if (mounted) _tampilan.perbarui(() => _petaSiap = true);
+    }
   }
 
   void _tanganiPesanJs(String raw) {
