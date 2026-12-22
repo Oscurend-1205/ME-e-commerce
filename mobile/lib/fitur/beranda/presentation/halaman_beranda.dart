@@ -621,7 +621,7 @@ class _Manifesto extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.layar,
-        AppSpace.s40,
+        AppSpace.s32,
         AppSpace.layar,
         0,
       ),
@@ -674,7 +674,7 @@ class _JudulSection extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.layar,
-        AppSpace.s40,
+        AppSpace.s32,
         AppSpace.layar,
         AppSpace.s16,
       ),
@@ -830,7 +830,7 @@ class _Lookbook extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.layar,
-        AppSpace.s40,
+        AppSpace.s32,
         AppSpace.layar,
         0,
       ),
@@ -901,7 +901,7 @@ class _SiluetBaru extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.layar,
-        AppSpace.s40,
+        AppSpace.s32,
         AppSpace.layar,
         0,
       ),
@@ -1053,7 +1053,7 @@ class _BannerMePay extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.layar,
-        AppSpace.s40,
+        AppSpace.s32,
         AppSpace.layar,
         0,
       ),
@@ -1093,11 +1093,11 @@ class _BannerMePay extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(AppSpace.s24),
+                  padding: const EdgeInsets.all(AppSpace.s20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const SizedBox(height: AppSpace.s40),
+                      const SizedBox(height: AppSpace.s12),
                       Text(
                         'ME PAY',
                         style: AppText.label.copyWith(
@@ -1110,10 +1110,10 @@ class _BannerMePay extends StatelessWidget {
                         'Belanja lebih cepat, saldo lebih tenang',
                         style: AppText.h2.copyWith(color: Colors.white),
                       ),
-                      const SizedBox(height: AppSpace.s16),
+                      const SizedBox(height: AppSpace.s12),
                       for (final b in _benefit)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpace.s8),
+                          padding: const EdgeInsets.only(bottom: AppSpace.s4),
                           child: Row(
                             children: [
                               Icon(b.$1, size: 18, color: Colors.white),
@@ -1129,11 +1129,11 @@ class _BannerMePay extends StatelessWidget {
                             ],
                           ),
                         ),
-                      const SizedBox(height: AppSpace.s12),
+                      const SizedBox(height: AppSpace.s8),
                       Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpace.s20,
-                          vertical: AppSpace.s12,
+                          vertical: AppSpace.s10,
                         ),
                         decoration: const BoxDecoration(
                           color: Colors.white,
@@ -1335,7 +1335,7 @@ class _TentangKami extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpace.layar,
-        AppSpace.s40,
+        AppSpace.s32,
         AppSpace.layar,
         AppSpace.s32,
       ),

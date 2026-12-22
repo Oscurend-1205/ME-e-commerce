@@ -20,6 +20,15 @@ class AppScaffold extends StatelessWidget {
   /// Padding body; default horizontal layar 20.
   final EdgeInsetsGeometry bodyPadding;
 
+  /// Padding horizontal header; default [AppSpace.layar].
+  final double headerPadding;
+
+  /// Padding horizontal panel aksi bawah; default [AppSpace.s20].
+  final double panelPadding;
+
+  /// true bila panel aksi harus edge-to-edge tanpa padding (untuk checkout).
+  final bool panelEdgeToEdge;
+
   /// Gradient latar; default tint netral ME (#FAFAFA → #FFFFFF).
   final Gradient? tint;
 
@@ -33,12 +42,46 @@ class AppScaffold extends StatelessWidget {
     required this.body,
     this.bottomPanel,
     this.bodyPadding = const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+    this.headerPadding = AppSpace.layar,
+    this.panelPadding = AppSpace.s20,
+    this.panelEdgeToEdge = false,
     this.tint,
     this.adaBottomNav = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Untuk panel edge-to-edge, panel ditaruh di dalam body agar benar-benar
+    // tanpa padding sistem (bottomNavigationBar selalu punya padding default).
+    if (panelEdgeToEdge && bottomPanel != null) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: Container(
+          decoration: BoxDecoration(gradient: tint ?? _tintNetral),
+          child: SafeArea(
+            bottom: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (header != null)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: headerPadding),
+                    child: SizedBox(height: AppSize.header, child: header),
+                  ),
+                Expanded(
+                  child: Padding(
+                    padding: bodyPadding,
+                    child: body,
+                  ),
+                ),
+                bottomPanel!,
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       // Bila ada panel aksi, body berhenti di atas panel agar konten
@@ -53,9 +96,7 @@ class AppScaffold extends StatelessWidget {
             children: [
               if (header != null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpace.layar,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: headerPadding),
                   child: SizedBox(height: AppSize.header, child: header),
                 ),
               Expanded(
@@ -77,13 +118,13 @@ class AppScaffold extends StatelessWidget {
           : SafeArea(
               top: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.s20,
+                padding: EdgeInsets.fromLTRB(
+                  panelPadding,
                   0,
-                  AppSpace.s20,
+                  panelPadding,
                   AppSpace.s12,
                 ),
-                child: SizedBox(width: double.infinity, child: bottomPanel),
+                child: SizedBox(width: double.infinity, child: bottomPanel!),
               ),
             ),
     );
@@ -208,20 +249,19 @@ class JudulSection extends StatelessWidget {
           ),
         ),
         if (aksi != null)
-          Flexible(
-            child: GestureDetector(
-              onTap: onAksi,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpace.s8,
-                  vertical: AppSpace.s4,
-                ),
-                child: Text(
-                  aksi!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.caption,
-                ),
+          GestureDetector(
+            onTap: onAksi,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpace.s8,
+                vertical: AppSpace.s4,
+              ),
+              child: Text(
+                aksi!,
+                maxLines: 1,
+                overflow: TextOverflow.visible,
+                textAlign: TextAlign.right,
+                style: AppText.caption,
               ),
             ),
           ),

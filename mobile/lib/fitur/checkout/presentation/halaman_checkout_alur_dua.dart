@@ -164,6 +164,10 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
             judul: 'Pengiriman',
             onKembali: () => Navigator.pop(context),
           ),
+          headerPadding: AppSpace.s8,
+          bodyPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
+          panelPadding: AppSpace.s8,
+          panelEdgeToEdge: true,
           body: _bangunKonten(),
           bottomPanel: _bangunPanelBawah(),
         );
@@ -178,40 +182,22 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
       children: [
         // Stepper
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpace.layar),
+          padding: EdgeInsets.zero,
           child: WidgetStepperCheckout(langkahAktif: 2),
         ),
-        const SizedBox(height: AppSpace.s8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
-          child: FadeSlideIn(
-            aktif: masuk,
-            dari: const Offset(0, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Alamat & pengiriman',
-                  style: AppText.h2.copyWith(fontSize: 20),
-                ),
-              ],
-            ),
-          ),
-        ),
+        const SizedBox(height: AppSpace.s12),
         if (_asal != null) ...[
-          const SizedBox(height: AppSpace.s16),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+            padding: EdgeInsets.zero,
             child: InfoAsalPengiriman(asal: _asal!),
           ),
         ],
-        const SizedBox(height: AppSpace.s24),
+        const SizedBox(height: AppSpace.s12),
         _bangunAlamatPenerima(masuk),
-        const SizedBox(height: AppSpace.s24),
+        const SizedBox(height: AppSpace.s12),
         _bangunPilihanKurir(masuk),
-        const SizedBox(height: AppSpace.s24),
+        const SizedBox(height: AppSpace.s12),
         _bangunLayananGift(masuk),
-        const SizedBox(height: AppSpace.s24),
       ],
     );
   }
@@ -219,7 +205,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
   // Section: alamat penerima
   Widget _bangunAlamatPenerima(bool masuk) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+      padding: EdgeInsets.zero,
       child: FadeSlideIn(
         aktif: masuk,
         delay: MotionDur.staggerJudul,
@@ -240,7 +226,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                 style: AppText.caption,
               ),
             ),
-            const SizedBox(height: AppSpace.s12),
+            const SizedBox(height: AppSpace.s4),
             if (_c.daftarAlamat.isEmpty && StateAlamat.memuatNotifier.value)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpace.s20),
@@ -304,7 +290,10 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
         semanticLabel: 'Pilih alamat ${alamat.nama}',
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(AppSpace.s16),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.s12,
+            vertical: AppSpace.s12,
+          ),
           decoration: BoxDecoration(
             color: terpilih
                 ? AppColors.primary.withValues(alpha: 0.06)
@@ -406,7 +395,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+      padding: EdgeInsets.zero,
       child: FadeSlideIn(
         aktif: masuk,
         delay: MotionDur.staggerJudul * 2,
@@ -421,12 +410,6 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                   : '${daftarKurir.length} opsi',
             ),
             const SizedBox(height: AppSpace.s4),
-            if (_c.pesanOngkir != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpace.s8),
-                child: Text(_c.pesanOngkir!, style: AppText.caption),
-              ),
-            const SizedBox(height: AppSpace.s8),
             if (_c.sedangMuatOngkir)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpace.s20),
@@ -464,7 +447,10 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
         semanticLabel: 'Pilih kurir ${kurir.nama}',
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(AppSpace.s16),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.s12,
+            vertical: AppSpace.s12,
+          ),
           decoration: BoxDecoration(
             color: terpilih
                 ? AppColors.primary.withValues(alpha: 0.06)
@@ -487,36 +473,11 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            kurir.nama,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.title,
-                          ),
-                        ),
-                        if (kurir.id == widget.daftarKurir.first.id)
-                          Container(
-                            margin: const EdgeInsets.only(left: AppSpace.s8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpace.s8,
-                              vertical: 2,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              borderRadius: AppRadius.pillAll,
-                            ),
-                            child: Text(
-                              'EKSKLUSIF',
-                              style: AppText.label.copyWith(
-                                color: AppColors.onPrimary,
-                                fontSize: 10,
-                              ),
-                            ),
-                          ),
-                      ],
+                    Text(
+                      kurir.nama,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.title,
                     ),
                     const SizedBox(height: AppSpace.s4),
                     Text(
@@ -527,11 +488,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
                       overflow: TextOverflow.ellipsis,
                       style: AppText.caption,
                     ),
-                    const SizedBox(height: AppSpace.s4),
-                    Text(
-                      'Tiba ${kurir.tarif == 0 ? 'besok' : '2–3 hari kerja'}',
-                      style: AppText.caption,
-                    ),
+                    if (kurir.tarif == 0) const SizedBox(height: AppSpace.s2),
                   ],
                 ),
               ),
@@ -559,7 +516,7 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
   // Section: layanan gift opsional
   Widget _bangunLayananGift(bool masuk) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+      padding: EdgeInsets.zero,
       child: FadeSlideIn(
         aktif: masuk,
         delay: MotionDur.staggerJudul * 3,
@@ -630,101 +587,83 @@ class _HalamanCheckoutAlurDuaState extends State<HalamanCheckoutAlurDua> {
     final siap =
         _c.keadaanEstimasi == KeadaanMuat.berhasil && _c.estimasi != null;
 
-    return SoftCard(
-      padding: const EdgeInsets.all(AppSpace.s16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s16,
+        vertical: AppSpace.s16,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          top: BorderSide(
+            color: AppColors.divider,
+            width: 1,
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.divider.withValues(alpha: 0.15),
+            blurRadius: 4,
+            offset: const Offset(0, -1),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Column(
             crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Total tagihan', style: AppText.label),
-                    const SizedBox(height: AppSpace.s4),
-                    if (_c.keadaanEstimasi == KeadaanMuat.memuat)
-                      const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    else if (siap)
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              formatRupiah(_c.estimasi!.total),
-                              style: AppText.priceSmall.copyWith(fontSize: 20),
-                            ),
-                            if (_c.estimasi!.ongkir == 0) ...[
-                              const SizedBox(width: AppSpace.s8),
-                              Text(
-                                'BEBAS ONGKIR',
-                                style: AppText.label.copyWith(
-                                  color: AppColors.success,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      )
-                    else if (_c.keadaanEstimasi == KeadaanMuat.kosong)
-                      Text(
-                        'Pilih kurir untuk estimasi.',
-                        style: AppText.caption,
-                      )
-                    else
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 200),
-                            child: Text(
-                              _c.pesanTampilanGalatEstimasi,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.caption.copyWith(
-                                color: AppColors.danger,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                  ],
-                ),
+              Text(
+                'Total tagihan',
+                style: AppText.label.copyWith(fontSize: 12),
               ),
-              const SizedBox(width: AppSpace.s12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text('Estimasi tiba', style: AppText.label),
-                  const SizedBox(height: AppSpace.s4),
-                  Text(
-                    _c.kurirTerpilih?.tarif == 0
-                        ? 'Besok sore'
-                        : '2–3 hari kerja',
-                    style: AppText.body.copyWith(
-                      color: AppColors.onSurface,
-                      fontWeight: FontWeight.w600,
+              const SizedBox(height: 2),
+              if (_c.keadaanEstimasi == KeadaanMuat.memuat)
+                const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else if (siap)
+                Text(
+                  formatRupiah(_c.estimasi!.total),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.priceSmall.copyWith(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                )
+              else if (_c.keadaanEstimasi == KeadaanMuat.kosong)
+                Text(
+                  'Pilih kurir untuk estimasi.',
+                  style: AppText.caption.copyWith(fontSize: 12),
+                )
+              else
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: Text(
+                    _c.pesanTampilanGalatEstimasi,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(
+                      color: AppColors.danger,
+                      fontSize: 11,
                     ),
                   ),
-                ],
-              ),
+                ),
             ],
           ),
-          const SizedBox(height: AppSpace.s12),
-          PrimaryPillButton(
-            label: 'Lanjut ke pembayaran',
-            ikonAkhir: Icons.arrow_forward_rounded,
-            onPressed: siap ? _lanjutKePembayaran : null,
+          const SizedBox(width: AppSpace.s16),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 120, maxWidth: 160),
+            child: PrimaryPillButton(
+              label: 'Lanjut',
+              ikonAkhir: Icons.arrow_forward_rounded,
+              onPressed: siap ? _lanjutKePembayaran : null,
+            ),
           ),
         ],
       ),

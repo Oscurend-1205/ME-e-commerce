@@ -150,9 +150,9 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        AppSpace.layar,
+        0,
         AppSpace.s8,
-        AppSpace.layar,
+        0,
         AppSpace.s4,
       ),
       child: Container(
@@ -351,6 +351,10 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
       builder: (context, _) {
         final tanpaMetode = _c.keadaan == KeadaanMuat.kosong;
         return AppScaffold(
+          headerPadding: AppSpace.s8,
+          bodyPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
+          panelPadding: AppSpace.s8,
+          panelEdgeToEdge: true,
           header: tanpaMetode
               ? null
               : HeaderNavigasi(
@@ -383,47 +387,14 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
         _bangunPesanValidasiCheckout(),
         // Stepper
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpace.layar),
+          padding: EdgeInsets.zero,
           child: WidgetStepperCheckout(langkahAktif: 3),
         ),
-        const SizedBox(height: AppSpace.s8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
-          child: FadeSlideIn(
-            aktif: masuk,
-            dari: const Offset(0, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Pembayaran', style: AppText.h2.copyWith(fontSize: 20)),
-                const SizedBox(height: AppSpace.s4),
-                Text(
-                  'Pilih jenis pembayaran pesanan Anda',
-                  style: AppText.body,
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpace.s16),
-        _bangunJaminanKeamanan(masuk),
+        const SizedBox(height: AppSpace.s12),
         _bangunRingkasanPengiriman(masuk),
         _bangunRincianPembayaran(masuk),
         _bangunMetodePembayaran(masuk),
-        const SizedBox(height: AppSpace.s24),
       ],
-    );
-  }
-
-  // Jaminan keamanan
-  Widget _bangunJaminanKeamanan(bool masuk) {
-    return FadeSlideIn(
-      aktif: masuk,
-      delay: MotionDur.staggerJudul,
-      dari: const Offset(0, 16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
-      ),
     );
   }
 
@@ -435,9 +406,9 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
       dari: const Offset(0, 20),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpace.layar,
-          AppSpace.s16,
-          AppSpace.layar,
+          0,
+          AppSpace.s8,
+          0,
           0,
         ),
         child: SoftCard(
@@ -446,10 +417,10 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
             children: [
               if (widget.asalPengiriman != null) ...[
                 InfoAsalPengiriman(asal: widget.asalPengiriman!),
-                const SizedBox(height: AppSpace.s16),
+                const SizedBox(height: AppSpace.s8),
               ],
               Text('Tujuan pengiriman', style: AppText.title),
-              const SizedBox(height: AppSpace.s8),
+              const SizedBox(height: AppSpace.s4),
               Text(
                 '${widget.alamatTerpilih.nama} (${widget.alamatTerpilih.label})',
                 style: AppText.title.copyWith(fontSize: 15),
@@ -527,9 +498,9 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
       dari: const Offset(0, 20),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpace.layar,
-          AppSpace.s24,
-          AppSpace.layar,
+          0,
+          AppSpace.s12,
+          0,
           0,
         ),
         child: Column(
@@ -537,7 +508,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
           children: [
             if (_c.midtransGangguan) ...[
               Container(
-                margin: const EdgeInsets.only(bottom: AppSpace.s12),
+                margin: const EdgeInsets.only(bottom: AppSpace.s8),
                 padding: const EdgeInsets.all(AppSpace.s12),
                 decoration: BoxDecoration(
                   color: AppColors.warning.withValues(alpha: 0.1),
@@ -566,8 +537,8 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
               ),
             ],
             JudulSection(judul: 'Saluran pembayaran', aksi: 'Aman & terjamin'),
-            const SizedBox(height: AppSpace.s12),
-            ..._c.metodeTersedia.map((metode) => _bangunKartuMetode(metode)),
+            const SizedBox(height: AppSpace.s4),
+            _bangunPemilihMetode(),
             _bangunErrorField('metode_pembayaran_id', 'Metode pembayaran'),
           ],
         ),
@@ -684,7 +655,172 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
     );
   }
 
-  Widget _bangunKartuMetode(MetodePembayaran metode) {
+  /// Kartu ringkas pemilih metode pembayaran — mengetuk membuka bottom sheet.
+  Widget _bangunPemilihMetode() {
+    final metode = _c.metodeTerpilih;
+    final isCod = metode != null && AturanPembayaran.metodeCod(metode);
+    final isMePay = metode != null && AturanPembayaran.metodeMePay(metode);
+    final isCodExceeded =
+        metode != null && AturanPembayaran.codMelebihiBatas(metode, _total);
+    final kurangMePay = isMePay ? _c.kekuranganMePay : 0;
+    final nonaktif = isCodExceeded || kurangMePay > 0;
+
+    return PressableScale(
+      jenis: JenisTekan.kartu,
+      onTap: _tampilkanLembarMetode,
+      semanticLabel: 'Pilih metode pembayaran',
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.s12,
+          vertical: AppSpace.s12,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: AppRadius.cardAll,
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceMuted,
+                borderRadius: AppRadius.thumbAll,
+              ),
+              child: Icon(
+                isCod
+                    ? Icons.payments_outlined
+                    : isMePay
+                    ? Icons.account_balance_wallet_outlined
+                    : Icons.credit_card_outlined,
+                size: 20,
+                color: AppColors.onSurface,
+              ),
+            ),
+            const SizedBox(width: AppSpace.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    metode?.nama ?? 'Pilih metode pembayaran',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.title.copyWith(
+                      fontSize: 14,
+                      color: nonaktif
+                          ? AppColors.onSurfaceMuted
+                          : AppColors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    metode == null
+                        ? '${_c.metodeTersedia.length} metode tersedia'
+                        : _deskripsiMetode(metode, isCodExceeded, kurangMePay),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.caption.copyWith(
+                      color: nonaktif
+                          ? AppColors.danger
+                          : AppColors.onSurfaceMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpace.s8),
+            const Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.onSurfaceMuted,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Bottom sheet berisi daftar metode pembayaran untuk dipilih satu.
+  void _tampilkanLembarMetode() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) {
+        return Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(ctx).size.height * 0.75,
+          ),
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppRadius.panel),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: AppSpace.s8),
+                Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.divider,
+                    borderRadius: AppRadius.pillAll,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpace.s16,
+                    vertical: AppSpace.s12,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Pilih metode pembayaran',
+                          style: AppText.title.copyWith(fontSize: 16),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        icon: const Icon(Icons.close_rounded),
+                        tooltip: 'Tutup',
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpace.s16,
+                      0,
+                      AppSpace.s16,
+                      AppSpace.s16,
+                    ),
+                    shrinkWrap: true,
+                    children: [
+                      for (final metode in _c.metodeTersedia)
+                        _bangunKartuMetode(
+                          metode,
+                          onSelected: () => Navigator.pop(ctx),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _bangunKartuMetode(MetodePembayaran metode, {VoidCallback? onSelected}) {
     final terpilih = _c.metodeTerpilih?.id == metode.id;
     final isCod = AturanPembayaran.metodeCod(metode);
     final isCodExceeded = AturanPembayaran.codMelebihiBatas(metode, _total);
@@ -713,7 +849,10 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                   ikon: Icons.info_outline_rounded,
                 );
               }
-            : () => _c.pilihMetode(metode),
+            : () {
+                _c.pilihMetode(metode);
+                onSelected?.call();
+              },
         semanticLabel: 'Pilih ${metode.nama}',
         child: Container(
           width: double.infinity,
@@ -882,9 +1021,9 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
       dari: const Offset(0, 20),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpace.layar,
-          AppSpace.s24,
-          AppSpace.layar,
+          0,
+          AppSpace.s12,
+          0,
           AppSpace.s8,
         ),
         child: SoftCard(
@@ -892,7 +1031,7 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Rincian pembayaran', style: AppText.title),
-              const SizedBox(height: AppSpace.s12),
+              const SizedBox(height: AppSpace.s4),
               _barisRincian('Subtotal produk', formatRupiah(_subtotal)),
               if (widget.estimasiCheckout.diskon > 0) ...[
                 const SizedBox(height: AppSpace.s8),
@@ -915,35 +1054,23 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
                 'Biaya penanganan',
                 formatRupiah(widget.estimasiCheckout.biayaPenanganan),
               ),
-              const SizedBox(height: AppSpace.s16),
+              const SizedBox(height: AppSpace.s12),
               Container(
-                padding: const EdgeInsets.all(AppSpace.s12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.s12,
+                  vertical: AppSpace.s10,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceMuted,
                   borderRadius: AppRadius.cardAll,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Total tagihan',
-                            style: AppText.label.copyWith(
-                              color: AppColors.onSurface,
-                            ),
-                          ),
-                          Text(
-                            'Termasuk biaya penanganan',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.caption,
-                          ),
-                        ],
-                      ),
+                    Text(
+                      'Total tagihan',
+                      style: AppText.title.copyWith(fontSize: 14),
                     ),
                     const SizedBox(width: AppSpace.s8),
                     Flexible(
@@ -989,39 +1116,73 @@ class _HalamanCheckoutAlurTigaState extends State<HalamanCheckoutAlurTiga> {
   Widget _bangunPanelBawah() {
     final memuat = _c.keadaan == KeadaanMuat.memuat;
 
-    return SoftCard(
-      padding: const EdgeInsets.all(AppSpace.s16),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s16,
+        vertical: AppSpace.s16,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          top: BorderSide(
+            color: AppColors.divider,
+            width: 1,
+          ),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.divider.withValues(alpha: 0.15),
+            blurRadius: 4,
+            offset: const Offset(0, -1),
+          ),
+        ],
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text('Total pembayaran', style: AppText.label),
-              const SizedBox(width: AppSpace.s8),
-              Flexible(
-                child: Text(
-                  formatRupiah(_total),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.priceSmall.copyWith(fontSize: 20),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Total pembayaran',
+                    style: AppText.label.copyWith(fontSize: 12),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    formatRupiah(_total),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.priceSmall.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(width: AppSpace.s16),
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: 120,
+                  maxWidth: 180,
+                ),
+                child: PrimaryPillButton(
+                  label: 'Bayar sekarang',
+                  loading: memuat,
+                  onPressed: memuat ? null : _bayarSekarang,
+                  ikonAkhir: Icons.arrow_forward_rounded,
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: AppSpace.s12),
-          PrimaryPillButton(
-            label: 'Bayar sekarang',
-            loading: memuat,
-            onPressed: memuat ? null : _bayarSekarang,
-            ikonAkhir: Icons.arrow_forward_rounded,
           ),
           const SizedBox(height: AppSpace.s8),
           Text(
             'Dengan menekan Bayar Sekarang, Anda menyetujui Ketentuan Layanan & Kebijakan Privasi ME.',
             textAlign: TextAlign.center,
-            style: AppText.caption,
+            style: AppText.caption.copyWith(fontSize: 11),
           ),
         ],
       ),

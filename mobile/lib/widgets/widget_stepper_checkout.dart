@@ -21,7 +21,7 @@ class WidgetStepperCheckout extends StatelessWidget {
     final durasi = motion.scaled(MotionDur.base);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s20),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s40),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -93,19 +93,23 @@ class WidgetStepperCheckout extends StatelessWidget {
               final aktif = langkahAktif == nomor;
               final selesai = langkahAktif > nomor;
               return SizedBox(
-                width: 74,
-                child: AnimatedDefaultTextStyle(
-                  duration: durasi,
-                  curve: MotionCurve.enter,
-                  style: AppText.label.copyWith(
-                    fontWeight: (aktif || selesai)
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                    color: (aktif || selesai)
-                        ? AppColors.onSurface
-                        : AppColors.onSurfaceMuted.withValues(alpha: 0.6),
+                width: circleSize,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: AnimatedDefaultTextStyle(
+                    duration: durasi,
+                    curve: MotionCurve.enter,
+                    style: AppText.label.copyWith(
+                      fontWeight: (aktif || selesai)
+                          ? FontWeight.w700
+                          : FontWeight.w500,
+                      color: (aktif || selesai)
+                          ? AppColors.onSurface
+                          : AppColors.onSurfaceMuted.withValues(alpha: 0.6),
+                      fontSize: 11,
+                    ),
+                    child: Text(labels[i]),
                   ),
-                  child: Text(labels[i], textAlign: TextAlign.center),
                 ),
               );
             }),

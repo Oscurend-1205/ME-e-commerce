@@ -118,6 +118,10 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
             judul: 'Checkout',
             onKembali: () => Navigator.pop(context),
           ),
+          headerPadding: AppSpace.s8,
+          bodyPadding: const EdgeInsets.symmetric(horizontal: AppSpace.s8),
+          panelPadding: AppSpace.s8,
+          panelEdgeToEdge: true,
           body: _bangunKonten(),
           bottomPanel: _c.keadaan == KeadaanMuat.berhasil
               ? _bangunPanelBawah()
@@ -132,7 +136,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
     switch (_c.keadaan) {
       case KeadaanMuat.memuat:
         return ListView(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+          padding: EdgeInsets.zero,
           children: [
             const WidgetStepperCheckout(langkahAktif: 1),
             const SizedBox(height: AppSpace.s16),
@@ -186,36 +190,13 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
           children: [
             // Stepper
             const Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpace.layar),
+              padding: EdgeInsets.zero,
               child: WidgetStepperCheckout(langkahAktif: 1),
             ),
-            const SizedBox(height: AppSpace.s8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
-              child: FadeSlideIn(
-                aktif: masuk,
-                dari: const Offset(0, 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Review pesanan',
-                      style: AppText.h2.copyWith(fontSize: 20),
-                    ),
-                    const SizedBox(height: AppSpace.s4),
-                    Text(
-                      'Tinjau pesanan dan ringkasan tas belanja',
-                      style: AppText.body,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpace.s24),
+            const SizedBox(height: AppSpace.s12),
             _bangunItemPesanan(masuk),
             _bangunVoucher(masuk),
             _bangunRingkasan(masuk),
-            const SizedBox(height: AppSpace.s24),
           ],
         );
     }
@@ -225,12 +206,16 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
   Widget _bangunItemPesanan(bool masuk) {
     final items = _c.data!.items;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.layar),
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          JudulSection(judul: 'Item pesanan', aksi: '${_c.jumlahItem} barang'),
-          const SizedBox(height: AppSpace.s12),
+          JudulSection(
+            judul: 'Item pesanan',
+            aksi: '${_c.jumlahItem} barang',
+            onAksi: null,
+          ),
+          const SizedBox(height: AppSpace.s8),
           for (var i = 0; i < items.length; i++) ...[
             FadeSlideIn(
               aktif: masuk,
@@ -238,7 +223,7 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
               dari: const Offset(0, 20),
               child: _bangunKartuItem(items[i]),
             ),
-            const SizedBox(height: AppSpace.s12),
+            const SizedBox(height: AppSpace.s8),
           ],
         ],
       ),
@@ -251,9 +236,12 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
         : '${Konstan.storageUrl}/${item.produkId}.jpg';
 
     return SoftCard(
-      padding: const EdgeInsets.all(AppSpace.s12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s12,
+        vertical: AppSpace.s12,
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           ClipRRect(
             borderRadius: AppRadius.thumbAll,
@@ -276,9 +264,9 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
               children: [
                 Text(
                   item.namaProduk,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.title,
+                  style: AppText.title.copyWith(fontSize: 14),
                 ),
                 const SizedBox(height: AppSpace.s4),
                 Text(
@@ -287,14 +275,22 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
                   overflow: TextOverflow.ellipsis,
                   style: AppText.caption,
                 ),
-                const SizedBox(height: AppSpace.s8),
+                const SizedBox(height: AppSpace.s4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Jumlah: ${item.jumlah}', style: AppText.caption),
                     Text(
-                      formatRupiah(item.subtotalItem),
-                      style: AppText.priceSmall,
+                      'Jumlah: ${item.jumlah}',
+                      style: AppText.caption.copyWith(fontSize: 12),
+                    ),
+                    const SizedBox(width: AppSpace.s8),
+                    Flexible(
+                      child: Text(
+                        formatRupiah(item.subtotalItem),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.priceSmall.copyWith(fontSize: 13),
+                      ),
                     ),
                   ],
                 ),
@@ -314,79 +310,92 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
       dari: const Offset(0, 20),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpace.layar,
-          AppSpace.s24,
-          AppSpace.layar,
+          0,
+          AppSpace.s12,
+          0,
           0,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             JudulSection(judul: 'Kode promosi'),
-            const SizedBox(height: AppSpace.s12),
+            const SizedBox(height: AppSpace.s4),
             if (_c.promo != null)
               _bangunPromoAktif()
             else
-              SoftCard(
-                padding: EdgeInsets.zero,
-                child: Row(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.only(left: AppSpace.s16),
-                      child: Icon(
-                        Icons.sell_outlined,
-                        size: 20,
-                        color: AppColors.onSurfaceMuted,
-                      ),
+              ClipRRect(
+                borderRadius: AppRadius.pillAll,
+                child: Container(
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: AppRadius.pillAll,
+                    border: Border.all(
+                      color: AppColors.divider,
+                      width: 1,
                     ),
-                    Expanded(
-                      child: TextField(
-                        controller: _kodePromoController,
-                        textCapitalization: TextCapitalization.characters,
-                        style: AppText.title.copyWith(fontSize: 13),
-                        decoration: InputDecoration(
-                          hintText: 'Masukkan kode promo',
-                          hintStyle: AppText.caption,
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          filled: false,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: AppSpace.s12,
-                            vertical: AppSpace.s16,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _kodePromoController,
+                          textCapitalization: TextCapitalization.characters,
+                          style: AppText.title.copyWith(fontSize: 13),
+                          decoration: InputDecoration(
+                            hintText: 'Masukkan kode promo',
+                            hintStyle: AppText.caption,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            filled: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.s16,
+                            ),
+                          ),
+                          onSubmitted: (_) => _pakaiKodePromo(),
+                        ),
+                      ),
+                      const VerticalDivider(
+                        width: 1,
+                        thickness: 1,
+                        color: AppColors.divider,
+                      ),
+                      SizedBox(
+                        height: 48,
+                        child: PressableScale(
+                          jenis: JenisTekan.chip,
+                          onTap: _pakaiKodePromo,
+                          semanticLabel: 'Pakai kode promo',
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpace.s16,
+                            ),
+                            color: AppColors.primary,
+                            child: Center(
+                              child: _c.sedangCekPromo
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: AppColors.onPrimary,
+                                      ),
+                                    )
+                                  : Text(
+                                      'Pakai',
+                                      style: AppText.title.copyWith(
+                                        fontSize: 13,
+                                        color: AppColors.onPrimary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                            ),
                           ),
                         ),
-                        onSubmitted: (_) => _pakaiKodePromo(),
                       ),
-                    ),
-                    PressableScale(
-                      jenis: JenisTekan.chip,
-                      onTap: _pakaiKodePromo,
-                      semanticLabel: 'Pakai kode promo',
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpace.s16,
-                          vertical: AppSpace.s12,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: AppColors.surfaceMuted,
-                          borderRadius: AppRadius.pillAll,
-                        ),
-                        child: _c.sedangCekPromo
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(
-                                'Pakai',
-                                style: AppText.title.copyWith(fontSize: 13),
-                              ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -455,9 +464,9 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
       dari: const Offset(0, 20),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpace.layar,
-          AppSpace.s24,
-          AppSpace.layar,
+          0,
+          AppSpace.s12,
+          0,
           AppSpace.s8,
         ),
         child: SoftCard(
@@ -467,8 +476,9 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
               JudulSection(
                 judul: 'Ringkasan pembayaran',
                 aksi: '${_c.jumlahItem} barang',
+                onAksi: null,
               ),
-              const SizedBox(height: AppSpace.s12),
+              const SizedBox(height: AppSpace.s4),
               _barisRingkasan(
                 'Subtotal produk',
                 formatRupiah(_c.data!.subtotal),
@@ -541,29 +551,53 @@ class _HalamanCheckoutAlurSatuState extends State<HalamanCheckoutAlurSatu> {
   }
 
   Widget _bangunPanelBawah() {
-    return SoftCard(
-      padding: const EdgeInsets.all(AppSpace.s16),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Total tagihan', style: AppText.label),
-                const SizedBox(height: 2),
-                Text(
-                  formatRupiah(_c.total),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.priceSmall,
-                ),
-              ],
-            ),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.s16,
+        vertical: AppSpace.s16,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          top: BorderSide(
+            color: AppColors.divider,
+            width: 1,
           ),
-          const SizedBox(width: AppSpace.s12),
-          Expanded(
-            flex: 2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.divider.withValues(alpha: 0.15),
+            blurRadius: 4,
+            offset: const Offset(0, -1),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Total tagihan',
+                style: AppText.label.copyWith(fontSize: 12),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                formatRupiah(_c.total),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.priceSmall.copyWith(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: AppSpace.s16),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 120, maxWidth: 160),
             child: PrimaryPillButton(
               label: 'Lanjut',
               ikonAkhir: Icons.arrow_forward_rounded,
