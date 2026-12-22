@@ -1,5 +1,5 @@
 {
-    "openapi": "3.1.0",
+    "openapi": "3.0.0",
     "info": {
         "title": "Toko ME (ME Atelier) REST API",
         "description": "Dokumentasi REST API Aplikasi Toko ME (Kelompok 02)",
@@ -48,10 +48,8 @@
                                 "type": "object",
                                 "properties": {
                                     "label": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "Rumah"
                                     },
                                     "nama_penerima": {
@@ -67,10 +65,8 @@
                                         "example": "Jl. Sudirman No. 10, RT 01/RW 02"
                                     },
                                     "catatan": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "Gerbang hitam"
                                     },
                                     "kota_id": {
@@ -78,57 +74,41 @@
                                         "example": "152"
                                     },
                                     "kota_nama": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "Jakarta Pusat"
                                     },
                                     "desa": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "kecamatan": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "provinsi_nama": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "DKI Jakarta"
                                     },
                                     "kode_pos": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "10220"
                                     },
                                     "latitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
-                                        "format": "float"
+                                        "type": "number",
+                                        "format": "float",
+                                        "nullable": true
                                     },
                                     "longitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
-                                        "format": "float"
+                                        "type": "number",
+                                        "format": "float",
+                                        "nullable": true
                                     },
                                     "utama": {
-                                        "type": [
-                                            "boolean",
-                                            "null"
-                                        ],
+                                        "type": "boolean",
+                                        "nullable": true,
                                         "example": true
                                     }
                                 },
@@ -186,10 +166,8 @@
                                 "type": "object",
                                 "properties": {
                                     "label": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "Kantor"
                                     },
                                     "nama_penerima": {
@@ -202,57 +180,41 @@
                                         "type": "string"
                                     },
                                     "catatan": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "kota_id": {
                                         "type": "string"
                                     },
                                     "kota_nama": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "kecamatan": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "provinsi_nama": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "kode_pos": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "latitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
-                                        "format": "float"
+                                        "type": "number",
+                                        "format": "float",
+                                        "nullable": true
                                     },
                                     "longitude": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
-                                        "format": "float"
+                                        "type": "number",
+                                        "format": "float",
+                                        "nullable": true
                                     },
                                     "utama": {
-                                        "type": [
-                                            "boolean",
-                                            "null"
-                                        ]
+                                        "type": "boolean",
+                                        "nullable": true
                                     }
                                 }
                             }
@@ -953,7 +915,7 @@
                     "Chat & Pertemanan"
                 ],
                 "summary": "Ambil daftar pesan percakapan (polling atau paginasi riwayat) & tandai terbaca",
-                "description": "GET /api/chat/percakapan/{id}/pesan?setelah_id=N (pesan baru) atau ?sebelum_id=N (riwayat lama).\r\nSekaligus menandai pesan sebagai sudah dibaca.",
+                "description": "GET /api/chat/percakapan/{id}/pesan?setelah_id=N (pesan baru) atau ?sebelum_id=N (riwayat lama).\nSekaligus menandai pesan sebagai sudah dibaca.",
                 "operationId": "501dc4b29ee3f204a8b13509e60e260c",
                 "parameters": [
                     {
@@ -1032,38 +994,28 @@
                                         "default": "teks"
                                     },
                                     "isi": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "Halo!"
                                     },
                                     "file": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
                                         "format": "binary",
-                                        "description": "Wajib untuk jenis gambar/dokumen"
+                                        "description": "Wajib untuk jenis gambar/dokumen",
+                                        "nullable": true
                                     },
                                     "produk_id": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
-                                        "description": "Wajib untuk jenis produk"
+                                        "type": "integer",
+                                        "description": "Wajib untuk jenis produk",
+                                        "nullable": true
                                     },
                                     "balas_id": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
+                                        "type": "integer",
+                                        "nullable": true
                                     },
                                     "tag_ids": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
+                                        "type": "array",
+                                        "nullable": true,
                                         "items": {
                                             "type": "integer"
                                         }
@@ -1206,7 +1158,7 @@
                     "Chat & Pertemanan"
                 ],
                 "summary": "Ambil status mengetik, tanda terkirim/dibaca & ID pesan terhapus",
-                "description": "GET /api/chat/percakapan/{id}/status — yang sedang mengetik, status terkirim/dibaca\r\nanggota lain, dan pesan yang baru dihapus (untuk menyegarkan tampilan klien).",
+                "description": "GET /api/chat/percakapan/{id}/status — yang sedang mengetik, status terkirim/dibaca\nanggota lain, dan pesan yang baru dihapus (untuk menyegarkan tampilan klien).",
                 "operationId": "c23555b0c63e6c89560935a5313d4d70",
                 "parameters": [
                     {
@@ -1350,7 +1302,7 @@
                     "Chat & Pertemanan"
                 ],
                 "summary": "Ubah nama, foto, atau latar belakang grup (khusus admin grup)",
-                "description": "POST /api/chat/percakapan/{id}/profil (multipart) — admin grup mengubah nama, foto, dan latar.\r\nField: nama, foto (gambar), latar (gambar), hapus_foto, hapus_latar.",
+                "description": "POST /api/chat/percakapan/{id}/profil (multipart) — admin grup mengubah nama, foto, dan latar.\nField: nama, foto (gambar), latar (gambar), hapus_foto, hapus_latar.",
                 "operationId": "12494a6c17f5b5959c609759c8e0c00f",
                 "parameters": [
                     {
@@ -1369,36 +1321,26 @@
                                 "type": "object",
                                 "properties": {
                                     "nama": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "foto": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "format": "binary"
+                                        "type": "string",
+                                        "format": "binary",
+                                        "nullable": true
                                     },
                                     "latar": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "format": "binary"
+                                        "type": "string",
+                                        "format": "binary",
+                                        "nullable": true
                                     },
                                     "hapus_foto": {
-                                        "type": [
-                                            "boolean",
-                                            "null"
-                                        ]
+                                        "type": "boolean",
+                                        "nullable": true
                                     },
                                     "hapus_latar": {
-                                        "type": [
-                                            "boolean",
-                                            "null"
-                                        ]
+                                        "type": "boolean",
+                                        "nullable": true
                                     }
                                 }
                             }
@@ -1551,24 +1493,18 @@
                                         ]
                                     },
                                     "alamat_id": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
+                                        "type": "integer",
+                                        "nullable": true,
                                         "example": 1
                                     },
                                     "ongkir_rajaongkir": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
+                                        "type": "integer",
+                                        "nullable": true,
                                         "example": 15000
                                     },
                                     "kode_promo": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "HEMAT10"
                                     }
                                 },
@@ -1629,37 +1565,27 @@
                                 "type": "object",
                                 "properties": {
                                     "alamat_id": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
+                                        "type": "integer",
+                                        "nullable": true,
                                         "example": 1
                                     },
                                     "nama": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "description": "Wajib jika alamat_id tidak dikirim"
+                                        "type": "string",
+                                        "description": "Wajib jika alamat_id tidak dikirim",
+                                        "nullable": true
                                     },
                                     "alamat": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "description": "Wajib jika alamat_id tidak dikirim"
+                                        "type": "string",
+                                        "description": "Wajib jika alamat_id tidak dikirim",
+                                        "nullable": true
                                     },
                                     "telepon": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "catatan": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "kurir_id": {
                                         "type": "integer",
@@ -1670,10 +1596,8 @@
                                         "example": 1
                                     },
                                     "item_keranjang_ids": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
+                                        "type": "array",
+                                        "nullable": true,
                                         "items": {
                                             "type": "integer"
                                         },
@@ -1683,24 +1607,18 @@
                                         ]
                                     },
                                     "ongkir_rajaongkir": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
+                                        "type": "integer",
+                                        "nullable": true,
                                         "example": 15000
                                     },
                                     "kurir_layanan": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "JNE REG"
                                     },
                                     "kode_promo": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "HEMAT10"
                                     }
                                 },
@@ -1762,10 +1680,8 @@
                                 "type": "object",
                                 "properties": {
                                     "alasan": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "Gagal membuka halaman pembayaran Midtrans"
                                     }
                                 }
@@ -1826,66 +1742,48 @@
                                 "type": "object",
                                 "properties": {
                                     "alamat_id": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
+                                        "type": "integer",
+                                        "nullable": true,
                                         "example": 1
                                     },
                                     "nama": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "alamat": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "telepon": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "catatan": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "kurir_id": {
                                         "type": "integer",
                                         "example": 1
                                     },
                                     "item_keranjang_ids": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
+                                        "type": "array",
+                                        "nullable": true,
                                         "items": {
                                             "type": "integer"
                                         }
                                     },
                                     "ongkir_rajaongkir": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
+                                        "type": "integer",
+                                        "nullable": true
                                     },
                                     "kurir_layanan": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "kode_promo": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     }
                                 },
                                 "required": [
@@ -2454,11 +2352,9 @@
                                         "example": "qris"
                                     },
                                     "bank": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
                                         "description": "Wajib diisi jika metode = va",
+                                        "nullable": true,
                                         "enum": [
                                             "bca",
                                             "bni",
@@ -2560,10 +2456,8 @@
                                 "type": "object",
                                 "properties": {
                                     "origin": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "152"
                                     },
                                     "destination": {
@@ -2577,31 +2471,23 @@
                                         "example": 1000
                                     },
                                     "courier": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "jne:jnt:sicepat"
                                     },
                                     "destination_lat": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
-                                        "format": "float"
+                                        "type": "number",
+                                        "format": "float",
+                                        "nullable": true
                                     },
                                     "destination_lng": {
-                                        "type": [
-                                            "number",
-                                            "null"
-                                        ],
-                                        "format": "float"
+                                        "type": "number",
+                                        "format": "float",
+                                        "nullable": true
                                     },
                                     "destination_name": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
+                                        "type": "string",
+                                        "nullable": true,
                                         "example": "Bandung"
                                     }
                                 },
@@ -2971,17 +2857,13 @@
                                         "example": 350000
                                     },
                                     "harga_coret": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ],
+                                        "type": "integer",
+                                        "nullable": true,
                                         "example": 420000
                                     },
                                     "label": {
-                                        "type": [
-                                            "array",
-                                            "null"
-                                        ],
+                                        "type": "array",
+                                        "nullable": true,
                                         "items": {
                                             "type": "string",
                                             "enum": [
@@ -3004,20 +2886,16 @@
                                         "example": "ME Atelier"
                                     },
                                     "deskripsi": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "tersedia": {
                                         "type": "boolean",
                                         "example": true
                                     },
                                     "gambar": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "varian": {
                                         "type": "array",
@@ -3135,10 +3013,8 @@
                                         "example": 350000
                                     },
                                     "harga_coret": {
-                                        "type": [
-                                            "integer",
-                                            "null"
-                                        ]
+                                        "type": "integer",
+                                        "nullable": true
                                     },
                                     "kategori": {
                                         "type": "string",
@@ -3153,10 +3029,8 @@
                                         "example": "ME Atelier"
                                     },
                                     "deskripsi": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ]
+                                        "type": "string",
+                                        "nullable": true
                                     },
                                     "tersedia": {
                                         "type": "boolean",
@@ -3680,51 +3554,51 @@
     "tags": [
         {
             "name": "Alamat",
-            "description": "Alamat"
+            "description": "Buku alamat pelanggan untuk checkout"
         },
         {
             "name": "Auth",
-            "description": "Auth"
-        },
-        {
-            "name": "Chat & Pertemanan",
-            "description": "Chat & Pertemanan"
+            "description": "Registrasi, login (email/password & Google), profil, dan sesi"
         },
         {
             "name": "Checkout",
-            "description": "Checkout"
-        },
-        {
-            "name": "Favorit",
-            "description": "Favorit"
+            "description": "Estimasi, validasi promo, pembuatan pesanan & fallback COD"
         },
         {
             "name": "Katalog",
-            "description": "Katalog"
+            "description": "Produk, varian, gambar, hero banner, dan lookbook"
         },
         {
             "name": "Keranjang",
-            "description": "Keranjang"
+            "description": "Keranjang belanja per item varian"
         },
         {
             "name": "Referensi & Ongkir",
-            "description": "Referensi & Ongkir"
-        },
-        {
-            "name": "ME Pay",
-            "description": "ME Pay"
+            "description": "Kurir, metode pembayaran, pengaturan toko, dan cek ongkir RajaOngkir"
         },
         {
             "name": "Pembayaran",
-            "description": "Pembayaran"
+            "description": "Callback & status pembayaran Midtrans"
         },
         {
             "name": "Pesanan",
-            "description": "Pesanan"
+            "description": "Riwayat dan rincian pesanan, ubah status, retur"
         },
         {
             "name": "Retur",
-            "description": "Retur"
+            "description": "Pengajuan retur & refund pesanan"
+        },
+        {
+            "name": "Favorit",
+            "description": "Favorit/wishlist produk per akun"
+        },
+        {
+            "name": "Chat & Pertemanan",
+            "description": "Pertemanan via kode profil, obrolan pribadi & grup"
+        },
+        {
+            "name": "ME Pay",
+            "description": "Dompet saldo: top up QRIS/VA dan pembayaran checkout"
         }
     ]
 }
