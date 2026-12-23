@@ -111,7 +111,13 @@ me-app/
 
 ## 5. Panduan Menjalankan Proyek
 
-### A. Backend (Laravel)
+### Setup Cepat Setelah `git clone` (Sekali Jalan)
+- **Windows:** klik dua kali atau jalankan `setup_proyek.bat`, lalu jalankan server dengan `jalankan_server.bat` dan aplikasi dengan `jalankan_aplikasi.bat`.
+- **macOS / Linux:** jalankan `chmod +x setup_proyek.sh && ./setup_proyek.sh`.
+
+Skrip setup otomatis menyiapkan `.env`, `APP_KEY`, dependensi Composer & Flutter, symlink storage, serta database (memakai MySQL jika aktif, atau otomatis beralih ke SQLite lokal bila MySQL tidak aktif) beserta seeder awal.
+
+### A. Backend (Laravel) — Manual
 ```bash
 cd backend
 composer run setup

@@ -52,7 +52,9 @@ password.txt
 
 # File & folder non-kode (lokal, dokumentasi, presentasi, deploy, skrip bantu)
 /*.bat
-/setup_proyek.sh
+!setup_proyek.bat
+!jalankan_server.bat
+!jalankan_aplikasi.bat
 /docs/
 /deploy/
 /dokumentasi/
