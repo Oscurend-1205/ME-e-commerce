@@ -9,10 +9,10 @@ Aplikasi e-commerce fashion editorial minimalis (**Toko ME**) berbasis monorepo 
 | Nama | Role & Tanggung Jawab |
 |---|---|
 | **Melany Kresna P** | **Project Manager** — Mengoordinasikan perencanaan sprint, pembagian tugas tim, pemantauan progres pengerjaan, sinkronisasi lintas divisi (mobile, backend, QA, infrastruktur), serta memastikan seluruh target fitur dan rilis tercapai tepat waktu. |
-| **M Auril Aditya N** | **Mobile + Backend Developer** — Merancang dan mengimplementasikan arsitektur Clean Architecture pada aplikasi Flutter, membangun layanan REST API & logika bisnis inti di Laravel (checkout, ME Pay, chat, FCM, R2), serta mengintegrasikan sistem end-to-end hingga siap deploy. |
+| **M Auril Aditya N** | **Server** — Membangun dan memelihara layanan server serta logika bisnis inti di Laravel (autentikasi, checkout, ME Pay, chat, FCM, R2), mengelola panel admin Filament, serta mengintegrasikan infrastruktur server hingga siap deploy. |
 | **Syani Carissa** | **QA (Quality Assurance)** — Menyusun skenario pengujian fungsional & regresi, melakukan verifikasi alur pengguna pada aplikasi mobile dan panel admin, memastikan bebas bug sebelum rilis, serta mengawal stabilitas test suite otomatis. |
 | **Nada Hanunisa** | **API Developer** — Merancang, mendokumentasikan, dan memelihara kontrak endpoint REST API (autentikasi, katalog, keranjang, ongkir, checkout, pembayaran, retur, dan chat) agar respons konsisten, aman, dan sesuai standar integrasi klien. |
-| **Fichri Aditya N** | **Database + Bug Hunter** — Mengelola perancangan skema basis data relasional, migrasi, indeks, dan integritas transaksi (stok varian & dompet saldo), sekaligus menelusuri, mereproduksi, dan membantu menuntaskan bug lintas sistem. |
+| **Fichri Aditya N** | **Database** — Mengelola perancangan skema basis data relasional, migrasi, indeks, seeder, serta menjaga integritas dan konsistensi data transaksi (stok varian & dompet saldo). |
 | **Audina Ike Wati** | **Mobile Front End Developer** — Mengimplementasikan antarmuka pengguna Flutter bergaya editorial minimalis yang responsif dan konsisten, membangun komponen UI bersama, serta memastikan pengalaman pengguna (loading, animasi, state layar) berjalan mulus. |
 | **Devia Amanda** | **System Analis** — Menganalisis kebutuhan bisnis dan persyaratan sistem (*functional & non-functional requirements*), memetakan alur proses bisnis (stok per varian, pembayaran, pengiriman, retur), serta menyusun spesifikasi teknis bagi tim pengembang. |
 
