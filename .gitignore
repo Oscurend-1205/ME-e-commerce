@@ -49,3 +49,20 @@ backend/database/*.sqlite-journal
 !mobile/android/app/google-services.json
 
 password.txt
+
+# File & folder non-kode (lokal, dokumentasi, presentasi, deploy, skrip bantu)
+/*.bat
+/setup_proyek.sh
+/docs/
+/deploy/
+/dokumentasi/
+/vendor/
+/composer.json
+/composer.lock
+/api-docs (1).md
+/design_mobile.md
+/erd.png
+/ME.pdf
+*.pptx
+*.pdf
+*.docx
